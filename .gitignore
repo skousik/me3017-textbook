@@ -13,3 +13,5 @@ _book/
 __pycache__/
 *.pyc
 .venv/
+
+**/*.quarto_ipynb

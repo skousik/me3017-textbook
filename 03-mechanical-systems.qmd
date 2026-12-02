@@ -160,6 +160,7 @@ The spring-mass-damper is the model we use most often in this course.
 A cart of mass $m$ rolls on a frictionless floor, a spring $k$ and a damper $b$ connect it to a wall, and an input force $u(t)$ pushes it (@fig-smd).
 We measure $x$ from the position where the spring is at its neutral length.
 Turned on its side, this is a quarter-car model of a vehicle suspension; the same equation also describes a loudspeaker cone and many other oscillating parts.
+In the vertical case gravity also acts on the mass, and @sec-equilibrium shows that it drops out of the DEOM when $x$ is measured from static equilibrium.
 
 ```{ojs}
 //| echo: false
