@@ -1,0 +1,61 @@
+# Figure and Color Style {#sec-style}
+
+This appendix records the visual style of the book, so that new figures, demos, and student plots match the lecture slides.
+Every color below is defined once, in `style/palette.json`.
+Running `python3 style/build_style.py` regenerates the website theme, the demo library's colors, and the Python and MATLAB style files from that one file, and `python3 style/build_style.py --check` fails if any file in the book uses a color that is not in the palette.
+
+```{ojs}
+//| echo: false
+import { C, SERIES } from "./assets/js/palette.js"
+```
+
+## Template Colors {#sec-style-template}
+
+These colors come from the Georgia Tech slide template used in the lecture decks.
+The three gold tints are computed from Tech Gold with the same lightness adjustments PowerPoint applies, so they match the slides exactly.
+
+```{ojs}
+//| echo: false
+swatches = (entries) => html`<div class="swatch-row">${entries.map(([name, hex, role]) => html`<div class="swatch"><div class="chip" style="background:${hex}"></div><b>${name}</b><br><code>${hex}</code><br>${role}</div>`)}</div>`
+```
+
+```{ojs}
+//| echo: false
+swatches([
+  ["Navy", C.navy, "titles, text, axes"],
+  ["Tech Gold", C.gold, "accents and fills only"],
+  ["Gold, light", C.gold_light, "masses and bodies"],
+  ["Gold, dark", C.gold_dark, "side notes"],
+  ["Gold, pale", C.gold_pale, "panel backgrounds"],
+  ["Gray", C.gray, "secondary text"],
+  ["Gray, light", C.gray_light, "rules and grids"],
+  ["Buzz Gold", C.buzz_gold, "highlights only"],
+])
+```
+
+## Plot Series Colors {#sec-style-series}
+
+Plots assign colors in this fixed order and never cycle past four series; a figure that needs more series is split into small multiples.
+The order was checked with a palette validator for lightness, chroma, separation under the three common forms of color-vision deficiency, and at least 3:1 contrast against white.
+Every multi-series plot also has a legend or direct labels, so no curve is identified by color alone.
+
+```{ojs}
+//| echo: false
+swatches([
+  ["Series 1, blue", SERIES[0], "primary response curve"],
+  ["Series 2, orange", SERIES[1], "second series; also warnings"],
+  ["Series 3, purple", SERIES[2], "third series"],
+  ["Series 4, gold", SERIES[3], "fourth series"],
+])
+```
+
+## Drawing Rules {#sec-style-drawing}
+
+Schematics follow the slides.
+Lines are black and 2 px wide, masses and rigid bodies are filled with light gold, fixed surfaces are hatched, and reference positions are drawn as dashed outlines.
+Mathematical labels are italic serif, as in LaTeX.
+
+Plots come in two registers.
+The *sketch* register matches the concept plots on the slides, with arrowed axes through the origin, no ticks, and labels at the ends of the axes; Demo 3.6 uses it.
+The *data* register adds ticks, units, and a light grid, for demos where students read values off the plot.
+Both registers draw curves 2.5 px wide in the series colors above.

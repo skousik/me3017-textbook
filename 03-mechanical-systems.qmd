@@ -1,0 +1,938 @@
+---
+title: "Modeling Mechanical Systems"
+engine: markdown
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { simulateSMD, secondOrder, timePlot, smdSchematic, smdFBD, hangingSchematic, clock, at, fmt, C } from "./assets/js/me3017.js"
+```
+
+Many machines we design move: a car body rides on its suspension, a drive shaft spins in its bearings, and a loudspeaker cone vibrates in its frame.
+In this chapter, we build differential equations that predict how such mechanical systems move.
+We call each of these a *differential equation of motion* (DEOM), since it relates a system's position, velocity, and acceleration to the forces acting on it.
+
+We derive DEOMs in two ways.
+The free body diagram method (@sec-fbd) sums forces and torques on each rigid body using Newton's laws.
+The energy method (@sec-energy) tracks how energy is stored, dissipated, and supplied, and recovers the same equation from an energy balance.
+Before either method, @sec-elements introduces the elements that every mechanical model is assembled from, and @sec-free-vibration closes the chapter by solving the simplest DEOMs to see how mechanical systems oscillate.
+
+By the end of this chapter, you should be able to:
+
+1. model a mechanical system as a combination of inertial elements, springs, dampers, and gears;
+2. derive its DEOM with a free body diagram and check it with an energy balance;
+3. choose coordinates so that constant forces such as gravity drop out of the DEOM; and
+4. predict from $m$, $b$, and $k$ whether a system oscillates, and how fast.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw the plots instantly.
+Below each panel, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+:::
+
+## Elements of Mechanical Systems {#sec-elements}
+
+Every model in this course is built from a few idealized elements.
+We first fix how coordinates are drawn and signed, and then introduce inertial elements, springs, dampers, and gear trains in turn.
+Throughout, we use SI units: meters, kilograms, seconds, newtons, and radians.
+
+### Coordinates and Sign Conventions {#sec-coordinates}
+
+A coordinate in a schematic is defined by two marks: a line where the coordinate equals zero, and an arrow that points in the direction in which the coordinate increases.
+In @fig-notation, $x$ is zero at the vertical line on the left edge of the mass and increases to the right; $\theta$ is zero when the pendulum hangs straight down and increases counterclockwise.
+Fixed surfaces drawn with hatching are attached to an inertial frame.
+A pin joint exerts reaction forces but no reaction torque.
+
+![Coordinates are defined by a zero line and a direction arrow. The symbols $x$ and $\theta$ mean only what the schematic defines them to mean.](assets/img/ch03-notation.png){#fig-notation width=95%}
+
+Symbols have no meaning beyond what we define in each problem.
+The letter $x$ is a translation in one example and might be a stretch or an angle in another, so always read the schematic before reading the equations.
+
+We write forces with a lowercase $f$ and torques with $\tau$.
+Uppercase letters are reserved for Laplace transforms, so that $f(t)$ and $F(s)$ never collide.
+Constant parameters keep their usual symbols: mass $m$, moment of inertia $J$, spring constant $k$, and damping constant $b$.
+
+### Inertial Elements {#sec-inertia}
+
+An inertial element stores kinetic energy, and its acceleration is set by the net force or torque applied to it.
+For a body that translates along a coordinate $x$, Newton's second law gives
+
+$$
+m\ddot{x} = \sum f_x ,
+$$ {#eq-newton-translation}
+
+where $\sum f_x$ adds every force on the body, each with a positive sign if it points in the direction of increasing $x$.
+For a body that rotates about a fixed axis with angle $\theta$,
+
+$$
+J\ddot{\theta} = \sum \tau_\theta ,
+$$ {#eq-newton-rotation}
+
+where $J$ is the moment of inertia about that axis and each torque is positive if it acts in the direction of increasing $\theta$ (@fig-inertia).
+
+![A translating mass $m$ and a rotating inertia $J$. Forces $f_1, f_2$ and torques $\tau_1, \tau_2$ act on them.](assets/img/ch03-inertia.png){#fig-inertia width=40%}
+
+### Springs {#sec-springs}
+
+A spring stores potential energy and pushes back in proportion to how far it is stretched.
+For a linear translational spring with neutral (unstretched) length $\ell$, a stretch $x$ produces a restoring force of magnitude
+
+$$
+f_k = k x ,
+$$ {#eq-hooke}
+
+which is Hooke's law; the spring constant $k$ has units of N/m.
+The force acts on whatever is attached to the spring's ends, and it points back toward the neutral length (@fig-springs, left).
+A torsional spring obeys the same law with a twist angle $\theta$ and torque $\tau_k = k\theta$, where now $k$ has units of N·m/rad.
+We usually define $\theta = 0$ at the spring's neutral twist (@fig-springs, right).
+
+![A translational spring at its neutral length $\ell$ and stretched by $x$ (left); the red arrow is the restoring force $f_k = kx$ on the right end. A torsional spring with twist angle $\theta$ (right) applies a restoring torque $\tau_k = k\theta$.](assets/img/ch03-springs.png){#fig-springs width=75%}
+
+### Dampers {#sec-dampers}
+
+A damper dissipates energy as heat.
+A dashpot, the standard example, pushes a piston through oil, and the fluid friction resists motion.
+An ideal damper produces a force proportional to the relative velocity of its two ends and opposite to it,
+
+$$
+f_b = b\dot{x} ,
+$$ {#eq-damper}
+
+with damping constant $b$ in N·s/m.
+A rotational damper, such as viscous friction in a bearing, produces a torque $\tau_b = b\dot{\theta}$ with $b$ in N·m·s/rad.
+@fig-damper shows the symbol we use for both.
+
+![Symbol for an ideal damper with damping constant $b$.](assets/img/ch03-damper.png){#fig-damper width=30%}
+
+### Gear Trains {#sec-gears}
+
+A pair of meshing gears relates the speeds and torques of two shafts by fixed ratios.
+Let gear $i$ have pitch radius $r_i$, $n_i$ teeth, angular velocity $\omega_i$, and applied torque $\tau_i$.
+The teeth do not slip, so the two gears have the same speed at their contact point:
+
+$$
+r_1\omega_1 = r_2\omega_2
+\quad\Longrightarrow\quad
+\frac{\omega_2}{\omega_1} = \frac{r_1}{r_2} = \frac{n_1}{n_2} .
+$$ {#eq-gear-speed}
+
+The last equality holds because meshing gears have the same tooth spacing, so the number of teeth is proportional to the radius.
+If the gears lose no energy to friction, the power into one shaft equals the power out of the other, $\tau_1\omega_1 = \tau_2\omega_2$, which gives
+
+$$
+\frac{\tau_2}{\tau_1} = \frac{n_2}{n_1} .
+$$ {#eq-gear-torque}
+
+A gear train therefore trades speed for torque: a 10-tooth pinion driving a 40-tooth gear turns the output four times slower and multiplies the torque by four.
+External gears also reverse the direction of rotation, so in a model with signed angles one of the two ratios carries a minus sign.
+
+## Free Body Diagram Method {#sec-fbd}
+
+The free body diagram (FBD) method derives a DEOM by applying Newton's laws to each rigid body in a system.
+Every body gets its own diagram, and every force that one body applies to another appears, equal and opposite, on both diagrams.
+We first state the procedure and the parallel axis theorem, and then work through four examples: a spring-mass-damper, a rotor with bearing damping, a hanging mass under gravity, and a lever with a spring.
+
+The procedure has five steps:
+
+1. Choose coordinates for each body, with a zero line and a positive direction.
+2. Draw an FBD for each body, showing every force and torque that acts on it.
+3. Write @eq-newton-translation or @eq-newton-rotation for each body.
+4. Substitute the element laws (@eq-hooke, @eq-damper, @eq-gear-speed) so that every force is written in terms of the coordinates and inputs.
+5. Collect terms so that the unknown coordinate and its derivatives sit on the left and the inputs sit on the right.
+
+### Newton's Laws for Rotation and the Parallel Axis Theorem {#sec-parallel-axis}
+
+We may sum torques about any point on a rigid body, but the moment of inertia must be computed about that same point.
+The parallel axis theorem converts a moment of inertia about the center of mass, $J_c$, to one about a parallel axis through a point $p$ a distance $d$ away:
+
+$$
+J_p = J_c + m d^2 .
+$$ {#eq-parallel-axis}
+
+For example, a uniform disc of mass $m$ and radius $r$ has $J_c = \tfrac{1}{2}mr^2$ about its center, so about a point on its rim it has $J_p = \tfrac{1}{2}mr^2 + mr^2 = \tfrac{3}{2}mr^2$.
+
+### Example: Spring-Mass-Damper {#sec-smd}
+
+The spring-mass-damper is the model we use most often in this course.
+A cart of mass $m$ rolls on a frictionless floor, a spring $k$ and a damper $b$ connect it to a wall, and an input force $u(t)$ pushes it (@fig-smd).
+We measure $x$ from the position where the spring is at its neutral length.
+Turned on its side, this is a quarter-car model of a vehicle suspension; the same equation also describes a loudspeaker cone and many other oscillating parts.
+
+```{ojs}
+//| echo: false
+//| label: fig-smd
+//| fig-cap: "Spring-mass-damper cart (left) and its free body diagram (right). The dashed outline marks the cart at $x = 0$."
+{
+  const cart = smdSchematic({ pxPerMeter: 0, uMax: 1 });
+  cart.update({ x: 0, u: 0.6 });
+  return html`<div style="display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:center">${cart}${smdFBD()}</div>`;
+}
+```
+
+Only horizontal forces enter the FBD.
+When the cart is displaced by $x$, the spring pulls it back with $kx$; when it moves with velocity $\dot{x}$, the damper resists with $b\dot{x}$; and the input pushes it forward with $u$.
+@eq-newton-translation then gives $m\ddot{x} = u - b\dot{x} - kx$, which we rearrange into the standard form
+
+::: {.key-eq}
+$$
+m\ddot{x} + b\dot{x} + kx = u .
+$$ {#eq-smd}
+:::
+
+This DEOM is linear: $x$ and its derivatives appear only to the first power, multiplied by constants.
+That is what lets us solve it with the Laplace transform from Unit 2.
+
+**Free response.**
+With no input and the cart released from rest at $x(0) = x_0$, taking the Laplace transform of @eq-smd gives
+
+$$
+m\left(s^2X(s) - s x_0\right) + b\left(sX(s) - x_0\right) + kX(s) = 0
+\quad\Longrightarrow\quad
+X(s) = \frac{(ms + b)\,x_0}{ms^2 + bs + k} .
+$$ {#eq-smd-free}
+
+**Forced response.**
+With an input and zero initial conditions, the transform of @eq-smd gives $(ms^2 + bs + k)X(s) = U(s)$, so
+
+$$
+X(s) = G(s)\,U(s), \qquad G(s) = \frac{1}{ms^2 + bs + k} .
+$$ {#eq-smd-tf}
+
+The function $G(s)$, which depends only on the system and not on the input, is called the system's *transfer function*.
+Unit 4 develops transfer functions in detail; for now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses share their character.
+
+Use the panel below to see how the three parameters change the motion.
+The animation replays whenever you change a value.
+
+::: {.demo}
+[Demo 3.1: spring-mass-damper response]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof m = Inputs.range([0.2, 5], { value: 1, step: 0.1, label: "mass m (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof b = Inputs.range([0, 6], { value: 0.5, step: 0.05, label: "damping b (N·s/m)" })
+```
+```{ojs}
+//| echo: false
+viewof k = Inputs.range([0.5, 20], { value: 4, step: 0.1, label: "spring k (N/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof x0 = Inputs.range([-1, 1], { value: 0.5, step: 0.05, label: "initial position x₀ (m)" })
+```
+```{ojs}
+//| echo: false
+viewof v0 = Inputs.range([-3, 3], { value: 0, step: 0.1, label: "initial velocity v₀ (m/s)" })
+```
+```{ojs}
+//| echo: false
+viewof F0 = Inputs.range([-4, 4], { value: 0, step: 0.1, label: "step input force u (N)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+smd = simulateSMD({ m, b, k, x0, v0, u: () => F0, tEnd: 10 })
+smdScale = Math.min(250, 105 / Math.max(1e-6, ...Array.from(smd.x, Math.abs)))
+smdProps = secondOrder({ m, b, k })
+```
+
+```{ojs}
+//| echo: false
+smdCart = smdSchematic({ pxPerMeter: smdScale, uMax: 4 })
+```
+
+```{ojs}
+//| echo: false
+smdPlot = timePlot({ series: [{ t: smd.t, y: smd.x, name: "x(t)", color: C.blue }], ylabel: "position x (m)", height: 240 })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">
+natural frequency ω<sub>n</sub> = √(k/m) = ${fmt(smdProps.wn)} rad/s ·
+damping ratio ζ = b / (2√(mk)) = ${fmt(smdProps.zeta)} ·
+<span class="regime">${smdProps.regime}</span>
+${F0 !== 0 ? html` · final position u/k = ${fmt(F0 / k)} m` : ""}
+</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay1 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow1 = (replay1, clock(10, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  smdCart.update({ x: at(smd.t, smd.x, tnow1), u: F0 });
+  smdPlot.setCursor(tnow1);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - m
+#|   - b
+#|   - k
+#|   - x0
+#|   - v0
+#|   - F0
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# m, b, k, x0, v0, and F0 come from the sliders above.
+def u(t):
+    return F0                     # input force (N); try F0 * np.sin(2 * t)
+
+def f(t, z):
+    x, v = z
+    return [v, (u(t) - b * v - k * x) / m]
+
+sol = solve_ivp(f, [0, 10], [x0, v0], max_step=0.01)
+
+fig, ax = plt.subplots()
+ax.plot(sol.t, sol.y[0])
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("position $x$ (m)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/smd_response.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/smd_response.m){.matlab-online target="_blank"}
+:::
+:::
+
+Three behaviors are worth finding in the demo.
+With $b = 0$, the cart oscillates forever at the natural frequency $\omega_n = \sqrt{k/m}$, so a stiffer spring or a lighter cart oscillates faster.
+As $b$ grows, the oscillation decays faster, until at $b = 2\sqrt{mk}$ it stops overshooting altogether; @sec-damping explains this threshold.
+With a step input $u$, the cart settles at $x = u/k$, where the spring force balances the input.
+
+### Example: Rotor with Bearing Damping {#sec-rotor}
+
+A rotor of inertia $J$ spins on a shaft whose bearings resist rotation with viscous damping $b$.
+This models drive shafts, transmissions, and the armature of an electric motor; in Unit 6, we connect a circuit to this rotor to model a DC motor.
+The only torque on the rotor is the bearing torque $b\omega$, which opposes the angular velocity $\omega = \dot{\theta}$, so @eq-newton-rotation gives
+
+$$
+J\dot{\omega} = -b\omega, \qquad \omega(0) = \omega_0 .
+$$ {#eq-rotor}
+
+Taking the Laplace transform, $J\left(s\Omega(s) - \omega_0\right) + b\,\Omega(s) = 0$, so $\Omega(s) = \omega_0 / (s + b/J)$ and
+
+$$
+\omega(t) = \omega_0\, e^{-t/t_c}, \qquad t_c = \frac{J}{b} .
+$$ {#eq-rotor-solution}
+
+The *time constant* $t_c$ is the time the rotor takes to slow to $e^{-1} \approx 37\%$ of its initial speed.
+A heavier rotor or better bearings make it coast longer.
+
+::: {.demo}
+[Demo 3.2: coasting rotor]{.demo-title}
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+viewof Jr = Inputs.range([0.1, 4], { value: 1, step: 0.05, label: "inertia J (kg·m²)" })
+```
+```{ojs}
+//| echo: false
+viewof br = Inputs.range([0.1, 4], { value: 0.5, step: 0.05, label: "damping b (N·m·s/rad)" })
+```
+```{ojs}
+//| echo: false
+viewof w0 = Inputs.range([1, 20], { value: 10, step: 0.5, label: "ω₀ (rad/s)" })
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const tEnd = 10, n = 1001, tc = Jr / br;
+  const t = Float64Array.from({ length: n }, (_, i) => (i * tEnd) / (n - 1));
+  const w = t.map((ti) => w0 * Math.exp(-ti / tc));
+  const p = timePlot({ series: [{ t, y: w, name: "ω(t)", color: C.blue }], ylabel: "angular velocity ω (rad/s)", yDomain: [0, 20.5], height: 220 });
+  return html`${p}<div class="me-readout">time constant t<sub>c</sub> = J/b = ${fmt(tc)} s · at t = t<sub>c</sub>, ω = ${fmt(w0 * Math.exp(-1))} rad/s (37% of ω₀)</div>`;
+}
+```
+:::
+
+### Measuring Position from Static Equilibrium {#sec-equilibrium}
+
+Constant forces, such as gravity, drop out of a linear DEOM if we measure position from the system's static equilibrium.
+Consider a mass $m$ hanging from a spring $k$ (@fig-hanging).
+Let $y$ be the downward displacement of the mass from the spring's neutral length.
+Gravity pulls the mass down with $mg$ and the spring pulls it up with $ky$, so
+
+$$
+m\ddot{y} + ky = mg .
+$$ {#eq-hanging-y}
+
+At static equilibrium the mass is at rest, so $\ddot{y} = 0$ and the spring has stretched by
+
+$$
+\delta = \frac{mg}{k} .
+$$ {#eq-static-stretch}
+
+Now define a new coordinate $x = y - \delta$, the displacement from equilibrium.
+Since $\delta$ is constant, $\ddot{x} = \ddot{y}$, and substituting $y = x + \delta$ into @eq-hanging-y gives $m\ddot{x} + kx + k\delta = mg$.
+The terms $k\delta$ and $mg$ are equal by @eq-static-stretch, so they cancel:
+
+$$
+m\ddot{x} + kx = 0 .
+$$ {#eq-hanging-x}
+
+Gravity has disappeared.
+The mass oscillates about the equilibrium position exactly as a horizontal spring-mass system oscillates about the spring's neutral length; gravity only shifts the center of the oscillation by $\delta$.
+The same cancellation works for any constant force acting on a linear system, which is why we usually measure coordinates from equilibrium.
+A bungee jumper is a familiar example, as long as the cord stays taut.
+
+::: {.demo}
+[Demo 3.3: the same motion in two coordinates]{.demo-title}
+
+The mass is attached to the unloaded spring and released from rest at $y = 0$.
+A small damper, $b = 0.15$ N·s/m, lets the motion settle.
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+viewof mh = Inputs.range([0.1, 1.5], { value: 0.5, step: 0.05, label: "mass m (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof kh = Inputs.range([10, 60], { value: 25, step: 1, label: "spring k (N/m)" })
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+hang = {
+  const g = 9.81, delta = (mh * g) / kh;
+  // Simulate in x (from equilibrium); y = x + delta.
+  const sim = simulateSMD({ m: mh, b: 0.15, k: kh, x0: -delta, v0: 0, tEnd: 8 });
+  return { delta, t: sim.t, x: sim.x, y: sim.x.map((v) => v + delta) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-hanging
+//| fig-cap: "A mass hanging from a spring. The coordinate $y$ is measured from the spring's neutral length and $x$ from static equilibrium, a distance $\\delta = mg/k$ lower."
+hangFig = hangingSchematic({ m: mh, k: kh, pxPerMeter: Math.min(300, 110 / (2 * hang.delta)), height: 290 })
+```
+
+```{ojs}
+//| echo: false
+hangPlot = timePlot({
+  series: [
+    { t: hang.t, y: hang.y, name: "y (from neutral length)", label: "y", color: C.blue },
+    { t: hang.t, y: hang.x, name: "x (from equilibrium)", label: "x", color: C.orange },
+  ],
+  ylabel: "downward position (m)", height: 240,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">static stretch δ = mg/k = ${fmt(hang.delta)} m · y oscillates about δ while x oscillates about 0, with the same shape</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay3 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow3 = (replay3, clock(8, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  hangFig.update({ y: at(hang.t, hang.y, tnow3) });
+  hangPlot.setCursor(tnow3);
+}
+```
+:::
+
+### Example: Lever with a Spring {#sec-lever}
+
+A massless lever pivots on a pin, with a spring $k$ attached a distance $a$ from the pivot on one side and a mass $m$ hanging from a rod a distance $b$ from the pivot on the other side (@fig-lever).
+This example shows how to combine a rotating body with a translating one.
+We let $\theta$ be the lever's rotation, positive when the mass end moves down, and we make four simplifying assumptions:
+
+1. the spring's neutral length is set so that $\theta = 0$ is a static equilibrium, so gravity cancels as in @sec-equilibrium;
+2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$;
+3. the mass moves only vertically; and
+4. the lever and rod are massless, so only the mass $m$ stores kinetic energy.
+
+![Lever with a spring. Here $a$ and $b$ are lengths along the lever, not the damping constant.](assets/img/ch03-lever.png){#fig-lever width=45%}
+
+**The mass.**
+Let $y = b\sin\theta$ be the downward displacement of the mass and $f_r$ the upward force that the rod applies to it.
+With gravity canceled, @eq-newton-translation gives $m\ddot{y} = -f_r$.
+Differentiating $y = b\sin\theta$ twice gives the exact relation
+
+$$
+\ddot{y} = b\cos\theta\,\ddot{\theta} - b\sin\theta\,\dot{\theta}^2 ,
+$$ {#eq-lever-accel}
+
+and under the small-angle assumption $\ddot{y} \approx b\ddot{\theta}$, since the $\dot{\theta}^2$ term is a product of small quantities.
+Hence $f_r = -mb\ddot{\theta}$.
+
+**The lever.**
+The lever is massless, so the torques on it sum to zero.
+When the lever rotates by $\theta$, the spring end moves by $a\sin\theta$ and the spring applies a force $ka\sin\theta$ there, with moment arm $a\cos\theta$ about the pivot.
+The rod pulls the other end down with $f_r$, with moment arm $b\cos\theta$.
+Summing torques about the pivot, with the pivot force contributing none,
+
+$$
+0 = b f_r\cos\theta - a\,(ka\sin\theta)\cos\theta .
+$$ {#eq-lever-moment}
+
+With $\sin\theta \approx \theta$, $\cos\theta \approx 1$, and $f_r = -mb\ddot{\theta}$, this becomes
+
+::: {.key-eq}
+$$
+mb^2\ddot{\theta} + ka^2\theta = 0,
+\qquad
+\omega_n = \frac{a}{b}\sqrt{\frac{k}{m}} .
+$$ {#eq-lever}
+:::
+
+The lever acts like a spring-mass system with effective stiffness $ka^2$ and effective inertia $mb^2$.
+Moving the spring farther from the pivot raises the natural frequency; moving the mass farther out lowers it.
+
+::: {.demo}
+[Demo 3.4: tuning the lever]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof la = Inputs.range([0.05, 0.5], { value: 0.2, step: 0.01, label: "spring distance a (m)" })
+```
+```{ojs}
+//| echo: false
+viewof lb = Inputs.range([0.1, 0.5], { value: 0.3, step: 0.01, label: "mass distance b (m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof lk = Inputs.range([10, 300], { value: 200, step: 5, label: "spring k (N/m)" })
+```
+```{ojs}
+//| echo: false
+viewof lm = Inputs.range([0.5, 5], { value: 1, step: 0.1, label: "mass m (kg)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+{
+  const wn = (la / lb) * Math.sqrt(lk / lm);
+  const th0 = 0.05, n = 3001, t = [], th = [];
+  for (let i = 0; i < n; i++) { t.push((3 * i) / (n - 1)); th.push(th0 * Math.cos(wn * t[i])); }
+  const p = timePlot({ series: [{ t, y: th, name: "θ(t)", color: C.blue }], ylabel: "lever angle θ (rad)", yDomain: [-0.06, 0.06], height: 200 });
+  return html`${p}<div class="me-readout">released from rest at θ₀ = 0.05 rad · effective stiffness ka² = ${fmt(lk * la * la)} N·m/rad ·
+  effective inertia mb² = ${fmt(lm * lb * lb)} kg·m² ·
+  ω<sub>n</sub> = ${fmt(wn)} rad/s · period 2π/ω<sub>n</sub> = ${fmt((2 * Math.PI) / wn)} s</div>`;
+}
+```
+:::
+
+## Energy Method {#sec-energy}
+
+The energy method derives a DEOM from a balance of energy instead of a balance of forces.
+It needs no free body diagrams, so it is often quicker for systems with many connected parts, and it gives an independent check on a DEOM found with the FBD method.
+We first review energy, work, and power, then write the energy stored or dissipated by each element, and finally combine them into a balance that we differentiate to recover the DEOM.
+
+### Energy, Work, and Power {#sec-work}
+
+The total energy of an isolated system is constant; an open system can gain or lose energy through work done on it by external forces.
+A force $f$ that moves its point of application from $x_1$ to $x_2$ does work
+
+$$
+W = \int_{x_1}^{x_2} f\,dx ,
+$$ {#eq-work}
+
+measured in joules, with 1 J = 1 N·m.
+Every form of energy (kinetic, gravitational, spring, electrical, thermal) is measured in the same units as work.
+Power is the rate of doing work, $P = dW/dt$, measured in watts.
+
+### Potential Energy {#sec-potential}
+
+Potential energy is energy stored by a body's position.
+We write it as $V$ and measure it relative to a reference position of our choosing, since only changes in $V$ enter the DEOM.
+Lifting a mass $m$ a height $h$ against gravity stores
+
+$$
+V_g = mgh .
+$$ {#eq-gravity-potential}
+
+Stretching a spring from its neutral length by $\delta$ stores
+
+$$
+V_k = \int_0^{\delta} kx\,dx = \tfrac{1}{2}k\delta^2 ,
+$$ {#eq-spring-potential}
+
+so stretching it further, from $\delta_1$ to $\delta_2$, stores an additional $\tfrac{1}{2}k\delta_2^2 - \tfrac{1}{2}k\delta_1^2$.
+
+### Kinetic Energy {#sec-kinetic}
+
+Kinetic energy is energy stored by a body's motion, and only inertial elements store it.
+A mass $m$ moving with speed $v$ and an inertia $J$ spinning at rate $\omega$ store
+
+$$
+T = \tfrac{1}{2}mv^2
+\qquad \text{and} \qquad
+T = \tfrac{1}{2}J\omega^2 .
+$$ {#eq-kinetic}
+
+### Dissipated Energy {#sec-dissipated}
+
+A damper converts mechanical energy to heat, and this energy does not return.
+Over a time interval from $0$ to $t$, the damper force $b\dot{x}$ does work $\int b\dot{x}\,dx$ against the motion.
+Changing the integration variable from position to time, with $dx = \dot{x}\,ds$ for a dummy time variable $s$, the dissipated energy is
+
+$$
+D(t) = \int_0^{t} b\,\dot{x}(s)^2\,ds .
+$$ {#eq-dissipated}
+
+Because the integrand is a square, $D(t)$ never decreases: the damper removes energy whichever way the mass moves.
+
+### Deriving the DEOM from an Energy Balance {#sec-energy-balance}
+
+The energy method has three steps:
+
+1. Write an energy balance: the stored energy plus the dissipated energy equals the initial energy plus the work done by the inputs.
+2. Differentiate the balance with respect to time.
+3. Cancel the common velocity factor that the chain rule produces.
+
+**Without an input.**
+For an undamped spring-mass system, the energy $T + V = \tfrac{1}{2}m\dot{x}^2 + \tfrac{1}{2}kx^2$ is constant.
+Differentiating with the chain rule,
+
+$$
+\frac{d}{dt}\left(\tfrac{1}{2}m\dot{x}^2 + \tfrac{1}{2}kx^2\right)
+= m\dot{x}\ddot{x} + kx\dot{x}
+= \dot{x}\left(m\ddot{x} + kx\right) = 0 .
+$$ {#eq-energy-noinput}
+
+The product vanishes at every instant.
+The factor $\dot{x}$ can vanish for all time only if the mass sits at rest, so whenever the mass moves the other factor must vanish, and we recover $m\ddot{x} + kx = 0$.
+
+**With an input and a damper.**
+For the spring-mass-damper of @sec-smd, the input force $u$ does work $W(t) = \int_0^t u(s)\,\dot{x}(s)\,ds$ on the cart, and the damper dissipates $D(t)$ from @eq-dissipated.
+The energy balance at time $t$ is
+
+$$
+\tfrac{1}{2}m\dot{x}(t)^2 + \tfrac{1}{2}kx(t)^2 + \int_0^{t} b\,\dot{x}(s)^2\,ds
+= E_0 + \int_0^{t} u(s)\,\dot{x}(s)\,ds ,
+$$ {#eq-energy-balance}
+
+where $E_0$ is the initial stored energy.
+Both sides are functions of the upper limit $t$, and by the fundamental theorem of calculus, differentiating an integral with respect to its upper limit returns the integrand.
+Differentiating both sides therefore gives
+
+$$
+m\dot{x}\ddot{x} + kx\dot{x} + b\dot{x}^2 = u\dot{x} ,
+$$ {#eq-energy-rate}
+
+which is a power balance: each term is a rate of energy flow in watts.
+Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
+
+The panel below plots each term of @eq-energy-balance for the system in Demo 3.1, using the same sliders.
+The readout checks the balance numerically.
+
+::: {.demo}
+[Demo 3.5: energy bookkeeping (uses the sliders in Demo 3.1)]{.demo-title}
+
+```{ojs}
+//| echo: false
+{
+  const E0 = smd.T[0] + smd.V[0];
+  let err = 0;
+  for (let i = 0; i < smd.t.length; i++) err = Math.max(err, Math.abs(smd.T[i] + smd.V[i] + smd.D[i] - E0 - smd.W[i]));
+  const p = timePlot({
+    series: [
+      { t: smd.t, y: smd.T, name: "kinetic T", label: "T", color: C.blue },
+      { t: smd.t, y: smd.V, name: "potential V", label: "V", color: C.orange },
+      { t: smd.t, y: smd.D, name: "dissipated D", label: "D", color: C.purple },
+      { t: smd.t, y: smd.W, name: "input work W", label: "W", color: C.series_gold },
+    ],
+    ylabel: "energy (J)", height: 260,
+  });
+  return html`${p}<div class="me-readout">initial energy E₀ = ${fmt(E0)} J · largest mismatch |T + V + D − E₀ − W| = ${fmt(err, 2)} J</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - m
+#|   - b
+#|   - k
+#|   - x0
+#|   - v0
+#|   - F0
+import numpy as np
+from scipy.integrate import solve_ivp, cumulative_trapezoid
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+def u(t):
+    return F0 + 0 * t
+
+def f(t, z):
+    x, v = z
+    return [v, (u(t) - b * v - k * x) / m]
+
+sol = solve_ivp(f, [0, 10], [x0, v0], max_step=0.01, rtol=1e-8)
+t, x, v = sol.t, sol.y[0], sol.y[1]
+
+T = 0.5 * m * v**2                                    # kinetic energy (J)
+V = 0.5 * k * x**2                                    # spring potential energy (J)
+D = cumulative_trapezoid(b * v**2, t, initial=0)      # dissipated energy (J)
+W = cumulative_trapezoid(u(t) * v, t, initial=0)      # input work (J)
+E0 = T[0] + V[0]
+
+fig, ax = plt.subplots()
+for y, name in [(T, "kinetic $T$"), (V, "potential $V$"), (D, "dissipated $D$"), (W, "input work $W$")]:
+    ax.plot(t, y, label=name)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("energy (J)")
+ax.legend()
+plt.show()
+print(f"max |T + V + D - E0 - W| = {np.max(np.abs(T + V + D - E0 - W)):.2e} J")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/smd_energy.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/smd_energy.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Impulse-Momentum Method {#sec-momentum}
+
+A third route to the DEOM uses the impulse-momentum principle.
+The momentum of a mass is $p = mv$, and the change in momentum over an interval equals the impulse of the net force over that interval:
+
+$$
+m\dot{x}(t + \Delta t) - m\dot{x}(t) = \int_t^{t + \Delta t} f(s)\,ds \approx f(t)\,\Delta t .
+$$ {#eq-impulse}
+
+For a spring-mass system, $f = -kx$.
+Dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $m\ddot{x} = -kx$, the same DEOM as before.
+Momentum is not conserved here, since the spring applies an external force to the mass; the method uses the change in momentum, not its conservation.
+
+## Free Vibration {#sec-free-vibration}
+
+The *free response* of a system is its motion with zero input, driven only by its initial position and velocity.
+We now solve for the free response of spring-mass systems, first without damping and then with it.
+These solutions explain the behaviors seen in Demo 3.1 and set up the study of transient response in Unit 7.
+
+### Undamped Spring-Mass System {#sec-undamped}
+
+An undamped spring-mass system released with initial position $x_0$ and initial velocity $\dot{x}_0$ satisfies
+
+$$
+m\ddot{x} + kx = 0, \qquad x(0) = x_0, \qquad \dot{x}(0) = \dot{x}_0 .
+$$ {#eq-undamped}
+
+Taking the Laplace transform, $m\left(s^2X(s) - sx_0 - \dot{x}_0\right) + kX(s) = 0$, so
+
+$$
+X(s) = \frac{s\,x_0 + \dot{x}_0}{s^2 + \omega_n^2},
+\qquad
+\omega_n = \sqrt{\frac{k}{m}} .
+$$ {#eq-undamped-laplace}
+
+Using the transforms $\mathcal{L}[\cos\omega t] = s/(s^2 + \omega^2)$ and $\mathcal{L}[\sin\omega t] = \omega/(s^2 + \omega^2)$ from Unit 2,
+
+::: {.key-eq}
+$$
+x(t) = x_0\cos(\omega_n t) + \frac{\dot{x}_0}{\omega_n}\sin(\omega_n t) .
+$$ {#eq-undamped-solution}
+:::
+
+The mass oscillates forever at the *natural frequency* $\omega_n$, in rad/s, whatever its initial conditions.
+The initial conditions set only the amplitude and phase.
+Substituting $x = A\cos(\omega_n t)$ into @eq-undamped confirms the result: $\ddot{x} = -\omega_n^2 x$, which matches $\ddot{x} = -(k/m)x$ only if $\omega_n^2 = k/m$.
+
+### Damping Ratio and Natural Frequency {#sec-damping}
+
+Every second-order linear DEOM can be written in a standard form that exposes two numbers.
+Dividing @eq-smd by $m$,
+
+$$
+\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = \frac{u}{m},
+\qquad
+\omega_n = \sqrt{\frac{k}{m}},
+\qquad
+\zeta = \frac{b}{2\sqrt{mk}} .
+$$ {#eq-standard-form}
+
+The natural frequency $\omega_n$ sets the time scale and the dimensionless *damping ratio* $\zeta$ sets the shape of the free response.
+There are three regimes:
+
+* **Underdamped**, $0 < \zeta < 1$: the system oscillates inside a decaying envelope.
+* **Critically damped**, $\zeta = 1$: the system returns to rest as fast as possible without overshooting.
+* **Overdamped**, $\zeta > 1$: the system returns to rest slowly, without oscillating.
+
+For the underdamped case, the free response with $u = 0$ is
+
+$$
+x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin(\omega_d t)\right),
+\qquad
+\omega_d = \omega_n\sqrt{1 - \zeta^2} ,
+$$ {#eq-underdamped}
+
+where $\omega_d$ is the *damped natural frequency*.
+This formula holds only for $\zeta < 1$, since $\omega_d$ is not real otherwise; Unit 7 derives the critically damped and overdamped responses.
+Setting $\zeta = 0$ recovers @eq-undamped-solution.
+The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays inside.
+
+::: {.demo}
+[Demo 3.6: damping ratio explorer]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta = Inputs.range([0, 2], { value: 0.15, step: 0.01, label: "damping ratio ζ" })
+```
+```{ojs}
+//| echo: false
+viewof wn = Inputs.range([0.5, 6], { value: 2, step: 0.1, label: "natural frequency ωₙ (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof zx0 = Inputs.range([-1, 1], { value: 1, step: 0.05, label: "initial position x₀ (m)" })
+```
+```{ojs}
+//| echo: false
+viewof zv0 = Inputs.range([-4, 4], { value: 0, step: 0.1, label: "initial velocity ẋ₀ (m/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+{
+  const sim = simulateSMD({ m: 1, b: 2 * zeta * wn, k: wn * wn, x0: zx0, v0: zv0, tEnd: 10 });
+  const props = secondOrder({ m: 1, b: 2 * zeta * wn, k: wn * wn });
+  let envelope = null;
+  if (zeta > 0 && zeta < 1) {
+    const wd = wn * Math.sqrt(1 - zeta * zeta);
+    const A = Math.hypot(zx0, (zv0 + zeta * wn * zx0) / wd);
+    const upper = sim.t.map((t) => A * Math.exp(-zeta * wn * t));
+    envelope = { t: sim.t, upper, lower: upper.map((v) => -v) };
+  }
+  const p = timePlot({ series: [{ t: sim.t, y: sim.x, name: "x(t)", color: C.blue }], register: "sketch", envelope, height: 260 });
+  const wdText = zeta < 1 ? html`&nbsp;· ω<sub>d</sub> = ${fmt(props.wd)} rad/s` : "";
+  return html`${p}<div class="me-readout"><span class="regime">${props.regime}</span>${wdText}${envelope ? " · dotted: envelope ±A e^(−ζωₙt)" : ""}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - wn
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# wn comes from the slider above. Compare up to four damping ratios.
+x0, v0 = 1.0, 0.0
+fig, ax = plt.subplots()
+for zeta in [0.1, 0.3, 1.0, 2.0]:
+    f = lambda t, z: [z[1], -2 * zeta * wn * z[1] - wn**2 * z[0]]
+    sol = solve_ivp(f, [0, 10], [x0, v0], max_step=0.01)
+    ax.plot(sol.t, sol.y[0], label=f"$\\zeta = {zeta}$")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("position $x$ (m)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/damping_sweep.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/damping_sweep.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Summary {#sec-ch3-summary}
+
+| Element or idea | Relation | Units of the parameter |
+|---|---|---|
+| Inertia (translation) | $m\ddot{x} = \sum f_x$ | $m$ in kg |
+| Inertia (rotation) | $J\ddot{\theta} = \sum \tau_\theta$ | $J$ in kg·m² |
+| Spring | $f_k = kx$, $\ \tau_k = k\theta$ | $k$ in N/m or N·m/rad |
+| Damper | $f_b = b\dot{x}$, $\ \tau_b = b\dot{\theta}$ | $b$ in N·s/m or N·m·s/rad |
+| Gear pair | $\omega_2/\omega_1 = n_1/n_2$, $\ \tau_2/\tau_1 = n_2/n_1$ | none |
+| Spring-mass-damper | $m\ddot{x} + b\dot{x} + kx = u$ | |
+| Standard form | $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$ | $\omega_n$ in rad/s, $\zeta$ none |
+
+: Key relations from this chapter {#tbl-ch3-summary}
+
+::: {.callout-note collapse="true"}
+## History highlight: Emmy Noether
+Emmy Noether (1882–1935) developed mathematical ideas that are central to modern physics.
+Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
+Noether's theorem states that every symmetry of a physical system has a matching conserved quantity: if a system behaves the same however it is rotated, for example, its angular momentum is conserved.
+The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
+:::

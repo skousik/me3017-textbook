@@ -1,0 +1,6 @@
+# Solving Linear Differential Equations {#sec-solving-odes}
+
+::: {.callout-note}
+This chapter is not yet written.
+It will follow Unit 2 of the lecture notes, which introduces the Laplace transform used in @sec-smd and @sec-undamped.
+:::

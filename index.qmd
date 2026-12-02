@@ -1,0 +1,25 @@
+# Preface {.unnumbered}
+
+This is the interactive textbook for ME 3017, System Dynamics.
+Each chapter follows one unit of the course and mixes the derivations from lecture with demos that you can change.
+Move a slider to change a mass, a spring, or a damper, and the plots and drawings redraw immediately, so you can see how a design choice changes the way a system moves.
+
+## Python or MATLAB {.unnumbered}
+
+Every demo comes with code in both Python and MATLAB.
+Pick a language with the tabs below a demo; the book remembers your choice on every page.
+
+* **Python** runs in your browser, with nothing to install.
+  The code cells are linked to the sliders above them, so moving a slider reruns the code with the new values.
+  You can edit the code and press *Run Code* to try your own inputs or plots.
+  The first run on each page downloads a Python environment, which takes a few seconds.
+* **MATLAB** cannot run inside a web page, so the MATLAB tab shows the same computation with a copy button and an *Open in MATLAB Online* link.
+  The MATLAB scripts are also in the `matlab/` folder of this book's repository.
+
+To make your own plots match the ones in this book, download the style file from the top of the repository, `me3017style.py` for Python or `me3017_style.m` for MATLAB, and call `me3017style.use()` or `me3017_style()` before plotting.
+
+## Prototype status {.unnumbered}
+
+This draft contains @sec-elements through @sec-free-vibration of Unit 3, Modeling Mechanical Systems.
+The other units will follow the same layout.
+Please report errors or confusing passages with the *Report an issue* link in the sidebar.

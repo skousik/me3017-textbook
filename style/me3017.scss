@@ -1,0 +1,191 @@
+/*-- scss:defaults --*/
+
+// BEGIN GENERATED PALETTE (do not edit by hand; run style/build_style.py)
+$me-navy: #003057;
+$me-gold: #B3A369;
+$me-gold-light: #E1DAC3;
+$me-gold-dark: #8D7E48;
+$me-gold-pale: #F0EDE1;
+$me-gray: #54585A;
+$me-gray-light: #D6DBD4;
+$me-cream: #F9F6E5;
+$me-buzz-gold: #EAAA00;
+$me-black: #000000;
+$me-white: #FFFFFF;
+$me-blue: #006AC1;
+$me-orange: #D9531E;
+$me-purple: #7A4FD6;
+$me-series-gold: #9E7C00;
+$me-emphasis: #D9531E;
+$me-correct: #2E7D32;
+// END GENERATED PALETTE
+
+$font-family-sans-serif: "Roboto", "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Roboto Mono", SFMono-Regular, Menlo, monospace;
+$body-color: $me-navy;
+$headings-color: $me-navy;
+$headings-font-weight: 700;
+$link-color: $me-blue;
+$primary: $me-navy;
+$secondary: $me-gray;
+$code-color: $me-navy;
+$border-color: $me-gray-light;
+$sidebar-bg: $me-white;
+$sidebar-fg: $me-navy;
+$toc-color: $me-gray;
+$callout-color-note: $me-blue;
+$callout-color-tip: $me-gold-dark;
+$callout-color-important: $me-navy;
+$callout-color-warning: $me-orange;
+
+/*-- scss:rules --*/
+
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap");
+
+// Chapter titles carry a Tech Gold rule, like the section slides.
+h1.title, .quarto-title h1 {
+  border-bottom: 3px solid $me-gold;
+  padding-bottom: 0.3rem;
+}
+
+h2 {
+  border-bottom: 1px solid $me-gray-light;
+}
+
+// Side notes in dark gold, like the small annotations on the slides.
+.side-note, .aside {
+  color: $me-gold-dark;
+  font-size: 0.9em;
+}
+
+// Interactive demo panels.
+.demo {
+  border: 1px solid $me-gray-light;
+  border-left: 4px solid $me-gold;
+  border-radius: 0;
+  padding: 0.75rem 1rem 0.5rem;
+  margin: 1.5rem 0;
+  background: $me-white;
+}
+
+.demo-title {
+  font-weight: 700;
+  color: $me-navy;
+  margin-bottom: 0.25rem;
+}
+
+.demo form, .demo .observablehq form {
+  --label-width: 140px;
+  --input-width: 160px;
+  max-width: 100%;
+}
+
+.demo form label {
+  font-size: 0.85rem;
+}
+
+// OJS cells hide their source, but Quarto still adds a copy button; hide it.
+.code-copy-outer-scaffold:has(> .cell-code.hidden) {
+  display: none;
+}
+
+.demo .observablehq {
+  margin-bottom: 0.25rem;
+}
+
+.me-readout {
+  font-variant-numeric: tabular-nums;
+  color: $me-navy;
+}
+
+.me-readout .regime {
+  font-weight: 700;
+}
+
+// Tooltip for hover crosshairs.
+.me-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: $me-white;
+  border: 1px solid $me-gray-light;
+  padding: 2px 6px;
+  font-size: 0.8rem;
+  color: $me-navy;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// MATLAB tab button.
+.matlab-online {
+  display: inline-block;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid $me-navy;
+  color: $me-navy;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.matlab-online:hover {
+  background: $me-gold-pale;
+}
+
+// Key-equation box, like the boxed results on the slides.
+.key-eq {
+  border: 2px solid $me-gold;
+  border-radius: 6px;
+  padding: 0.25rem 1rem;
+  margin: 1rem auto;
+  width: fit-content;
+  max-width: 100%;
+}
+
+// Palette swatches on the style page.
+.swatch-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.swatch {
+  width: 132px;
+  font-size: 0.8rem;
+}
+
+.swatch .chip {
+  height: 44px;
+  border: 1px solid $me-gray-light;
+  border-radius: 4px;
+  margin-bottom: 4px;
+}
+
+.demo form input[type="number"] {
+  width: 3.6em !important;
+  flex-shrink: 0;
+}
+
+// Quarto lightens the navy body color to an off-palette blue for captions,
+// asides, block quotes, and section numbers; map these back to the palette.
+.quarto-float-caption, figcaption, .figure-caption, .panel-caption,
+.subfigure-caption, .table-caption, caption, .margin-caption, .blockquote {
+  color: $me-gray;
+}
+
+.header-section-number {
+  color: $me-gold-dark;
+}
+
+// Demo buttons (Replay) match the outlined MATLAB button.
+.demo form button {
+  background: $me-white;
+  color: $me-navy;
+  border: 1px solid $me-navy;
+  border-radius: 0;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.9rem;
+}
+
+.demo form button:hover {
+  background: $me-gold-pale;
+}

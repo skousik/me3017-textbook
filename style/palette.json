@@ -1,0 +1,39 @@
+{
+  "_comment": "Single source of truth for ME 3017 colors. Edit this file, then run `python3 style/build_style.py` to regenerate the CSS, JavaScript, Python, and MATLAB style files. Template colors come from the 'GT Theme' slide master used in the lecture decks; tints use PowerPoint's HSL lumMod/lumOff math so they match the slides exactly.",
+  "template": {
+    "navy":       {"hex": "#003057", "role": "Titles, body text, axes, and line art on the web"},
+    "gold":       {"hex": "#B3A369", "role": "Tech Gold accent; fills and rules only (2.5:1 on white, too light for thin lines or text)"},
+    "gold_light": {"hex": "#E1DAC3", "role": "Fill for masses and rigid bodies in schematics (Tech Gold, lumMod 40% + lumOff 60%)"},
+    "gold_dark":  {"hex": "#8D7E48", "role": "Side notes and annotations (Tech Gold, lumMod 75%)"},
+    "gold_pale":  {"hex": "#F0EDE1", "role": "Callout and panel backgrounds (Tech Gold, lumMod 20% + lumOff 80%)"},
+    "gray":       {"hex": "#54585A", "role": "Secondary text"},
+    "gray_light": {"hex": "#D6DBD4", "role": "Rules, grid lines, dotted envelopes"},
+    "cream":      {"hex": "#F9F6E5", "role": "Page accents"},
+    "buzz_gold":  {"hex": "#EAAA00", "role": "Highlights only; never a plot line"}
+  },
+  "ink": {
+    "black": {"hex": "#000000", "role": "Schematic line art (springs, dampers, ground, outlines)"},
+    "white": {"hex": "#FFFFFF", "role": "Page background"}
+  },
+  "series": {
+    "_comment": "Fixed categorical order for plots. Validated with the dataviz skill's validate_palette.js (light mode): lightness band, chroma floor, CVD separation, normal-vision floor, and 3:1 contrast all pass. Use at most four series per axes; past four, use small multiples.",
+    "order": ["blue", "orange", "purple", "gold"],
+    "blue":   {"hex": "#006AC1", "role": "Primary response curve (5.5:1 on white)"},
+    "orange": {"hex": "#D9531E", "role": "Second series"},
+    "purple": {"hex": "#7A4FD6", "role": "Third series"},
+    "gold":   {"hex": "#9E7C00", "role": "Fourth series (darkened Buzz Gold)"}
+  },
+  "semantic": {
+    "emphasis": {"hex": "#D9531E", "role": "Warnings and 'watch out' annotations; always paired with text or a symbol"},
+    "correct":  {"hex": "#2E7D32", "role": "Check marks; always paired with a check symbol"}
+  },
+  "line": {
+    "schematic_width_px": 2,
+    "curve_width_px": 2.5,
+    "envelope_dash": "2,4"
+  },
+  "font": {
+    "sans": "Roboto",
+    "mono": "Roboto Mono"
+  }
+}

@@ -1,0 +1,15 @@
+# Lecture decks stay local; they are large and not part of the book.
+note ppts/
+
+# Quarto build output and caches.
+_book/
+.quarto/
+/.quarto/
+*_files/
+
+# Local tool and OS files.
+.claude/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/

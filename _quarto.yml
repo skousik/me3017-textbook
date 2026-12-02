@@ -1,0 +1,58 @@
+project:
+  type: book
+  output-dir: _book
+  resources:
+    - me3017style.py
+    - me3017_style.m
+    - matlab/
+    - assets/js/
+  render:
+    - index.qmd
+    - 01-introduction.qmd
+    - 02-solving-differential-equations.qmd
+    - 03-mechanical-systems.qmd
+    - style-guide.qmd
+
+book:
+  title: "ME 3017 System Dynamics"
+  subtitle: "An interactive textbook"
+  author: "Shreyas Kousik"
+  repo-url: https://github.com/skousik/me3017-textbook
+  repo-actions: [issue]
+  chapters:
+    - index.qmd
+    - 01-introduction.qmd
+    - 02-solving-differential-equations.qmd
+    - 03-mechanical-systems.qmd
+  appendices:
+    - style-guide.qmd
+  page-navigation: true
+  search: true
+
+format:
+  live-html:
+    theme: [cosmo, style/me3017.scss]
+    toc: true
+    toc-depth: 3
+    number-depth: 3
+    html-math-method: mathjax
+    code-copy: true
+    code-overflow: wrap
+    crossref:
+      chapters: true
+      appendix-delim: ":"
+    fig-cap-location: bottom
+
+# Python runs in the browser through Pyodide (quarto-live).
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+  resources:
+    - me3017style.py
+  cell-options:
+    autorun: true
+
+execute:
+  freeze: false
