@@ -6,7 +6,7 @@ engine: markdown
 ```{ojs}
 //| echo: false
 //| output: false
-import { simulateSMD, secondOrder, timePlot, smdSchematic, smdFBD, hangingSchematic, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { simulateSMD, secondOrder, timePlot, smdSchematic, smdFBD, hangingSchematic, leverSchematic, pendulumPair, energyBar, simulatePendulum, pendulumPeriod, clock, at, fmt, C } from "./assets/js/me3017.js"
 ```
 
 Many machines we design move: a car body rides on its suspension, a drive shaft spins in its bearings, and a loudspeaker cone vibrates in its frame.
@@ -22,8 +22,9 @@ By the end of this chapter, you should be able to:
 
 1. model a mechanical system as a combination of inertial elements, springs, dampers, and gears;
 2. derive its DEOM with a free body diagram and check it with an energy balance;
-3. choose coordinates so that constant forces such as gravity drop out of the DEOM; and
-4. predict from $m$, $b$, and $k$ whether a system oscillates, and how fast.
+3. choose coordinates so that constant forces such as gravity drop out of the DEOM;
+4. tell a linear DEOM from a nonlinear one, and judge when a linear model is accurate; and
+5. predict from $m$, $b$, and $k$ whether a system oscillates, and how fast.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
@@ -497,7 +498,7 @@ This example shows how to combine a rotating body with a translating one.
 We let $\theta$ be the lever's rotation, positive when the mass end moves down, and we make four simplifying assumptions:
 
 1. the spring's neutral length is set so that $\theta = 0$ is a static equilibrium, so gravity cancels as in @sec-equilibrium;
-2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$;
+2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$ (@sec-pendulum shows what this approximation costs);
 3. the mass moves only vertically; and
 4. the lever and rod are massless, so only the mass $m$ stores kinetic energy.
 
@@ -538,6 +539,10 @@ $$ {#eq-lever}
 The lever acts like a spring-mass system with effective stiffness $ka^2$ and effective inertia $mb^2$.
 Moving the spring farther from the pivot raises the natural frequency; moving the mass farther out lowers it.
 
+The panel below animates the lever.
+The mass is released from rest at the angle $\theta_0$.
+Fast oscillations are shown in slow motion, so that each swing on screen takes at least one second; the readout gives the slow-down factor.
+
 ::: {.demo}
 [Demo 3.4: tuning the lever]{.demo-title}
 
@@ -550,6 +555,10 @@ viewof la = Inputs.range([0.05, 0.5], { value: 0.2, step: 0.01, label: "spring d
 ```{ojs}
 //| echo: false
 viewof lb = Inputs.range([0.1, 0.5], { value: 0.3, step: 0.01, label: "mass distance b (m)" })
+```
+```{ojs}
+//| echo: false
+viewof lth0 = Inputs.range([0.02, 0.3], { value: 0.15, step: 0.01, label: "release angle θ₀ (rad)" })
 ```
 :::::
 ::::: {}
@@ -566,17 +575,205 @@ viewof lm = Inputs.range([0.5, 5], { value: 1, step: 0.1, label: "mass m (kg)" }
 
 ```{ojs}
 //| echo: false
+//| output: false
+lever = {
+  const wn = (la / lb) * Math.sqrt(lk / lm), period = (2 * Math.PI) / wn;
+  const tEnd = 3, n = 3001, t = [], th = [];
+  for (let i = 0; i < n; i++) { t.push((tEnd * i) / (n - 1)); th.push(lth0 * Math.cos(wn * t[i])); }
+  // Slow fast oscillations down so that each period takes at least 1 s on screen.
+  const speed = Math.min(1, period);
+  const tAnim = speed < 1 ? Math.min(tEnd, 5 * period) : tEnd;
+  return { wn, period, t, th, speed, tAnim };
+}
+```
+
+```{ojs}
+//| echo: false
+leverFig = leverSchematic({ a: la, b: lb })
+```
+
+```{ojs}
+//| echo: false
+leverPlot = timePlot({ series: [{ t: lever.t, y: lever.th, name: "θ(t)", color: C.blue }], ylabel: "lever angle θ (rad)", yDomain: [-0.32, 0.32], height: 200 })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">effective stiffness ka² = ${fmt(lk * la * la)} N·m/rad ·
+effective inertia mb² = ${fmt(lm * lb * lb)} kg·m² ·
+ω<sub>n</sub> = ${fmt(lever.wn)} rad/s · period 2π/ω<sub>n</sub> = ${fmt(lever.period)} s
+${lever.speed < 1 ? html` · animation slowed ${fmt(1 / lever.speed, 2)}×` : ""}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay4 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow4 = (replay4, lever, clock(lever.tAnim, lever.speed))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
 {
-  const wn = (la / lb) * Math.sqrt(lk / lm);
-  const th0 = 0.05, n = 3001, t = [], th = [];
-  for (let i = 0; i < n; i++) { t.push((3 * i) / (n - 1)); th.push(th0 * Math.cos(wn * t[i])); }
-  const p = timePlot({ series: [{ t, y: th, name: "θ(t)", color: C.blue }], ylabel: "lever angle θ (rad)", yDomain: [-0.06, 0.06], height: 200 });
-  return html`${p}<div class="me-readout">released from rest at θ₀ = 0.05 rad · effective stiffness ka² = ${fmt(lk * la * la)} N·m/rad ·
-  effective inertia mb² = ${fmt(lm * lb * lb)} kg·m² ·
-  ω<sub>n</sub> = ${fmt(wn)} rad/s · period 2π/ω<sub>n</sub> = ${fmt((2 * Math.PI) / wn)} s</div>`;
+  leverFig.update({ theta: at(lever.t, lever.th, tnow4) });
+  leverPlot.setCursor(tnow4);
 }
 ```
 :::
+
+### Example: Pendulum, Linear and Nonlinear Models {#sec-pendulum}
+
+The lever example made its DEOM linear by assuming small angles.
+A pendulum shows what that assumption costs, because its exact DEOM is simple enough to solve numerically and compare with the linear one.
+Consider a mass $m$ on a massless rod of length $L$ that swings about a pin, and let $\theta$ be the rod's angle from the downward vertical, positive counterclockwise.
+
+The mass is a point a distance $L$ from the pin, so the parallel axis theorem (@eq-parallel-axis) gives its moment of inertia about the pin as $J = 0 + mL^2$.
+Gravity applies a moment $-mgL\sin\theta$ about the pin, and the pin force has no moment about it.
+Summing torques about the pin with @eq-newton-rotation gives $mL^2\ddot{\theta} = -mgL\sin\theta$, or
+
+$$
+\ddot{\theta} + \frac{g}{L}\sin\theta = 0 .
+$$ {#eq-pendulum}
+
+This DEOM is *nonlinear*, because $\sin\theta$ is not proportional to $\theta$.
+A DEOM is *linear* when each term is a constant times the coordinate or one of its derivatives, or a known input.
+Linear DEOMs obey *superposition*: doubling the initial condition doubles the whole response, so the shape and the period of the motion do not depend on its size.
+Nonlinear DEOMs in general do not obey superposition.
+
+For small angles, $\sin\theta \approx \theta$, which gives the linear model
+
+$$
+\ddot{\theta} + \frac{g}{L}\theta = 0,
+\qquad
+\omega_n = \sqrt{\frac{g}{L}} .
+$$ {#eq-pendulum-linear}
+
+The linear model predicts the period $2\pi\sqrt{L/g}$ for every release angle.
+The period of the nonlinear pendulum grows with the release angle, to about 0.2% longer than the linear prediction at 10°, 7% longer at 60°, and 18% longer at 90°.
+
+The panel below releases both models from rest at the same angle $\theta_0$, with $L = 1$ m, and animates them side by side.
+At $\theta_0 = 10°$ the two pendulums stay together for the whole run.
+At $90°$ the nonlinear pendulum falls behind by almost a fifth of a cycle every period, and near $180°$ it lingers at the top of each swing.
+
+::: {.demo}
+[Demo 3.5: linear and nonlinear pendulum]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof pth0 = Inputs.range([1, 175], { value: 60, step: 1, label: "release angle θ₀ (deg)" })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+pend = {
+  const th0 = (pth0 * Math.PI) / 180;
+  const sim = simulatePendulum({ theta0: th0, L: 1, tEnd: 10 });
+  const deg = (a) => Array.from(a, (v) => (v * 180) / Math.PI);
+  const Tlin = (2 * Math.PI) / sim.wn, Tnl = pendulumPeriod({ theta0: th0, L: 1 });
+  return { ...sim, nlDeg: deg(sim.nonlinear), linDeg: deg(sim.linear), Tlin, Tnl };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-pendulum
+//| fig-cap: "A pendulum of length $L = 1$ m released from rest at $\\theta_0$. The left pendulum follows the nonlinear model @eq-pendulum and the right one the linear model @eq-pendulum-linear."
+pendFig = pendulumPair({})
+```
+
+```{ojs}
+//| echo: false
+pendPlot = timePlot({
+  series: [
+    { t: pend.t, y: pend.nlDeg, name: "nonlinear model", color: C.blue },
+    { t: pend.t, y: pend.linDeg, name: "linear model", color: C.orange },
+  ],
+  ylabel: "angle θ (deg)", height: 240, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">linear period 2π√(L/g) = ${fmt(pend.Tlin)} s ·
+nonlinear period = ${fmt(pend.Tnl)} s (${fmt(100 * (pend.Tnl / pend.Tlin - 1), 2)}% longer) ·
+in 10 s the linear model completes ${fmt(10 / pend.Tlin, 3)} swings and the nonlinear model ${fmt(10 / pend.Tnl, 3)}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay5 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow5 = (replay5, pend, clock(10, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  pendFig.update({ left: (at(pend.t, pend.nlDeg, tnow5) * Math.PI) / 180, right: (at(pend.t, pend.linDeg, tnow5) * Math.PI) / 180 });
+  pendPlot.setCursor(tnow5);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - pth0
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# pth0, the release angle in degrees, comes from the slider above.
+g, L = 9.81, 1.0                  # gravity (m/s^2) and rod length (m)
+theta0 = np.radians(pth0)
+
+def nonlinear(t, z):
+    theta, omega = z
+    return [omega, -(g / L) * np.sin(theta)]
+
+def linear(t, z):
+    theta, omega = z
+    return [omega, -(g / L) * theta]
+
+# Try a superposition test: also run each model from 2 * theta0, halve the
+# result, and plot it over the run from theta0. Which model matches itself?
+t = np.linspace(0, 10, 2001)
+fig, ax = plt.subplots()
+for f, name in [(nonlinear, "nonlinear"), (linear, "linear")]:
+    sol = solve_ivp(f, [0, 10], [theta0, 0], t_eval=t, rtol=1e-8, atol=1e-10)
+    ax.plot(t, np.degrees(sol.y[0]), label=name)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel(r"angle $\theta$ (deg)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/pendulum_compare.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/pendulum_compare.m){.matlab-online target="_blank"}
+:::
+:::
+
+Most of this course works with linear DEOMs, because the Laplace transform and superposition apply to them.
+Unit 9 shows how to linearize a nonlinear DEOM about an equilibrium in general.
 
 ## Energy Method {#sec-energy}
 
@@ -679,28 +876,108 @@ $$ {#eq-energy-rate}
 which is a power balance: each term is a rate of energy flow in watts.
 Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 
-The panel below plots each term of @eq-energy-balance for the system in Demo 3.1, using the same sliders.
+The panel below animates the spring-mass-damper of @sec-smd and tracks each term of @eq-energy-balance as the cart moves.
+The bar shows how the energy is split at the current instant, and the plot shows each term over time.
+With $b = 0$, energy moves back and forth between $T$ and $V$, and $T$ peaks each time the cart passes $x = 0$.
+With damping, $D$ grows fastest when the cart moves fastest, and the bar's total stays fixed when there is no input.
 The readout checks the balance numerically.
 
 ::: {.demo}
-[Demo 3.5: energy bookkeeping (uses the sliders in Demo 3.1)]{.demo-title}
+[Demo 3.6: energy bookkeeping]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof em = Inputs.range([0.2, 5], { value: 1, step: 0.1, label: "mass m (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof eb = Inputs.range([0, 6], { value: 0.5, step: 0.05, label: "damping b (N·s/m)" })
+```
+```{ojs}
+//| echo: false
+viewof ek = Inputs.range([0.5, 20], { value: 4, step: 0.1, label: "spring k (N/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof ex0 = Inputs.range([-1, 1], { value: 0.5, step: 0.05, label: "initial position x₀ (m)" })
+```
+```{ojs}
+//| echo: false
+viewof ev0 = Inputs.range([-3, 3], { value: 0, step: 0.1, label: "initial velocity v₀ (m/s)" })
+```
+```{ojs}
+//| echo: false
+viewof eF0 = Inputs.range([-4, 4], { value: 0, step: 0.1, label: "step input force u (N)" })
+```
+:::::
+::::
 
 ```{ojs}
 //| echo: false
+//| output: false
+esmd = {
+  const sim = simulateSMD({ m: em, b: eb, k: ek, x0: ex0, v0: ev0, u: () => eF0, tEnd: 10 });
+  const E0 = sim.T[0] + sim.V[0];
+  let err = 0, eMax = 0;
+  for (let i = 0; i < sim.t.length; i++) {
+    err = Math.max(err, Math.abs(sim.T[i] + sim.V[i] + sim.D[i] - E0 - sim.W[i]));
+    eMax = Math.max(eMax, sim.T[i] + sim.V[i] + sim.D[i]);
+  }
+  const scale = Math.min(250, 105 / Math.max(1e-6, ...Array.from(sim.x, Math.abs)));
+  return { ...sim, E0, err, eMax, scale };
+}
+```
+
+```{ojs}
+//| echo: false
+eCart = smdSchematic({ pxPerMeter: esmd.scale, uMax: 4 })
+```
+
+```{ojs}
+//| echo: false
+eBar = energyBar({ eMax: esmd.eMax })
+```
+
+```{ojs}
+//| echo: false
+ePlot = timePlot({
+  series: [
+    { t: esmd.t, y: esmd.T, name: "kinetic T", label: "T", color: C.blue },
+    { t: esmd.t, y: esmd.V, name: "potential V", label: "V", color: C.orange },
+    { t: esmd.t, y: esmd.D, name: "dissipated D", label: "D", color: C.purple },
+    { t: esmd.t, y: esmd.W, name: "input work W", label: "W", color: C.series_gold },
+  ],
+  ylabel: "energy (J)", height: 260,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">initial energy E₀ = ${fmt(esmd.E0)} J · largest mismatch |T + V + D − E₀ − W| = ${fmt(esmd.err, 2)} J</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay6 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow6 = (replay6, esmd, clock(10, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
 {
-  const E0 = smd.T[0] + smd.V[0];
-  let err = 0;
-  for (let i = 0; i < smd.t.length; i++) err = Math.max(err, Math.abs(smd.T[i] + smd.V[i] + smd.D[i] - E0 - smd.W[i]));
-  const p = timePlot({
-    series: [
-      { t: smd.t, y: smd.T, name: "kinetic T", label: "T", color: C.blue },
-      { t: smd.t, y: smd.V, name: "potential V", label: "V", color: C.orange },
-      { t: smd.t, y: smd.D, name: "dissipated D", label: "D", color: C.purple },
-      { t: smd.t, y: smd.W, name: "input work W", label: "W", color: C.series_gold },
-    ],
-    ylabel: "energy (J)", height: 260,
-  });
-  return html`${p}<div class="me-readout">initial energy E₀ = ${fmt(E0)} J · largest mismatch |T + V + D − E₀ − W| = ${fmt(err, 2)} J</div>`;
+  eCart.update({ x: at(esmd.t, esmd.x, tnow6), u: eF0 });
+  eBar.update({ T: at(esmd.t, esmd.T, tnow6), V: at(esmd.t, esmd.V, tnow6), D: at(esmd.t, esmd.D, tnow6) });
+  ePlot.setCursor(tnow6);
 }
 ```
 
@@ -709,17 +986,20 @@ The readout checks the balance numerically.
 
 ```{pyodide}
 #| input:
-#|   - m
-#|   - b
-#|   - k
-#|   - x0
-#|   - v0
-#|   - F0
+#|   - em
+#|   - eb
+#|   - ek
+#|   - ex0
+#|   - ev0
+#|   - eF0
 import numpy as np
 from scipy.integrate import solve_ivp, cumulative_trapezoid
 import matplotlib.pyplot as plt
 import me3017style as me
 me.use("data")
+
+# The parameters come from the sliders above.
+m, b, k, x0, v0, F0 = em, eb, ek, ex0, ev0, eF0
 
 def u(t):
     return F0 + 0 * t
@@ -838,7 +1118,7 @@ Setting $\zeta = 0$ recovers @eq-undamped-solution.
 The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays inside.
 
 ::: {.demo}
-[Demo 3.6: damping ratio explorer]{.demo-title}
+[Demo 3.7: damping ratio explorer]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -927,6 +1207,8 @@ plt.show()
 | Gear pair | $\omega_2/\omega_1 = n_1/n_2$, $\ \tau_2/\tau_1 = n_2/n_1$ | none |
 | Spring-mass-damper | $m\ddot{x} + b\dot{x} + kx = u$ | |
 | Standard form | $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$ | $\omega_n$ in rad/s, $\zeta$ none |
+| Pendulum (nonlinear) | $\ddot{\theta} + (g/L)\sin\theta = 0$ | $L$ in m |
+| Pendulum (linear, small $\theta$) | $\ddot{\theta} + (g/L)\theta = 0$ | $\omega_n = \sqrt{g/L}$ in rad/s |
 
 : Key relations from this chapter {#tbl-ch3-summary}
 

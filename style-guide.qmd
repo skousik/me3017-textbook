@@ -56,6 +56,6 @@ Lines are black and 2 px wide, masses and rigid bodies are filled with light gol
 Mathematical labels are italic serif, as in LaTeX.
 
 Plots come in two registers.
-The *sketch* register matches the concept plots on the slides, with arrowed axes through the origin, no ticks, and labels at the ends of the axes; Demo 3.6 uses it.
+The *sketch* register matches the concept plots on the slides, with arrowed axes through the origin, no ticks, and labels at the ends of the axes; Demo 3.7 uses it.
 The *data* register adds ticks, units, and a light grid, for demos where students read values off the plot.
 Both registers draw curves 2.5 px wide in the series colors above.

@@ -513,6 +513,179 @@ export function hangingSchematic({ m, k, g = 9.81, pxPerMeter = 400, width = 640
 }
 
 /**
+ * Lever on a pin, as on the Unit 3 slides: a spring from the ground to the
+ * lever a distance a left of the pin, and a mass hanging from a rod a distance
+ * b right of the pin. theta (rad) is positive when the mass end moves down.
+ * Returns an <svg> with .update({ theta }).
+ */
+export function leverSchematic({ a, b, pxPerMeter = 480, width = 640, height = 310 } = {}) {
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  svg.style.maxWidth = `${width}px`;
+  el("title", {}, svg).textContent = "Lever on a pin with a spring on the left end and a hanging mass on the right end";
+  const head = arrowMarker(svg, nextId("lev"));
+  const px = 300, py = 120, ground = height - 30, barH = 12;
+  const aPx = a * pxPerMeter, bPx = b * pxPerMeter;
+
+  hatch(svg, px - aPx - 50, ground, px + 34, ground, "below");
+  el("path", { d: `M${px},${py} L${px - 24},${ground} L${px + 24},${ground} Z`, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, svg);
+
+  // Reference line at theta = 0 and static dimension lines for a and b.
+  el("line", { x1: px - aPx - 20, x2: px + bPx + 60, y1: py, y2: py, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
+  sansText(svg, px + bPx + 64, py, "θ = 0", { size: 11, color: C.gray });
+  const dimY = 34;
+  el("line", { x1: px - aPx, x2: px - 2, y1: dimY, y2: dimY, stroke: C.black, "stroke-width": 1.25, "marker-start": head, "marker-end": head }, svg);
+  el("line", { x1: px + 2, x2: px + bPx, y1: dimY, y2: dimY, stroke: C.black, "stroke-width": 1.25, "marker-start": head, "marker-end": head }, svg);
+  mathText(svg, px - aPx / 2, dimY - 14, "a", { size: 20 });
+  mathText(svg, px + bPx / 2, dimY - 14, "b", { size: 20 });
+
+  const spring = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, svg);
+  mathText(svg, px - aPx - 34, (py + ground) / 2, "k", { size: 22 });
+  const rod = el("line", { stroke: C.black, "stroke-width": LINE.schematic }, svg);
+  const mass = el("g", {}, svg);
+  el("rect", { x: -30, y: 0, width: 60, height: 42, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, mass);
+  mathText(mass, 0, 22, "m", { size: 24 });
+
+  const bar = el("g", {}, svg);
+  el("rect", { x: px - aPx - 10, y: py - barH / 2, width: aPx + bPx + 20, height: barH, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, bar);
+  el("circle", { cx: px, cy: py, r: 4.5, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+  const thetaLabel = mathText(svg, 0, 0, "θ", { size: 20, anchor: "start", color: C.blue });
+
+  svg.update = ({ theta = 0 } = {}) => {
+    const c = Math.cos(theta), s = Math.sin(theta);
+    bar.setAttribute("transform", `rotate(${(theta * 180) / Math.PI} ${px} ${py})`);
+    const lx = px - aPx * c, ly = py - aPx * s + barH / 2;
+    spring.setAttribute("d", springPath(px - aPx, ground, lx, ly, { coils: 6, amp: 10, lead: 12 }));
+    const rx = px + bPx * c, ry = py + bPx * s;
+    rod.setAttribute("x1", rx); rod.setAttribute("y1", ry);
+    rod.setAttribute("x2", rx); rod.setAttribute("y2", ry + 34);
+    mass.setAttribute("transform", `translate(${rx},${ry + 34})`);
+    thetaLabel.setAttribute("x", px + bPx + 14);
+    thetaLabel.setAttribute("y", py + (bPx * s) / 2 + (theta >= 0 ? 4 : -4));
+  };
+  svg.update({ theta: 0 });
+  return svg;
+}
+
+/**
+ * Two pendulums side by side, for comparing a nonlinear model (left, blue)
+ * with its linearization (right, orange). Angles in rad from the downward
+ * vertical, positive counterclockwise. Returns an <svg> with
+ * .update({ left, right }).
+ */
+export function pendulumPair({ width = 640, height = 300, rodPx = 110,
+  labels = ["nonlinear model", "linear model"], colors = [C.blue, C.orange] } = {}) {
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  svg.style.maxWidth = `${width}px`;
+  el("title", {}, svg).textContent = "Two pendulums released from the same angle, one following the nonlinear model and one the linear model";
+  const py = 140, centers = [width * 0.27, width * 0.73];
+  const parts = centers.map((cx, i) => {
+    hatch(svg, cx - 34, py - 8, cx + 34, py - 8, "above");
+    el("line", { x1: cx, x2: cx, y1: py - 8, y2: py, stroke: C.black, "stroke-width": LINE.schematic }, svg);
+    el("line", { x1: cx, x2: cx, y1: py, y2: py + rodPx + 24, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
+    const arc = el("path", { fill: "none", stroke: C.navy, "stroke-width": 1.25 }, svg);
+    const thLabel = mathText(svg, 0, 0, "θ", { size: 18, color: C.navy });
+    const rod = el("line", { x1: cx, y1: py, stroke: C.black, "stroke-width": LINE.schematic }, svg);
+    const bob = el("circle", { r: 15, fill: C.gold_light, stroke: colors[i], "stroke-width": 3.5 }, svg);
+    el("circle", { cx, cy: py, r: 4, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+    el("line", { x1: cx - 62, x2: cx - 40, y1: height - 16, y2: height - 16, stroke: colors[i], "stroke-width": LINE.curve }, svg);
+    sansText(svg, cx - 34, height - 16, labels[i], { size: 13, color: C.navy });
+    return { cx, rod, bob, arc, thLabel };
+  });
+
+  svg.update = ({ left = 0, right = 0 } = {}) => {
+    [left, right].forEach((th, i) => {
+      const { cx, rod, bob, arc, thLabel } = parts[i];
+      const x = cx + rodPx * Math.sin(th), y = py + rodPx * Math.cos(th);
+      rod.setAttribute("x2", x); rod.setAttribute("y2", y);
+      bob.setAttribute("cx", x); bob.setAttribute("cy", y);
+      // Angle arc from the downward vertical to the rod.
+      const r = 40, show = Math.abs(th) > 0.45;
+      const ax = cx + r * Math.sin(th), ay = py + r * Math.cos(th);
+      arc.setAttribute("d", `M${cx},${py + r} A${r},${r} 0 ${Math.abs(th) > Math.PI ? 1 : 0} ${th > 0 ? 0 : 1} ${ax},${ay}`);
+      thLabel.setAttribute("x", cx + (r + 13) * Math.sin(th / 2));
+      thLabel.setAttribute("y", py + (r + 13) * Math.cos(th / 2));
+      arc.setAttribute("visibility", show ? "visible" : "hidden");
+      thLabel.setAttribute("visibility", show ? "visible" : "hidden");
+    });
+  };
+  svg.update({});
+  return svg;
+}
+
+/**
+ * Horizontal stacked bar showing how energy is split at one instant:
+ * kinetic T, potential V, and dissipated D. Their sum equals E0 + W.
+ * eMax (J) sets the bar's full length. Returns a <div> with .update({ T, V, D }).
+ */
+export function energyBar({ width = 640, height = 64, eMax = 1 } = {}) {
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  svg.style.maxWidth = `${width}px`;
+  el("title", {}, svg).textContent = "Stacked bar of kinetic, potential, and dissipated energy at the current time";
+  const x0 = 92, barW = width - x0 - 120, y = 26, h = 22, gap = 2;
+  sansText(svg, x0 - 10, y + h / 2, "energy now", { size: 12, anchor: "end", color: C.navy });
+  el("rect", { x: x0, y, width: barW, height: h, fill: C.gold_pale }, svg);
+  const segs = [["T", C.blue], ["V", C.orange], ["D", C.purple]].map(([name, color]) => ({
+    name,
+    rect: el("rect", { y, height: h, fill: color }, svg),
+    label: sansText(svg, 0, y - 9, name, { size: 12, anchor: "middle", color: C.navy }),
+  }));
+  const total = sansText(svg, 0, y + h / 2, "", { size: 12, color: C.navy });
+  const scale = barW / Math.max(eMax, 1e-12);
+
+  svg.update = ({ T = 0, V = 0, D = 0 } = {}) => {
+    let x = x0;
+    [T, V, D].forEach((e, i) => {
+      const w = Math.max(0, e) * scale;
+      const { rect, label } = segs[i];
+      rect.setAttribute("x", x);
+      rect.setAttribute("width", Math.max(0, w - gap));
+      label.setAttribute("x", x + w / 2);
+      label.setAttribute("visibility", w > 16 ? "visible" : "hidden");
+      x += w;
+    });
+    total.setAttribute("x", Math.min(x, x0 + barW) + 8);
+    total.textContent = `E₀ + W = ${fmt(T + V + D)} J`;
+  };
+  svg.update({});
+  return svg;
+}
+
+/**
+ * Pendulum released from rest at theta0 (rad): the nonlinear model
+ * theta'' + (g/L) sin(theta) = 0 by RK4, and its linearization
+ * theta'' + (g/L) theta = 0 in closed form.
+ */
+export function simulatePendulum({ theta0, L = 1, g = 9.81, tEnd = 10, dt = 0.002 }) {
+  const n = Math.round(tEnd / dt) + 1, wn2 = g / L, wn = Math.sqrt(wn2);
+  const t = new Float64Array(n), nonlinear = new Float64Array(n), linear = new Float64Array(n);
+  let th = theta0, om = 0;
+  const acc = (x) => -wn2 * Math.sin(x);
+  for (let i = 0; i < n; i++) {
+    t[i] = i * dt;
+    nonlinear[i] = th;
+    linear[i] = theta0 * Math.cos(wn * t[i]);
+    const k1t = om, k1o = acc(th);
+    const k2t = om + 0.5 * dt * k1o, k2o = acc(th + 0.5 * dt * k1t);
+    const k3t = om + 0.5 * dt * k2o, k3o = acc(th + 0.5 * dt * k2t);
+    const k4t = om + dt * k3o, k4o = acc(th + dt * k3t);
+    th += (dt / 6) * (k1t + 2 * k2t + 2 * k3t + k4t);
+    om += (dt / 6) * (k1o + 2 * k2o + 2 * k3o + k4o);
+  }
+  return { t, nonlinear, linear, wn };
+}
+
+/** Period of the nonlinear pendulum released from rest at theta0 (rad). */
+export function pendulumPeriod({ theta0, L = 1, g = 9.81 }) {
+  // T = 4 sqrt(L/g) K(k) with k = sin(theta0/2); K from the arithmetic-geometric mean.
+  let x = 1, y = Math.sqrt(1 - Math.sin(theta0 / 2) ** 2);
+  for (let i = 0; i < 30 && Math.abs(x - y) > 1e-15; i++) [x, y] = [(x + y) / 2, Math.sqrt(x * y)];
+  return (2 * Math.PI * Math.sqrt(L / g)) / x;
+}
+
+/**
  * Time that advances in real time from 0 to tEnd and then holds, for driving
  * animations from an Observable generator cell:
  *   tnow = me.clock(tEnd, speed)
