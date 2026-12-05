@@ -543,8 +543,8 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   el("path", { d: road.join("") + "L210,178 L10,178 Z", fill: C.gold_pale, stroke: "none" }, a);
   el("path", { d: road.join(""), fill: "none", stroke: C.black, "stroke-width": 1.75 }, a);
   const car = el("g", { transform: "translate(0,-6)" }, a);
-  el("path", { d: "M52,140 L52,118 L82,116 L98,96 L142,96 L160,116 L176,120 L176,140 Z", ...fill }, car);
-  el("path", { d: "M104,100 L138,100 L150,114 L92,114 Z", fill: C.white, stroke: C.black, "stroke-width": 1.25 }, car);
+  el("path", { d: "M176,140 L176,118 L146,116 L130,96 L86,96 L68,116 L52,120 L52,140 Z", ...fill }, car);
+  el("path", { d: "M124,100 L90,100 L78,114 L136,114 Z", fill: C.white, stroke: C.black, "stroke-width": 1.25 }, car);
   for (const x of [76, 152]) el("circle", { cx: x, cy: 150, r: 12, ...fill }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 76, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 128, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);

@@ -114,7 +114,7 @@ export function simulateCarPair({ m = 1, c = 1, k1 = 0.1, k2 = 10, vRef = 10, v0
 
 function carShape(parent, stripe) {
   const car = el("g", {}, parent);
-  el("path", { d: "M-30,-8 L-30,-22 L-14,-22 L-6,-36 L16,-36 L22,-22 L30,-20 L30,-8 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, car);
+  el("path", { d: "M30,-8 L30,-22 L14,-22 L6,-36 L-16,-36 L-22,-22 L-30,-20 L-30,-8 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, car);
   el("line", { x1: -26, x2: 26, y1: -15, y2: -15, stroke: stripe, "stroke-width": 4, "stroke-linecap": "round" }, car);
   for (const x of [-17, 17]) el("circle", { cx: x, cy: -7, r: 7, fill: C.black }, car);
   return car;

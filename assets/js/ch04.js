@@ -198,7 +198,7 @@ export function dragCarScene({ width = 640, height = 150 } = {}) {
   hatch(svg, 10, yRoad, width - 10, yRoad, "below");
   const ticks = el("g", {}, svg);
   const car = el("g", {}, svg);
-  el("path", { d: "M-30,-8 L-30,-22 L-14,-22 L-6,-36 L16,-36 L22,-22 L30,-20 L30,-8 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, car);
+  el("path", { d: "M30,-8 L30,-22 L14,-22 L6,-36 L-16,-36 L-22,-22 L-30,-20 L-30,-8 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, car);
   for (const x of [-17, 17]) el("circle", { cx: x, cy: -7, r: 7, fill: C.black }, car);
   const headB = arrowMarker(svg, nextId("dcB"), C.blue), headO = arrowMarker(svg, nextId("dcO"), C.orange);
   const drive = el("line", { y1: -24, y2: -24, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, car);

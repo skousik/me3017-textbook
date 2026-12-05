@@ -19,7 +19,6 @@ project:
     - 09-linearization.qmd
     - 10-stability.qmd
     - 11-control.qmd
-    - style-guide.qmd
 
 book:
   title: "ME 3017 System Dynamics"
@@ -40,9 +39,9 @@ book:
     - 09-linearization.qmd
     - 10-stability.qmd
     - 11-control.qmd
-  appendices:
-    - style-guide.qmd
   page-navigation: true
+  page-footer:
+    center: "Text and figures © 2026 Shreyas Kousik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Code under the [MIT License](https://github.com/skousik/me3017-textbook/blob/main/LICENSE)."
   search: true
 
 format:
@@ -56,7 +55,6 @@ format:
     code-overflow: wrap
     crossref:
       chapters: true
-      appendix-delim: ":"
     fig-cap-location: bottom
     include-after-body: assets/code-fold.html
 

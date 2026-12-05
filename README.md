@@ -39,7 +39,7 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | Path | Contents |
 |---|---|
 | `index.qmd`, `0N-*.qmd` | The preface and one file per chapter |
-| `style-guide.qmd` | Appendix A, the figure and color style |
+| `style-guide.qmd` | Notes on the figure and color style for maintainers (not part of the published book) |
 | `_quarto.yml` | Book structure, theme, and Pyodide packages |
 | `_variables.yml` | The repository name and the MATLAB Online link prefix |
 | `assets/js/me3017.js` | The demo library for simulation, plots, and schematics |
@@ -78,3 +78,8 @@ A demo is a `::: {.demo}` block that holds the slider cells (`{ojs}`), the plot 
 Bind a Python cell to sliders with `#| input: [m, b, k]`.
 All Python cells on a page share one namespace, so a cell must not assign to a name that another cell on the page takes as an input.
 Put the MATLAB version in `matlab/chNN/` and include it with `{{< include matlab/chNN/name.m >}}`, so that the same file is shown on the page and opened in MATLAB Online.
+
+## License
+
+The text and figures are licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), as described in `LICENSE-CONTENT.md`.
+The code (the demo JavaScript, the MATLAB and Python files, and the build scripts) is licensed under the MIT License in `LICENSE`.

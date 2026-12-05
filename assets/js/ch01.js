@@ -302,7 +302,7 @@ export function roadScene({ grade = 0.05, hillStart = 500, hillEnd = 800, xMax =
   }
   const car = (color) => {
     const g = el("g", {}, svg);
-    el("path", { d: "M-16,-6 L-16,-13 L-8,-13 L-4,-21 L8,-21 L11,-13 L16,-12 L16,-6 Z", fill: C.gold_light, stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" }, g);
+    el("path", { d: "M16,-6 L16,-13 L8,-13 L4,-21 L-8,-21 L-11,-13 L-16,-12 L-16,-6 Z", fill: C.gold_light, stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" }, g);
     for (const x of [-9, 9]) el("circle", { cx: x, cy: -5, r: 4.5, fill: C.black }, g);
     return g;
   };
