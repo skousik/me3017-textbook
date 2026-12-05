@@ -6,6 +6,7 @@ engine: markdown
 //| echo: false
 //| output: false
 import { timePlot, stripChart, smdSchematic, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { droneDemo, driftDemo, armDemo } from "./assets/js/ch01-play.js"
 import { systemsGallery, blockDiagram, crankSchematic, cliffScene, simulateCliff, roadScene, simulateCruise, testModels, respond, complexFigure } from "./assets/js/ch01.js"
 ```
 
@@ -17,7 +18,7 @@ import { systemsGallery, blockDiagram, crankSchematic, cliffScene, simulateCliff
 [George E. P. Box]{.epigraph-author}
 :::
 
-A drone holds its position in a gust, a car drifts through a turn without spinning out, and a robot arm swings a payload to a stop.
+A drone holds its position in a gust, a car drifts sideways into a parking spot, and a robot arm swings a payload to a stop.
 Each of these machines works because an engineer predicted how it would move before building it.
 This course teaches you to make those predictions with differential equations, and to use them to choose the inputs that make a machine do what you want.
 
@@ -60,13 +61,102 @@ A quadrotor drone stays in the air by adjusting the thrust of each rotor.
 If the left rotor pushes harder than the right one, the drone tilts and accelerates sideways, so the drone's horizontal position depends on the history of the thrust difference, not only on its present value.
 Its flight controller measures the drone's position and tilt hundreds of times per second and corrects the thrusts, so the drone holds its position even when wind pushes it.
 
+::: {.demo .demo-collapsed}
+[Demo 1.1: fly a drone to a point]{.demo-title}
+
+Click anywhere in the sky, and the drone plans a path to that point and flies it.
+The dashed blue curve is the plan, which changes the drone's acceleration as smoothly as possible, using the closed-form solution of [Mueller, Hehn, and D'Andrea (2013)](https://hiperlab.berkeley.edu/wp-content/uploads/2018/05/2013_AComputationallyEfficientAlgorithmforState-To-StateQuadrocopterTrajectoryGenerationAndFeasibilityVerification.pdf).
+The planner picks the shortest flight time that keeps the thrust and tilt within the drone's limits.
+A feedback controller then tilts the drone to follow the plan, and the arrows above the rotors show their thrusts.
+Click again in mid-flight to change the goal, or press *Gust of wind* and watch the controller bring the drone back.
+
+```{ojs}
+//| echo: false
+droneDemo()
+```
+:::
+
 A car is commanded by its throttle, brake, and steering angle, and its path is the result.
 Autonomous cars plan a path and then track it, and to track it they need a model that predicts how the car responds to steering at each speed.
-Research on safe drifting pushes the same idea to the limit, where the tires slide and the model must capture how the slip angle changes.
+Near the limit of grip, the tires slide sideways, and the car responds to steering very differently.
+Stunt drivers use this sliding to *drift-park*, swinging a car sideways into a parallel-parking spot not much longer than the car.
+Robotics research has used a model of the sliding tires to plan drift-parking maneuvers that provably reach the spot without hitting the cars around it ([Chung et al., 2024](https://arxiv.org/abs/2402.15604); [Chung et al., 2025](https://arxiv.org/abs/2409.13195)).
+
+::: {.demo .demo-collapsed}
+[Demo 1.2: drift-park a car]{.demo-title}
+
+The car drives down the street at the initial speed.
+At the flick time, the driver performs a *Scandinavian flick*, steering briefly away from the turn and then hard into it at full throttle, which swings the rear of the car out.
+Once the car slides at about 50° to its direction of travel, the driver pulls the handbrake, and the car slides sideways until it stops.
+Choose the speed, the steering angle, and the flick time so that the car stops in the green spot without hitting anything.
+Each speed has a steering angle that leaves the car parallel to the curb, so find that angle first and then adjust the flick time.
+The car follows a single-track model with sliding tires, like the model in the first paper above.
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof carV = Inputs.range([6, 14], { value: 10, step: 0.5, label: "initial speed (m/s)" })
+```
+
+```{ojs}
+//| echo: false
+viewof carDelta = Inputs.range([10, 38], { value: 20, step: 1, label: "steering angle (°)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof carFlick = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "flick time (s)" })
+```
+
+```{ojs}
+//| echo: false
+viewof replayDrift = Inputs.button("Replay")
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+driftFig = driftDemo()
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  driftFig.update({ v0: carV, deltaMax: (carDelta * Math.PI) / 180, tFlick: carFlick });
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  replayDrift;
+  driftFig.replay();
+}
+```
+:::
 
 A robot arm moves its hand by applying a torque at each joint.
 Each torque accelerates the links, but the links also push on each other, so a torque at the shoulder also moves the elbow.
 Fast, accurate motion therefore needs a model of how the joints interact.
+
+::: {.demo .demo-collapsed}
+[Demo 1.3: pick and place with a robot arm]{.demo-title}
+
+Click a point, and the gripper moves there along the dashed path.
+Move the gripper onto the orange box, press *Close gripper*, carry the box above the basket on the table, and press *Open gripper* to drop it in.
+The controller computes the joint torques from a model of the arm, including how each link pushes on the other.
+Uncheck the box next to the buttons to switch to a controller that treats each joint on its own, then make some fast moves and compare the tracking error.
+
+```{ojs}
+//| echo: false
+armDemo()
+```
+:::
 
 All three machines share a structure.
 We choose inputs (thrusts, steering, torques), the machine's state evolves according to physics, and we observe outputs (position, path, hand location).
@@ -84,7 +174,7 @@ Second, you have already solved these equations in a differential equations cour
 First- and second-order linear ordinary differential equations (ODEs) in one variable are the core of this course, and here we put them to engineering use.
 
 Third, MATLAB and Python make it easy to automate the analysis and control of linear systems.
-Each demo in this book comes with code in both languages, which you can run, edit, and reuse.
+Most demos in this book come with code in both languages, which you can run, edit, and reuse.
 
 No model is exact, as the statistician George Box put it in a phrase engineers repeat often: "All models are wrong, but some are useful."
 We return to this idea in @sec-models, where a demo shows how wrong a simple model can be while still being useful.
@@ -153,7 +243,7 @@ The speed plot jumps the moment you move the slider, because speed depends only 
 The height plot cannot jump, and when you set $u = 0$ the bar stops wherever its history has left it.
 
 ::: {.demo}
-[Demo 1.1: static and dynamic outputs of one system]{.demo-title}
+[Demo 1.4: static and dynamic outputs of one system]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -239,7 +329,7 @@ A model with linear drag adds a force opposite to the velocity, $\ddot{x} = -c\d
 In the demo below, the dashed orange path is the no-drag model in @eq-cliff-solution, and the solid blue path is the ball with drag.
 
 ::: {.demo}
-[Demo 1.2: all models are wrong]{.demo-title}
+[Demo 1.5: all models are wrong]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -528,7 +618,7 @@ The hill adds a disturbance $-g\sin\varphi$ to the car's acceleration, where $\v
 The engine and brakes limit $u$ to between $-5$ and $3$ m/s².
 
 ::: {.demo}
-[Demo 1.3: open-loop and closed-loop cruise control]{.demo-title}
+[Demo 1.6: open-loop and closed-loop cruise control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -734,7 +824,7 @@ The middle plot compares the response to $u_1 + u_2$ with the sum of the respons
 The bottom plot compares the response to the input delayed by $\tau$, started from $x(\tau) = 0$, with the original response delayed by $\tau$; these match for every $\tau$ only if the model is time-invariant.
 
 ::: {.demo}
-[Demo 1.4: testing superposition and time invariance]{.demo-title}
+[Demo 1.7: testing superposition and time invariance]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1023,7 +1113,7 @@ Use the demo below to check @eq-complex-mult.
 The product $z_1 z_2$ (purple) always has length $|z_1||z_2|$ and angle $\angle z_1 + \angle z_2$.
 
 ::: {.demo}
-[Demo 1.5: complex numbers in the plane]{.demo-title}
+[Demo 1.8: complex numbers in the plane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

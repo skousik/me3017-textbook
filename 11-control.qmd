@@ -227,7 +227,7 @@ The demo below returns to the spring-mass-damper of @sec-u11-simple, with $m = 1
 The open-loop controller applies $u = \hat{k}a$, where $\hat{k} = 2$ N/m is the spring constant in our model.
 The closed-loop controller is a PI controller, $u = 6e + 4\int_0^t e\,d\tau$ with $e = a - x$, which we explain in @sec-u11-pid.
 At $t = 10$ s, a constant disturbance force $d_0$ starts to push on each cart.
-Demo 1.3 in @sec-intro made the same comparison for a car's cruise control on a hill.
+Demo 1.6 in @sec-intro made the same comparison for a car's cruise control on a hill.
 
 ::: {.demo}
 [Demo 11.1: open-loop and closed-loop position control]{.demo-title}

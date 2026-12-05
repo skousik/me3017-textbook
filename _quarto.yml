@@ -59,6 +59,7 @@ format:
     include-after-body:
       - assets/code-fold.html
       - assets/exercises.html
+      - assets/demo-fold.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

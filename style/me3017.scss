@@ -349,6 +349,69 @@ details.me-code div.sourceCode {
 }
 
 // One-line tie from a math example to a physical system.
+// Collapsed demos show only their title row until opened.
+.demo.demo-collapsed {
+  padding-bottom: 0.75rem;
+}
+
+.demo-collapsed .me-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0;
+}
+
+.demo-collapsed .me-demo-head .demo-title {
+  margin-bottom: 0;
+}
+
+.demo-collapsed .me-demo-body {
+  display: none;
+}
+
+.demo-collapsed.me-demo-open .me-demo-body {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+// Controls for the playable demos in Chapter 1.
+.me-play-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  color: $me-navy;
+}
+
+.me-play-btn {
+  padding: 2px 10px;
+  font-size: 0.85rem;
+  color: $me-navy;
+  background: $me-white;
+  border: 1px solid $me-gray;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.me-play-btn:hover {
+  background: $me-gold-pale;
+}
+
+.me-play-check input {
+  margin-right: 0.3rem;
+}
+
+.me-play-note {
+  color: $me-gray;
+}
+
+.me-play svg {
+  touch-action: none;
+}
+
 .realworld {
   font-size: 0.95em;
   color: $me-gray;
