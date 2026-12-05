@@ -114,8 +114,10 @@ export function sPlaneFigure({ poles = [], zeros = [], xDomain = [-5, 2], yDomai
  * A snail cam that turns once every T seconds and lifts a follower.
  * The follower's lift is f(t mod T) for the signal f.
  * Returns an <svg> with .update({ t }).
+ * The reader can also drag the cam to turn it by hand.
+ * While they do, svg.manual is true and svg.onDrag(t), if set, receives the time t in [0, T) that matches the cam's angle.
  */
-export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 300 } = {}) {
+export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 320 } = {}) {
   const svg = svgBox(width, height, "A snail-shaped cam turning under a follower rod; the follower's lift traces the signal f(t)");
   const cx = 250, cy = 205, R0 = 54, scale = 52 / cMax, w = (2 * Math.PI) / T, rr = 9;
   const head = arrowMarker(svg, nextId("cam"));
@@ -129,10 +131,10 @@ export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 300 } =
   const body = el("g", {}, svg);
   el("polygon", { points: pts.join(" "), fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, body);
   el("line", { x1: cx, y1: cy, x2: cx + R0 * 0.6, y2: cy, stroke: C.black, "stroke-width": 1.5 }, body);
-  el("circle", { cx, cy, r: 6, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+  el("circle", { cx, cy, r: 6, fill: C.white, stroke: C.black, "stroke-width": 1.75, "pointer-events": "none" }, svg);
   // Rotation arrow (clockwise).
   const ra = 26;
-  el("path", { d: `M${cx - ra},${cy} A${ra},${ra} 0 0 1 ${cx},${cy - ra}`, fill: "none", stroke: C.blue, "stroke-width": 2, "marker-end": arrowMarker(svg, nextId("camW"), C.blue) }, svg);
+  el("path", { d: `M${cx - ra},${cy} A${ra},${ra} 0 0 1 ${cx},${cy - ra}`, fill: "none", stroke: C.blue, "stroke-width": 2, "pointer-events": "none", "marker-end": arrowMarker(svg, nextId("camW"), C.blue) }, svg);
   // Follower guide.
   const yGuide = 36;
   for (const dx of [-36, 14]) {
@@ -149,8 +151,9 @@ export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 300 } =
   const dim = el("line", { x1: cx + 70, x2: cx + 70, y1: yRest, stroke: C.orange, "stroke-width": 2, "marker-end": arrowMarker(svg, nextId("camF"), C.orange) }, svg);
   const dimLabel = mathText(svg, cx + 80, 0, "f(t)", { size: 20, anchor: "start" });
 
-  svg.update = ({ t = 0 } = {}) => {
+  const draw = (t) => {
     const tm = ((t % T) + T) % T;
+    tNow = tm;
     body.setAttribute("transform", `rotate(${(w * tm * 180) / Math.PI} ${cx} ${cy})`);
     const lift = scale * f(tm), yc = cy - R0 - lift - rr;
     for (const ln of [rod, rodFill]) { ln.setAttribute("y1", yGuide - 10); ln.setAttribute("y2", yc); }
@@ -159,7 +162,44 @@ export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 300 } =
     dim.setAttribute("visibility", lift > 6 ? "visible" : "hidden");
     dimLabel.setAttribute("y", (yRest + yc) / 2);
     dimLabel.setAttribute("visibility", lift > 6 ? "visible" : "hidden");
+    return tm;
   };
+  let tNow = 0;
+  svg.manual = false;
+  svg.update = ({ t = 0 } = {}) => draw(t);
+
+  // Drag the cam to turn it. The pointer's change in angle about the shaft sets the change in time.
+  let grab = null;
+  body.style.cursor = "grab";
+  body.style.touchAction = "none";
+  const angleOf = (ev) => {
+    const p = svg.createSVGPoint();
+    p.x = ev.clientX;
+    p.y = ev.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    return Math.atan2(q.y - cy, q.x - cx);   // clockwise on screen, like the cam's rotation
+  };
+  body.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    body.setPointerCapture(ev.pointerId);
+    grab = { a: angleOf(ev), t: tNow };
+    svg.manual = true;
+    body.style.cursor = "grabbing";
+  });
+  body.addEventListener("pointermove", (ev) => {
+    if (!grab) return;
+    const a = angleOf(ev);
+    let da = a - grab.a;
+    da = ((da + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    grab.a = a;
+    grab.t += da / w;
+    const tm = draw(grab.t);
+    if (svg.onDrag) svg.onDrag(tm);
+  });
+  const release = () => { grab = null; body.style.cursor = "grab"; };
+  body.addEventListener("pointerup", release);
+  body.addEventListener("pointercancel", release);
+
   svg.update({});
   return svg;
 }

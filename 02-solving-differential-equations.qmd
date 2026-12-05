@@ -1220,7 +1220,9 @@ $$ {#eq-cam-transform}
 
 Integrating @eq-cam directly against $e^{-st}$, by parts, gives the same result with more work.
 :::
+
 Move the sliders below to see how the three pieces add up to the follower's motion.
+You can also drag the cam to turn it by hand, and the cursor on the lift plot follows it.
 
 ::: {.demo}
 [Demo 2.5: a cam follower built from ramps and steps]{.demo-title}
@@ -1306,8 +1308,20 @@ tnowCam = (replayCam, cam, clock(12, 1))
 //| echo: false
 //| output: false
 {
-  camFig.update({ t: tnowCam });
-  camPlot.setCursor(tnowCam % 4);
+  replayCam;
+  camFig.manual = false;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  camFig.onDrag = (t) => camPlot.setCursor(t);
+  if (!camFig.manual) {
+    camFig.update({ t: tnowCam });
+    camPlot.setCursor(tnowCam % 4);
+  }
 }
 ```
 
