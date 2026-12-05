@@ -21,9 +21,10 @@ To make your own plots match the ones in this book, download the style file from
 ## Draft status {.unnumbered}
 
 This draft contains all eleven units of the course.
-The first five cover the introduction (@sec-intro), solving linear differential equations with the Laplace transform (@sec-solving-odes), modeling mechanical systems (@sec-elements through @sec-free-vibration), transfer functions and block diagrams (@sec-tf), and state-space models (@sec-ss).
-The next three cover electrical and electromechanical systems (@sec-elec), transient response (@sec-transient), and frequency response (@sec-freq).
-The last three cover linearization (@sec-lin), stability (@sec-stab), and feedback control (@sec-control).
+Units 1 and 2 introduce the key concepts and techniques of the course (@sec-intro and @sec-solving-odes).
+Units 3 through 6 cover ways to model systems, from mechanical systems (@sec-elements through @sec-free-vibration) to transfer functions and block diagrams (@sec-tf), state-space models (@sec-ss), and electrical and electromechanical systems (@sec-elec).
+Units 7 through 10 cover how we analyze systems, with transient response (@sec-transient), frequency response (@sec-freq), linearization (@sec-lin), and stability (@sec-stab).
+Unit 11 (@sec-control) ties the course to future courses in control that a student may take.
 Two of the demos are builders.
 In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit, and each one computes the transfer function of what you drew.
 Please report errors or confusing passages with the *Report an issue* link in the sidebar.
