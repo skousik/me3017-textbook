@@ -47,6 +47,13 @@ The free body diagram method (@sec-fbd) sums forces and torques on each rigid bo
 The energy method (@sec-energy) tracks how energy is stored, dissipated, and supplied, and recovers the same equation from an energy balance.
 Before either method, @sec-elements introduces the elements that every mechanical model is assembled from, and @sec-free-vibration closes the chapter by solving the simplest DEOMs to see how mechanical systems oscillate.
 
+::: {.callout-note}
+## Review from ME 2202
+ME 2202, Georgia Tech's dynamics course, is a prerequisite for this course.
+Newton's laws (@sec-fbd), gear trains (@sec-gears), and pulleys (@sec-pulleys) all come from that course, so those parts of this chapter are a review.
+What is new here is the goal, which is to write each model as a DEOM that the rest of this book can solve and analyze.
+:::
+
 By the end of this chapter, you should be able to:
 
 1. model a mechanical system as a combination of inertial elements, springs, dampers, gears, and pulleys;
