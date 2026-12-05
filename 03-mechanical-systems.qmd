@@ -8,6 +8,7 @@ engine: markdown
 //| output: false
 import { simulateSMD, secondOrder, timePlot, smdSchematic, smdFBD, hangingSchematic, leverSchematic, pendulumPair, energyBar, simulatePendulum, pendulumPeriod, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { truckDemo } from "./assets/js/ch03-play.js"
+import { gearTrainResponse, gearPair, gearPlaybackSpeed, hoistResponse, hoistScene, HOIST } from "./assets/js/ch03.js"
 ```
 
 ::: {.epigraph}
@@ -48,7 +49,7 @@ Before either method, @sec-elements introduces the elements that every mechanica
 
 By the end of this chapter, you should be able to:
 
-1. model a mechanical system as a combination of inertial elements, springs, dampers, and gears;
+1. model a mechanical system as a combination of inertial elements, springs, dampers, gears, and pulleys;
 2. derive its DEOM with a free body diagram and check it with an energy balance;
 3. choose coordinates so that constant forces such as gravity drop out of the DEOM;
 4. tell a linear DEOM from a nonlinear one, and judge when a linear model is accurate; and
@@ -65,7 +66,7 @@ The first Python run downloads a Python environment, which takes a few seconds; 
 ## Elements of Mechanical Systems {#sec-elements}
 
 Every model in this course is built from a few idealized elements.
-We first fix how coordinates are drawn and signed, and then introduce inertial elements, springs, dampers, and gear trains in turn.
+We first fix how coordinates are drawn and signed, and then introduce inertial elements, springs, dampers, gear trains, and pulleys in turn.
 Throughout, we use SI units: meters, kilograms, seconds, newtons, and radians.
 
 ### Coordinates and Sign Conventions {#sec-coordinates}
@@ -167,6 +168,322 @@ $$ {#eq-gear-torque}
 
 A gear train therefore trades speed for torque: a 10-tooth pinion driving a 40-tooth gear turns the output four times slower and multiplies the torque by four.
 External gears also reverse the direction of rotation, so in a model with signed angles one of the two ratios carries a minus sign.
+
+To see a gear train at work, suppose a unit step torque $\tau_1 = 1$ N·m drives the input gear, and the output gear turns a shaft with load inertia $J$ in bearings with damping $b$.
+We treat the gears themselves as massless, so they pass the torque $\tau_2 = (n_2/n_1)\tau_1$ straight to the shaft.
+Here we measure each speed in the direction its gear actually turns, so both speeds are positive.
+Applying @eq-newton-rotation to the shaft gives
+
+$$
+J\dot{\omega}_2 = \frac{n_2}{n_1}\tau_1 - b\,\omega_2 .
+$$ {#eq-gear-load}
+
+The output speed rises toward $(n_2/n_1)\tau_1/b$ with time constant $J/b$, and the input gear turns $n_2/n_1$ times faster than the output.
+Substituting $\omega_2 = (n_1/n_2)\,\omega_1$ and multiplying by $n_1/n_2$ writes the same equation in terms of the input speed,
+
+$$
+\left(\frac{n_1}{n_2}\right)^2 \left(J\dot{\omega}_1 + b\,\omega_1\right) = \tau_1 .
+$$ {#eq-gear-reflected}
+
+Seen from the input shaft, the load acts like an inertia $(n_1/n_2)^2 J$, which is called the *reflected inertia*.
+A reduction gear with $n_2 > n_1$ shrinks the inertia that the input feels by the square of the ratio, which is one reason electric motors drive heavy loads through gearboxes.
+
+::: {.demo}
+[Demo 3.2: a gear train spinning up a load]{.demo-title}
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+viewof gn1 = Inputs.range([10, 40], { value: 12, step: 1, label: "input teeth n₁" })
+```
+```{ojs}
+//| echo: false
+viewof gn2 = Inputs.range([10, 40], { value: 24, step: 1, label: "output teeth n₂" })
+```
+```{ojs}
+//| echo: false
+viewof gJ = Inputs.range([0.1, 2], { value: 0.5, step: 0.05, label: "load inertia J (kg·m²)" })
+```
+```{ojs}
+//| echo: false
+viewof gb = Inputs.range([0.2, 2], { value: 0.5, step: 0.05, label: "bearing damping b (N·m·s/rad)" })
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+gears = gearTrainResponse({ n1: gn1, n2: gn2, J: gJ, b: gb, t0: -1, tEnd: 10 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+gearSpeed = gearPlaybackSpeed(gears, gn1)
+```
+
+```{ojs}
+//| echo: false
+gearFig = gearPair({ n1: gn1, n2: gn2 })
+```
+
+```{ojs}
+//| echo: false
+gearTorquePlot = timePlot({
+  series: [
+    { t: gears.t, y: gears.tau1, name: "input torque τ₁", color: C.blue },
+    { t: gears.t, y: gears.tau2, name: "output torque τ₂", color: C.orange },
+  ],
+  ylabel: "torque (N·m)", xDomain: [-1, 10], yDomain: [0, 4.2], height: 200, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+gearSpeedPlot = timePlot({
+  series: [
+    { t: gears.t, y: gears.w1, name: "input speed ω₁", color: C.blue },
+    { t: gears.t, y: gears.w2, name: "output speed ω₂", color: C.orange },
+  ],
+  ylabel: "speed (rad/s)", xDomain: [-1, 10], height: 220, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">gear ratio n₂/n₁ = ${fmt(gears.ratio)}, so τ₂ = ${fmt(gears.ratio)} N·m ·
+time constant J/b = ${fmt(gears.tc)} s ·
+final speeds ω₁ = ${fmt(gears.w1ss)} rad/s and ω₂ = ${fmt(gears.w2ss)} rad/s ·
+reflected inertia (n₁/n₂)²J = ${fmt(gears.Jin)} kg·m²${gearSpeed < 1 ? html` · <span class="regime">animation slowed to ${fmt(gearSpeed, 2)}× speed</span>` : ""}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayGear = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowGear = (replayGear, gears, gearFig, clock(11, gearSpeed))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const ts = tnowGear - 1;
+  gearFig.update(gears.state(ts));
+  gearTorquePlot.setCursor(ts);
+  gearSpeedPlot.setCursor(ts);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - gn1
+#|   - gn2
+#|   - gJ
+#|   - gb
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# gn1, gn2 (teeth), gJ (kg m^2), and gb (N m s/rad) come from the sliders above.
+tau1 = 1.0                        # unit step input torque (N m)
+ratio = gn2 / gn1
+tau2 = ratio * tau1               # torque the output gear applies to the load shaft
+tc = gJ / gb                      # time constant (s)
+
+# Solution of J w2' = tau2 - b w2 with w2(0) = 0, and the gear relation w1 = ratio * w2.
+t = np.linspace(0, 10, 1001)
+w2 = (tau2 / gb) * (1 - np.exp(-t / tc))
+w1 = ratio * w2
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, np.full_like(t, tau1), label=r"input $\tau_1$")
+ax1.plot(t, np.full_like(t, tau2), label=r"output $\tau_2$")
+ax1.set_ylabel("torque (N m)")
+ax1.legend()
+ax2.plot(t, w1, label=r"input $\omega_1$")
+ax2.plot(t, w2, label=r"output $\omega_2$")
+ax2.set_xlabel("time $t$ (s)")
+ax2.set_ylabel("speed (rad/s)")
+ax2.legend()
+print(f"reflected inertia (n1/n2)^2 J = {gJ / ratio**2:.3f} kg m^2")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/gear_train.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/gear_train.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Pulleys {#sec-pulleys}
+
+A pulley is a wheel that guides a rope or cable.
+We model the rope as massless and inextensible and the pulleys as massless and frictionless, so the tension $T$ is the same everywhere along the rope.
+A fixed pulley only changes the direction in which the rope pulls.
+A moving pulley rides on the load, so that more than one segment of the same rope can hold the load up.
+
+In a *block and tackle*, one rope winds back and forth between fixed pulleys and moving pulleys, and $N$ rope segments hold the load.
+When the load rises a distance $x_2$, each of these segments shortens by $x_2$, so the free end of the rope pays out a length
+
+$$
+x_1 = N x_2 ,
+$$ {#eq-pulley-motion}
+
+and it moves $N$ times as fast as the load.
+Each of the $N$ segments pulls up on the load with tension $T$, so the rope lifts the load with a force $NT$.
+If the pulleys lose no energy, the power put in at the free end equals the power delivered to the load, $T\dot{x}_1 = NT\dot{x}_2$, which agrees with @eq-pulley-motion.
+A block and tackle therefore trades distance for force, just as a gear train trades speed for torque, and $N$ plays the role of the gear ratio $n_2/n_1$.
+
+Now let a mass $m_1$ hang from the free end and lift a load $m_2$ that starts at rest on the ground.
+Let $x_1$ be the distance $m_1$ has fallen and $x_2$ the height the load has risen.
+The rope pulls up on $m_1$ with force $T$ and on the load with force $NT$, so @eq-newton-translation for each mass gives
+
+$$
+m_1\ddot{x}_1 = m_1 g - T, \qquad m_2\ddot{x}_2 = NT - m_2 g .
+$$ {#eq-pulley-newton}
+
+Solving the first equation for $T$, substituting $\ddot{x}_1 = N\ddot{x}_2$ from @eq-pulley-motion, and putting the result into the second equation gives
+
+$$
+\left(m_2 + N^2 m_1\right)\ddot{x}_2 = \left(N m_1 - m_2\right) g .
+$$ {#eq-pulley-accel}
+
+The load rises only if $N m_1 > m_2$.
+Otherwise, the ground pushes up on the load to make up the difference, and neither mass moves.
+The hanging mass enters @eq-pulley-accel as $N^2 m_1$ because it moves $N$ times as far as the load, just as the gear ratio enters @eq-gear-reflected squared.
+More pulleys let a lighter weight lift the load, but the weight has to fall farther to do it.
+
+::: {.demo}
+[Demo 3.3: lifting a load with a block and tackle]{.demo-title}
+
+In this demo, $N$ pulleys give $N$ rope segments holding the load $m_2 = 20$ kg.
+The animation stops when the load's pulleys reach the fixed pulleys, after the load has risen 1.2 m.
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+viewof hN = Inputs.radio([2, 3, 4], { value: 3, label: "number of pulleys N" })
+```
+```{ojs}
+//| echo: false
+viewof hm1 = Inputs.range([1, 30], { value: 8, step: 0.5, label: "hanging mass m₁ (kg)" })
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+hoist = hoistResponse({ N: hN, m1: hm1 })
+```
+
+```{ojs}
+//| echo: false
+hoistFig = hoistScene({ N: hN, m1: hm1 })
+```
+
+```{ojs}
+//| echo: false
+hoistPlot = timePlot({
+  series: [
+    { t: hoist.t, y: hoist.x1, name: "fall of the hanging mass x₁", color: C.blue },
+    { t: hoist.t, y: hoist.x2, name: "rise of the load x₂", color: C.orange },
+  ],
+  ylabel: "distance (m)", yDomain: [0, 4 * HOIST.rise], height: 220, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">${hoist.lifts
+  ? html`N m₁ = ${fmt(hN * hm1)} kg is more than m₂ = ${HOIST.m2} kg, so <span class="regime">the load rises</span> ·
+load acceleration ${fmt(hoist.a2)} m/s² · hanging mass acceleration ${fmt(hoist.a1)} m/s² ·
+rope tension ${fmt(hoist.T)} N · the load reaches the stop after ${fmt(hoist.tTop)} s`
+  : html`N m₁ = ${fmt(hN * hm1)} kg is not more than m₂ = ${HOIST.m2} kg, so <span class="regime">the load stays on the ground</span> ·
+rope tension ${fmt(hoist.T)} N, the weight of the hanging mass`}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayHoist = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowHoist = (replayHoist, hoist, hoistFig, clock(hoist.tEnd, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const x2 = 0.5 * hoist.a2 * tnowHoist * tnowHoist;
+  hoistFig.update({ x2: Math.min(x2, HOIST.rise) });
+  hoistPlot.setCursor(tnowHoist);
+  const done = tnowHoist >= hoist.tEnd;
+  if (!hoist.lifts) hoistFig.setStatus("Too light to lift the load.", C.orange);
+  else if (done) hoistFig.setStatus(`At the stop in ${hoist.tTop.toFixed(2)} s.`, C.correct);
+  else hoistFig.setStatus("Lifting...", C.navy);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - hN
+#|   - hm1
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# hN (pulleys) and hm1 (kg) come from the controls above.
+N, m1 = hN, hm1
+m2, g = 20.0, 9.81               # load mass (kg) and gravity (m/s^2)
+rise = 1.2                       # height the load rises before it reaches the pulleys (m)
+
+a2 = (N * m1 - m2) * g / (m2 + N**2 * m1)   # load acceleration from the pulley model
+if a2 <= 0:
+    print(f"N m1 = {N * m1} kg is not more than m2 = {m2} kg, so the load stays on the ground.")
+else:
+    t_top = np.sqrt(2 * rise / a2)
+    t = np.linspace(0, t_top, 401)
+    x2 = 0.5 * a2 * t**2
+    T = m1 * (g - N * a2)        # rope tension (N)
+    print(f"load acceleration {a2:.3f} m/s^2, tension {T:.1f} N, time to the top {t_top:.2f} s")
+    fig, ax = plt.subplots()
+    ax.plot(t, N * x2, label=r"fall of the hanging mass $x_1$")
+    ax.plot(t, x2, label=r"rise of the load $x_2$")
+    ax.set_xlabel("time $t$ (s)")
+    ax.set_ylabel("distance (m)")
+    ax.legend()
+    plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch03/block_and_tackle.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch03/block_and_tackle.m){.matlab-online target="_blank"}
+:::
+:::
 
 ## Free Body Diagram Method {#sec-fbd}
 
@@ -299,7 +616,7 @@ Use the panel below to see how the three parameters change the motion.
 The animation replays whenever you change a value.
 
 ::: {.demo}
-[Demo 3.2: spring-mass-damper response]{.demo-title}
+[Demo 3.4: spring-mass-damper response]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -474,7 +791,7 @@ The *time constant* $t_c$ is the time the rotor takes to slow to $e^{-1} \approx
 A heavier rotor or better bearings make it coast longer.
 
 ::: {.demo}
-[Demo 3.3: coasting rotor]{.demo-title}
+[Demo 3.5: coasting rotor]{.demo-title}
 
 :::: {layout-ncol=2}
 ```{ojs}
@@ -534,7 +851,7 @@ The same cancellation works for any constant force acting on a linear system, wh
 A bungee jumper is a familiar example, as long as the cord stays taut.
 
 ::: {.demo}
-[Demo 3.4: the same motion in two coordinates]{.demo-title}
+[Demo 3.6: the same motion in two coordinates]{.demo-title}
 
 The mass is attached to the unloaded spring and released from rest at $y = 0$.
 A small damper, $b = 0.15$ N·s/m, lets the motion settle.
@@ -680,7 +997,7 @@ The mass is released from rest at the angle $\theta_0$.
 Fast oscillations are shown in slow motion, so that each swing on screen takes at least one second; the readout gives the slow-down factor.
 
 ::: {.demo}
-[Demo 3.5: tuning the lever]{.demo-title}
+[Demo 3.7: tuning the lever]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -818,7 +1135,7 @@ At $\theta_0 = 10°$ the two pendulums stay together for the whole run.
 At $90°$ the nonlinear pendulum falls behind by almost a fifth of a cycle every period, and near $180°$ it lingers at the top of each swing.
 
 ::: {.demo}
-[Demo 3.6: linear and nonlinear pendulum]{.demo-title}
+[Demo 3.8: linear and nonlinear pendulum]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1040,7 +1357,7 @@ With damping, $D$ grows fastest when the cart moves fastest, and the bar's total
 The readout checks the balance numerically.
 
 ::: {.demo}
-[Demo 3.7: energy bookkeeping]{.demo-title}
+[Demo 3.9: energy bookkeeping]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1229,7 +1546,7 @@ When the idea came to him in 1843, he carved their defining formula into a bridg
 
 The *free response* of a system is its motion with zero input, driven only by its initial position and velocity.
 We now solve for the free response of spring-mass systems, first without damping and then with it.
-These solutions explain the behaviors seen in Demo 3.2 and set up the study of transient response in @sec-transient.
+These solutions explain the behaviors seen in Demo 3.4 and set up the study of transient response in @sec-transient.
 
 ### Undamped Spring-Mass System {#sec-undamped}
 
@@ -1293,7 +1610,7 @@ Setting $\zeta = 0$ recovers @eq-undamped-solution.
 The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays inside.
 
 ::: {.demo}
-[Demo 3.8: damping ratio explorer]{.demo-title}
+[Demo 3.10: damping ratio explorer]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1380,6 +1697,7 @@ plt.show()
 | Spring | $f_k = kx$, $\ \tau_k = k\theta$ | $k$ in N/m or N·m/rad |
 | Damper | $f_b = b\dot{x}$, $\ \tau_b = b\dot{\theta}$ | $b$ in N·s/m or N·m·s/rad |
 | Gear pair | $\omega_2/\omega_1 = n_1/n_2$, $\ \tau_2/\tau_1 = n_2/n_1$ | none |
+| Block and tackle | $x_1 = N x_2$, $\ $ lifting force $NT$ | $N$ rope segments |
 | Spring-mass-damper | $m\ddot{x} + b\dot{x} + kx = u$ | |
 | Standard form | $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$ | $\omega_n$ in rad/s, $\zeta$ none |
 | Pendulum (nonlinear) | $\ddot{\theta} + (g/L)\sin\theta = 0$ | $L$ in m |

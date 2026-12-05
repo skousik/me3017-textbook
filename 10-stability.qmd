@@ -1454,7 +1454,7 @@ nqPlots = {
 :::: {layout="[[38,62]]" layout-valign="center"}
 ```{ojs}
 //| echo: false
-nqScene = drivenPendulum({ width: 300, height: 260, rod: 150, arrowSize: 4 })
+nqScene = drivenPendulum({ width: 300, height: 260, rod: 150 })
 ```
 
 ```{ojs}

@@ -18,8 +18,36 @@ function el(name, attrs = {}, parent = null) {
   for (const [k, v] of Object.entries(attrs)) {
     if (v !== undefined && v !== null) node.setAttribute(k, v);
   }
-  if (parent) parent.appendChild(node);
+  if (parent) {
+    parent.appendChild(node);
+    if (attrs["marker-end"] || attrs["marker-start"]) capArrowheads(node, parent);
+  }
   return node;
+}
+
+// An arrowhead scales with its line's stroke width, so thick lines get huge heads.
+// Heads are capped at HEAD_MAX drawing units (the size on a 1.5-wide line), except that
+// a very thick line keeps a head of at least 4 stroke widths so the head stays visible.
+const HEAD_MAX = 10.5;
+function capArrowheads(node, parent) {
+  const sw = parseFloat(node.getAttribute("stroke-width"));
+  const svg = parent.ownerSVGElement || (parent.tagName === "svg" ? parent : null);
+  if (!(sw > 0) || !svg) return;
+  for (const attr of ["marker-end", "marker-start"]) {
+    const m = (node.getAttribute(attr) || "").match(/^url\(#(.+)\)$/);
+    if (!m) continue;
+    const mk = svg.querySelector(`marker[id="${m[1]}"]`);
+    if (!mk || (mk.getAttribute("markerUnits") || "strokeWidth") !== "strokeWidth") continue;
+    const cap = Math.max(HEAD_MAX, 4 * sw);
+    if (parseFloat(mk.getAttribute("markerWidth")) * sw <= cap + 1e-9) continue;
+    const size = Math.round((cap / sw) * 1000) / 1000, id = `${m[1]}-s${String(size).replace(".", "_")}`;
+    if (!svg.querySelector(`marker[id="${id}"]`)) {
+      const c = mk.cloneNode(true);
+      c.setAttribute("id", id); c.setAttribute("markerWidth", size); c.setAttribute("markerHeight", size);
+      mk.parentNode.appendChild(c);
+    }
+    node.setAttribute(attr, `url(#${id})`);
+  }
 }
 
 function mathText(parent, x, y, text, { size = 18, anchor = "middle", color = C.black, baseline = "middle" } = {}) {

@@ -999,7 +999,7 @@ plt.show()
 :::
 :::
 
-Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.6 of @sec-pendulum.
+Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.8 of @sec-pendulum.
 Started near the upright equilibrium, both models leave it, which confirms that it is unstable.
 They leave the same way at first, along the unstable eigenvector.
 Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model only knows about the neighborhood of the upright point.

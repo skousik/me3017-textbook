@@ -600,11 +600,9 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
  * Pendulum driven by a motor torque u at its pivot (Demo 8.1).
  * Returns an <svg> with .update({ theta, u, uMax }) (theta in radians).
  */
-export function drivenPendulum({ width = 640, height = 250, rod = 160, arrowSize = 7 } = {}) {
+export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
   const svg = svgBox(width, height, "Pendulum of length l and mass m hanging from a motor that applies a torque u at the pivot; theta is the angle from vertical");
   const headB = arrowMarker(svg, nextId("dpB"), C.blue);
-  const marker = svg.querySelector(`marker[id="${headB.slice(5, -1)}"]`);
-  marker.setAttribute("markerWidth", arrowSize); marker.setAttribute("markerHeight", arrowSize);
   const px = width / 2, py = 44;
   hatch(svg, px - 70, py - 26, px + 70, py - 26, "above");
   el("rect", { x: px - 22, y: py - 26, width: 44, height: 12, fill: C.gray_light, stroke: C.black, "stroke-width": 1.5 }, svg);
