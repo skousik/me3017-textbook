@@ -114,6 +114,55 @@ export function gearPair({ n1, n2, width = 640, height = 320, m = 6 } = {}) {
   return svg;
 }
 
+/** A label such as "n₁ teeth", with the symbol in italic serif and the word in sans. */
+function teethLabel(parent, x, y, sym, anchor) {
+  const t = el("text", { x, y, "text-anchor": anchor, "dominant-baseline": "middle", "font-size": 15, fill: C.navy, "font-family": "Roboto, sans-serif" }, parent);
+  el("tspan", { "font-family": '"Latin Modern Math", "STIX Two Math", "Times New Roman", serif', "font-style": "italic", "font-size": 17, fill: C.black }, t).textContent = sym;
+  el("tspan", {}, t).textContent = " teeth";
+  return t;
+}
+
+/**
+ * Static figure of a gear pair for the text: pitch circles, radii, the contact point and its
+ * shared speed, and the speed and torque of each gear.
+ */
+export function gearDiagram({ n1 = 12, n2 = 24, width = 400, height = 270, m = 6 } = {}) {
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  svg.style.maxWidth = `${width}px`;
+  el("title", {}, svg).textContent = "Two meshing gears with pitch radii r1 and r2 that touch at one contact point";
+  const r1 = (m * n1) / 2, r2 = (m * n2) / 2, cy = 140;
+  const cx1 = width / 2 - (r1 + r2) / 2 - 20, cx2 = cx1 + r1 + r2, px = cx1 + r1;
+  [[cx1, n1, 0], [cx2, n2, Math.PI + Math.PI / n2]].forEach(([cx, n, ph], i) => {
+    const r = i ? r2 : r1;
+    const g = el("g", { transform: `translate(${cx},${cy}) rotate(${(-ph * 180) / Math.PI})` }, svg);
+    el("path", { d: gearPath(n, m), fill: C.gold_light, stroke: C.black, "stroke-width": 1.5, "stroke-linejoin": "round" }, g);
+    el("circle", { cx, cy, r, fill: "none", stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
+    el("circle", { cx, cy, r: 4, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+  });
+  const head = arrowMarker(svg, nextId("gd"), C.black), blue = arrowMarker(svg, nextId("gd1"), C.blue), orange = arrowMarker(svg, nextId("gd2"), C.orange);
+  // Pitch radii, drawn toward the lower left of each gear, labeled above their midpoints.
+  for (const [cx, r, lab] of [[cx1, r1, "r₁"], [cx2, r2, "r₂"]]) {
+    const a = (205 * Math.PI) / 180, ex = cx + r * Math.cos(a), ey = cy - r * Math.sin(a);
+    el("line", { x1: cx, y1: cy, x2: ex, y2: ey, stroke: C.black, "stroke-width": 1.5 }, svg);
+    mathText(svg, (cx + ex) / 2 + 2, (cy + ey) / 2 - 11, lab, { size: 17 });
+  }
+  // The contact point moves with the same speed on both gears.
+  el("circle", { cx: px, cy, r: 4, fill: C.black }, svg);
+  el("line", { x1: px, y1: cy, x2: px, y2: cy - 62, stroke: C.black, "stroke-width": 2, "marker-end": head }, svg);
+  mathText(svg, px - 6, cy - 72, "r₁ω₁ = r₂ω₂", { anchor: "end", size: 17 });
+  // Speed and torque arrows under each gear.
+  arcArrow(svg, cx1, cy, r1 + m + 14, 235, 305, C.blue, blue);
+  arcArrow(svg, cx2, cy, r2 + m + 14, 305, 235, C.orange, orange);
+  mathText(svg, cx1, cy + r1 + m + 34, "ω₁, τ₁", { size: 17, color: C.blue });
+  mathText(svg, cx2, cy + r2 + m + 34, "ω₂, τ₂", { size: 17, color: C.orange });
+  sansText(svg, cx1 - r1 - m - 10, cy - 12, "gear 1", { anchor: "end", size: 14, color: C.navy, weight: 700 });
+  teethLabel(svg, cx1 - r1 - m - 10, cy + 10, "n₁", "end");
+  sansText(svg, cx2 + r2 * 0.8, cy - r2 * 0.95, "gear 2", { anchor: "start", size: 14, color: C.navy, weight: 700 });
+  teethLabel(svg, cx2 + r2 * 0.8, cy - r2 * 0.95 - 20, "n₂", "start");
+  return svg;
+}
+
 /**
  * Playback speed for the gear animation, slowed so that no more than about
  * 12 teeth pass the contact point each second (faster looks like the gears run backward).
@@ -151,7 +200,7 @@ export function hoistResponse({ N, m1, m2 = HOIST.m2, g = HOIST.g, rise = HOIST.
  * The load m2 sits on a ledge, and the hanging mass m1 hangs past the ledge's edge.
  * Returns an <svg> with .update({ x2 }), where x2 is the load's rise (m).
  */
-export function hoistScene({ N, m1, width = 640, height = 410 } = {}) {
+export function hoistScene({ N, m1, width = 640, height = 410, figure = false } = {}) {
   const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
@@ -168,7 +217,7 @@ export function hoistScene({ N, m1, width = 640, height = 410 } = {}) {
   const movingX = xs.filter((_, k) => !fixed(k)).concat(N % 2 ? [x0] : []);
   const barL = Math.min(...movingX), barR = Math.max(...movingX), xLoad = (barL + barR) / 2;
   const h1 = 24 + 20 * Math.sqrt(Math.min(m1, 30) / 30), w1 = 30 + 10 * Math.sqrt(Math.min(m1, 30) / 30);
-  const y1top0 = yF + R + 14;
+  const y1top0 = figure ? yF + 64 : yF + R + 14; // the figure hangs m1 lower to leave room for labels
 
   // Ceiling, ledge, and the floor of the drop below the ledge.
   const xEdge = xFree - w1 / 2 - 6, yPit = height - 10;
@@ -179,8 +228,10 @@ export function hoistScene({ N, m1, width = 640, height = 410 } = {}) {
   hatch(svg, 60, yLedge, xEdge, yLedge, "below");
   el("line", { x1: xEdge, y1: yPit, x2: xFree + 90, y2: yPit, stroke: C.black, "stroke-width": LINE.schematic }, svg);
   hatch(svg, xEdge, yPit, xFree + 90, yPit, "below");
-  el("line", { x1: xLoad - 70, y1: yMtop + bracket, x2: xFree + 20, y2: yMtop + bracket, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
-  sansText(svg, xLoad - 74, yMtop + bracket, "stop", { anchor: "end", size: 13, color: C.gray });
+  if (!figure) {
+    el("line", { x1: xLoad - 70, y1: yMtop + bracket, x2: xFree + 20, y2: yMtop + bracket, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
+    sansText(svg, xLoad - 74, yMtop + bracket, "stop", { anchor: "end", size: 13, color: C.gray });
+  }
 
   // Fixed pulleys hang from the beam.
   for (let k = 0; k < N; k++) if (fixed(k)) el("line", { x1: xs[k], y1: yBeam, x2: xs[k], y2: yF, stroke: C.black, "stroke-width": 3 }, svg);
@@ -207,9 +258,32 @@ export function hoistScene({ N, m1, width = 640, height = 410 } = {}) {
   el("rect", { x: xFree - w1 / 2, y: 0, width: w1, height: h1, fill: C.gold_light, stroke: C.blue, "stroke-width": 3 }, hang);
   mathText(hang, xFree, h1 / 2, "m₁", { size: 18 });
 
-  const status = sansText(svg, 450, 110, "", { size: 15, weight: 700 });
-  sansText(svg, 450, 134, `${N} rope segments`, { size: 14, color: C.navy });
-  sansText(svg, 450, 154, "hold the load", { size: 14, color: C.navy });
+  const status = figure ? null : sansText(svg, 450, 110, "", { size: 15, weight: 700 });
+  if (!figure) {
+    sansText(svg, 450, 134, `${N} rope segments`, { size: 14, color: C.navy });
+    sansText(svg, 450, 154, "hold the load", { size: 14, color: C.navy });
+  } else {
+    // Labels, coordinates, and the rope tension on each segment that holds the load and on m1.
+    const gray = { anchor: "end", size: 13, color: C.gray };
+    sansText(svg, x0 - 16, yF, N % 2 ? "fixed pulleys" : "fixed pulley", gray);
+    sansText(svg, x0 - 16, yM0, N % 2 ? "moving pulley" : "moving pulleys", gray);
+    const head = arrowMarker(svg, nextId("hoist"), C.black), red = arrowMarker(svg, nextId("hoistT"), C.emphasis);
+    const xa = x0 - 14;
+    el("line", { x1: xa - 12, y1: yLedge, x2: xa + 8, y2: yLedge, stroke: C.black, "stroke-width": 1.5 }, svg);
+    el("line", { x1: xa, y1: yLedge, x2: xa, y2: yLedge - 36, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
+    mathText(svg, xa - 10, yLedge - 24, "x₂", { anchor: "end", size: 18 });
+    const xb = xFree + w1 / 2 + 18;
+    el("line", { x1: xb - 12, y1: y1top0, x2: xb + 8, y2: y1top0, stroke: C.black, "stroke-width": 1.5 }, svg);
+    el("line", { x1: xb, y1: y1top0, x2: xb, y2: y1top0 + 36, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
+    mathText(svg, xb + 10, y1top0 + 24, "x₁", { anchor: "start", size: 18 });
+    for (let j = 0; j < N; j++) {
+      const x = x0 + 2 * j * R;
+      el("line", { x1: x, y1: yM0 - 22, x2: x, y2: yM0 - 52, stroke: C.emphasis, "stroke-width": 2.5, "marker-end": red }, svg);
+      mathText(svg, x + 6, yM0 - 44, "T", { anchor: "start", size: 16, color: C.emphasis });
+    }
+    el("line", { x1: xFree, y1: y1top0 - 4, x2: xFree, y2: y1top0 - 34, stroke: C.emphasis, "stroke-width": 2.5, "marker-end": red }, svg);
+    mathText(svg, xFree - 6, y1top0 - 24, "T", { anchor: "end", size: 16, color: C.emphasis });
+  }
 
   svg.update = ({ x2 = 0 } = {}) => {
     const yM = yM0 - x2 * S, y1 = y1top0 + N * x2 * S;
@@ -229,7 +303,7 @@ export function hoistScene({ N, m1, width = 640, height = 410 } = {}) {
       spin.setAttribute("transform", `rotate(${(fixed(k) ? a : -a).toFixed(2)})`);
     });
   };
-  svg.setStatus = (text, color) => { status.textContent = text; status.setAttribute("fill", color); };
+  svg.setStatus = (text, color) => { if (status) { status.textContent = text; status.setAttribute("fill", color); } };
   svg.update({});
   return svg;
 }

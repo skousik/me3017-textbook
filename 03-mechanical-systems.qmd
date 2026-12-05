@@ -8,7 +8,7 @@ engine: markdown
 //| output: false
 import { simulateSMD, secondOrder, timePlot, smdSchematic, smdFBD, hangingSchematic, leverSchematic, pendulumPair, energyBar, simulatePendulum, pendulumPeriod, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { truckDemo } from "./assets/js/ch03-play.js"
-import { gearTrainResponse, gearPair, gearPlaybackSpeed, hoistResponse, hoistScene, HOIST } from "./assets/js/ch03.js"
+import { gearTrainResponse, gearPair, gearDiagram, gearPlaybackSpeed, hoistResponse, hoistScene, HOIST } from "./assets/js/ch03.js"
 ```
 
 ::: {.epigraph}
@@ -150,7 +150,15 @@ A rotational damper, such as viscous friction in a bearing, produces a torque $\
 ### Gear Trains {#sec-gears}
 
 A pair of meshing gears relates the speeds and torques of two shafts by fixed ratios.
-Let gear $i$ have pitch radius $r_i$, $n_i$ teeth, angular velocity $\omega_i$, and applied torque $\tau_i$.
+Let gear $i$ have pitch radius $r_i$, $n_i$ teeth, angular velocity $\omega_i$, and applied torque $\tau_i$, as in @fig-gears.
+
+```{ojs}
+//| echo: false
+//| label: fig-gears
+//| fig-cap: "Two meshing gears. The dashed circles are the pitch circles, with radii $r_1$ and $r_2$. The teeth do not slip, so the contact point (black dot) moves at the same speed on both gears. Gear 1 turns counterclockwise and gear 2 turns clockwise."
+gearDiagram()
+```
+
 The teeth do not slip, so the two gears have the same speed at their contact point:
 
 $$
@@ -335,35 +343,55 @@ We model the rope as massless and inextensible and the pulleys as massless and f
 A fixed pulley only changes the direction in which the rope pulls.
 A moving pulley rides on the load, so that more than one segment of the same rope can hold the load up.
 
-In a *block and tackle*, one rope winds back and forth between fixed pulleys and moving pulleys, and $N$ rope segments hold the load.
-When the load rises a distance $x_2$, each of these segments shortens by $x_2$, so the free end of the rope pays out a length
+In a *block and tackle*, one rope winds back and forth between fixed pulleys and moving pulleys.
+As an example, @fig-block-tackle shows a block and tackle with two fixed pulleys and one moving pulley, which lifts a load $m_2$ off the ground.
+The rope is tied to the load's frame, passes over a fixed pulley, under the moving pulley, and over the second fixed pulley.
+A mass $m_1$ hangs from the free end of the rope.
+
+```{ojs}
+//| echo: false
+//| label: fig-block-tackle
+//| fig-cap: "A block and tackle with two fixed pulleys and one moving pulley. Three rope segments hold the load $m_2$, and the mass $m_1$ hangs from the free end. The rope tension $T$ (red) pulls on each of these segments and on $m_1$. The load rises a height $x_2$ while $m_1$ falls a distance $x_1$."
+hoistScene({ N: 3, m1: 8, width: 520, height: 290, figure: true })
+```
+
+Both $x_1$ and $x_2$ are zero at the start.
+Three rope segments hold the load, and when the load rises $x_2$, each of them shortens by $x_2$.
+The free end of the rope therefore pays out a length
 
 $$
-x_1 = N x_2 ,
+x_1 = 3 x_2 ,
 $$ {#eq-pulley-motion}
 
-and it moves $N$ times as fast as the load.
-Each of the $N$ segments pulls up on the load with tension $T$, so the rope lifts the load with a force $NT$.
-If the pulleys lose no energy, the power put in at the free end equals the power delivered to the load, $T\dot{x}_1 = NT\dot{x}_2$, which agrees with @eq-pulley-motion.
-A block and tackle therefore trades distance for force, just as a gear train trades speed for torque, and $N$ plays the role of the gear ratio $n_2/n_1$.
+so $m_1$ moves three times as fast as the load.
+Each of the three segments pulls up on the load with tension $T$, so the rope lifts the load with a force $3T$.
+If the pulleys lose no energy, the power put in at the free end equals the power delivered to the load, $T\dot{x}_1 = 3T\dot{x}_2$, which agrees with @eq-pulley-motion.
 
-Now let a mass $m_1$ hang from the free end and lift a load $m_2$ that starts at rest on the ground.
-Let $x_1$ be the distance $m_1$ has fallen and $x_2$ the height the load has risen.
-The rope pulls up on $m_1$ with force $T$ and on the load with force $NT$, so @eq-newton-translation for each mass gives
+The rope pulls up on $m_1$ with force $T$ and on the load with force $3T$, and gravity pulls each mass down with its weight.
+Applying @eq-newton-translation to each mass gives
 
 $$
-m_1\ddot{x}_1 = m_1 g - T, \qquad m_2\ddot{x}_2 = NT - m_2 g .
+m_1\ddot{x}_1 = m_1 g - T, \qquad m_2\ddot{x}_2 = 3T - m_2 g .
 $$ {#eq-pulley-newton}
 
-Solving the first equation for $T$, substituting $\ddot{x}_1 = N\ddot{x}_2$ from @eq-pulley-motion, and putting the result into the second equation gives
+Solving the first equation for $T$, substituting $\ddot{x}_1 = 3\ddot{x}_2$ from @eq-pulley-motion, and putting the result into the second equation gives
+
+$$
+\left(m_2 + 9 m_1\right)\ddot{x}_2 = \left(3 m_1 - m_2\right) g .
+$$ {#eq-pulley-accel}
+
+This block and tackle lifts the load only if $3 m_1 > m_2$, so the hanging mass must be more than a third of the load.
+Otherwise, the ground pushes up on the load to make up the difference, and neither mass moves.
+The hanging mass enters @eq-pulley-accel as $9 m_1 = 3^2 m_1$ because it moves three times as far as the load, just as the gear ratio enters @eq-gear-reflected squared.
+
+The same steps apply to a block and tackle with any number $N$ of rope segments holding the load.
+The free end pays out $x_1 = N x_2$, the rope lifts the load with a force $NT$, and
 
 $$
 \left(m_2 + N^2 m_1\right)\ddot{x}_2 = \left(N m_1 - m_2\right) g .
-$$ {#eq-pulley-accel}
+$$ {#eq-pulley-general}
 
-The load rises only if $N m_1 > m_2$.
-Otherwise, the ground pushes up on the load to make up the difference, and neither mass moves.
-The hanging mass enters @eq-pulley-accel as $N^2 m_1$ because it moves $N$ times as far as the load, just as the gear ratio enters @eq-gear-reflected squared.
+A block and tackle therefore trades distance for force, just as a gear train trades speed for torque, and $N$ plays the role of the gear ratio $n_2/n_1$.
 More pulleys let a lighter weight lift the load, but the weight has to fall farther to do it.
 
 ::: {.demo}
