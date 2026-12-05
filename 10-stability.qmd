@@ -14,8 +14,9 @@ pyodide:
 import { timePlot, pendulumPair, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, feedback, stepResponse, lsim, roots, polyMul, polyAdd } from "./assets/js/tf.js"
 import { matrixHTML } from "./assets/js/ch05.js"
-import { motivationFigure, unityLoop, simulateRocket, rocketDelayMargin, rocketScene, parseCoeffs, routhTable, routhHTML, polyUnicode, rootsPlot, phasePlane, logspace, freqResponse, margins, wrapPhase, bodePlot, cancellationResponse, simulateDelayLoop } from "./assets/js/ch10.js"
+import { motivationFigure, unityLoop, pendulumLoop, rootLocus, stableGains, rootLocusPlot, simulatePendulumLoop, motorPendulum, simulateRocket, rocketDelayMargin, rocketScene, parseCoeffs, routhTable, routhHTML, polyUnicode, rootsPlot, phasePlane, logspace, freqResponse, margins, wrapPhase, bodePlot, cancellationResponse, simulateDelayLoop } from "./assets/js/ch10.js"
 import { broomDemo } from "./assets/js/ch10-play.js"
+import { pendulumLoopFR, encirclements, nyquistPlot, simulatePendulumFeedback, drivenPendulum, bodePlot as bodePlot8, logspace as logspace8 } from "./assets/js/ch08.js"
 ```
 
 ```{ojs}
@@ -65,8 +66,9 @@ This chapter makes that question precise, and gives tests that answer it from a 
 
 In @sec-u10-intro, we see why stability matters and define it.
 @sec-u10-tf tests the stability of a transfer function with its poles, and with the Routh-Hurwitz criterion when the poles are hard to find.
+@sec-u10-rlocus draws the root locus, which shows how the closed-loop poles move as a gain changes.
 @sec-u10-ss tests a state-space model with its eigenvalues, and extends the test to nonlinear systems by linearizing about an equilibrium.
-@sec-u10-freq reads the stability of a feedback loop from its frequency response, with the phase margin and the gain margin.
+@sec-u10-freq reads the stability of a feedback loop from its frequency response, with the Nyquist stability criterion, the phase margin, and the gain margin.
 @sec-u10-practical covers three practical cases that trip up engineers, which are marginal stability, unstable pole-zero cancellation, and time delay.
 
 By the end of this chapter, you should be able to:
@@ -74,16 +76,17 @@ By the end of this chapter, you should be able to:
 1. define bounded-input, bounded-output stability and explain how it relates to the natural response;
 2. decide whether a transfer function is stable from its poles;
 3. build Routh's table and use it to find the range of a gain that keeps a system stable;
-4. decide whether a state-space model is stable from its eigenvalues, and whether an equilibrium of a nonlinear system is stable from its linearization;
-5. find the phase margin and the gain margin of a feedback loop from its Bode plot, and explain what they measure; and
-6. explain why marginal stability, cancelling an unstable pole, and time delay are dangerous in practice.
+4. sketch the root locus of a feedback loop and read from it how the closed-loop poles move with the gain;
+5. decide whether a state-space model is stable from its eigenvalues, and whether an equilibrium of a nonlinear system is stable from its linearization;
+6. decide whether a feedback loop is stable with the Nyquist criterion, and find its phase margin and gain margin from its Bode plot, and explain what they measure; and
+7. explain why marginal stability, cancelling an unstable pole, and time delay are dangerous in practice.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
 Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, `margin`) and, for Routh's table, the Symbolic Math Toolbox.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, `margin`, `rlocus`, `nyquist`) and, for Routh's table, the Symbolic Math Toolbox.
 :::
 
 ## Introduction {#sec-u10-intro}
@@ -640,6 +643,333 @@ For the example above, $H_2 = 4 \cdot 16 - 32(1 + K) = 32(1 - K)$, which again r
 Positive coefficients require $K > -1$, so the range is again $-1 < K < 1$.
 :::
 
+## Root Locus {#sec-u10-rlocus}
+
+Routh's table tells us which gains keep a loop stable, but not how the response changes as we turn the gain up.
+A *root locus* draws the closed-loop poles for every gain at once, so we can watch them move.
+It is one of the main design tools of classical control, and ME 4452 uses it to choose controllers.
+
+### Drawing a Root Locus {#sec-u10-rl-rules}
+
+Consider a negative feedback loop whose loop transfer function is $K\,G(s)$, where $K \ge 0$ is a gain we choose and $G(s) = N(s)/D(s)$ has $n$ poles and $m < n$ zeros.
+As in @sec-bd-notation, the closed loop is $KG/(1 + KG)$, so its poles are the roots of
+
+$$
+D(s) + K\,N(s) = 0 .
+$$ {#eq-u10-rl-char}
+
+The *root locus* is the set of these roots as $K$ runs from 0 to $\infty$, drawn in the $s$-plane.
+Each of the $n$ roots traces a curve called a *branch*.
+
+Dividing @eq-u10-rl-char by $D(s)$ gives $K\,G(s) = -1$.
+A complex number equals $-1$ when its angle is 180° and its magnitude is 1, so a point $s$ is a closed-loop pole for some gain exactly when
+
+$$
+\angle G(s) = 180° + q \cdot 360° \text{ for an integer } q , \qquad K = \frac{1}{|G(s)|} .
+$$ {#eq-u10-rl-conditions}
+
+::: {.callout-important title="Key idea"}
+A point $s$ lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°.
+The magnitude condition then gives the gain $K = 1/|G(s)|$ that puts a closed-loop pole at that point.
+:::
+
+The angle condition leads to a few rules for sketching a root locus by hand.
+
+1. The locus is symmetric about the real axis, since complex roots come in conjugate pairs.
+2. The branches start at the poles of $G$, since @eq-u10-rl-char is $D(s) = 0$ when $K = 0$.
+3. As $K \to \infty$, @eq-u10-rl-char divided by $K$ approaches $N(s) = 0$, so $m$ branches end at the zeros of $G$, and the other $n - m$ branches go off to infinity.
+4. A point on the real axis lies on the locus if an odd number of the real poles and zeros of $G$ lie to its right.
+   Each real pole or zero to its right adds 180° to the angle of $G$, and the angles from a complex pair cancel.
+5. The $n - m$ branches that go to infinity approach straight lines called *asymptotes*, at the angles $(2q + 1)\,180°/(n - m)$ for $q = 0, 1, \ldots, n - m - 1$.
+   The asymptotes meet on the real axis at
+   $$
+   \sigma_a = \frac{\sum \text{poles of } G - \sum \text{zeros of } G}{n - m} .
+   $$ {#eq-u10-rl-centroid}
+6. A branch crosses the imaginary axis where Routh's table has a row of zeros, which gives both the gain and the frequency of the crossing.
+
+ME 4452 adds rules for where branches leave the real axis and at what angles they leave complex poles.
+In practice, a computer draws the locus, for example with MATLAB's `rlocus`, and the rules help us check and interpret it.
+
+**Example.** Take the motor speed loop of the Routh example in @sec-u10-routh, with
+
+$$
+G(s) = \frac{32}{s^3 + 4s^2 + 16s + 32} ,
+$$
+
+whose poles are at $s = -2.59$ and $s = -0.70 \pm 3.44j$.
+
+::: {.goal}
+Sketch the root locus of $K\,G(s)$, and find where it crosses the imaginary axis.
+:::
+
+**Step 1.** Which parts of the real axis lie on the locus, and where are the asymptotes?
+
+::: {.hint}
+$G$ has three poles and no zeros, and only one of the poles is real.
+The sum of the poles is the negative of the $s^2$ coefficient.
+:::
+
+::: {.answer}
+A point to the left of $-2.59$ has one real pole to its right, so the real axis from $-2.59$ to $-\infty$ lies on the locus, and the rest of the real axis does not.
+With $n - m = 3$, the asymptotes leave at 60°, 180°, and 300°, from $\sigma_a = -4/3$.
+:::
+
+**Step 2.** At what gain and frequency do the branches cross the imaginary axis?
+
+::: {.hint}
+Use Routh's table from @tbl-u10-routh-example.
+:::
+
+::: {.answer}
+The $s^1$ row of the table is zero at $K = 1$.
+The $s^2$ row gives the auxiliary polynomial $4s^2 + 32(1 + K) = 4s^2 + 64$, whose roots are $s = \pm 4j$.
+So the branches that start at $-0.70 \pm 3.44j$ bend right, cross the imaginary axis at $\pm 4j$ when $K = 1$, and then follow the asymptotes at ±60° into the right half-plane.
+The third branch runs left along the real axis from $-2.59$.
+This matches the phase margin of zero that @sec-u10-pm finds for $K = 1$.
+:::
+
+### Example: Balancing a Pendulum with a Motor {#sec-u10-rl-pendulum}
+
+We now use a root locus to choose a controller.
+The pendulum of @sec-u8-pendulum, with $m = 0.2$ kg, $\ell = 0.5$ m, and pivot friction $b = 0.04$ N·m·s, hangs from the shaft of a motor.
+The motor either holds it hanging down, or balances it upright as in @fig-u10-motivation.
+Let $\theta$ be the angle from the chosen equilibrium.
+Linearized about that equilibrium as in @sec-u10-lyapunov, with $J = m\ell^2$, the pendulum obeys
+
+$$
+J\ddot{\theta} + b\dot{\theta} \pm mg\ell\,\theta = u ,
+$$
+
+with the plus sign when hanging and the minus sign when upright.
+A sensor measures the angle and its rate, and the controller commands the torque
+
+$$
+u_\text{c} = -K\big(\theta + \tau_\text{d}\,\dot{\theta}\big) .
+$$
+
+This is a *proportional-derivative* (PD) controller with derivative time $\tau_\text{d}$, and $\tau_\text{d} = 0$ gives a proportional (P) controller.
+@sec-control returns to both.
+A real motor cannot change its torque instantly, so we model it as a first-order lag, $\tau_\text{m}\dot{u} + u = u_\text{c}$, with time constant $\tau_\text{m}$.
+The loop transfer function is then
+
+$$
+K\,G(s) = K\,\frac{\tau_\text{d}\,s + 1}{\big(Js^2 + bs \pm mg\ell\big)\big(\tau_\text{m}s + 1\big)} ,
+$$ {#eq-u10-rl-pend}
+
+which has three poles and, for PD control, one zero at $s = -1/\tau_\text{d}$.
+
+In the demo below, choose the equilibrium and the controller, and slide the gain $K$.
+The plot shows the root locus of @eq-u10-rl-pend, with the closed-loop poles for your gain as dots, gold in the left half-plane and orange in the right.
+Hover over a branch to read its gain, and click to choose that gain.
+The animation releases the pendulum 10° from the equilibrium and simulates the nonlinear model with your controller.
+
+::: {.demo}
+[Demo 10.4: the root locus of a balancing pendulum]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof posRL = Inputs.radio(["hanging down", "upright"], { value: "upright", label: "equilibrium" })
+```
+```{ojs}
+//| echo: false
+viewof ctrlRL = Inputs.radio(["P", "PD"], { value: "PD", label: "controller" })
+```
+```{ojs}
+//| echo: false
+viewof tauDRL = Inputs.range([0.05, 1], { value: 0.2, step: 0.01, label: "derivative time τ_d (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof tauMRL = Inputs.range([0, 0.2], { value: 0.05, step: 0.005, label: "motor lag τ_m (s)" })
+```
+```{ojs}
+//| echo: false
+viewof kRL = Inputs.range([0.05, 50], { value: 0.5, transform: Math.log, format: (x) => x.toFixed(2), label: "gain K (N·m/rad)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+rl = {
+  const upright = posRL === "upright", tauD = ctrlRL === "PD" ? tauDRL : 0;
+  const { N, D } = pendulumLoop({ upright, tauD, tauM: tauMRL });
+  const cp = roots(polyAdd(D, N.map((c) => c * kRL)));
+  const sim = simulatePendulumLoop({ upright, tauD, tauM: tauMRL, K: kRL });
+  return {
+    upright, tauD, N, D, cp, sim,
+    locus: rootLocus(N, D), ranges: stableGains(N, D),
+    maxRe: Math.max(...cp.map((r) => r[0])),
+    uMax: Math.max(0.3, ...sim.u.map(Math.abs)),
+  };
+}
+```
+
+:::: {layout="[[58,42]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+rootLocusPlot(rl.locus, kRL, { width: 420, height: 370, onPick: (K) => setInput(viewof kRL, Math.max(0.05, Math.min(50, K))), kUnit: " N·m/rad" })
+```
+
+```{ojs}
+//| echo: false
+rlScene = motorPendulum()
+```
+::::
+
+```{ojs}
+//| echo: false
+rlPlot = timePlot({
+  series: [{ t: rl.sim.t, y: rl.sim.theta, name: "tilt θ (deg)", color: C.blue }],
+  xDomain: [0, 8], yDomain: [-90, 90], ylabel: "tilt θ (deg)", height: 220,
+})
+```
+
+```{ojs}
+//| echo: false
+viewof replayRL = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowRL = (replayRL, rl, rlScene, rlPlot, clock(8, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const th = (at(rl.sim.t, rl.sim.theta, tnowRL) * Math.PI) / 180;
+  rlScene.update({ phi: th + (rl.upright ? Math.PI : 0), u: at(rl.sim.t, rl.sim.u, tnowRL), uMax: rl.uMax, upright: rl.upright });
+  rlPlot.setCursor(tnowRL);
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const g = (k) => fmt(k);
+  const range = rl.ranges.length === 0 ? "No gain K makes this loop stable."
+    : "The loop is stable for " + rl.ranges.map(([a, b]) => b === Infinity ? (a === 0 ? "every K > 0" : `K > ${g(a)} N·m/rad`) : (a === 0 ? `K < ${g(b)} N·m/rad` : `${g(a)} < K < ${g(b)} N·m/rad`)).join(" and ") + ".";
+  const st = rl.maxRe > 1e-6 ? ["unstable", C.emphasis] : rl.maxRe > -1e-6 ? ["marginally stable", C.emphasis] : ["stable", C.navy];
+  return html`<div class="me-readout">G(s) = <i>(${polyUnicode(rl.N)}) / (${polyUnicode(rl.D)})</i> · closed-loop poles ${rootsText(rl.cp)} · ${range} ·
+    <span class="regime" style="color:${st[1]}">With K = ${fmt(kRL)} N·m/rad, the closed loop is ${st[0]}${rl.sim.lost !== null ? `, and the pendulum ${rl.upright ? "falls over" : "swings out past 90°"} at t = ${fmt(rl.sim.lost)} s` : ""}.</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - posRL
+#|   - ctrlRL
+#|   - tauDRL
+#|   - tauMRL
+#|   - kRL
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# posRL, ctrlRL, tauDRL, tauMRL, and kRL come from the inputs above.
+m, ell, g, b = 0.2, 0.5, 9.81, 0.04
+J = m * ell**2
+upright = posRL == "upright"
+tauD = tauDRL if ctrlRL == "PD" else 0.0
+D = np.polymul([J, b, (-1 if upright else 1) * m * g * ell], [tauMRL, 1] if tauMRL > 0 else [1])
+N = np.array([tauD, 1.0])
+
+# Root locus: the roots of D(s) + K N(s) for many gains K.
+Ks = np.concatenate([[0], np.logspace(-4, 5, 4000)])
+locus = np.array([np.roots(np.polyadd(D, K * N)) for K in Ks])
+cl = np.roots(np.polyadd(D, kRL * N))
+print("open-loop poles:", np.round(np.roots(D), 3))
+print(f"closed-loop poles for K = {kRL:.3g} N m/rad:", np.round(cl, 3))
+
+# Nonlinear simulation from a 10-degree tilt; phi is the angle from hanging straight down.
+phi_star = np.pi if upright else 0.0
+def f(t, x):
+    phi, w, um = x
+    uc = -kRL * (phi - phi_star + tauD * w)
+    torque = um if tauMRL > 0 else uc
+    dum = (uc - um) / tauMRL if tauMRL > 0 else 0.0
+    return [w, (torque - b * w - m * g * ell * np.sin(phi)) / J, dum]
+fell = lambda t, x: abs(x[0] - phi_star) - np.pi / 2
+fell.terminal = True
+th0 = np.radians(10)
+sol = solve_ivp(f, (0, 8), [phi_star + th0, 0, -kRL * th0], max_step=0.002, events=fell)
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4))
+a1.plot(locus.real, locus.imag, ".", color=me.BLUE, ms=1.5)
+a1.plot(np.roots(D).real, np.roots(D).imag, "x", color=me.NAVY, ms=10, mew=2.5)
+if tauD > 0:
+    a1.plot(-1 / tauD, 0, "o", mfc="none", color=me.NAVY, ms=10, mew=2.5)
+a1.plot(cl.real, cl.imag, "o", color=me.GOLD, mec="k", ms=8)
+a1.axhline(0, color=me.GRAY, lw=0.8)
+a1.axvline(0, color=me.GRAY, lw=0.8)
+a1.set_xlim(-24, 8)
+a1.set_ylim(-14, 14)
+a1.set_aspect("equal")
+a1.set_xlabel(r"Re $s$")
+a1.set_ylabel(r"Im $s$")
+a2.plot(sol.t, np.degrees(sol.y[0] - phi_star))
+a2.set_xlim(0, 8)
+a2.set_ylim(-90, 90)
+a2.set_xlabel("time $t$ (s)")
+a2.set_ylabel(r"tilt $\theta$ (deg)")
+fig.tight_layout()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/root_locus.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/root_locus.m){.matlab-online target="_blank"}
+:::
+:::
+
+Start with the pendulum hanging down and a P controller.
+The motor's pole sits far to the left, at $-1/\tau_\text{m} = -20$, and the pendulum's lightly damped poles sit at $-0.4 \pm 4.41j$.
+With three poles and no zeros, two asymptotes point into the right half-plane at ±60°, so a large enough gain makes even a hanging pendulum unstable, here at $K \approx 0.87$ N·m/rad.
+Set $\tau_\text{m} = 0$, and the motor's pole disappears.
+The two remaining branches then run straight up and down along the line $\operatorname{Re} s = -0.4$, and no gain makes the loop unstable.
+
+Now choose the PD controller.
+Its zero at $-1/\tau_\text{d} = -5$ leaves only two branches that go to infinity, along vertical asymptotes at $\sigma_a = -7.9$, and every gain is stable.
+
+Finally, balance the pendulum upright.
+Gravity now puts a pole in the right half-plane, at $s = +4.05$.
+With P control, the branch from $+4.05$ moves left and meets the branch from $-4.85$ just to the right of the imaginary axis.
+The two then split into a complex pair that follows the ±60° asymptotes, so for every gain at least one pole stays in the right half-plane, and the pendulum falls.
+With an ideal motor, $\tau_\text{m} = 0$, the same P controller balances the pendulum for every $K > mg\ell$, so the motor's lag is what defeats it.
+With PD control, the zero pulls both branches left.
+The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 0.98$ N·m/rad, where the motor's restoring torque per radian of tilt matches gravity's toppling torque, and every larger gain is stable.
+
+::: {.callout-important title="Key idea"}
+A zero in the loop, such as the derivative action of a PD controller, bends the root locus to the left, toward stability.
+An extra pole, such as the lag of a slow motor, bends it to the right, toward instability.
+:::
+
+::: {.callout-note collapse="false"}
+## History highlight: Walter Evans
+[Walter Evans](https://en.wikipedia.org/wiki/Walter_R._Evans) (1920–1999) was an American control engineer who studied electrical engineering at Washington University in St. Louis and UCLA.
+He invented the root locus method in 1948, along with the *Spirule*, a plastic disk and arm for adding up the angles in the angle condition by hand.
+He worked as an engineer at General Electric, Rockwell International, and Ford Aeronautic Company, and his 1954 textbook *Control System Dynamics* brought the method into control courses.
+He received ASME's Rufus Oldenburger Medal in 1987 and the Richard E. Bellman Control Heritage Award in 1988.
+His grandmother, Eveline Allen Burgess, was the U.S. women's chess champion from 1907 to 1920, and she taught him to play.
+:::
+
 ## Stability in State Space {#sec-u10-ss}
 
 We now turn to state-space models, where eigenvalues play the role of poles, and then to nonlinear systems.
@@ -717,7 +1047,7 @@ Click anywhere to release the pendulum from that state.
 The blue curve is the nonlinear model, and the dashed orange curve is the linearization about the nearest equilibrium.
 
 ::: {.demo}
-[Demo 10.4: equilibria of a pendulum]{.demo-title}
+[Demo 10.5: equilibria of a pendulum]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -876,7 +1206,7 @@ This tool has limits.
 - It does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
 Lyapunov's second method answers these questions with energy-like functions of the state.
-It is outside the scope of this course, and ME 6402 (Nonlinear Systems) covers it.
+It is outside the scope of this course, and ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Aleksandr Lyapunov
@@ -928,7 +1258,7 @@ If $\varphi = -180°$, then $-y$ is exactly in phase with $e$, so the feedback r
 If, in addition, $|L(j\omega)| \ge 1$, the signal that comes back is at least as large as the one that went in, so it can sustain itself or grow with no input at all.
 
 ::: {.demo}
-[Demo 10.5: phase lag flips the sign of feedback]{.demo-title}
+[Demo 10.6: phase lag flips the sign of feedback]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1020,9 +1350,236 @@ For the loop to be stable, the loop gain at that frequency must be less than 1, 
 :::
 
 This picture is an intuition rather than a proof.
-The precise statement is the Nyquist stability criterion, which later control courses cover.
-For the loops in this chapter, where $L(s)$ is itself stable and its gain crosses 1 only once, the intuition gives the right answer.
-The phase margin and the gain margin turn it into two numbers.
+The precise statement is the Nyquist stability criterion, which we turn to next.
+
+### The Nyquist Stability Criterion {#sec-u10-nyquist}
+
+By @eq-u10-closed-loop, the closed-loop poles are the roots of $1 + L(s) = 0$.
+In 1932, Harry Nyquist showed how to count the roots in the right half-plane from the Nyquist plot of $L$ alone, the curve of $L(j\omega)$ in the complex plane that @sec-u8-nyquist introduces.
+
+His argument goes as follows.
+Let a point $s$ travel up the whole imaginary axis and come back around a huge semicircle that encloses the right half-plane.
+Each root of $1 + L(s)$ inside this path makes the arrow from $-1$ to $L(s)$ turn once clockwise as $s$ goes around, and each pole of $L(s)$ inside it makes the arrow turn once counterclockwise.
+This fact is the *argument principle* of complex analysis.
+Along the imaginary axis, $L(s)$ traces exactly the Nyquist plot, and along the huge semicircle, a strictly proper $L(s)$ stays at the origin.
+
+::: {.callout-important title="Key idea"}
+Let $P$ be the number of poles of $L(s)$ in the right half-plane.
+Let $N$ be the number of times the Nyquist plot of $L$, for $\omega$ from $-\infty$ to $\infty$, circles the point $-1$ clockwise, with counterclockwise circles counted as negative.
+Then the closed loop has $Z = N + P$ poles in the right half-plane.
+In particular, when $L$ is stable, the closed loop is stable exactly when the Nyquist plot does not circle $-1$.
+:::
+
+The criterion has three advantages over finding the closed-loop poles.
+It needs only the frequency response of $L$, which we can measure as in Demo 8.2 without a model.
+It handles time delays, whose transfer function $e^{-sT}$ is not a ratio of polynomials, so Routh's table cannot test them.
+And it shows how close a loop is to instability, since a curve that passes near $-1$ belongs to a loop that is nearly oscillating.
+@sec-u10-pm and @sec-u10-gm turn that distance into the phase margin and the gain margin.
+
+**Example: a pendulum under delayed feedback.** Suppose the motor of Demo 8.2 now holds the pendulum at a commanded angle $\theta_\text{r}$, using a camera that reports the angle $T$ seconds late.
+The controller applies the torque $u(t) = K\big(\theta_\text{r}(t) - \theta(t - T)\big)$, which acts like a spring of stiffness $K$ that pulls the pendulum toward $\theta_\text{r}$.
+A delay of $T$ multiplies a transfer function by $e^{-sT}$, whose frequency response $e^{-j\omega T}$ has a gain of 1 and a phase of $-\omega T$.
+So the loop transfer function is
+
+$$
+L(s) = \frac{K\,e^{-sT}}{Js^2 + bs + mg\ell} .
+$$ {#eq-u10-nyquist-loop}
+
+The pendulum is stable on its own, so $P = 0$.
+Without the delay, the phase of $L$ stays between 0° and −180°, so the curve for $\omega > 0$ stays below the real axis, and the Nyquist plot never circles $-1$ for any gain.
+The delay adds a phase lag that grows with frequency, which twists the end of the curve into a spiral around the origin.
+A large enough gain stretches the spiral until it circles $-1$.
+
+In the demo below, change the pendulum's length and pivot friction, the gain $K$, and the delay $T$.
+The left plot is the Nyquist plot of @eq-u10-nyquist-loop, solid for positive frequencies and dashed for negative ones, with the point $-1$ in orange and the unit circle dotted.
+Hover over the curve to read a frequency, which the Bode plot on the right marks too.
+Below, the pendulum starts at rest, and the commanded angle steps to 0.2 rad (about 11°) at $t = 0$.
+
+::: {.demo}
+[Demo 10.7: the Nyquist plot of a pendulum under feedback]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof nqL = Inputs.range([0.25, 1], { value: 0.5, step: 0.05, label: "length ℓ (m)" })
+```
+```{ojs}
+//| echo: false
+viewof nqB = Inputs.range([0.02, 0.3], { value: 0.1, step: 0.01, label: "pivot friction b (N·m·s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof nqK = Inputs.range([0.1, 5], { value: 0.5, step: 0.05, label: "gain K (N·m/rad)" })
+```
+```{ojs}
+//| echo: false
+viewof nqT = Inputs.range([0, 0.3], { value: 0.1, step: 0.005, label: "delay T (s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+nq = {
+  const p = { m: 0.2, ell: nqL, b: nqB, K: nqK, T: nqT };
+  const L = pendulumLoopFR(p);
+  const J = p.m * nqL * nqL, k = p.m * 9.81 * nqL;
+  const w = logspace8(-1, 2, 1500);
+  const N = encirclements(L, logspace8(-3, 4, 20000));
+  const bodeS = {
+    w, name: "L(jω)", color: C.blue,
+    mag: w.map((x) => 20 * Math.log10(nqK / Math.hypot(k - J * x * x, nqB * x))),
+    phase: w.map((x) => (-Math.atan2(nqB * x, k - J * x * x) - x * nqT) * 180 / Math.PI),
+  };
+  return { L, w, N, bodeS, wn: Math.sqrt(9.81 / nqL), sim: simulatePendulumFeedback({ ell: nqL, b: nqB, K: nqK, T: nqT, thetaRef: 0.2 }) };
+}
+```
+
+```{ojs}
+//| echo: false
+nqPlots = {
+  const bp = bodePlot8({ series: [nq.bodeS], wDomain: [0.1, 100], magDomain: [-80, 40], phaseDomain: [-540, 0], width: 380, height: 380, magLabel: "gain (dB)", phaseLabel: "phase (°)", title: "Bode plot of the loop L(jω)" });
+  const np = nyquistPlot(nq.L, nq.w, { width: 380, height: 380, onHover: (w) => bp.setMarker(w), title: "Nyquist plot of the loop L(jω)" });
+  np.setMarker(nq.wn); bp.setMarker(nq.wn);
+  const row = html`<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"></div>`;
+  row.append(np, bp);
+  return row;
+}
+```
+
+:::: {layout="[[38,62]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+nqScene = drivenPendulum({ width: 300, height: 260, rod: 150, arrowSize: 4 })
+```
+
+```{ojs}
+//| echo: false
+nqPlot = timePlot({
+  series: [
+    { t: nq.sim.t, y: nq.sim.theta, name: "angle θ(t)", color: C.blue },
+    { t: [0, 10], y: [0.2, 0.2], name: "commanded θᵣ", color: C.gray, dash: "6,4" },
+  ],
+  xDomain: [0, 10], yDomain: [-0.4, 0.8], ylabel: "angle (rad)", height: 240, width: 440, directLabels: false,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+viewof nqReplay = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+nqNow = (nqReplay, nq, nqScene, nqPlot, clock(nq.sim.t[nq.sim.t.length - 1], 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  nqScene.update({ theta: at(nq.sim.t, nq.sim.theta, nqNow), u: at(nq.sim.t, nq.sim.u, nqNow), uMax: Math.max(0.05, ...nq.sim.u.map(Math.abs)) });
+  nqPlot.setCursor(nqNow);
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const N = nq.N, bad = N > 0;
+  return html`<div class="me-readout">The Nyquist plot circles −1 clockwise ${N} time${N === 1 ? "" : "s"}, and L has P = 0 poles in the right half-plane, so the closed loop has Z = ${N} pole${N === 1 ? "" : "s"} in the right half-plane. ·
+    <span class="regime" style="color:${bad ? C.emphasis : C.navy}">${bad ? `Unstable: the swing grows${nq.sim.lost !== null ? ` until the pendulum swings out of control at t = ${fmt(nq.sim.lost)} s` : ""}.` : "Stable: the pendulum settles."}</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - nqL
+#|   - nqB
+#|   - nqK
+#|   - nqT
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# nqL, nqB, nqK, and nqT (length, friction, gain, delay) come from the sliders above.
+m, g = 0.2, 9.81
+J, k = m * nqL**2, m * g * nqL
+w = np.logspace(-3, 4, 20000)
+L = nqK * np.exp(-1j * w * nqT) / (k - J * w**2 + 1j * nqB * w)
+
+# Clockwise circles of -1: the turning of 1 + L(jw) for w > 0, doubled for w < 0.
+turn = np.sum(np.angle((1 + L[1:]) / (1 + L[:-1])))
+N = int(round(-2 * turn / (2 * np.pi)))
+print(f"N = {N} clockwise circles of -1, so Z = N + 0 = {N} closed-loop poles in the right half-plane")
+
+# Closed loop with the delayed torque u = K (0.2 - theta(t - T)), by small time steps.
+dt, t_end = 0.0005, 10.0
+n, lag = int(t_end / dt), int(round(nqT / dt))
+th, om = np.zeros(n + 1), np.zeros(n + 1)
+for i in range(n):
+    u = nqK * (0.2 - (th[i - lag] if i >= lag else 0.0))
+    om[i + 1] = om[i] + dt * (u - nqB * om[i] - k * np.sin(th[i])) / J
+    th[i + 1] = th[i] + dt * om[i + 1]
+    if abs(th[i + 1]) > 1.5:
+        n = i + 1
+        break
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.2))
+a1.plot(L.real, L.imag, color=me.BLUE)
+a1.plot(L.real, -L.imag, "--", color=me.BLUE, alpha=0.6)
+a1.plot(-1, 0, "o", color=me.ORANGE, ms=8)
+R = min(20, 1.1 * max(1.3, np.abs(L).max()))
+a1.set_xlim(-R, R)
+a1.set_ylim(-R, R)
+a1.set_aspect("equal")
+a1.set_xlabel("Re $L$")
+a1.set_ylabel("Im $L$")
+t = np.arange(n + 1) * dt
+a2.plot(t, th[:n + 1])
+a2.axhline(0.2, color=me.GRAY, ls="--")
+a2.set_xlim(0, t_end)
+a2.set_xlabel("time $t$ (s)")
+a2.set_ylabel(r"angle $\theta$ (rad)")
+fig.tight_layout()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/nyquist_pendulum.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/nyquist_pendulum.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $T = 0$, raise $K$ as far as you like.
+The curve grows, but it stays below the real axis, and the pendulum always settles, though a large gain makes it ring.
+Now set $T = 0.1$ s.
+The spiral now crosses the negative real axis, and once $K$ pushes that crossing to the left of $-1$, near $K = 1.07$ N·m/rad, the curve circles $-1$ twice, once for the positive frequencies and once for the negative ones.
+Two closed-loop poles have crossed into the right half-plane, and the swing grows.
+More pivot friction raises the gain at which this happens, and a longer delay lowers it, while the length hardly matters.
+Above its natural frequency, the pendulum acts almost like a bare inertia, whose phase sits just above −180° by an amount that the friction sets, so even a short delay can supply the rest.
+In fact, the critical gain comes out close to $b/T$.
+
+::: {.callout-important title="Key idea"}
+For a feedback loop, the number of times the Nyquist plot of $L$ circles $-1$ counts the closed-loop poles in the right half-plane, and the closer the curve passes to $-1$, the closer the loop is to oscillating on its own.
+:::
+
+For loops where $L(s)$ is itself stable and its gain crosses 1 only once, such as the loops in the rest of this chapter, the phase-lag intuition and the criterion agree.
+The phase margin and the gain margin turn that agreement into two numbers.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Harry Nyquist
@@ -1043,6 +1600,7 @@ $$ {#eq-u10-pm}
 
 The phase margin should be positive for the closed loop to be stable, and the larger it is, the further the loop is from positive feedback.
 A phase margin of zero means $L(j\omega_c) = -1$, so the closed loop has poles at $s = \pm j\omega_c$ and oscillates forever at $\omega_c$.
+On a Nyquist plot (@sec-u8-polar), the gain crossover is where the curve crosses the unit circle, and the phase margin is the angle from that point to the negative real axis.
 
 **Example 1.** Take $L(s) = 32/(s^2 + 4s + 32)$.
 
@@ -1110,6 +1668,7 @@ $$ {#eq-u10-gm}
 
 It is the factor, in decibels, by which we could multiply the loop gain before the closed loop becomes unstable.
 The gain margin should be positive for the closed loop to be stable.
+On a Nyquist plot, the phase crossover is where the curve crosses the negative real axis, and the gain margin measures how far inside $-1$ that crossing lies.
 
 For Example 1, the phase of a second-order system approaches −180° but never reaches it, so the gain margin is infinite, and no gain makes that loop unstable.
 For Example 2, the phase reaches −180° at $\omega_{180} = 4$ rad/s, where the gain is exactly 1, so the gain margin is 0 dB.
@@ -1120,7 +1679,7 @@ In the demo below, choose $G_1(s) = 32/(s^2 + 4s + 32)$ from Example 1 or $G_2(s
 The closed-loop step response of @eq-u10-closed-loop appears on the right.
 
 ::: {.demo}
-[Demo 10.6: gain and phase margins]{.demo-title}
+[Demo 10.8: gain and phase margins]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1288,7 +1847,7 @@ In the demo below, the complex pair is $s^2 + 2\sqrt{2}\,\zeta s + 2$, so the da
 Choose a sine input and set its frequency to $\sqrt{2} \approx 1.41$ rad/s.
 
 ::: {.demo}
-[Demo 10.7: marginal stability and resonance]{.demo-title}
+[Demo 10.9: marginal stability and resonance]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1419,7 +1978,7 @@ This fails for two reasons.
 The demo below computes the step response of $C(s)P(s)$ exactly, with the pole at $1 + \delta$.
 
 ::: {.demo}
-[Demo 10.8: an unstable pole that almost cancels]{.demo-title}
+[Demo 10.10: an unstable pole that almost cancels]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1562,7 +2121,7 @@ With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
 :::
 
 ::: {.demo}
-[Demo 10.9: time delay eats phase margin]{.demo-title}
+[Demo 10.11: time delay eats phase margin]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1705,7 +2264,10 @@ A time delay adds phase lag without changing the gain, so it reduces the phase m
 A system is BIBO stable if every bounded input gives a bounded output, and for a rational transfer function without cancelled poles this is the same as asymptotic stability, a natural response that decays to zero.
 A transfer function is stable exactly when every pole has a negative real part, and a state-space model is stable exactly when every eigenvalue of $A$ has a negative real part.
 The Routh-Hurwitz criterion counts the roots in the right half-plane without solving for them, by counting sign changes in the first column of Routh's table, which makes it the tool for finding the range of a gain that keeps a loop stable.
+The root locus draws the closed-loop poles for every value of a gain, from the open-loop poles at zero gain to the open-loop zeros or the asymptotes at infinite gain, and shows that zeros bend it toward stability while extra poles bend it away.
 An equilibrium of a nonlinear system is stable if every eigenvalue of its Jacobian has a negative real part, and unstable if any has a positive real part, but this test only describes a neighborhood of the equilibrium.
-In a feedback loop, a phase lag of 180° turns negative feedback into positive feedback, and the phase margin and the gain margin measure how far the loop is from that point.
+In a feedback loop, a phase lag of 180° turns negative feedback into positive feedback.
+The Nyquist criterion makes this precise, since the closed loop has $Z = N + P$ poles in the right half-plane, where $N$ counts the clockwise circles of the Nyquist plot of $L$ around $-1$ and $P$ counts the poles of $L$ in the right half-plane.
+The phase margin and the gain margin measure how far the loop is from the point $-1$.
 Three practical cases need care.
 A marginally stable system resonates, an unstable pole cannot be cancelled by a zero, and a time delay erodes the phase margin until the loop goes unstable.

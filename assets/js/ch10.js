@@ -2,7 +2,7 @@
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
 import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, fmt, niceTicks, planeAxes } from "./me3017.js";
-import { roots, polyEval } from "./tf.js";
+import { roots, polyEval, polyAdd, polyMul } from "./tf.js";
 import { drawDiagram } from "./ch04.js";
 
 const SANS_FONT = '"Roboto", "Helvetica Neue", Arial, sans-serif';
@@ -642,4 +642,243 @@ export function simulateDelayLoop({ K = 2, T = 0.1, tEnd = 20, dt = 0.001, every
     if (Math.abs(ys[k + 1]) > yMax) { t.push((k + 1) * dt); y.push(ys[k + 1]); break; }
   }
   return { t, y };
+}
+
+// ---------------------------------------------------------------------------
+// Root locus, and the demo where a motor balances a pendulum
+// ---------------------------------------------------------------------------
+
+/** The pendulum of the root locus demo: the pendulum of Demo 8.2 on a motor. */
+export const RL_PEND = { m: 0.2, ell: 0.5, g: 9.81, b: 0.04 };
+
+/**
+ * Open loop of the pendulum demo, L(s) = K N(s)/D(s), as polynomials.
+ * The motor applies u = -K (theta + tauD thetadot) about the chosen equilibrium,
+ * through a first-order lag with time constant tauM (0 for an ideal motor).
+ *   D(s) = (J s^2 + b s +- m g l)(tauM s + 1),  N(s) = tauD s + 1.
+ */
+export function pendulumLoop({ upright = true, tauD = 0.2, tauM = 0.05 } = {}) {
+  const { m, ell, g, b } = RL_PEND, J = m * ell * ell, sgn = upright ? -1 : 1;
+  const D = polyMul([J, b, sgn * m * g * ell], tauM > 0 ? [tauM, 1] : [1]);
+  const N = tauD > 0 ? [tauD, 1] : [1];
+  return { N, D };
+}
+
+/** Order the roots r to follow the roots prev, by the cheapest pairing (exhaustive for up to 5 roots). */
+function matchRoots(prev, r) {
+  const n = r.length, cost = (i, j) => Math.hypot(prev[i][0] - r[j][0], prev[i][1] - r[j][1]);
+  if (n > 5) {
+    const used = new Set();
+    return prev.map((_, i) => {
+      let best = -1;
+      for (let j = 0; j < n; j++) if (!used.has(j) && (best < 0 || cost(i, j) < cost(i, best))) best = j;
+      used.add(best);
+      return best;
+    });
+  }
+  let best = null, bestC = Infinity;
+  const perm = (a, k) => {
+    if (k === n) {
+      const c = a.reduce((s, j, i) => s + cost(i, j), 0);
+      if (c < bestC) { bestC = c; best = a.slice(); }
+      return;
+    }
+    for (let i = k; i < n; i++) { [a[k], a[i]] = [a[i], a[k]]; perm(a, k + 1); [a[k], a[i]] = [a[i], a[k]]; }
+  };
+  perm(Array.from({ length: n }, (_, i) => i), 0);
+  return best;
+}
+
+/**
+ * Root locus of D(s) + K N(s) = 0 for K from 0 to kMax, with deg N < deg D.
+ * Returns { branches: [[[re, im, K], ...], ...], poles, zeros, asymptotes: { angles (rad), center } }.
+ */
+export function rootLocus(N, D, { kMin = 1e-4, kMax = 1e5, n = 900 } = {}) {
+  const Ks = [0];
+  for (let i = 0; i < n; i++) Ks.push(kMin * (kMax / kMin) ** (i / (n - 1)));
+  const poles = roots(D), zeros = N.length > 1 ? roots(N) : [];
+  let prev = poles;
+  const branches = poles.map(([re, im]) => [[re, im, 0]]);
+  for (const K of Ks.slice(1)) {
+    const r = roots(polyAdd(D, N.map((c) => c * K)));
+    if (r.length !== prev.length) continue;
+    const order = matchRoots(prev, r);
+    prev = order.map((j) => r[j]);
+    prev.forEach(([re, im], i) => branches[i].push([re, im, K]));
+  }
+  const q = poles.length - zeros.length;
+  const center = q > 0 ? (poles.reduce((s, p) => s + p[0], 0) - zeros.reduce((s, z) => s + z[0], 0)) / q : 0;
+  const angles = Array.from({ length: Math.max(0, q) }, (_, k) => ((2 * k + 1) * Math.PI) / q);
+  return { branches, poles, zeros, asymptotes: { angles, center } };
+}
+
+/**
+ * Gains where a closed-loop pole crosses the imaginary axis, found by bisection,
+ * and the ranges of K in (0, kMax] where every closed-loop pole has a negative real part.
+ * Returns [[kLow, kHigh], ...], with kHigh = Infinity for a range that never ends.
+ */
+export function stableGains(N, D, { kMin = 1e-4, kMax = 1e5, n = 600 } = {}) {
+  const maxRe = (K) => Math.max(...roots(polyAdd(D, N.map((c) => c * K))).map((r) => r[0]));
+  const Ks = Array.from({ length: n }, (_, i) => kMin * (kMax / kMin) ** (i / (n - 1)));
+  const s = Ks.map((K) => maxRe(K) < -1e-9);
+  const edge = (a, b) => { for (let i = 0; i < 50; i++) { const m = Math.sqrt(a * b); if ((maxRe(m) < -1e-9) === (maxRe(a) < -1e-9)) a = m; else b = m; } return Math.sqrt(a * b); };
+  const out = [];
+  let start = s[0] ? 0 : null;
+  for (let i = 1; i < n; i++) {
+    if (s[i] && !s[i - 1]) start = edge(Ks[i - 1], Ks[i]);
+    if (!s[i] && s[i - 1]) { out.push([start, edge(Ks[i - 1], Ks[i])]); start = null; }
+  }
+  if (start !== null) out.push([start, Infinity]);
+  return out;
+}
+
+/**
+ * Root locus in the s-plane: the open-loop poles (x) and zeros (o), the branches,
+ * the asymptotes (dashed), and the closed-loop poles for the current gain (dots).
+ * Hover near a branch to read its gain, and click to choose that gain with onPick(K).
+ */
+export function rootLocusPlot(locus, K, { width = 400, height = 350, xDomain = [-24, 8], yDomain = [-14, 14],
+  onPick = null, kUnit = "" } = {}) {
+  const ax = planeAxes({ width, height, xDomain, yDomain, xlabel: "Re s", ylabel: "Im s", title: "Root locus in the s-plane" });
+  const { svg, layer, sx, sy } = ax;
+  const [x0, x1] = xDomain, [y0, y1] = yDomain;
+  const shade = el("rect", { x: sx(0), y: sy(y1), width: sx(x1) - sx(0), height: sy(y0) - sy(y1), fill: C.gold_pale, opacity: 0.9 });
+  svg.insertBefore(shade, svg.querySelector("line"));
+  sansText(svg, sx(x1) - 6, sy(y1) + 12, "unstable", { anchor: "end", size: 12, color: C.gold_dark, weight: 700 });
+  const clipId = nextId("rlclip");
+  el("rect", { x: sx(x0), y: sy(y1), width: sx(x1) - sx(x0), height: sy(y0) - sy(y1) }, el("clipPath", { id: clipId }, el("defs", {}, svg)));
+  layer.setAttribute("clip-path", `url(#${clipId})`);
+
+  // Asymptotes, from their center out past the edge of the plot.
+  const far = 4 * Math.max(x1 - x0, y1 - y0);
+  for (const a of locus.asymptotes.angles) {
+    if (Math.abs(a - Math.PI) < 1e-9) continue; // along the negative real axis, which the axis already draws
+    const c = locus.asymptotes.center;
+    el("line", { x1: sx(c), y1: sy(0), x2: sx(c + far * Math.cos(a)), y2: sy(far * Math.sin(a)), stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "6,5" }, layer);
+  }
+  // Branches.
+  for (const br of locus.branches) {
+    el("path", { d: pathD(br.map(([re, im]) => [sx(Math.max(x0 - 50, Math.min(x1 + 50, re))), sy(Math.max(y0 - 50, Math.min(y1 + 50, im)))])), fill: "none", stroke: C.blue, "stroke-width": 2.5, "stroke-linejoin": "round" }, layer);
+  }
+  // Open-loop poles and zeros.
+  for (const [re, im] of locus.poles) {
+    const x = sx(re), y = sy(im), d = 7;
+    el("path", { d: `M${x - d},${y - d}L${x + d},${y + d}M${x - d},${y + d}L${x + d},${y - d}`, stroke: C.navy, "stroke-width": 3, "stroke-linecap": "round" }, layer);
+  }
+  for (const [re, im] of locus.zeros) el("circle", { cx: sx(re), cy: sy(im), r: 7, fill: C.white, stroke: C.navy, "stroke-width": 3 }, layer);
+  // Closed-loop poles for this K, interpolated along each branch.
+  const dots = locus.branches.map((br) => {
+    let i = br.findIndex((p) => p[2] >= K);
+    if (i < 0) i = br.length - 1;
+    const a = br[Math.max(0, i - 1)], b = br[i], f = b[2] > a[2] ? (K - a[2]) / (b[2] - a[2]) : 0;
+    return [a[0] + f * (b[0] - a[0]), a[1] + f * (b[1] - a[1])];
+  });
+  for (const [re, im] of dots) {
+    el("circle", { cx: sx(re), cy: sy(im), r: 7, fill: re > 1e-6 ? C.emphasis : C.gold, stroke: C.black, "stroke-width": 1.5 }, layer);
+  }
+
+  // Hover and click: the gain at the nearest point of any branch.
+  const tip = el("g", { visibility: "hidden" }, svg);
+  const tipDot = el("circle", { r: 5, fill: "none", stroke: C.black, "stroke-width": 1.5 }, tip);
+  const tipBg = el("rect", { fill: C.white, stroke: C.gray_light, rx: 3 }, tip);
+  const tipText = sansText(tip, 0, 0, "", { size: 12, color: C.navy });
+  const pts = locus.branches.flat();
+  const nearest = (ev) => {
+    const r = svg.getBoundingClientRect(), k = width / r.width;
+    const px = (ev.clientX - r.left) * k, py = (ev.clientY - r.top) * k;
+    let best = null, bd = 18;
+    for (const p of pts) { const d = Math.hypot(sx(p[0]) - px, sy(p[1]) - py); if (d < bd) { bd = d; best = p; } }
+    return best;
+  };
+  svg.addEventListener("pointermove", (ev) => {
+    const p = nearest(ev);
+    if (!p || p[2] === 0) { tip.setAttribute("visibility", "hidden"); svg.style.cursor = ""; return; }
+    const x = sx(p[0]), y = sy(p[1]), right = x < width - 150;
+    tipDot.setAttribute("cx", x); tipDot.setAttribute("cy", y);
+    tipText.textContent = `K = ${fmt(p[2])}${kUnit}${onPick ? ", click to use" : ""}`;
+    tipText.setAttribute("x", right ? x + 12 : x - 12); tipText.setAttribute("y", y - 14);
+    tipText.setAttribute("text-anchor", right ? "start" : "end");
+    const bb = tipText.getBBox();
+    tipBg.setAttribute("x", bb.x - 4); tipBg.setAttribute("y", bb.y - 2); tipBg.setAttribute("width", bb.width + 8); tipBg.setAttribute("height", bb.height + 4);
+    tip.setAttribute("visibility", "visible");
+    svg.style.cursor = onPick ? "pointer" : "";
+  });
+  svg.addEventListener("pointerleave", () => tip.setAttribute("visibility", "hidden"));
+  if (onPick) svg.addEventListener("click", (ev) => { const p = nearest(ev); if (p && p[2] > 0) onPick(p[2]); });
+  ax.wrap.closedLoop = dots;
+  return ax.wrap;
+}
+
+/**
+ * Nonlinear simulation of the pendulum demo from a tilt theta0 off the chosen equilibrium.
+ * phi is the angle from hanging straight down, theta = phi - phi*, and
+ *   J phi'' = um - b phi' - m g l sin(phi),  tauM um' = uc - um,  uc = -K (theta + tauD theta').
+ * Returns { t, theta (deg), u (N m), lost } and stops once |theta| passes 90 degrees.
+ */
+export function simulatePendulumLoop({ upright = true, tauD = 0.2, tauM = 0.05, K = 2, theta0 = 10 / DEG, tEnd = 8, dt = 0.0005, every = 20 } = {}) {
+  const { m, ell, g, b } = RL_PEND, J = m * ell * ell, phiStar = upright ? Math.PI : 0;
+  const uc = (x) => -K * (x[0] - phiStar + tauD * x[1]);
+  const f = (x) => {
+    const um = tauM > 0 ? x[2] : uc(x);
+    return [x[1], (um - b * x[1] - m * g * ell * Math.sin(x[0])) / J, tauM > 0 ? (uc(x) - x[2]) / tauM : 0];
+  };
+  let x = [phiStar + theta0, 0, tauM > 0 ? uc([phiStar + theta0, 0]) : 0];
+  const t = [], theta = [], u = [];
+  const n = Math.round(tEnd / dt);
+  let lost = null;
+  for (let k = 0; k <= n; k++) {
+    if (k % every === 0) { t.push(k * dt); theta.push((x[0] - phiStar) * DEG); u.push(tauM > 0 ? x[2] : uc(x)); }
+    if (Math.abs(x[0] - phiStar) > Math.PI / 2) { lost = k * dt; t.push(k * dt); theta.push((x[0] - phiStar) * DEG); u.push(tauM > 0 ? x[2] : uc(x)); break; }
+    const k1 = f(x), k2 = f(x.map((v, i) => v + 0.5 * dt * k1[i])), k3 = f(x.map((v, i) => v + 0.5 * dt * k2[i])), k4 = f(x.map((v, i) => v + dt * k3[i]));
+    x = x.map((v, i) => v + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
+  }
+  return { t, theta, u, lost };
+}
+
+/**
+ * A pendulum on a motor shaft at the center of the drawing, so that it can hang
+ * down or balance upright. Returns an <svg> with .update({ phi, u, uMax, upright }),
+ * where phi is the angle from hanging straight down (rad, counterclockwise).
+ */
+export function motorPendulum({ width = 280, height = 300, rod = 105 } = {}) {
+  const svg = svgBox(width, height, "A pendulum on the shaft of a motor, which applies a torque u to hold it hanging down or balanced upright");
+  const headB = arrowMarker(svg, nextId("mp"), C.blue);
+  const px = width / 2, py = height / 2 + 6;
+  // A bracket from a wall on the left holds the motor, so the pendulum can swing all the way around.
+  const wallX = 22;
+  hatch(svg, wallX, py - 40, wallX, py + 40, "left");
+  el("rect", { x: wallX, y: py - 5, width: px - wallX, height: 10, fill: C.gray_light, stroke: C.black, "stroke-width": 1.5 }, svg);
+  const ref = el("line", { x1: px, y1: py, x2: px, y2: py - rod - 26, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
+  const arc = el("path", { fill: "none", stroke: C.navy, "stroke-width": 1.25 }, svg);
+  const thLabel = mathText(svg, 0, 0, "θ", { size: 18, color: C.navy });
+  const arm = el("g", {}, svg);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: rod, stroke: C.black, "stroke-width": 3 }, arm);
+  el("circle", { cx: 0, cy: rod, r: 15, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, arm);
+  el("circle", { cx: px, cy: py, r: 13, fill: C.gold, stroke: C.black, "stroke-width": 1.75 }, svg);
+  el("circle", { cx: px, cy: py, r: 3, fill: C.black }, svg);
+  const torque = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
+  const uLabel = mathText(svg, px + 44, py, "u", { size: 19, color: C.blue });
+  svg.update = ({ phi = Math.PI, u = 0, uMax = 1, upright = true } = {}) => {
+    arm.setAttribute("transform", `translate(${px},${py}) rotate(${(phi * 180) / Math.PI})`);
+    // Reference line along the equilibrium, and the tilt theta from it.
+    const dir = upright ? -1 : 1;
+    ref.setAttribute("y2", py + dir * (rod + 26));
+    const th = phi - (upright ? Math.PI : 0), r = 48, show = Math.abs(th) > 0.12 && Math.abs(th) < 3;
+    const P = (a) => [px - r * Math.sin(a), py + r * Math.cos(a)];
+    const [ax0, ay0] = P(upright ? Math.PI : 0), [ax1, ay1] = P(phi);
+    arc.setAttribute("d", `M${ax0.toFixed(1)},${ay0.toFixed(1)} A${r},${r} 0 0 ${th > 0 ? 1 : 0} ${ax1.toFixed(1)},${ay1.toFixed(1)}`);
+    const [lx, ly] = [px - (r + 14) * Math.sin(phi - th / 2), py + (r + 14) * Math.cos(phi - th / 2)];
+    thLabel.setAttribute("x", lx); thLabel.setAttribute("y", ly);
+    arc.setAttribute("visibility", show ? "visible" : "hidden");
+    thLabel.setAttribute("visibility", show ? "visible" : "hidden");
+    // Torque arrow on the right of the shaft, counterclockwise for u > 0.
+    const frac = Math.min(1, Math.abs(u) / uMax), rr = 24, sweep = 0.3 + 1.5 * frac, d = u >= 0 ? 1 : -1;
+    const Q = (a) => [px + rr * Math.cos(a), py - rr * Math.sin(a)];
+    const [x0, y0] = Q(-d * sweep / 2), [x1, y1] = Q(d * sweep / 2);
+    torque.setAttribute("d", `M${x0.toFixed(1)},${y0.toFixed(1)} A${rr},${rr} 0 0 ${d > 0 ? 0 : 1} ${x1.toFixed(1)},${y1.toFixed(1)}`);
+    torque.setAttribute("visibility", frac > 0.04 ? "visible" : "hidden");
+    uLabel.setAttribute("visibility", frac > 0.04 ? "visible" : "hidden");
+  };
+  svg.update({});
+  return svg;
 }

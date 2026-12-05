@@ -13,7 +13,7 @@ pyodide:
 import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, lsim, tfText } from "./assets/js/tf.js"
 import { bridgeDemo } from "./assets/js/ch08-play.js"
-import { bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorsFigure, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
+import { pendulumLoopFR, nyquistPlot, bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorsFigure, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
 ```
 
 ```{ojs}
@@ -47,6 +47,7 @@ A *Bode plot* draws the gain and the phase against frequency, and engineers can 
 In @sec-u8-intro, we measure a pendulum's response to shaking and define frequency response.
 @sec-u8-stf shows that the steady-state output is a sinusoid, and computes its gain and phase from the *sinusoidal transfer function* $G(j\omega)$.
 @sec-u8-bode introduces Bode plots, sketches them from basic factors, and uses them to predict outputs.
+@sec-u8-nyquist draws the frequency response as one curve in the complex plane, called the Nyquist plot.
 @sec-u8-vibration applies these tools to vibration, from a car's suspension to a system with two natural frequencies.
 
 By the end of this chapter, you should be able to:
@@ -56,8 +57,9 @@ By the end of this chapter, you should be able to:
 3. convert between gains and decibels;
 4. sketch the Bode plot of a transfer function from its basic factors, with straight-line asymptotes;
 5. read the gain and phase at a frequency off a Bode plot, and write the output they predict;
-6. find a second-order system's resonant frequency and explain how damping changes its peak; and
-7. find the natural frequencies and mode shapes of a system with two degrees of freedom.
+6. find a second-order system's resonant frequency and explain how damping changes its peak;
+7. sketch the Nyquist plot of a transfer function and relate it to the Bode plot; and
+8. find the natural frequencies and mode shapes of a system with two degrees of freedom.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
@@ -65,7 +67,7 @@ Each interactive panel has sliders that redraw its plots and animations immediat
 On most Bode plots, you can hover to read values, and on some you can click to choose a frequency.
 Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `bode`, `lsim`, `freqresp`).
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `bode`, `nyquist`, `lsim`, `freqresp`).
 :::
 
 ## Introduction {#sec-u8-intro}
@@ -1380,6 +1382,172 @@ The ladder chains four first-order low-pass stages, so above its corner frequenc
 A knob feeds part of the output back to the input, which adds a resonant peak at the corner, much like the lightly damped wah pedal above.
 :::
 
+## Nyquist Plots {#sec-u8-nyquist}
+
+A Bode plot spreads the frequency response over two plots.
+A *Nyquist plot* draws it as a single curve in the complex plane, and @sec-u10-nyquist uses that curve to tell whether a feedback loop is stable.
+
+### The Frequency Response in the Complex Plane {#sec-u8-polar}
+
+At each frequency $\omega$, $G(j\omega)$ is a complex number, so we can draw it as a point in the complex plane.
+Its distance from the origin is the gain $|G(j\omega)|$, and its angle from the positive real axis is the phase $\angle G(j\omega)$.
+As $\omega$ runs from 0 to $\infty$, the point traces a curve.
+The *Nyquist plot* is this curve together with its mirror image in the real axis.
+The mirror image is $G(j\omega)$ for negative frequencies, since $G(-j\omega)$ is the complex conjugate of $G(j\omega)$ for any transfer function with real coefficients.
+A Nyquist plot has no frequency axis, so we mark the direction of increasing $\omega$ with arrows, or label a few frequencies along the curve.
+
+A few points of a Nyquist plot are easy to find by hand.
+
+- At $\omega = 0$, the curve starts at the DC gain $G(0)$, on the real axis.
+- If $G$ is strictly proper, with $n$ poles and $m$ zeros, the curve ends at the origin as $\omega \to \infty$, arriving at the angle $-90° \cdot (n - m)$.
+- The curve crosses the imaginary axis where $\operatorname{Re} G(j\omega) = 0$, and the real axis where $\operatorname{Im} G(j\omega) = 0$.
+
+**Example.** From @eq-u8-pendulum, the pendulum of Demo 8.2 has the transfer function
+
+$$
+G(s) = \frac{\Theta(s)}{U(s)} = \frac{1}{Js^2 + bs + mg\ell}
+$$
+
+from the motor torque to the angle.
+
+::: {.goal}
+Find where the pendulum's Nyquist plot starts, where it crosses the imaginary axis, and how it ends.
+:::
+
+::: {.hint}
+Write $G(j\omega) = 1/\big((mg\ell - J\omega^2) + jb\omega\big)$.
+$G(j\omega)$ is purely imaginary when its denominator is.
+:::
+
+::: {.answer}
+At $\omega = 0$, the curve starts at $G(0) = 1/(mg\ell)$, the angle that a constant torque of 1 N·m holds the pendulum at.
+The denominator is purely imaginary at $\omega = \sqrt{mg\ell/J} = \sqrt{g/\ell}$, the natural frequency, where $G = 1/(jb\omega) = -j/(b\omega)$, on the negative imaginary axis.
+Light friction puts this point far from the origin, which is the resonance peak of Demo 8.2.
+As $\omega \to \infty$, $G(j\omega) \approx -1/(J\omega^2)$, so the curve reaches the origin along the negative real axis, at −180°.
+With the numbers of Demo 8.2, the curve starts at 1.02 rad/(N·m) and crosses the imaginary axis at $-5.64j$ rad/(N·m) when $\omega = 4.43$ rad/s.
+:::
+
+In the demo below, change the pendulum's length and pivot friction, and choose a frequency.
+The left plot is the Nyquist plot of $G$, solid for positive frequencies and dashed for negative ones.
+The arrow from the origin points to $G(j\omega)$ at your frequency, and the Bode plot on the right marks the same frequency, so you can match the arrow's length to the gain and its angle to the phase.
+Hover over the Nyquist plot to move the marker along the curve.
+
+::: {.demo}
+[Demo 8.7: the Nyquist plot of a pendulum]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof npL = Inputs.range([0.25, 1], { value: 0.5, step: 0.05, label: "length ℓ (m)" })
+```
+```{ojs}
+//| echo: false
+viewof npB = Inputs.range([0.01, 0.3], { value: 0.04, step: 0.01, label: "pivot friction b (N·m·s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof npW = Inputs.range([0.3, 30], { value: 2, transform: Math.log, format: (x) => x.toFixed(2), label: "frequency ω (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+np = {
+  const m = 0.2, g = 9.81, J = m * npL * npL, k = m * g * npL;
+  const G = pendulumLoopFR({ m, ell: npL, b: npB, K: 1, T: 0 });
+  const w = logspace(-1.5, 2, 1500);
+  const bodeS = {
+    w, name: "G(jω)", color: C.blue,
+    mag: w.map((x) => -20 * Math.log10(Math.hypot(k - J * x * x, npB * x))),
+    phase: w.map((x) => (-Math.atan2(npB * x, k - J * x * x) * 180) / Math.PI),
+  };
+  const wn = Math.sqrt(g / npL);
+  return { G, w, bodeS, wn, k, cross: 1 / (npB * wn), at: G(npW) };
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const bp = bodePlot({ series: [np.bodeS], wDomain: [0.1, 100], magDomain: [-80, 40], phaseDomain: [-180, 0], width: 380, height: 380, magLabel: "gain (dB)", phaseLabel: "phase (°)", title: "Bode plot of the pendulum G(jω)" });
+  const nyq = nyquistPlot(np.G, np.w, { width: 380, height: 380, critical: false, unitCircle: false, unit: "units: rad/(N·m)", onHover: (w) => bp.setMarker(w), title: "Nyquist plot of the pendulum G(jω)" });
+  nyq.setMarker(npW); bp.setMarker(npW);
+  const row = html`<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center"></div>`;
+  row.append(nyq, bp);
+  return row;
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const [re, im] = np.at, mag = Math.hypot(re, im), ph = (Math.atan2(im, re) * 180) / Math.PI;
+  return html`<div class="me-readout">at ω = ${fmt(npW)} rad/s: G(jω) = ${fmt(re).replace(/^-/, "−")} ${im < 0 ? "−" : "+"} ${fmt(Math.abs(im))}j rad/(N·m), so the gain is ${fmt(mag)} rad/(N·m) (${fmt(20 * Math.log10(mag))} dB) and the phase is ${fmt(ph).replace(/^-/, "−")}° ·
+    the curve starts at G(0) = ${fmt(1 / np.k)} and crosses the imaginary axis at ω = ${fmt(np.wn)} rad/s, at −${fmt(np.cross)}j</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - npL
+#|   - npB
+#|   - npW
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# npL, npB, and npW (length, pivot friction, frequency) come from the sliders above.
+m, g = 0.2, 9.81
+J, k = m * npL**2, m * g * npL
+G = lambda w: 1 / (k - J * w**2 + 1j * npB * w)
+w = np.logspace(-1.5, 2, 2000)
+Gw, G0 = G(w), G(npW)
+print(f"G(j{npW:.2f}) = {G0:.4f} rad/(N m): gain {abs(G0):.4f}, phase {np.degrees(np.angle(G0)):.1f} deg")
+
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.plot(Gw.real, Gw.imag, color=me.BLUE, label=r"$\omega > 0$")
+ax.plot(Gw.real, -Gw.imag, "--", color=me.BLUE, alpha=0.6, label=r"$\omega < 0$")
+ax.annotate("", xy=(G0.real, G0.imag), xytext=(0, 0), arrowprops=dict(arrowstyle="->", color=me.NAVY))
+ax.axhline(0, color=me.GRAY, lw=0.8)
+ax.axvline(0, color=me.GRAY, lw=0.8)
+ax.set_aspect("equal")
+ax.set_xlabel(r"Re $G(j\omega)$")
+ax.set_ylabel(r"Im $G(j\omega)$")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/nyquist_plot.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/nyquist_plot.m){.matlab-online target="_blank"}
+:::
+:::
+
+Slide the frequency up from zero and watch the arrow.
+At low frequencies, it points right along the real axis, since the pendulum follows the torque in step.
+At the natural frequency, it points straight down, a lag of 90°, and it is longest when the friction is light.
+At high frequencies, it shrinks toward the origin from the left, as the swing turns opposite to the torque.
+Lower the friction, and the curve swells into nearly a circle, which is the resonance peak of the Bode plot seen from another angle.
+A longer pendulum starts the curve closer to the origin, since $G(0) = 1/(mg\ell)$, but crosses the imaginary axis farther out, at $-j/(b\omega_\text{n})$, since its natural frequency $\omega_\text{n} = \sqrt{g/\ell}$ is lower.
+
+::: {.callout-important title="Key idea"}
+A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane, with the gain as the distance from the origin and the phase as the angle.
+It holds the same information as a Bode plot, and @sec-u10-nyquist uses it to decide whether a feedback loop is stable.
+:::
+
 ## Vibration Modes {#sec-u8-vibration}
 
 Resonance can be useful, as in a wah pedal or a tuned musical instrument, or harmful, as in a shaking car or a swaying bridge.
@@ -1445,7 +1613,7 @@ At high frequencies, the gain falls at −20 dB/decade, since the damper still p
 
 A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
 So the car's speed sets the input frequency.
-Demo 8.7 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
+Demo 8.8 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
 The road has ripples 2 cm high and 4 m apart.
 
 ::: {.goal}
@@ -1462,7 +1630,7 @@ The damping moves the peak of the gain a little below $\omega_\text{n}$, so the 
 :::
 
 ::: {.demo}
-[Demo 8.7: a quarter car on a rippled road]{.demo-title}
+[Demo 8.8: a quarter car on a rippled road]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1695,11 +1863,11 @@ The second mode is stiffer, so its frequency is higher.
 
 The free motion of the system is a superposition, or sum, of the two modes, as in the modal coordinates of @sec-ss-modal.
 When a force drives the system, its frequency response has a resonance peak at each natural frequency.
-Demo 8.8 uses $m = 1$ kg and $k = 10$ N/m, so $\omega_1 \approx 3.16$ rad/s and $\omega_2 \approx 5.48$ rad/s, with a little damping $c = 0.15$ N·s/m between each cart and the ground.
+Demo 8.9 uses $m = 1$ kg and $k = 10$ N/m, so $\omega_1 \approx 3.16$ rad/s and $\omega_2 \approx 5.48$ rad/s, with a little damping $c = 0.15$ N·s/m between each cart and the ground.
 Start each cart in a mode shape to see it vibrate at one frequency, or drive cart 1 with a force $u = 0.2\sin(\omega t)$ N and look for the two peaks.
 
 ::: {.demo}
-[Demo 8.8: two vibration modes]{.demo-title}
+[Demo 8.9: two vibration modes]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1875,4 +2043,5 @@ A Bode plot draws the gain in decibels, $20\log_{10}|G(j\omega)|$, and the phase
 On a Bode plot, the gains and phases of factors in series add, so we sketch a transfer function's plot from the straight-line asymptotes of its basic factors.
 An integrator falls at −20 dB/decade, each real pole adds −20 dB/decade after its corner, each real zero adds +20 dB/decade, and a pole pair adds −40 dB/decade after its natural frequency.
 A lightly damped pole pair adds a resonance peak near its natural frequency, at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$.
+A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane, with the gain as the distance from the origin and the phase as the angle.
 A mechanical system with several degrees of freedom has one natural frequency and one mode shape per degree of freedom, and its frequency response can peak at each of them.

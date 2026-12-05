@@ -2,7 +2,7 @@
 // resonance, vibration modes, and the drawings for the demos.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, LINE, fmt, el, mathText, sansText, arrowMarker, nextId, hatch, springPath } from "./me3017.js";
+import { C, LINE, fmt, el, mathText, sansText, arrowMarker, nextId, hatch, springPath, planeAxes } from "./me3017.js";
 import { polyEval, polyMul, tf } from "./tf.js";
 
 const SANS_FONT = '"Roboto", "Helvetica Neue", Arial, sans-serif';
@@ -600,9 +600,11 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
  * Pendulum driven by a motor torque u at its pivot (Demo 8.1).
  * Returns an <svg> with .update({ theta, u, uMax }) (theta in radians).
  */
-export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
+export function drivenPendulum({ width = 640, height = 250, rod = 160, arrowSize = 7 } = {}) {
   const svg = svgBox(width, height, "Pendulum of length l and mass m hanging from a motor that applies a torque u at the pivot; theta is the angle from vertical");
   const headB = arrowMarker(svg, nextId("dpB"), C.blue);
+  const marker = svg.querySelector(`marker[id="${headB.slice(5, -1)}"]`);
+  marker.setAttribute("markerWidth", arrowSize); marker.setAttribute("markerHeight", arrowSize);
   const px = width / 2, py = 44;
   hatch(svg, px - 70, py - 26, px + 70, py - 26, "above");
   el("rect", { x: px - 22, y: py - 26, width: 44, height: 12, fill: C.gray_light, stroke: C.black, "stroke-width": 1.5 }, svg);
@@ -894,4 +896,134 @@ export function playSamples(x, scale = 0.3) {
   src.start();
   nowPlaying = src;
   return true;
+}
+
+// ---------------------------------------------------------------------------
+// Nyquist plots, and the demo of a pendulum under delayed feedback
+// ---------------------------------------------------------------------------
+
+/**
+ * The pendulum of Demo 8.2 under proportional feedback through a delay T:
+ *   L(s) = K e^(-sT) / (J s^2 + b s + m g l),  J = m l^2.
+ * Returns w -> [re, im] of L(jw).
+ */
+export function pendulumLoopFR({ m = 0.2, ell = 0.5, b = 0.1, K = 1, T = 0, g = 9.81 } = {}) {
+  const J = m * ell * ell, k = m * g * ell;
+  return (w) => {
+    const dr = k - J * w * w, di = b * w, d2 = dr * dr + di * di;
+    const gr = (K * dr) / d2, gi = (-K * di) / d2, c = Math.cos(w * T), s = Math.sin(w * T);
+    return [gr * c + gi * s, gi * c - gr * s];
+  };
+}
+
+/**
+ * Clockwise encirclements of -1 by the whole Nyquist plot (w from -inf to inf)
+ * of a strictly proper loop L whose value at w = 0 is real and greater than -1.
+ * ws must start near 0 and end where |L| is small.
+ */
+export function encirclements(L, ws) {
+  let total = 0, prev = null;
+  for (const w of ws) {
+    const [re, im] = L(w), a = Math.atan2(im, re + 1);
+    if (prev !== null) { let d = a - prev; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI)); total += d; }
+    prev = a;
+  }
+  // The negative frequencies mirror the positive ones, so they double the turning.
+  return Math.round((-2 * total) / (2 * Math.PI));
+}
+
+/**
+ * Nyquist plot of L, given as w -> [re, im], on the log-spaced frequencies ws.
+ * Solid for w > 0 with arrows toward increasing w, dashed for w < 0, with the
+ * unit circle and the point -1. Hover to read a frequency; onHover(w) reports it.
+ * Returns a <div> with .setMarker(w) (null hides the marker).
+ */
+export function nyquistPlot(L, ws, { width = 380, height = 380, R = null, onHover = null, title = "Nyquist plot", critical = true, unitCircle = true, unit = "" } = {}) {
+  const pts = ws.map((w) => [...L(w), w]);
+  const big = Math.max(...pts.map(([re, im]) => Math.hypot(re, im)));
+  const lim = R || [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 12, 15, 20].find((v) => v >= 1.1 * Math.max(critical ? 1.3 : 0, big)) || 20;
+  const ax = planeAxes({ width, height, xDomain: [-lim, lim], yDomain: [-lim, lim], xlabel: "Re", ylabel: "Im", title });
+  const { svg, layer, sx, sy } = ax;
+  const clipId = nextId("nqclip");
+  el("rect", { x: sx(-lim), y: sy(lim), width: sx(lim) - sx(-lim), height: sy(-lim) - sy(lim) }, el("clipPath", { id: clipId }, el("defs", {}, svg)));
+  layer.setAttribute("clip-path", `url(#${clipId})`);
+  const r1 = sx(1) - sx(0);
+  if (unitCircle) el("circle", { cx: sx(0), cy: sy(0), r: r1, fill: "none", stroke: C.gray, "stroke-width": 1, "stroke-dasharray": "1.5,3.5" }, layer);
+  const P = ([re, im]) => `${sx(re).toFixed(1)},${sy(im).toFixed(1)}`;
+  el("path", { d: "M" + pts.map(([re, im]) => P([re, -im])).join("L"), fill: "none", stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "6,5", opacity: 0.6 }, layer);
+  el("path", { d: "M" + pts.map(P).join("L"), fill: "none", stroke: C.blue, "stroke-width": 2.5, "stroke-linejoin": "round" }, layer);
+  // Arrowheads at a few points along the visible part of the solid curve.
+  const vis = pts.filter(([re, im]) => Math.abs(re) < lim && Math.abs(im) < lim);
+  const len = [0];
+  for (let i = 1; i < vis.length; i++) len.push(len[i - 1] + Math.hypot(sx(vis[i][0]) - sx(vis[i - 1][0]), sy(vis[i][1]) - sy(vis[i - 1][1])));
+  const total = len[len.length - 1];
+  for (const f of [0.2, 0.5, 0.8]) {
+    const i = len.findIndex((v) => v >= f * total);
+    if (i < 1 || total < 40) continue;
+    const [xa, ya] = [sx(vis[i - 1][0]), sy(vis[i - 1][1])], [xb, yb] = [sx(vis[i][0]), sy(vis[i][1])];
+    const ang = Math.atan2(yb - ya, xb - xa), s = 8;
+    const tip = [xb, yb], l = [xb - s * Math.cos(ang - 0.45), yb - s * Math.sin(ang - 0.45)], r = [xb - s * Math.cos(ang + 0.45), yb - s * Math.sin(ang + 0.45)];
+    el("path", { d: `M${l[0]},${l[1]}L${tip[0]},${tip[1]}L${r[0]},${r[1]}Z`, fill: C.blue }, layer);
+  }
+  // The critical point -1.
+  if (critical) {
+    el("circle", { cx: sx(-1), cy: sy(0), r: 6, fill: C.emphasis, stroke: C.white, "stroke-width": 2 }, svg);
+    sansText(svg, sx(-1), sy(0) + 16, "−1", { anchor: "middle", size: 13, color: C.emphasis, weight: 700 });
+  }
+  if (unit) sansText(svg, sx(-lim) + 6, sy(lim) + 12, unit, { size: 11, color: C.gray });
+  // Marker: the phasor from the origin to L(jw).
+  const mark = el("g", { visibility: "hidden" }, svg);
+  const phasor = el("line", { stroke: C.navy, "stroke-width": 1.5 }, mark);
+  const dot = el("circle", { r: 6, fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, mark);
+  const label = sansText(mark, 0, 0, "", { size: 12, color: C.navy });
+  label.setAttribute("stroke", C.white); label.setAttribute("stroke-width", 3); label.setAttribute("paint-order", "stroke");
+  const wrap = ax.wrap;
+  wrap.setMarker = (w) => {
+    if (w === null || w === undefined) { mark.setAttribute("visibility", "hidden"); return; }
+    const [re, im] = L(w), x = sx(Math.max(-lim, Math.min(lim, re))), y = sy(Math.max(-lim, Math.min(lim, im)));
+    phasor.setAttribute("x1", sx(0)); phasor.setAttribute("y1", sy(0)); phasor.setAttribute("x2", x); phasor.setAttribute("y2", y);
+    dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+    label.textContent = `ω = ${fmt(w)} rad/s`;
+    const right = x < width - 130;
+    label.setAttribute("x", right ? x + 10 : x - 10); label.setAttribute("y", y - 14);
+    label.setAttribute("text-anchor", right ? "start" : "end");
+    mark.setAttribute("visibility", "visible");
+  };
+  svg.addEventListener("pointermove", (ev) => {
+    const rect = svg.getBoundingClientRect(), k = width / rect.width;
+    const px = (ev.clientX - rect.left) * k, py = (ev.clientY - rect.top) * k;
+    let best = null, bd = 20;
+    for (const [re, im, w] of pts) for (const sgn of [1, -1]) {
+      const d = Math.hypot(sx(re) - px, sy(sgn * im) - py);
+      if (d < bd) { bd = d; best = w; }
+    }
+    if (best !== null) { wrap.setMarker(best); if (onHover) onHover(best); }
+  });
+  return wrap;
+}
+
+/**
+ * The pendulum held at a commanded angle by u = K (thetaRef - theta(t - T)), with
+ * the nonlinear model J theta'' + b theta' + m g l sin(theta) = u, from rest, with
+ * thetaRef stepping to its value at t = 0. Returns { t, theta, u, lost }, and stops
+ * once |theta| passes 1.5 rad.
+ */
+export function simulatePendulumFeedback({ m = 0.2, ell = 0.5, b = 0.1, K = 1, T = 0, thetaRef = 0.2, g = 9.81, tEnd = 10, dt = 0.0005, every = 20 } = {}) {
+  const J = m * ell * ell, n = Math.round(tEnd / dt), lag = Math.round(T / dt);
+  const hist = new Float64Array(n + 2);
+  let th = 0, w = 0, lost = null;
+  const t = [], theta = [], u = [];
+  for (let k = 0; k <= n; k++) {
+    hist[k] = th;
+    const uk = K * (thetaRef - (k - lag >= 0 ? hist[k - lag] : 0));
+    if (k % every === 0) { t.push(k * dt); theta.push(th); u.push(uk); }
+    if (Math.abs(th) > 1.5) { lost = k * dt; t.push(k * dt); theta.push(th); u.push(uk); break; }
+    // RK4 with the delayed torque held over the step.
+    const f = (a, v) => [v, (uk - b * v - m * g * ell * Math.sin(a)) / J];
+    const k1 = f(th, w), k2 = f(th + 0.5 * dt * k1[0], w + 0.5 * dt * k1[1]);
+    const k3 = f(th + 0.5 * dt * k2[0], w + 0.5 * dt * k2[1]), k4 = f(th + dt * k3[0], w + dt * k3[1]);
+    th += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+    w += (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+  }
+  return { t, theta, u, lost };
 }
