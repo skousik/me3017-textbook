@@ -39,7 +39,7 @@ In the demo below, first try to land by hand, and then let an autopilot choose t
 
 The lander starts 60 m above the pad, falling at 6 m/s, with enough fuel for 10 s of full thrust.
 Touch down slower than 2 m/s to land safely.
-In *Fly it yourself* mode, click the demo and hold the space bar or the up arrow, or press and hold *Fire engine*, to fire the engine.
+In *Fly it yourself* mode, press and hold *Fire engine* to fire the engine, or click the demo and hold the space bar or the up arrow.
 In *Autopilot* mode, a controller sets the thrust to $-k_p h - k_d v$ from the altitude $h$ and the vertical velocity $v$, clipped between zero and the engine's maximum.
 Tune the two gains to land softly with fuel to spare, and compare each attempt with your last landing, which stays on the chart as a dashed line.
 This rule is a proportional-derivative (PD) controller, which @sec-u11-pid develops.

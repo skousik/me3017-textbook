@@ -87,17 +87,17 @@ ssGallery()
 ```
 
 You can fly the drone yourself in the demo below, seen from the side.
-Each arrow key tilts the drone or changes its thrust so that it accelerates at 4 m/s² in that direction, and the drone keeps its speed when you let go.
-Its state is $z = (x, y, v_x, v_y)$, its position and velocity, and its input $u = (u_x, u_y)$ is the acceleration that the keys command.
+Each arrow, on the keyboard or on the pad under the scene, tilts the drone or changes its thrust so that it accelerates at 4 m/s² in that direction, and the drone keeps its speed when you let go.
+Its state is $z = (x, y, v_x, v_y)$, its position and velocity, and its input $u = (u_x, u_y)$ is the acceleration that the arrows command.
 Below the scene, the state equation $\dot{z} = Az + Bu$ updates as you fly.
-The matrix $A$ says that position changes at the rate of the velocity, and the matrix $B$ says that the keys change only the velocity.
+The matrix $A$ says that position changes at the rate of the velocity, and the matrix $B$ says that the arrows change only the velocity.
 
 ::: {.demo .demo-collapsed}
 [Demo 5.1: fly through the hoops]{.demo-title}
 
 Fly through the four hoops in order and land on the pad, as fast as you can without crashing.
 Landing faster than 2.5 m/s is a crash.
-Because the keys change only the velocity, the drone cannot stop where you want it to, so you have to brake before you arrive.
+Because the arrows change only the velocity, the drone cannot stop where you want it to, so you have to brake before you arrive.
 Your best run stays on the screen as a dashed line.
 
 ```{ojs}

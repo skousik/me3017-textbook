@@ -30,6 +30,38 @@ export function button(parent, text, onClick) {
   return b;
 }
 
+/**
+ * A button that acts while it is held, for a mouse or a finger.
+ * onChange(true) fires on press and onChange(false) on release. The press stays
+ * held if the finger slides off the button, and a long press does not open the
+ * text-selection menu.
+ */
+export function holdButton(parent, text, onChange) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "me-play-btn me-play-hold";
+  b.textContent = text;
+  let down = false;
+  const release = () => {
+    if (!down) return;
+    down = false;
+    b.classList.remove("me-play-held");
+    onChange(false);
+  };
+  b.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    if (e.button > 0) return;
+    try { b.setPointerCapture(e.pointerId); } catch { /* a pointer the browser no longer tracks */ }
+    down = true;
+    b.classList.add("me-play-held");
+    onChange(true);
+  });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, release);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+  parent.appendChild(b);
+  return b;
+}
+
 export function controlRow(root) {
   const row = document.createElement("div");
   row.className = "me-play-row";

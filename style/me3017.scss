@@ -418,6 +418,72 @@ details.me-code div.sourceCode {
   color: $me-white;
 }
 
+// Buttons held down to act (engine, arrow pad), usable with a finger.
+.me-play-hold {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.me-play-btn.me-play-held {
+  background: $me-navy;
+  border-color: $me-navy;
+  color: $me-white;
+}
+
+// A four-way arrow pad: up on top, then left, down, and right.
+.me-play-pad {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 3.2rem);
+  grid-template-rows: repeat(2, 2.4rem);
+  gap: 0.3rem;
+}
+
+.me-play-pad .me-play-btn {
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.me-play-pad .me-pad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.me-play-pad .me-pad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.me-play-pad .me-pad-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.me-play-pad .me-pad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+// Larger targets on touch screens.
+@media (pointer: coarse) {
+  .me-play-btn {
+    min-height: 2.6rem;
+    padding: 4px 14px;
+    font-size: 0.95rem;
+  }
+
+  .me-play-pad {
+    grid-template-columns: repeat(3, 4rem);
+    grid-template-rows: repeat(2, 3.2rem);
+  }
+
+  .me-play-slider input[type="range"] {
+    width: 150px;
+    height: 2rem;
+  }
+}
+
 .me-play-slider {
   display: inline-flex;
   align-items: center;

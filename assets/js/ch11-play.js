@@ -2,7 +2,7 @@
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
 import { C, el, sansText } from "./me3017.js";
-import { svgBox, button, controlRow, note, slider, animator, keys, pathOf } from "./play.js";
+import { svgBox, button, holdButton, controlRow, note, slider, animator, keys, pathOf } from "./play.js";
 
 export const LANDER = { g: 1.62, aMax: 5, h0: 60, v0: -6, fuel: 10, soft: 2, hard: 4 };
 
@@ -98,7 +98,10 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
   const manualBtn = button(row, "Fly it yourself", () => setMode("manual"));
   const autoBtn = button(row, "Autopilot", () => setMode("auto"));
   button(row, "Restart", () => restart());
-  const fire = button(row, "Fire engine", () => {});
+  // The engine fires while this button (or the space bar or up arrow) is held, and the first press starts the flight.
+  let firing = false;
+  const fireRow = controlRow(root); // moved under the scene below, within reach of a thumb
+  const fire = holdButton(fireRow, "Fire engine", (down) => { firing = down; if (down) maybeStart(); });
   const tip = note(row, "");
   const gains = controlRow(root);
   const kpIn = slider(gains, "kp", { min: 0, max: 1, step: 0.01, value: 0.5, format: (v) => v.toFixed(2), onInput: () => restart() });
@@ -108,18 +111,16 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
   law.textContent = "thrust = −kp·h − kd·v";
   gains.appendChild(law);
 
-  let firing = false;
-  fire.addEventListener("pointerdown", (e) => { e.preventDefault(); firing = true; });
-  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) fire.addEventListener(ev, () => { firing = false; });
-  const held = keys(root, (k) => { if ((k === " " || k === "ArrowUp") && mode === "manual" && !flying && s.h > 0 && s.t === 0) start(); });
+  const held = keys(root, (k) => { if (k === " " || k === "ArrowUp") maybeStart(); });
+  function maybeStart() { if (mode === "manual" && !flying && s.h > 0 && s.t === 0) start(); }
 
   function setMode(m) {
     mode = m;
     manualBtn.classList.toggle("me-play-on", m === "manual");
     autoBtn.classList.toggle("me-play-on", m === "auto");
     gains.style.display = m === "auto" ? "" : "none";
-    fire.style.display = m === "manual" ? "" : "none";
-    tip.textContent = m === "manual" ? "Click the scene, then hold the space bar or the up arrow (or the button) to fire the engine." : "Choose the gains; the autopilot flies as soon as you change one.";
+    fireRow.style.display = m === "manual" ? "" : "none";
+    tip.textContent = m === "manual" ? "Hold Fire engine to fire the engine, or click the scene and hold the space bar or the up arrow." : "Choose the gains; the autopilot flies as soon as you change one.";
     lastRun = null;
     restart();
   }
@@ -173,7 +174,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
     return flying;
   });
 
-  root.append(svg, plot);
+  root.append(svg, fireRow, plot);
   setMode("manual");
   return root;
 }

@@ -3,7 +3,7 @@
 
 import { C, el, sansText } from "./me3017.js";
 import { matrixHTML } from "./ch05.js";
-import { svgBox, button, controlRow, note, animator, keys, pathOf } from "./play.js";
+import { svgBox, button, holdButton, controlRow, note, animator, keys, pathOf } from "./play.js";
 
 /**
  * The drone near hover is a double integrator in each direction.
@@ -70,9 +70,22 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
 
   const row = controlRow(root);
   button(row, "Restart", () => restart());
-  note(row, "Click the scene, then fly with the arrow keys. Each key accelerates the drone; nothing slows it down except the opposite key.");
+  note(row, "Hold the arrow buttons, or click the scene and use the arrow keys. Each arrow accelerates the drone, and nothing slows it down except the opposite arrow.");
 
-  const held = keys(root, () => { if (!started && !done) { started = true; } go(); });
+  // Arrow keys and the on-screen pad both feed the same input.
+  const press = () => { if (!started && !done) started = true; go(); };
+  const held = keys(root, press);
+  const padKeys = new Set();
+  const padRow = controlRow(root);
+  const grid = document.createElement("div");
+  grid.className = "me-play-pad";
+  padRow.appendChild(grid);
+  for (const [k, label, cls, name] of [["ArrowUp", "▲", "me-pad-up", "up"], ["ArrowLeft", "◀", "me-pad-left", "left"], ["ArrowDown", "▼", "me-pad-down", "down"], ["ArrowRight", "▶", "me-pad-right", "right"]]) {
+    const b = holdButton(grid, label, (down) => { if (down) { padKeys.add(k); press(); } else padKeys.delete(k); });
+    b.classList.add(cls);
+    b.setAttribute("aria-label", `accelerate ${name}`);
+  }
+  const isDown = (k) => held.has(k) || padKeys.has(k);
   let z, t, started, done, next, path, bestPath = null, bestTime = Infinity, lastEq = 0;
 
   function restart() {
@@ -82,13 +95,13 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
   }
 
   const input = () => [
-    (held.has("ArrowRight") ? a : 0) - (held.has("ArrowLeft") ? a : 0),
-    (held.has("ArrowUp") ? a : 0) - (held.has("ArrowDown") ? a : 0),
+    (isDown("ArrowRight") ? a : 0) - (isDown("ArrowLeft") ? a : 0),
+    (isDown("ArrowUp") ? a : 0) - (isDown("ArrowDown") ? a : 0),
   ];
 
   function draw(forceEq = false) {
     drone.setAttribute("transform", `translate(${X(z[0]).toFixed(1)},${Y(z[1]).toFixed(1)})`);
-    for (const [k, node] of Object.entries(thrust)) node.style.display = held.has(k) && !done ? "" : "none";
+    for (const [k, node] of Object.entries(thrust)) node.style.display = isDown(k) && !done ? "" : "none";
     hoopNodes.forEach((ring, i) => ring.setAttribute("stroke", i < next ? C.correct : i === next ? C.gold : C.gray_light));
     trail.setAttribute("d", pathOf(path, X, Y));
     best.setAttribute("d", bestPath ? pathOf(bestPath, X, Y) : "");
@@ -99,7 +112,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
       const u = done ? [0, 0] : input();
       const hot = (v) => (v !== 0 ? `<b style="color:${C.orange}">${v}</b>` : "0");
       eq.innerHTML = `<i>ż</i> = <i>Az</i> + <i>Bu</i>: ${matrixHTML(droneDeriv(z, u), { digits: 2 })} = ${matrixHTML(A)} ${matrixHTML(z, { digits: 2 })} + ${matrixHTML(B)} ${matrixHTML(u.map(hot))}`
-        + `<br><span style="font-size:0.85em;color:${C.gray}">state <i>z</i> = (<i>x</i>, <i>y</i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>) in m and m/s; input <i>u</i> in m/s² from the arrow keys</span>`;
+        + `<br><span style="font-size:0.85em;color:${C.gray}">state <i>z</i> = (<i>x</i>, <i>y</i>, <i>v<sub>x</sub></i>, <i>v<sub>y</sub></i>) in m and m/s; input <i>u</i> in m/s² from the arrows</span>`;
     }
   }
 
@@ -111,7 +124,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
   }
 
   const go = animator(svg, (dt) => {
-    if (done || !started) { draw(); return held.size > 0 && !done; }
+    if (done || !started) { draw(); return (held.size > 0 || padKeys.size > 0) && !done; }
     const sub = 0.005;
     for (let k = 0; k < Math.round(dt / sub) && !done; k++) {
       const prev = z;
@@ -143,7 +156,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
     return !done;
   });
 
-  root.append(svg, eq);
+  root.append(svg, padRow, eq); // the pad sits under the scene, within reach of a thumb
   restart();
   return root;
 }

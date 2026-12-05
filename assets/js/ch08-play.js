@@ -2,7 +2,7 @@
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
 import { C, el, sansText } from "./me3017.js";
-import { svgBox, button, controlRow, note, slider, checkbox, animator, keys, pathOf } from "./play.js";
+import { svgBox, button, holdButton, controlRow, note, slider, checkbox, animator, keys, pathOf } from "./play.js";
 
 /**
  * The bridge's first sideways mode: x'' + 2 zeta wn x' + wn^2 x = force / mass.
@@ -97,22 +97,24 @@ export function bridgeDemo({ width = 640, height = 250 } = {}) {
   const walkBtn = button(row, "Start walking", () => { walking = !walking; walkBtn.textContent = walking ? "Stop walking" : "Start walking"; walkBtn.classList.toggle("me-play-on", walking); nextStep = s.t; go(); });
   const rateIn = slider(row, "pace (steps/s)", { min: 1.4, max: 2.6, step: 0.05, value: 1.6, format: (v) => v.toFixed(2) });
   const inStepBox = checkbox(row, "walk in step", true);
+  // Set the pace yourself: each press of Step (or the space bar) is one footstep of the crowd.
   const row2 = controlRow(root);
-  note(row2, "Or click the bridge and tap the space bar to set the steps yourself.");
+  holdButton(row2, "Step", (down) => { if (down) tapStep(); });
+  note(row2, "Or tap Step in a steady rhythm to set the pace yourself. On a keyboard, click the bridge and tap the space bar.");
 
   const s = { x: 0, v: 0, t: 0, side: 1 };
   let nextStep = 0, taps = [], tapRate = null;
   const hist = [];
-  keys(root, (k) => {
-    if (k !== " ") return;
+  keys(root, (k) => { if (k === " ") tapStep(); });
+  function tapStep() {
     if (walking) { walking = false; walkBtn.textContent = "Start walking"; walkBtn.classList.remove("me-play-on"); }
     footstep(s, inStepBox.checked);
-    taps.push(s.t);
+    taps.push(performance.now() / 1000); // the reader's rhythm, in real time even if the animation lags
     if (taps.length > 5) taps.shift();
     if (taps.length >= 3) tapRate = (taps.length - 1) / (taps[taps.length - 1] - taps[0]);
     advance();
     go();
-  });
+  }
 
   let stepCount = 0;
   function advance() { stepCount++; walkers.forEach((w) => { w.u = (w.u + 0.008) % 1; }); }

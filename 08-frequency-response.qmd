@@ -103,7 +103,7 @@ The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, b
 [Demo 8.1: shake the footbridge]{.demo-title}
 
 A crowd of 24 people crosses a footbridge whose deck sways freely about once per second.
-Start walking at a slow pace, then speed up until the bridge sways hard, or set the pace yourself by tapping the space bar.
+Start walking at a slow pace, then speed up until the bridge sways hard, or set the pace yourself by tapping *Step* in rhythm.
 The chart on the right shows the steady sway at each pace, and the dot marks your pace.
 Then uncheck *walk in step*, so that each walker's feet land at random times, and see what happens at the worst pace.
 
