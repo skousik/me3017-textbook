@@ -5,7 +5,7 @@ c = me3017_style("data");
 
 m = 1; b = 0.6; k = 4;     % cart: mass (kg), damping (N s/m), stiffness (N/m)
 u = 2;                     % step force (N)
-L = m; R = b; C = 1/k;     % analogous circuit: L (H), R (ohm), C (F); e = u (V)
+L = m; R = b; C = 1/k;     % analogous circuit: L (H), R (ohm), C (F); v = u (V)
 
 t = linspace(0, 12, 1200);
 [~, zc] = ode45(@(t, z) [z(2); (u - b*z(2) - k*z(1))/m], t, [0; 0]);

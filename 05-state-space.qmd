@@ -762,6 +762,15 @@ The Laplace transform gives the same answer more quickly.
 Transforming $\dot{x} = ax$ gives $sX(s) - x(0) = aX(s)$, so $X(s) = x(0)/(s - a)$ and $x(t) = e^{at}x(0)$.
 The solution decays to zero if and only if the pole $a$ is negative, which matches the stability test of @sec-tf-stability.
 
+::: {.callout-note collapse="false"}
+## History highlight: Brook Taylor
+[Brook Taylor](https://en.wikipedia.org/wiki/Brook_Taylor) (1685–1731) was an English mathematician and lawyer, elected to the Royal Society in 1712.
+He published the series in his 1715 book *Methodus Incrementorum Directa et Inversa*, where he also worked out how a vibrating string moves.
+Few mathematicians noticed the series until 1772, when Joseph-Louis Lagrange called it the main foundation of differential calculus.
+In the same year as the series, Taylor published *Linear Perspective*, a book on the geometry of drawing in perspective.
+@sec-lin uses the first terms of his series to linearize nonlinear models.
+:::
+
 ### The Matrix Exponential {#sec-expm}
 
 The same steps work for the vector equation $\dot{x} = Ax$, with the scalar $a$ replaced by the matrix $A$.

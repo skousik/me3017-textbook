@@ -636,6 +636,15 @@ with every entry evaluated at $(x^*, u^*)$.
 Row $i$ of $A$ is the transposed gradient of $f_i$ with respect to the state, and column $j$ of $A$ holds the effects of the state $x_j$ on every rate of change.
 $A$ is $n \times n$ and $B$ is $n \times m$, the same shapes as in @eq-ss.
 
+::: {.callout-note collapse="false"}
+## History highlight: Carl Gustav Jacob Jacobi
+[Carl Gustav Jacob Jacobi](https://en.wikipedia.org/wiki/Carl_Gustav_Jacob_Jacobi) (1804–1851) was a German mathematician who taught at the University of Königsberg from 1826 to 1842.
+In 1841 he published a long study of determinants built from partial derivatives, and the matrix of partial derivatives now carries his name.
+He developed the theory of elliptic functions, which give the exact swing of a pendulum, and he extended Hamilton's mechanics into the Hamilton–Jacobi theory.
+He told his students that "one must always invert," advice to attack a hard problem by turning it around.
+He died of smallpox in Berlin in 1851.
+:::
+
 ### Equilibria and Deviation Variables {#sec-u9-deviation}
 
 We usually linearize about an *equilibrium*, a pair $(x^*, u^*)$ at which the state does not change, so
@@ -1033,9 +1042,25 @@ Euler's method linearizes the solution over each time step, with $x_{n+1} = x_n 
 Its error shrinks in proportion to $\Delta t$, and it becomes unstable when $\Delta t$ exceeds $2/|a|$ for the fastest local rate $a$ of the linearized system.
 :::
 
-Leonhard Euler (1707–1783) published the method in his *Institutiones calculi integralis* (1768–1770).
-It is still in use, as the first thing to try when an equation has no closed-form solution.
-In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turns to it to compute a capsule's reentry path.
+Euler's method is still in use, as the first thing to try when an equation has no closed-form solution.
+In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turns to it to compute a capsule's reentry path (her history highlight is in @sec-u10-motivation).
+
+::: {.callout-note collapse="false"}
+## History highlight: Leonhard Euler
+[Leonhard Euler](https://en.wikipedia.org/wiki/Leonhard_Euler) (1707–1783) was a Swiss mathematician who worked in St. Petersburg and Berlin and wrote more mathematics than anyone before him.
+He published this method in his *Institutiones calculi integralis* (1768–1770), a textbook of integral calculus.
+He had published Euler's formula, @eq-euler, in 1748.
+Much of the notation in this book is his, including $f(x)$ for a function, $e$ for the base of the natural logarithm, $i$ for $\sqrt{-1}$ (which engineers write as $j$), and $\Sigma$ for a sum.
+He founded graph theory by solving the puzzle of the seven bridges of Königsberg, and he kept working after he lost his sight by dictating his results.
+:::
+
+::: {.callout-note collapse="false"}
+## History highlight: Carl Runge and Martin Kutta
+[Carl Runge](https://en.wikipedia.org/wiki/Carl_David_Tolm%C3%A9_Runge) (1856–1927) was a German mathematician and physicist who also measured the spectral lines of the elements.
+In 1895 he proposed sampling the slope several times within each step, and [Martin Kutta](https://en.wikipedia.org/wiki/Martin_Kutta) (1867–1944) extended the idea in 1901, including the fourth-order method that this book's demos use.
+In 1904, at the invitation of Felix Klein, Runge became professor of applied mathematics at the University of Göttingen.
+Kutta is also known in aerodynamics, where the Kutta–Joukowski theorem gives the lift on an airfoil.
+:::
 
 ## Linear Regression {#sec-u9-regression}
 

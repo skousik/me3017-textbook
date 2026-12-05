@@ -180,42 +180,42 @@ plt.show()
 A circuit is a set of elements joined by wires.
 We describe it with two kinds of variables.
 The *current* $i$ through an element is the rate at which charge $q$ flows through it, $i = dq/dt$, measured in amperes (A).
-The *voltage* $e$ across an element is the energy that each unit of charge gains or loses between its two ends, measured in volts (V).
+The *voltage* $v$ across an element is the energy that each unit of charge gains or loses between its two ends, measured in volts (V).
 
 ### Resistors, Capacitors, and Inductors {#sec-u6-rlc}
 
-@fig-u6-elements shows the three passive elements, each with a current $i$ that enters its $+$ terminal and a voltage drop $e$ from $+$ to $-$.
+@fig-u6-elements shows the three passive elements, each with a current $i$ that enters its $+$ terminal and a voltage drop $v$ from $+$ to $-$.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u6-elements
-//| fig-cap: "The three passive circuit elements. In each, the current $i$ enters the $+$ terminal, and $e$ is the voltage drop across the element."
+//| fig-cap: "The three passive circuit elements. In each, the current $i$ enters the $+$ terminal, and $v$ is the voltage drop across the element."
 figElements()
 ```
 
 A *resistor* converts electrical energy into heat.
 Its voltage is proportional to its current, which is *Ohm's law*,
 $$
-e_R = Ri,
+v_R = Ri,
 $$ {#eq-u6-resistor}
 where the *resistance* $R$ is measured in ohms ($\Omega$).
 
 A *capacitor* stores charge on two plates separated by an insulator.
-The charge is proportional to the voltage, $q = Ce_C$, where the *capacitance* $C$ is measured in farads (F).
+The charge is proportional to the voltage, $q = Cv_C$, where the *capacitance* $C$ is measured in farads (F).
 Differentiating gives the current,
 $$
-i = \frac{dq}{dt} = C\frac{de_C}{dt},
+i = \frac{dq}{dt} = C\frac{dv_C}{dt},
 \qquad
-e_C(t) = e_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
+v_C(t) = v_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
 $$ {#eq-u6-capacitor}
 A capacitor's voltage is the integral of its current, so it cannot jump unless the current is infinite.
 
 An *inductor* is a coil of wire that stores energy in its magnetic field.
 Its voltage is proportional to the rate of change of its current,
 $$
-e_L = L\frac{di}{dt},
+v_L = L\frac{di}{dt},
 \qquad
-i(t) = i(0) + \frac{1}{L}\int_0^t e_L(\tau)\,d\tau,
+i(t) = i(0) + \frac{1}{L}\int_0^t v_L(\tau)\,d\tau,
 $$ {#eq-u6-inductor}
 where the *inductance* $L$ is measured in henries (H).
 An inductor's current cannot jump unless the voltage is infinite.
@@ -223,6 +223,16 @@ An inductor's current cannot jump unless the voltage is infinite.
 ::: {.callout-important title="Key idea"}
 Each circuit element relates a voltage to a current, or to its derivative or integral, through a constant.
 So the equations of any circuit made of these elements are linear differential equations, and we can solve them with the Laplace transform.
+:::
+
+::: {.callout-note collapse="false"}
+## History highlight: Georg Ohm
+[Georg Ohm](https://en.wikipedia.org/wiki/Georg_Ohm) (1789–1854) was a German physicist who did his research while teaching mathematics and physics at a Jesuit school in Cologne.
+With equipment that he built himself, he found that the current through a wire is proportional to the voltage across it.
+He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeitet* (*The Galvanic Circuit Investigated Mathematically*).
+His school did not value the work, and he resigned his post.
+Recognition came later, and the Royal Society awarded him its Copley Medal in 1841.
+The unit of resistance has carried his name since 1881.
 :::
 
 The demo below drives each element with the current $i(t) = \sin\omega t$ A and plots the voltage across it once any transient has died out.
@@ -261,8 +271,8 @@ sine = {
   const i = t.map((tk) => Math.sin(wS * tk));
   const mag = elemS === "resistor" ? valS : elemS === "capacitor" ? 1 / (valS * wS) : valS * wS;
   const phase = elemS === "resistor" ? 0 : elemS === "capacitor" ? -Math.PI / 2 : Math.PI / 2;
-  const e = t.map((tk) => mag * Math.sin(wS * tk + phase));
-  return { t, i, e, mag, phase };
+  const v = t.map((tk) => mag * Math.sin(wS * tk + phase));
+  return { t, i, v, mag, phase };
 }
 ```
 
@@ -273,7 +283,7 @@ timePlot({ series: [{ t: sine.t, y: sine.i, name: "i(t)", color: C.blue }], ylab
 
 ```{ojs}
 //| echo: false
-timePlot({ series: [{ t: sine.t, y: sine.e, name: "e(t)", color: C.orange }], ylabel: "voltage e (V)", height: 170, legend: false, directLabels: false, yDomain: [-5, 5] })
+timePlot({ series: [{ t: sine.t, y: sine.v, name: "v(t)", color: C.orange }], ylabel: "voltage v (V)", height: 170, legend: false, directLabels: false, yDomain: [-5, 5] })
 ```
 
 ```{ojs}
@@ -298,17 +308,17 @@ me.use("data")
 t = np.linspace(0, 15, 800)
 i = np.sin(wS * t)                     # current (A)
 if elemS == "resistor":
-    e = valS * i                       # e = R i
+    v = valS * i                       # v = R i
 elif elemS == "capacitor":
-    e = -np.cos(wS * t) / (valS * wS)  # e = (1/C) * integral of i, without the transient
+    v = -np.cos(wS * t) / (valS * wS)  # v = (1/C) * integral of i, without the transient
 else:
-    e = valS * wS * np.cos(wS * t)     # e = L di/dt
+    v = valS * wS * np.cos(wS * t)     # v = L di/dt
 
 fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
 ax1.plot(t, i)
 ax1.set_ylabel("current $i$ (A)")
-ax2.plot(t, e, color=me.ORANGE)
-ax2.set_ylabel("voltage $e$ (V)")
+ax2.plot(t, v, color=me.ORANGE)
+ax2.set_ylabel("voltage $v$ (V)")
 ax2.set_xlabel("time $t$ (s)")
 plt.show()
 ```
@@ -323,17 +333,25 @@ plt.show()
 :::
 :::
 
+::: {.callout-note collapse="false"}
+## History highlight: Otis Boykin
+[Otis Boykin](https://en.wikipedia.org/wiki/Otis_Boykin) (1920–1982) was an American inventor who held more than 25 patents for electronic parts.
+In 1959 he patented a wire precision resistor, whose resistance was accurate and which was cheap and easy to manufacture.
+Accurate, inexpensive resistors made it practical to build electronic controllers, and Boykin's were used in early IBM computers and guided missiles.
+He also designed a control unit for the artificial pacemaker.
+:::
+
 ### Sources and Notation {#sec-u6-sources}
 
-A *voltage source* holds the voltage between its terminals at a given value $e(t)$, whatever current flows through it.
-We use the letter $E$ for a voltage source, for *electromotive force*, and we draw a constant voltage source as a battery.
+A *voltage source* holds the voltage between its terminals at a given value $v(t)$, whatever current flows through it.
+We draw a constant voltage source $V$ as a battery.
 A *current source* pushes a given current $i(t)$ through itself, whatever voltage it takes.
 @fig-u6-sources shows the symbols.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u6-sources
-//| fig-cap: "A voltage source $e(t)$, a constant voltage source $E$ drawn as a battery, and a current source $i(t)$, each connected to a circuit. The long plate of the battery is its $+$ terminal, and the arrow of the current source points in the direction of its current."
+//| fig-cap: "A voltage source $v(t)$, a constant voltage source $V$ drawn as a battery, and a current source $i(t)$, each connected to a circuit. The long plate of the battery is its $+$ terminal, and the arrow of the current source points in the direction of its current."
 figSources()
 ```
 
@@ -360,7 +378,7 @@ So we use the same trick that the Laplace transform gave us in @sec-solving-odes
 Take the Laplace transform of each element law with zero initial conditions.
 Each one becomes a voltage equal to a function of $s$ times a current,
 $$
-E(s) = Z(s)I(s),
+V(s) = Z(s)I(s),
 $$ {#eq-u6-impedance}
 where $Z(s)$ is the element's *impedance*.
 @tbl-u6-impedance lists the impedance of each element.
@@ -368,9 +386,9 @@ The differentiation rule of @sec-differentiation turns the inductor's derivative
 
 | Element | Time domain | Laplace domain | Impedance $Z(s)$ |
 |:--|:--|:--|:--|
-| resistor | $e = Ri$ | $E = RI$ | $R$ |
-| inductor | $e = L\,di/dt$ | $E = LsI$ | $Ls$ |
-| capacitor | $e = \frac{1}{C}\int i\,dt$ | $E = \frac{1}{Cs}I$ | $\dfrac{1}{Cs}$ |
+| resistor | $v = Ri$ | $V = RI$ | $R$ |
+| inductor | $v = L\,di/dt$ | $V = LsI$ | $Ls$ |
+| capacitor | $v = \frac{1}{C}\int i\,dt$ | $V = \frac{1}{Cs}I$ | $\dfrac{1}{Cs}$ |
 
 : Impedances of the circuit elements, with zero initial conditions. {#tbl-u6-impedance}
 
@@ -391,9 +409,9 @@ figSeriesParallel()
 ```
 
 Two impedances in series also form a *voltage divider*.
-The same current $I = E_\text{in}/(Z_1 + Z_2)$ flows through both, so the voltage across $Z_2$ is
+The same current $I = V_\text{in}/(Z_1 + Z_2)$ flows through both, so the voltage across $Z_2$ is
 $$
-\frac{E_2(s)}{E_\text{in}(s)} = \frac{Z_2}{Z_1 + Z_2}.
+\frac{V_2(s)}{V_\text{in}(s)} = \frac{Z_2}{Z_1 + Z_2}.
 $$ {#eq-u6-divider}
 In the same way, two impedances in parallel form a *current divider*, and the current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
 Notice that each branch's share of the current is set by the *other* branch's impedance.
@@ -403,9 +421,19 @@ Impedance makes every element look like a resistor.
 In the Laplace domain, we can combine resistors, capacitors, and inductors with the series, parallel, and divider rules that we know for resistors.
 :::
 
+::: {.callout-note collapse="false"}
+## History highlight: Oliver Heaviside
+[Oliver Heaviside](https://en.wikipedia.org/wiki/Oliver_Heaviside) (1850–1925) was an English electrical engineer who left school at 16 and taught himself mathematics and electromagnetism.
+He coined the words *impedance*, *inductance*, and *admittance*.
+To solve circuit equations, he treated the derivative $d/dt$ as an algebraic quantity, which is the idea behind replacing derivatives by $s$ in this chapter.
+He also condensed Maxwell's equations of electromagnetism into the four vector equations taught today, and he showed that adding inductance to long telephone lines reduces distortion.
+Mathematicians criticized his methods as unproven, and he replied that he would not refuse his dinner just because he did not fully understand digestion.
+The unit step of @sec-step is named for him.
+:::
+
 ### Kirchhoff's Laws {#sec-u6-kirchhoff}
 
-Ohm's law, $e(t) = Ri(t)$ in time or $E(s) = RI(s)$ in the Laplace domain, describes one element.
+Ohm's law, $v(t) = Ri(t)$ in time or $V(s) = RI(s)$ in the Laplace domain, describes one element.
 Two laws describe how the elements connect, and both hold in the time and Laplace domains.
 
 - **Node law (Kirchhoff's current law).** At every junction, the currents entering sum to the currents leaving, because charge does not pile up in a wire.
@@ -416,9 +444,19 @@ Two laws describe how the elements connect, and both hold in the time and Laplac
 ```{ojs}
 //| echo: false
 //| label: fig-u6-kirchhoff
-//| fig-cap: "The node law at a junction, $i_1 + i_2 - i_3 - i_4 = 0$ (left), and the loop law around a source and two resistors, $E - iR_1 - iR_2 = 0$ (right)."
+//| fig-cap: "The node law at a junction, $i_1 + i_2 - i_3 - i_4 = 0$ (left), and the loop law around a source and two resistors, $V - iR_1 - iR_2 = 0$ (right)."
 figKirchhoff()
 ```
+
+::: {.callout-note collapse="false"}
+## History highlight: Gustav Kirchhoff
+[Gustav Kirchhoff](https://en.wikipedia.org/wiki/Gustav_Kirchhoff) (1824–1887) was a German physicist.
+He stated his two circuit laws in 1845, while he was still a student at the University of Königsberg.
+At Heidelberg he worked with the chemist Robert Bunsen, and together they showed that each element gives off its own pattern of colors when heated, which founded spectroscopy.
+They used the method to discover two new elements, cesium and rubidium.
+He also coined the term *black body* in 1860.
+He asked how a black body's glow depends on its temperature, and Max Planck's answer in 1900 was the first quantum theory.
+:::
 
 As a larger example, consider the circuit in @fig-u6-twoloop.
 The voltage source $V_\text{in}$ drives current through the inductor $L$ in the bottom wire, and the output $V_\text{out}$ is the voltage across $C_2$.
@@ -538,7 +576,7 @@ iPlot = timePlot({ series: [{ t: charge.t, y: charge.i, name: "i(t)", color: C.o
 
 ```{ojs}
 //| echo: false
-html`<div class="me-readout">time constant RC = ${fmt(charge.tau)} s &nbsp;·&nbsp; initial current E/R = ${fmt(charge.iMax)} mA &nbsp;·&nbsp; after one time constant, v_o = ${fmt(EC * (1 - Math.exp(-1)))} V (63% of the input)</div>`
+html`<div class="me-readout">time constant RC = ${fmt(charge.tau)} s &nbsp;·&nbsp; initial current V/R = ${fmt(charge.iMax)} mA &nbsp;·&nbsp; after one time constant, v_o = ${fmt(EC * (1 - Math.exp(-1)))} V (63% of the input)</div>`
 ```
 
 ```{ojs}
@@ -700,10 +738,10 @@ I_2 = \frac{\frac{1}{C_2s} + R_2}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1,
 \qquad
 I_3 = \frac{\frac{1}{C_1s}}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1.
 $$
-The loop law around the left loop gives $E_\text{in} = R_1I_1 + \frac{1}{C_1s}I_2$, and the output is $E_\text{out} = \frac{1}{C_2s}I_3$.
+The loop law around the left loop gives $V_\text{in} = R_1I_1 + \frac{1}{C_1s}I_2$, and the output is $V_\text{out} = \frac{1}{C_2s}I_3$.
 Both are multiples of $I_1$, which we introduced ourselves, so it must cancel from their ratio,
 $$
-\frac{E_\text{out}(s)}{E_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
+\frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
 $$ {#eq-u6-loaded}
 
 Multiplying the two stages' transfer functions would instead give
@@ -714,10 +752,10 @@ which misses the term $R_1C_2s$.
 That term is the loading, and it makes the directly connected filter slower.
 
 An *isolating amplifier* removes the loading.
-Its input draws no current, and its output holds the voltage $E_2 = KE_1$ whatever current the next stage draws.
+Its input draws no current, and its output holds the voltage $V_2 = KV_1$ whatever current the next stage draws.
 With the amplifier between the stages, we can analyze each side on its own, and the transfer function is the product,
 $$
-\frac{E_\text{out}(s)}{E_\text{in}(s)} = \frac{1}{R_1C_1s + 1}\cdot K\cdot\frac{1}{R_2C_2s + 1}.
+\frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1C_1s + 1}\cdot K\cdot\frac{1}{R_2C_2s + 1}.
 $$ {#eq-u6-isolated}
 
 ::: {.demo}
@@ -802,7 +840,7 @@ for G, name in [(isolated, "with isolating amplifier"), (loaded, "connected dire
     t, y = signal.step(G, T=t)
     plt.plot(t, y, label=name)
 plt.xlabel("time $t$ (s)")
-plt.ylabel("$E_\\mathrm{out}$ (V) for a 1 V step")
+plt.ylabel("$V_\\mathrm{out}$ (V) for a 1 V step")
 plt.legend()
 plt.show()
 ```
@@ -836,27 +874,27 @@ figMoreExamples()
 **High-pass filter.**
 Swapping the resistor and the capacitor of the low-pass filter, and measuring across the resistor, gives the voltage divider
 $$
-\frac{E_\text{o}(s)}{E_\text{i}(s)} = \frac{R}{R + \frac{1}{Cs}} = \frac{RCs}{RCs + 1}.
+\frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{R}{R + \frac{1}{Cs}} = \frac{RCs}{RCs + 1}.
 $$ {#eq-u6-highpass}
 A constant input gives zero output once the capacitor has charged, so this filter blocks slow signals and passes fast ones.
 
 **Filter with two resistors.**
 The capacitor and $R_2$ in series form one impedance, $Z(s) = R_2 + \frac{1}{Cs}$, and the voltage divider gives
 $$
-\frac{E_\text{o}(s)}{E_\text{i}(s)} = \frac{Z}{R_1 + Z} = \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} = \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
+\frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{Z}{R_1 + Z} = \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} = \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
 $$ {#eq-u6-twores}
 This circuit has a zero as well as a pole.
 At low frequencies it passes the input unchanged, and at high frequencies it passes the fraction $R_2/(R_1 + R_2)$.
 
 **RL circuit with a switch.**
-When the switch closes at $t = 0$, the battery applies a step of size $E$ to the resistor and inductor in series, whose impedance is $Z(s) = R + Ls$.
+When the switch closes at $t = 0$, the battery applies a step of size $V$ to the resistor and inductor in series, whose impedance is $Z(s) = R + Ls$.
 The current is
 $$
-I(s) = \frac{1}{R + Ls}\cdot\frac{E}{s} = \frac{E}{L}\cdot\frac{1}{s\left(s + \frac{R}{L}\right)}
+I(s) = \frac{1}{R + Ls}\cdot\frac{V}{s} = \frac{V}{L}\cdot\frac{1}{s\left(s + \frac{R}{L}\right)}
 \quad\Longrightarrow\quad
-i(t) = \frac{E}{R}\left(1 - e^{-(R/L)t}\right).
+i(t) = \frac{V}{R}\left(1 - e^{-(R/L)t}\right).
 $$ {#eq-u6-rl}
-Without the inductor, the current would jump to $E/R$ at once.
+Without the inductor, the current would jump to $V/R$ at once.
 The inductor resists the change, so the current rises with the time constant $L/R$.
 
 ### Build Your Own Circuit {#sec-u6-builder}
@@ -1020,6 +1058,15 @@ The function that it calls:
 :::
 :::
 
+::: {.callout-note collapse="false"}
+## History highlight: Edith Clarke
+[Edith Clarke](https://en.wikipedia.org/wiki/Edith_Clarke) (1883–1959) was the first woman employed professionally as an electrical engineer in the United States, hired by General Electric in 1922.
+Long power lines are hard to analyze by hand, because their resistance, inductance, and capacitance are spread along their whole length.
+Clarke invented a graphical calculator, patented in 1925, that solved the equations of a power line much faster than hand calculation.
+The circuit builder in @sec-u6-builder does the same job for the circuits in this chapter, by writing and solving the circuit equations for you.
+In 1947 the University of Texas at Austin made her a professor of electrical engineering, the first woman in the United States to hold that position.
+:::
+
 ## Analogous Systems {#sec-u6-analogs}
 
 Sometimes we want to study a system before we build it, and a mechanical prototype can be expensive or slow to change.
@@ -1029,14 +1076,14 @@ Today, the analogy is still useful in reverse, because it lets us read a circuit
 
 ### Force-Voltage Analogy {#sec-u6-fv}
 
-Consider a series RLC circuit driven by a voltage source $e(t)$, with loop current $i$.
+Consider a series RLC circuit driven by a voltage source $v(t)$, with loop current $i$.
 The loop law gives
 $$
-L\frac{di}{dt} + Ri + \frac{1}{C}\int i\,dt = e.
+L\frac{di}{dt} + Ri + \frac{1}{C}\int i\,dt = v.
 $$
 Writing the current as the rate of change of the capacitor's charge, $i = \dot{q}$, gives
 $$
-L\ddot{q} + R\dot{q} + \frac{1}{C}q = e,
+L\ddot{q} + R\dot{q} + \frac{1}{C}q = v,
 $$ {#eq-u6-rlc-q}
 which has the same form as the spring-mass-damper equation of @sec-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 The transfer function from the source voltage to the capacitor voltage, $\frac{1/C}{Ls^2 + Rs + 1/C}$, also matches $G(s) = \frac{1}{ms^2 + bs + k}$ up to the constant factor $k$.
@@ -1045,12 +1092,12 @@ So an inductor acts like a mass, a resistor like a damper, and a capacitor like 
 
 | Mechanical | Force-voltage analogy | Force-current analogy |
 |:--|:--|:--|
-| force $u$ | voltage $e$ | current $i$ |
+| force $u$ | voltage $v$ | current $i$ |
 | mass $m$ | inductance $L$ | capacitance $C$ |
 | damping $b$ | resistance $R$ | conductance $1/R$ |
 | stiffness $k$ | inverse capacitance $1/C$ | inverse inductance $1/L$ |
 | position $x$ | charge $q$ | flux linkage $\phi$ |
-| velocity $\dot{x}$ | current $i$ | voltage $e$ |
+| velocity $\dot{x}$ | current $i$ | voltage $v$ |
 
 : Analogous quantities in mechanical and electrical systems. {#tbl-u6-analogs}
 
@@ -1192,13 +1239,13 @@ plt.show()
 ### Force-Current Analogy {#sec-u6-fc}
 
 A second analogy uses a current source and elements in parallel, as in the right of @fig-u6-analogs.
-All three elements share the voltage $e$, and the node law says that their currents add up to the source current,
+All three elements share the voltage $v$, and the node law says that their currents add up to the source current,
 $$
 i_R + i_L + i_C = i
 \quad\Longrightarrow\quad
-\frac{1}{R}e + \frac{1}{L}\int e\,dt + C\frac{de}{dt} = i.
+\frac{1}{R}v + \frac{1}{L}\int v\,dt + C\frac{dv}{dt} = i.
 $$
-Writing the voltage as the rate of change of the *flux linkage*, $e = \dot{\phi}$, gives
+Writing the voltage as the rate of change of the *flux linkage*, $v = \dot{\phi}$, gives
 $$
 C\ddot{\phi} + \frac{1}{R}\dot{\phi} + \frac{1}{L}\phi = i,
 $$ {#eq-u6-rlc-phi}
@@ -1235,10 +1282,10 @@ $$ {#eq-u6-twomass}
 Each line is a loop law.
 The second line says that around one loop, the source voltage $V$ equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
 The first line says that around a second loop, the drop across that capacitor equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
-The shared capacitor plays the role of the spring between the carts, and the output $e_\text{o} = q_1/C$ is proportional to $x_1$.
+The shared capacitor plays the role of the spring between the carts, and the output $v_\text{o} = q_1/C$ is proportional to $x_1$.
 Eliminating $Q_2$ gives
 $$
-\frac{E_\text{o}(s)}{V(s)} = \frac{1}{L^2C^2s^4 + 3LCs^2 + 1}.
+\frac{V_\text{o}(s)}{V(s)} = \frac{1}{L^2C^2s^4 + 3LCs^2 + 1}.
 $$
 The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H and $C = 1$ F.
 
@@ -1258,15 +1305,15 @@ We model the most common one, the DC motor.
 
 ### Example: DC Motor {#sec-u6-motor}
 
-@fig-u6-motor shows a DC motor driven by an armature voltage $e_\text{a}(t)$.
-The current $i_\text{a}$ flows through the armature's resistance $R_\text{a}$ and inductance $L_\text{a}$, and through the rotating coil, which develops a voltage $e_\text{b}$.
+@fig-u6-motor shows a DC motor driven by an armature voltage $v_\text{a}(t)$.
+The current $i_\text{a}$ flows through the armature's resistance $R_\text{a}$ and inductance $L_\text{a}$, and through the rotating coil, which develops a voltage $v_\text{b}$.
 The rotor and its load have moment of inertia $J$ and turn in bearings with viscous friction $b$, as in @sec-rotor.
-Our goal is the transfer function from the input voltage $E_\text{a}(s)$ to the shaft angle $\Theta(s)$.
+Our goal is the transfer function from the input voltage $V_\text{a}(s)$ to the shaft angle $\Theta(s)$.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u6-motor
-//| fig-cap: "A DC motor. The armature voltage $e_\\text{a}$ drives the current $i_\\text{a}$ through the armature resistance $R_\\text{a}$ and inductance $L_\\text{a}$. The spinning coil develops the back EMF $e_\\text{b}$ and applies the torque $\\tau$ to a rotor of inertia $J$ with bearing friction $b$. The end view on the right shows the shaft angle $\\theta$."
+//| fig-cap: "A DC motor. The armature voltage $v_\\text{a}$ drives the current $i_\\text{a}$ through the armature resistance $R_\\text{a}$ and inductance $L_\\text{a}$. The spinning coil develops the back EMF $v_\\text{b}$ and applies the torque $\\tau$ to a rotor of inertia $J$ with bearing friction $b$. The end view on the right shows the shaft angle $\\theta$."
 motorSchematic()
 ```
 
@@ -1279,15 +1326,15 @@ T(s) = KI_\text{a}(s).
 $$
 The coil turning in the field generates a voltage, the *back electromotive force* (back EMF), which is proportional to the angular velocity and opposes the applied voltage,
 $$
-e_\text{b} = K_\text{b}\frac{d\theta}{dt}
+v_\text{b} = K_\text{b}\frac{d\theta}{dt}
 \quad\Longrightarrow\quad
-E_\text{b}(s) = K_\text{b}s\Theta(s).
+V_\text{b}(s) = K_\text{b}s\Theta(s).
 $$
-In SI units, the torque constant and the back-EMF constant are equal, $K = K_\text{b}$, because the electrical power $e_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
+In SI units, the torque constant and the back-EMF constant are equal, $K = K_\text{b}$, because the electrical power $v_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
 
 The loop law around the armature circuit gives
 $$
-E_\text{a} = (L_\text{a}s + R_\text{a})I_\text{a} + E_\text{b} = (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
+V_\text{a} = (L_\text{a}s + R_\text{a})I_\text{a} + V_\text{b} = (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
 $$ {#eq-u6-armature}
 Newton's law for the rotor, $J\ddot{\theta} = \tau - b\dot{\theta}$, gives $(Js^2 + bs)\Theta = KI_\text{a}$, so
 $$
@@ -1295,11 +1342,11 @@ I_\text{a} = \frac{1}{K}(Js^2 + bs)\Theta.
 $$ {#eq-u6-rotor}
 Substituting @eq-u6-rotor into @eq-u6-armature eliminates the current,
 $$
-E_\text{a} = \frac{1}{K}\Big(s(L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}s\Big)\Theta,
+V_\text{a} = \frac{1}{K}\Big(s(L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}s\Big)\Theta,
 $$
 and the transfer function is
 $$
-\frac{\Theta(s)}{E_\text{a}(s)} = \frac{K}{s\big((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}\big)}.
+\frac{\Theta(s)}{V_\text{a}(s)} = \frac{K}{s\big((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}\big)}.
 $$ {#eq-u6-motor}
 
 The motor has three poles.
@@ -1310,7 +1357,7 @@ The other two come from two time constants, an electrical one, $L_\text{a}/R_\te
 In most motors, the electrical time constant is much shorter than the mechanical one.
 Then the current settles almost at once, and we can set $L_\text{a} = 0$, which gives
 $$
-\frac{\Theta(s)}{E_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
+\frac{\Theta(s)}{V_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
 $$ {#eq-u6-motor-simple}
 with the *motor gain* and the *motor time constant*
 $$
@@ -1324,15 +1371,15 @@ We can check the model with intuition.
 A constant voltage should spin the motor at a constant speed.
 The angular velocity $\omega = \dot{\theta}$ has the transform $\Omega(s) = s\Theta(s)$, so
 $$
-\frac{\Omega(s)}{E_\text{a}(s)} = \frac{K_\text{m}}{T_\text{m}s + 1}.
+\frac{\Omega(s)}{V_\text{a}(s)} = \frac{K_\text{m}}{T_\text{m}s + 1}.
 $$
-For a step input $E_\text{a}(s) = E/s$, partial fractions give
+For a step input $V_\text{a}(s) = V/s$, partial fractions give
 $$
-\Omega(s) = \frac{K_\text{m}E}{s(T_\text{m}s + 1)}
+\Omega(s) = \frac{K_\text{m}V}{s(T_\text{m}s + 1)}
 \quad\Longrightarrow\quad
-\omega(t) = K_\text{m}E\left(1 - e^{-t/T_\text{m}}\right),
+\omega(t) = K_\text{m}V\left(1 - e^{-t/T_\text{m}}\right),
 $$ {#eq-u6-motor-step}
-so the speed rises to the constant $K_\text{m}E$ with the time constant $T_\text{m}$, as expected.
+so the speed rises to the constant $K_\text{m}V$ with the time constant $T_\text{m}$, as expected.
 
 ::: {.demo}
 [Demo 6.7: spinning up a DC motor]{.demo-title}
@@ -1349,7 +1396,7 @@ viewof LaM = Inputs.range([0.5, 100], { value: 5, step: 0.5, label: "armature in
 ```
 ```{ojs}
 //| echo: false
-viewof EM = Inputs.range([1, 12], { value: 6, step: 0.5, label: "step voltage E (V)" })
+viewof EM = Inputs.range([1, 12], { value: 6, step: 0.5, label: "step voltage V (volts)" })
 ```
 :::::
 ::::: {}
@@ -1404,7 +1451,7 @@ iaPlot = timePlot({ series: [{ t: motor.t, y: motor.i, name: "iₐ(t)", color: C
 
 ```{ojs}
 //| echo: false
-html`<div class="me-readout">electrical time constant Lₐ/Rₐ = ${fmt(motor.Te * 1000)} ms &nbsp;·&nbsp; motor time constant T<sub>m</sub> = ${fmt(motor.Tm * 1000)} ms &nbsp;·&nbsp; motor gain K<sub>m</sub> = ${fmt(motor.Km)} rad/(V·s) &nbsp;·&nbsp; final speed K<sub>m</sub>E = ${fmt(motor.Km * EM)} rad/s</div>`
+html`<div class="me-readout">electrical time constant Lₐ/Rₐ = ${fmt(motor.Te * 1000)} ms &nbsp;·&nbsp; motor time constant T<sub>m</sub> = ${fmt(motor.Tm * 1000)} ms &nbsp;·&nbsp; motor gain K<sub>m</sub> = ${fmt(motor.Km)} rad/(V·s) &nbsp;·&nbsp; final speed K<sub>m</sub>V = ${fmt(motor.Km * EM)} rad/s</div>`
 ```
 
 ```{ojs}
@@ -1451,8 +1498,8 @@ import me3017style as me
 me.use("data")
 
 # RaM (ohm), LaM (mH), JM (g m^2), bM, KM, and EM (V) come from the sliders above.
-Ra, La, J, b, K, E = RaM, LaM * 1e-3, JM * 1e-3, bM, KM, EM
-# Speed transfer function Omega/E_a = K / ((La s + Ra)(J s + b) + K^2).
+Ra, La, J, b, K, V = RaM, LaM * 1e-3, JM * 1e-3, bM, KM, EM
+# Speed transfer function Omega/V_a = K / ((La s + Ra)(J s + b) + K^2).
 full = ([K], np.polyadd(np.polymul([La, Ra], [J, b]), [K * K]))
 Km, Tm = K / (Ra * b + K * K), Ra * J / (Ra * b + K * K)
 simple = ([Km], [Tm, 1])
@@ -1461,7 +1508,7 @@ print(f"Km = {Km:.3g} rad/(V s), Tm = {Tm * 1000:.3g} ms, La/Ra = {La / Ra * 100
 t = np.linspace(0, min(3, 6 * max(Tm, La / Ra) + 0.02), 1500)
 for G, style, name in [(full, "-", "full model"), (simple, "--", "simplified model ($L_a = 0$)")]:
     t, w = signal.step(G, T=t)
-    plt.plot(t, E * w, style, label=name)
+    plt.plot(t, V * w, style, label=name)
 plt.xlabel("time $t$ (s)")
 plt.ylabel("speed $\\omega$ (rad/s)")
 plt.legend()
@@ -1485,9 +1532,9 @@ Writing the loop law for the circuit and Newton's law for the rotor, and elimina
 
 ## Summary {#sec-u6-summary}
 
-Resistors, capacitors, and inductors relate voltage and current through $e = Ri$, $i = C\,de/dt$, and $e = L\,di/dt$, so circuit equations are linear differential equations.
+Resistors, capacitors, and inductors relate voltage and current through $v = Ri$, $i = C\,dv/dt$, and $v = L\,di/dt$, so circuit equations are linear differential equations.
 In the Laplace domain, each element becomes an impedance, $R$, $1/(Cs)$, or $Ls$, and impedances combine in series, in parallel, and in dividers just like resistances.
 Kirchhoff's node and loop laws give one linear equation per node and per loop, and eliminating every variable except the input and output gives the circuit's transfer function.
 Connecting two circuits multiplies their transfer functions only when the second draws no current from the first, which an isolating amplifier ensures.
 A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness, so circuits can simulate mechanical systems.
-A DC motor couples its armature circuit to its rotor through a torque proportional to current and a back EMF proportional to speed, which gives the transfer function $\Theta/E_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.
+A DC motor couples its armature circuit to its rotor through a torque proportional to current and a back EMF proportional to speed, which gives the transfer function $\Theta/V_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.

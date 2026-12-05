@@ -98,6 +98,16 @@ We usually define $\theta = 0$ at the spring's neutral twist (@fig-springs, righ
 
 ![A translational spring at its neutral length $\ell$ and stretched by $x$ (left); the red arrow is the restoring force $f_k = kx$ on the right end. A torsional spring with twist angle $\theta$ (right) applies a restoring torque $\tau_k = k\theta$.](assets/img/ch03-springs.png){#fig-springs width=75%}
 
+::: {.callout-note collapse="false"}
+## History highlight: Robert Hooke
+[Robert Hooke](https://en.wikipedia.org/wiki/Robert_Hooke) (1635–1703) was an English scientist who in 1662 became the first Curator of Experiments of the Royal Society.
+He found the law of the spring in 1660 but first published it as the anagram "ceiiinosssttuv," which claimed credit for the result without giving it away.
+In 1678 he revealed the solution, *ut tensio, sic vis*, Latin for "as the extension, so the force."
+His work on springs led to the balance spring, which let portable watches keep accurate time.
+His 1665 book *Micrographia* showed drawings made through a microscope and coined the word "cell."
+He also argued with Isaac Newton over credit for the inverse-square law of gravity.
+:::
+
 ### Dampers {#sec-dampers}
 
 A damper dissipates energy as heat.
@@ -149,6 +159,15 @@ The procedure has five steps:
 3. Write @eq-newton-translation or @eq-newton-rotation for each body.
 4. Substitute the element laws (@eq-hooke, @eq-damper, @eq-gear-speed) so that every force is written in terms of the coordinates and inputs.
 5. Collect terms so that the unknown coordinate and its derivatives sit on the left and the inputs sit on the right.
+
+::: {.callout-note collapse="false"}
+## History highlight: Isaac Newton
+[Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton) (1642–1727) was an English mathematician and physicist.
+He stated his three laws of motion and his law of gravitation in the *Principia* (1687), and every free body diagram in this chapter applies them.
+To describe motion that changes continuously, he developed calculus at about the same time as Gottfried Leibniz, and the two argued bitterly over who was first.
+The dot notation $\dot{x}$ that this book uses for time derivatives is Newton's.
+In his later years he ran England's Royal Mint, where he personally pursued counterfeiters.
+:::
 
 ### Newton's Laws for Rotation and the Parallel Axis Theorem {#sec-parallel-axis}
 
@@ -1043,6 +1062,15 @@ print(f"max |T + V + D - E0 - W| = {np.max(np.abs(T + V + D - E0 - W)):.2e} J")
 :::
 :::
 
+::: {.callout-note collapse="false"}
+## History highlight: Joseph-Louis Lagrange
+[Joseph-Louis Lagrange](https://en.wikipedia.org/wiki/Joseph-Louis_Lagrange) (1736–1813) was born in Turin, succeeded Euler at the Berlin Academy in 1766, and spent his last years in Paris.
+His *Analytical Mechanics* (1788) derived equations of motion from kinetic and potential energy instead of from forces.
+The energy method in this section follows the same idea.
+He pointed out in its preface that the book contains no figures, because his method needs only algebra.
+Lagrange's equations handle systems with many connected parts, and later courses in dynamics and robotics use them to model robot arms and vehicles.
+:::
+
 ### Impulse-Momentum Method {#sec-momentum}
 
 A third route to the DEOM uses the impulse-momentum principle.
@@ -1055,6 +1083,15 @@ $$ {#eq-impulse}
 For a spring-mass system, $f = -kx$.
 Dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $m\ddot{x} = -kx$, the same DEOM as before.
 Momentum is not conserved here, since the spring applies an external force to the mass; the method uses the change in momentum, not its conservation.
+
+::: {.callout-note collapse="false"}
+## History highlight: William Rowan Hamilton
+[William Rowan Hamilton](https://en.wikipedia.org/wiki/William_Rowan_Hamilton) (1805–1865) was an Irish mathematician, appointed Astronomer Royal of Ireland in 1827 while still an undergraduate.
+In the 1830s he rewrote mechanics in terms of positions and momenta, with the total energy written as a function of both.
+His equations of motion are first order, one for each position and one for each momentum, which is the state-space form of @sec-ss-rep.
+He also invented quaternions, which now represent the rotations of drones and spacecraft.
+When the idea came to him in 1843, he carved their defining formula into a bridge in Dublin.
+:::
 
 ## Free Vibration {#sec-free-vibration}
 
@@ -1218,10 +1255,11 @@ plt.show()
 
 : Key relations from this chapter {#tbl-ch3-summary}
 
-::: {.callout-note collapse="true"}
+::: {.callout-note collapse="false"}
 ## History highlight: Emmy Noether
-Emmy Noether (1882–1935) developed mathematical ideas that are central to modern physics.
+[Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
 Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
-Noether's theorem states that every symmetry of a physical system has a matching conserved quantity: if a system behaves the same however it is rotated, for example, its angular momentum is conserved.
+Noether's theorem states that every symmetry of a physical system has a matching conserved quantity.
+For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
 The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
 :::

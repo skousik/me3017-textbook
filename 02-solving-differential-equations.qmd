@@ -331,6 +331,17 @@ print(f"table formula F(s):                {F(sval):.5f}")
 For a sine or cosine, the weighted signal takes both signs, so parts of the area cancel.
 For a ramp at small $s$, the weighted signal decays slowly, and the area grows like $1/s^2$.
 
+::: {.callout-note collapse="false"}
+## History highlight: Pierre-Simon Laplace
+[Pierre-Simon Laplace](https://en.wikipedia.org/wiki/Pierre-Simon_Laplace) (1749–1827) was a French mathematician and astronomer.
+His five-volume *Celestial Mechanics* (1799–1825) used Newton's laws to explain the motions of the planets and argued that the solar system is stable.
+He used integrals like @eq-laplace in his work on probability.
+Engineers turned them into a method for solving differential equations more than a century later, building on the operational calculus of Oliver Heaviside (@sec-u6-z).
+In 1814 Laplace imagined an intellect that knows the position and force of every particle at one instant, and so could compute the whole future.
+This idea, now called Laplace's demon, is the idea behind the *state* of a system in @sec-state.
+Napoleon appointed him Minister of the Interior in 1799 and replaced him after six weeks.
+:::
+
 ### A First Example {#sec-laplace-example}
 
 Before deriving any transforms, we preview how the method works on
@@ -381,7 +392,7 @@ The transform has a single *pole*, a value of $s$ where it is infinite, at $s = 
 
 ### Step {#sec-step}
 
-The *unit step*, or Heaviside function, models a switch that turns on at $t = 0$:
+The *unit step*, or Heaviside function (named for Oliver Heaviside, whose history highlight is in @sec-u6-z), models a switch that turns on at $t = 0$:
 
 $$
 \mathbf{1}(t) = \begin{cases} 0, & t < 0, \\ 1, & t \geq 0. \end{cases}
@@ -458,6 +469,16 @@ The impulse and the step are related, since the step is the running integral of 
 $$
 \mathbf{1}(t) = \int_{0^-}^{t} \delta(\tau)\, d\tau, \qquad \delta(t) = \frac{d}{dt}\mathbf{1}(t) .
 $$ {#eq-step-impulse}
+
+::: {.callout-note collapse="false"}
+## History highlight: Paul Dirac
+[Paul Dirac](https://en.wikipedia.org/wiki/Paul_Dirac) (1902–1984) was an English physicist and one of the founders of quantum mechanics.
+Before he turned to mathematics, he earned a degree in electrical engineering at the University of Bristol in 1921.
+He introduced the delta function in his 1930 book *The Principles of Quantum Mechanics*.
+His 1928 equation for the electron predicted antimatter, and he shared the 1933 Nobel Prize in Physics with Erwin Schrödinger.
+From 1932 to 1969 he held the Lucasian chair of mathematics at Cambridge, the post that Isaac Newton had held.
+He spoke so little that his Cambridge colleagues joked about a unit called the "dirac," one word per hour.
+:::
 
 ### Table of Transforms {#sec-table}
 

@@ -5,12 +5,12 @@ c = me3017_style("data");
 
 R = 10e3;      % resistance (ohm)
 C = 100e-6;    % capacitance (F)
-E = 5;         % step input voltage (V)
+V = 5;         % step input voltage (V)
 
 G = tf(1, [R*C 1]);              % V_o/V_i = 1/(RCs + 1)
 t = linspace(0, 6, 1200);
-vo = E*step(G, t);
-i = (E - vo)/R*1000;              % loop law: i = (v_i - v_o)/R, in mA
+vo = V*step(G, t);
+i = (V - vo)/R*1000;              % loop law: i = (v_i - v_o)/R, in mA
 
 figure;
 subplot(2, 1, 1); plot(t, vo); ylabel("$v_o$ (V)");

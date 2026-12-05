@@ -10,13 +10,13 @@ w = 1;                   % frequency (rad/s)
 t = linspace(0, 15, 800);
 i = sin(w*t);                                  % current (A)
 switch element
-    case "resistor",  e = value*i;             % e = R i
-    case "capacitor", e = -cos(w*t)/(value*w); % e = (1/C) * integral of i, without the transient
-    case "inductor",  e = value*w*cos(w*t);    % e = L di/dt
+    case "resistor",  v = value*i;             % v = R i
+    case "capacitor", v = -cos(w*t)/(value*w); % v = (1/C) * integral of i, without the transient
+    case "inductor",  v = value*w*cos(w*t);    % v = L di/dt
 end
 
 figure;
 subplot(2, 1, 1); plot(t, i); ylabel("current $i$ (A)");
-subplot(2, 1, 2); plot(t, e, "Color", c.orange); ylabel("voltage $e$ (V)");
+subplot(2, 1, 2); plot(t, v, "Color", c.orange); ylabel("voltage $v$ (V)");
 xlabel("time $t$ (s)");
-fprintf("amplitude ratio |Z| = %.3g ohm\n", max(abs(e)));
+fprintf("amplitude ratio |Z| = %.3g ohm\n", max(abs(v)));

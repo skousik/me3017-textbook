@@ -14,5 +14,5 @@ t = linspace(0, 6*(R1*C1 + R2*C2 + R1*C2), 1200);
 figure; hold on;
 plot(t, step(isolated, t), "DisplayName", "with isolating amplifier");
 plot(t, step(loaded, t), "DisplayName", "connected directly");
-xlabel("time $t$ (s)"); ylabel("$E_\mathrm{out}$ (V) for a 1 V step"); legend("Location", "best");
+xlabel("time $t$ (s)"); ylabel("$V_\mathrm{out}$ (V) for a 1 V step"); legend("Location", "best");
 fprintf("loading term R1*C2 = %.3g s\n", R1*C2);

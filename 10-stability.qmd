@@ -265,6 +265,16 @@ Near $T = 0.24$ s, the tilt oscillates for a long time, and beyond that delay, e
 Nothing about the rocket changed, only the timing of the controller.
 We come back to this effect in @sec-u10-delay.
 
+::: {.callout-note collapse="false"}
+## History highlight: Katherine Johnson
+[Katherine Johnson](https://en.wikipedia.org/wiki/Katherine_Johnson) (1918–2020) was a mathematician at NASA's Langley Research Center.
+A spacecraft's motion around the Earth is nonlinear, so its path has no general formula and must be computed numerically from its state equations (@sec-state), one small step at a time.
+Johnson computed the trajectory for Alan Shepard's 1961 flight, the first by an American in space.
+Before John Glenn's orbital flight in 1962, he asked that she check the electronic computer's orbit calculations by hand.
+Her [1960 report](https://ntrs.nasa.gov/citations/19980227091) with Ted Skopinski showed how to aim a rocket at burnout so that its satellite passes over a chosen point on the Earth.
+She received the Presidential Medal of Freedom in 2015, and the 2016 film *Hidden Figures* tells part of her story.
+:::
+
 ### Definitions {#sec-u10-definitions}
 
 We now make "settles down" and "runs away" precise.
@@ -532,6 +542,17 @@ print("roots:", np.round(np.roots([float(c) for c in a]), 4))
 For the first example, slide $K$ past 1 and watch the $s^1$ entry $8(1 - K)$ turn negative, which adds two sign changes, as two roots cross into the right half-plane.
 The example with only positive coefficients shows that the quick test is not enough, since its first column still changes sign twice.
 
+::: {.callout-note collapse="false"}
+## History highlight: Edward Routh and Adolf Hurwitz
+[Edward Routh](https://en.wikipedia.org/wiki/Edward_Routh) (1831–1907) was born in Quebec and became the most successful mathematics coach at the University of Cambridge.
+He placed first in the 1854 Tripos examination, just ahead of James Clerk Maxwell.
+Between 1855 and 1888 he coached over 600 students, and 28 of them also placed first.
+In 1868, Maxwell asked how to tell from a governor's equations whether it is stable.
+Routh answered with the table in this section, and his essay on the stability of motion won the Adams Prize in 1877.
+[Adolf Hurwitz](https://en.wikipedia.org/wiki/Adolf_Hurwitz) (1859–1919) was a German mathematician who mentored the young David Hilbert and Hermann Minkowski at Königsberg.
+At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a turbine's speed regulator, and in 1895 Hurwitz answered with the determinant test below, without knowing of Routh's work.
+:::
+
 ### Hurwitz's Determinants {#sec-u10-hurwitz}
 
 Hurwitz gave an equivalent test with determinants, which is convenient when the coefficients are symbols.
@@ -775,6 +796,16 @@ This tool has limits.
 Lyapunov's second method answers these questions with energy-like functions of the state.
 It is outside the scope of this course, and ME 6402 (Nonlinear Systems) covers it.
 
+::: {.callout-note collapse="false"}
+## History highlight: Aleksandr Lyapunov
+[Aleksandr Lyapunov](https://en.wikipedia.org/wiki/Aleksandr_Lyapunov) (1857–1918) was a Russian mathematician who studied under Pafnuty Chebyshev at St. Petersburg University.
+Chebyshev set him the problem of which shapes a rotating mass of fluid can hold, a question about how planets form, and it led Lyapunov to ask when any motion is stable.
+His 1892 doctoral thesis, *The General Problem of the Stability of Motion*, introduced both of the methods named after him.
+Engineers paid little attention to it until the 1950s, when control researchers in the Soviet Union and then the United States used his second method to analyze nonlinear control systems.
+He also proved a general form of the central limit theorem of probability in 1901.
+His brother Sergei was a composer, and another brother, Boris, studied Slavic languages.
+:::
+
 ## Stability in the Frequency Domain {#sec-u10-freq}
 
 Most systems we want to stabilize sit inside a feedback loop.
@@ -910,6 +941,14 @@ This picture is an intuition rather than a proof.
 The precise statement is the Nyquist stability criterion, which later control courses cover.
 For the loops in this chapter, where $L(s)$ is itself stable and its gain crosses 1 only once, the intuition gives the right answer.
 The phase margin and the gain margin turn it into two numbers.
+
+::: {.callout-note collapse="false"}
+## History highlight: Harry Nyquist
+[Harry Nyquist](https://en.wikipedia.org/wiki/Harry_Nyquist) (1889–1976) emigrated from Sweden to the United States in 1907 and earned a PhD in physics at Yale in 1917.
+He then worked on telegraph and telephone transmission at AT&T and Bell Laboratories.
+In 1928 he showed that a channel with a bandwidth of $B$ hertz can carry at most $2B$ independent pulses per second, an idea behind today's rule for how fast a signal must be sampled.
+In 1932 he published the stability criterion named for him, which decides whether a feedback loop is stable by counting how many times the curve of $L(j\omega)$ in the complex plane circles the point $-1$.
+:::
 
 ### Phase Margin {#sec-u10-pm}
 

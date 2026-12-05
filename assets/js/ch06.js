@@ -586,8 +586,8 @@ const SW = LINE.schematic;
 const MATH = '"Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif';
 
 /**
- * Math label with subscripts: "R_1", "V_{out}", "e_R", "C_2". Letters in the base
- * are italic. A one-letter subscript is italic (a variable, as in e_R), and a
+ * Math label with subscripts: "R_1", "V_{out}", "v_R", "C_2". Letters in the base
+ * are italic. A one-letter subscript is italic (a variable, as in v_R), and a
  * braced subscript is upright (a label, as in V_{out} or i_{a}, like \lbl).
  */
 export function label(parent, x, y, text, { size = 17, anchor = "middle", color = INK, baseline = "middle" } = {}) {
@@ -1284,9 +1284,9 @@ export function figElements() {
     label(svg, (x1 + x2) / 2, y + 26, v);
     sansText(svg, (x1 + x2) / 2, y + 66, cap, { anchor: "middle", size: 12.5 });
   };
-  panel("R", 0, "R", "e_R", "resistor, ohms (Ω)");
-  panel("C", 220, "C", "e_C", "capacitor, farads (F)");
-  panel("L", 440, "L", "e_L", "inductor, henries (H)");
+  panel("R", 0, "R", "v_R", "resistor, ohms (Ω)");
+  panel("C", 220, "C", "v_C", "capacitor, farads (F)");
+  panel("L", 440, "L", "v_L", "inductor, henries (H)");
   return svg;
 }
 
@@ -1304,8 +1304,8 @@ export function figSources() {
     label(svg, x - 26, (y1 + y2) / 2, lab, { anchor: "end" });
     sansText(svg, x + 45, y2 + 38, cap, { anchor: "middle", size: 12.5 });
   };
-  panel("V", 10, "e(t)", "voltage source");
-  panel("battery", 240, "E", "constant voltage (battery)");
+  panel("V", 10, "v(t)", "voltage source");
+  panel("battery", 240, "V", "constant voltage (battery)");
   panel("I", 470, "i(t)", "current source");
   return svg;
 }
@@ -1372,7 +1372,7 @@ export function figKirchhoff() {
   junction(svg, cx, cy);
   sansText(svg, cx, 182, "node: i₁ + i₂ − i₃ − i₄ = 0", { anchor: "middle", size: 12.5 });
   schematicInto(svg, [
-    ["V", 380, 40, 150, "E"], ["R", 380, 40, 560, 40, "R_1"], ["R", 560, 40, 560, 150, "R_2"], ["W", 380, 150, 560, 150],
+    ["V", 380, 40, 150, "V"], ["R", 380, 40, 560, 40, "R_1"], ["R", 560, 40, 560, 150, "R_2"], ["W", 380, 150, 560, 150],
     ["loop", 470, 96, "i"], ["sans", 470, 182, "loop: E − iR₁ − iR₂ = 0", "middle", 12.5],
   ]);
   plusMinus(svg, 366, 64, 366, 128);
@@ -1440,7 +1440,7 @@ export function figCascade() {
   schematicInto(svg, [
     ["term", 70, y1], ["term", 70, y2], ["R", 70, y1, 160, y1, "R_1"], ["C", 160, y1, 160, y2, "C_1", "left"], ["R", 160, y1, 250, y1, "R_2"], ["C", 250, y1, 250, y2, "C_2", "left"],
     ["W", 70, y2, 290, y2], ["W", 250, y1, 290, y1], ["term", 290, y1], ["term", 290, y2], ["dot", 160, y1], ["dot", 160, y2], ["dot", 250, y1], ["dot", 250, y2],
-    ["varrow", 58, y1 + 14, y2 - 14, "E_{in}", "left"], ["varrow", 304, y1 + 14, y2 - 14, "E_{out}", "right"],
+    ["varrow", 58, y1 + 14, y2 - 14, "V_{in}", "left"], ["varrow", 304, y1 + 14, y2 - 14, "V_{out}", "right"],
     ["sans", 180, 192, "loaded: the second stage draws current", "middle", 12],
   ]);
   const x0 = 460;
@@ -1448,7 +1448,7 @@ export function figCascade() {
     ["term", x0, y1], ["term", x0, y2], ["R", x0, y1, x0 + 80, y1, "R_1"], ["C", x0 + 80, y1, x0 + 80, y2, "C_1", "left"],
     ["A", x0 + 80, y1, x0 + 160, y1, "K"], ["R", x0 + 160, y1, x0 + 230, y1, "R_2"], ["C", x0 + 230, y1, x0 + 230, y2, "C_2", "left"], ["W", x0 + 230, y1, x0 + 260, y1],
     ["W", x0, y2, x0 + 260, y2], ["term", x0 + 260, y1], ["term", x0 + 260, y2], ["dot", x0 + 80, y1], ["dot", x0 + 80, y2], ["dot", x0 + 230, y1], ["dot", x0 + 230, y2],
-    ["varrow", x0 - 12, y1 + 14, y2 - 14, "E_{in}", "left"], ["varrow", x0 + 274, y1 + 14, y2 - 14, "E_{out}", "right"],
+    ["varrow", x0 - 12, y1 + 14, y2 - 14, "V_{in}", "left"], ["varrow", x0 + 274, y1 + 14, y2 - 14, "V_{out}", "right"],
     ["sans", x0 + 130, 192, "isolated: the amplifier draws no current", "middle", 12],
   ]);
   return svg;
@@ -1461,11 +1461,11 @@ export function figMoreExamples() {
   schematicInto(svg, [
     ["term", 60, y1], ["term", 60, y2], ["C", 60, y1, 150, y1, "C"], ["R", 150, y1, 150, y2, "R", "right"], ["W", 150, y1, 200, y1], ["W", 60, y2, 200, y2],
     ["term", 200, y1], ["term", 200, y2], ["dot", 150, y1], ["dot", 150, y2],
-    ["varrow", 48, y1 + 14, y2 - 14, "e_{i}", "left"], ["varrow", 214, y1 + 14, y2 - 14, "e_{o}", "right"], ["sans", 130, 192, "(a) high-pass filter", "middle", 12.5],
+    ["varrow", 48, y1 + 14, y2 - 14, "v_{i}", "left"], ["varrow", 214, y1 + 14, y2 - 14, "v_{o}", "right"], ["sans", 130, 192, "(a) high-pass filter", "middle", 12.5],
     ["term", 330, y1], ["term", 330, y2], ["R", 330, y1, 420, y1, "R_1"], ["C", 420, y1, 420, 98, "C", "right"], ["R", 420, 98, 420, y2, "R_2", "right"], ["W", 420, y1, 480, y1], ["W", 330, y2, 480, y2],
     ["term", 480, y1], ["term", 480, y2], ["dot", 420, y1], ["dot", 420, y2],
-    ["varrow", 318, y1 + 14, y2 - 14, "e_{i}", "left"], ["varrow", 494, y1 + 14, y2 - 14, "e_{o}", "right"], ["sans", 405, 192, "(b) filter with two resistors", "middle", 12.5],
-    ["bat", 600, y1, y2, "E"], ["sw", 600, y1, 720, y1, false], ["R", 720, y1, 720, 98, "R", "right"], ["L", 720, 98, 720, y2, "L", "right"], ["W", 600, y2, 720, y2],
+    ["varrow", 318, y1 + 14, y2 - 14, "v_{i}", "left"], ["varrow", 494, y1 + 14, y2 - 14, "v_{o}", "right"], ["sans", 405, 192, "(b) filter with two resistors", "middle", 12.5],
+    ["bat", 600, y1, y2, "V"], ["sw", 600, y1, 720, y1, false], ["R", 720, y1, 720, 98, "R", "right"], ["L", 720, 98, 720, y2, "L", "right"], ["W", 600, y2, 720, y2],
     ["loop", 660, 100, "i"], ["text", 660, y1 - 26, "S", "middle", 15], ["sans", 665, 192, "(c) switch S closes at t = 0", "middle", 12.5],
   ]);
   return svg;
@@ -1500,7 +1500,7 @@ export function figAnalogs() {
   label(svg, 360, 130, "mẍ + bẋ + kx = u", { size: 16 });
   // Force-voltage: series loop.
   schematicInto(svg, [
-    ["V", 60, 190, 290, "e(t)"], ["L", 60, 190, 200, 190, "L"], ["R", 200, 190, 300, 190, "R"], ["C", 300, 190, 300, 290, "C", "right"], ["W", 60, 290, 300, 290],
+    ["V", 60, 190, 290, "v(t)"], ["L", 60, 190, 200, 190, "L"], ["R", 200, 190, 300, 190, "R"], ["C", 300, 190, 300, 290, "C", "right"], ["W", 60, 290, 300, 290],
     ["loop", 180, 240, "i"],
     ["sans", 180, 312, "force-voltage analogy", "middle", 12.5], ["text", 180, 332, "Lq̈ + Rq̇ + q/C = e", "middle", 16],
   ]);
@@ -1545,7 +1545,7 @@ export function figTwoMass() {
     ["V", x0, y1, y2, "V"], ["W", x0, y1, x0 + 200, y1], ["L", x0, y2, x0 + 100, y2, "L", "below"], ["L", x0 + 100, y2, x0 + 200, y2, "L", "below"],
     ["C", x0 + 100, y1, x0 + 100, y2, "C", "right"], ["C", x0 + 200, y1, x0 + 200, y2, "C", "right"], ["W", x0 + 200, y1, x0 + 250, y1], ["W", x0 + 200, y2, x0 + 250, y2],
     ["term", x0 + 250, y1], ["term", x0 + 250, y2], ["dot", x0 + 100, y1], ["dot", x0 + 100, y2], ["dot", x0 + 200, y1], ["dot", x0 + 200, y2],
-    ["loop", x0 + 52, 108, "i_2"], ["loop", x0 + 152, 108, "i_1"], ["varrow", x0 + 264, y1 + 16, y2 - 16, "e_{o}", "right"],
+    ["loop", x0 + 52, 108, "i_2"], ["loop", x0 + 152, 108, "i_1"], ["varrow", x0 + 264, y1 + 16, y2 - 16, "v_{o}", "right"],
     ["sans", x0 + 125, 210, "output: eₒ = q₁ / C", "middle", 12.5],
   ]);
   plusMinus(svg, x0 - 12, y1 + 18, x0 - 12, y2 - 14);
@@ -1619,17 +1619,17 @@ export function figGallery() {
  * of the shaft whose marker turns with the angle. .update({ theta, i }) animates it.
  */
 export function motorSchematic({ width = 700, iMax = 1 } = {}) {
-  const svg = svgCanvas(width, 220, "DC motor: armature voltage e_a drives current i_a through R_a and L_a into the motor, whose back EMF is e_b; the shaft turns a rotor of inertia J against viscous friction b");
+  const svg = svgCanvas(width, 220, "DC motor: armature voltage v_a drives current i_a through R_a and L_a into the motor, whose back EMF is v_b; the shaft turns a rotor of inertia J against viscous friction b");
   const xS = 50, xM = 330, yT = 60, yB = 170, ym = (yT + yB) / 2;
   schematicInto(svg, [
-    ["V", xS, yT, yB, "e_{a}"], ["R", xS, yT, 170, yT, "R_{a}"], ["L", 170, yT, 290, yT, "L_{a}"], ["W", 290, yT, xM, yT], ["W", xM, yT, xM, ym - 26], ["W", xM, ym + 26, xM, yB], ["W", xS, yB, xM, yB],
+    ["V", xS, yT, yB, "v_{a}"], ["R", xS, yT, 170, yT, "R_{a}"], ["L", 170, yT, 290, yT, "L_{a}"], ["W", 290, yT, xM, yT], ["W", xM, yT, xM, ym - 26], ["W", xM, ym + 26, xM, yB], ["W", xS, yB, xM, yB],
   ]);
   plusMinus(svg, xS - 12, yT + 18, xS - 12, yB - 14);
   // Armature with brushes and back-EMF arrow.
   el("circle", { cx: xM, cy: ym, r: 22, fill: C.gold_light, stroke: INK, "stroke-width": SW }, svg);
   el("rect", { x: xM - 6, y: ym - 32, width: 12, height: 8, fill: C.gray_light, stroke: INK, "stroke-width": 1.3 }, svg);
   el("rect", { x: xM - 6, y: ym + 24, width: 12, height: 8, fill: C.gray_light, stroke: INK, "stroke-width": 1.3 }, svg);
-  voltArrow(svg, xM - 34, ym - 20, ym + 20, "e_{b}", { side: "left" });
+  voltArrow(svg, xM - 34, ym - 20, ym + 20, "v_{b}", { side: "left" });
   // Shaft, inertia, bearing.
   el("line", { x1: xM + 22, y1: ym, x2: 560, y2: ym, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, svg);
   el("rect", { x: 400, y: ym - 30, width: 70, height: 60, rx: 10, fill: C.gold_light, stroke: INK, "stroke-width": SW }, svg);
@@ -1669,7 +1669,7 @@ export function motorSchematic({ width = 700, iMax = 1 } = {}) {
 export function rlcLoopSchematic({ width = 420, qMax = 1, iMax = 1 } = {}) {
   const svg = svgCanvas(width, 200, "Series RLC loop: a voltage source e drives current i through an inductor L, a resistor R, and a capacitor C");
   const xS = 60, xC = 330, yT = 50, yB = 160, ym = (yT + yB) / 2;
-  schematicInto(svg, [["V", xS, yT, yB, "e"], ["L", xS, yT, 200, yT, "L"], ["R", 200, yT, xC, yT, "R"], ["W", xS, yB, xC, yB]]);
+  schematicInto(svg, [["V", xS, yT, yB, "v"], ["L", xS, yT, 200, yT, "L"], ["R", 200, yT, xC, yT, "R"], ["W", xS, yB, xC, yB]]);
   plusMinus(svg, xS - 12, yT + 18, xS - 12, yB - 14);
   drawPart(svg, "C", xC, yT, xC, yB);
   label(svg, xC + 24, ym, "C", { anchor: "start" });

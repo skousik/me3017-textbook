@@ -588,12 +588,30 @@ Since the system is linear, superposition (@sec-linearity) tells us what happens
 Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency, and the output is the sum of the results.
 This is why the frequency response tells us everything about a linear system, and we use it on a guitar note in @sec-u8-pedal.
 
+::: {.callout-note collapse="false"}
+## History highlight: Joseph Fourier
+[Joseph Fourier](https://en.wikipedia.org/wiki/Joseph_Fourier) (1768–1830) was a French mathematician who studied how heat flows through solid bodies.
+To solve his equation for heat flow, he wrote temperature profiles as sums of sinusoids, which is the idea behind the Fourier series above.
+He was the son of a tailor, and his birth as a commoner kept him out of the French army's scientific corps until the French Revolution.
+He later joined Napoleon's expedition to Egypt and served as the prefect, or regional governor, of Isère.
+In 1824 he argued that the atmosphere keeps the Earth warm by trapping heat that would otherwise escape.
+This was one of the first descriptions of the greenhouse effect.
+:::
+
 ## Bode Plots {#sec-u8-bode}
 
 A *Bode plot* shows a system's gain and phase against frequency, on logarithmic frequency axes.
 It shows at a glance how strong and how delayed the output gets as the input frequency changes.
 Demo 8.2 already drew one for each system.
 In this section, we learn to sketch Bode plots by hand, which tells us how each pole and zero shapes the response.
+
+::: {.callout-note collapse="false"}
+## History highlight: Hendrik Bode
+[Hendrik Bode](https://en.wikipedia.org/wiki/Hendrik_Wade_Bode) (1905–1982) was an American engineer of Dutch descent.
+He spent most of his career at Bell Laboratories, where he designed feedback amplifiers for long-distance telephone lines, and then taught systems engineering at Harvard.
+To design amplifiers that stay stable under feedback, he drew their gain and phase against frequency on logarithmic axes, and the plots now carry his name.
+During World War II he worked on gun directors, the analog computers that aimed antiaircraft guns, which helped defend England against German V-1 flying bombs.
+:::
 
 ### Decibels and Logarithmic Axes {#sec-u8-db}
 
@@ -1203,6 +1221,15 @@ plt.show()
 
 [Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/guitar_pedal.m){.matlab-online target="_blank"}
 :::
+:::
+
+::: {.callout-note collapse="false"}
+## History highlight: Robert Moog
+[Robert Moog](https://en.wikipedia.org/wiki/Robert_Moog) (1934–2005) was an American engineer who designed electronic instruments.
+His synthesizers, first sold in the mid-1960s, brought electronic sound into popular music.
+The sound of a Moog synthesizer comes largely from its *ladder filter*, which he patented in 1969.
+The ladder chains four first-order low-pass stages, so above its corner frequency its gain falls at −80 dB per decade, four times as steeply as the RC filter in @sec-u6-rc.
+A knob feeds part of the output back to the input, which adds a resonant peak at the corner, much like the lightly damped wah pedal above.
 :::
 
 ## Vibration Modes {#sec-u8-vibration}

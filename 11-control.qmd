@@ -863,6 +863,15 @@ We can check this with the Routh–Hurwitz criterion, since the closed-loop char
 The Ziegler–Nichols gains give a fast response with large overshoot, so engineers treat them as a starting point and then refine them by hand.
 The Python cell computes the closed loop with the error derivative $k_d\dot{e}$, as in @eq-u11-pid, while the demo differentiates the measured output, so the two overshoots differ.
 
+::: {.callout-note collapse="false"}
+## History highlight: John Ziegler and Nathaniel Nichols
+[John Ziegler](https://en.wikipedia.org/wiki/John_G._Ziegler) (1909–1997) and [Nathaniel Nichols](https://en.wikipedia.org/wiki/Nathaniel_B._Nichols) (1914–1997) were engineers at the Taylor Instrument Companies in Rochester, New York, which made controllers for industrial processes.
+They published their tuning rules in 1942 in a paper titled "Optimum Settings for Automatic Controllers."
+During World War II, Nichols worked at the MIT Radiation Laboratory on radar-guided gun control.
+His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph Phillips, introduced the *Nichols chart*, a plot of a loop's gain against its phase.
+Nichols later served as president of the IEEE Control Systems Society in 1968.
+:::
+
 ### Gain Scheduling {#sec-u11-gain-scheduling}
 
 A fixed set of gains works well only near the conditions it was tuned for.
@@ -1252,6 +1261,15 @@ k_1 = \sqrt{q/r}, \qquad k_2 = \sqrt{2k_1} .
 $$ {#eq-u11-lqr-di}
 Raising $q/r$ makes the controller faster and more aggressive.
 
+::: {.callout-note collapse="false"}
+## History highlight: Jacopo Riccati
+[Jacopo Riccati](https://en.wikipedia.org/wiki/Jacopo_Riccati) (1676–1754) was a mathematician from the Republic of Venice who trained in law at the University of Padua.
+In the 1720s he studied a first-order differential equation with a squared term, which now carries his name.
+The algebraic Riccati equation @eq-u11-riccati is the steady state of a matrix version of that equation.
+He turned down academic posts, including Peter the Great's invitation to lead the St. Petersburg Academy of Sciences, and worked on his own at his home in Treviso.
+Two of his sons, Vincenzo and Giordano, also became mathematicians.
+:::
+
 ### Combining Feedback Linearization and LQR {#sec-u11-combined}
 
 The demo below balances the cart-pendulum with $L = 0.5$ m and $c = 0.2$ 1/s.
@@ -1603,6 +1621,14 @@ The agent learns a policy $\pi(a\mid s)$ that maximizes the total reward over ti
 //| fig-cap: "Reinforcement learning as a feedback loop. The agent plays the role of the controller, and the environment plays the role of the system."
 mdpFigure()
 ```
+
+::: {.callout-note collapse="false"}
+## History highlight: Andrey Markov
+[Andrey Markov](https://en.wikipedia.org/wiki/Andrey_Markov) (1856–1922) was a Russian mathematician who, like Lyapunov (@sec-u10-lyapunov), studied under Pafnuty Chebyshev at St. Petersburg.
+He extended the law of large numbers and the central limit theorem to sequences of random events that depend on each other, which are now called Markov chains.
+In 1913 he tested the idea on the first 20,000 letters of Alexander Pushkin's novel in verse *Eugene Onegin*, counting how often a vowel or a consonant follows each kind of letter.
+This was the first application of Markov chains to real data.
+:::
 
 The policy is usually a *neural network*, built from many copies of one simple unit, the *neuron* (@fig-u11-nn).
 A neuron multiplies each input by a *weight*, adds a *bias*, and passes the sum through an *activation function* $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
