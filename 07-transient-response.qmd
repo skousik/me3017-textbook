@@ -1,0 +1,1524 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tf, polyMul, stepResponse, polyText } from "./assets/js/tf.js"
+import { rotorSchematic } from "./assets/js/ch04.js"
+import { sampleFn, firstOrderStep, firstOrderRamp, secondOrderStep, secondOrderFree, specFormulas, measureSpecs, specPlot, specAnnotations, sPlaneDesign, poleGeometryFigure, transientGallery, simulatePothole, quarterCarScene, trackingScene } from "./assets/js/ch07.js"
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Set an Observable input from code (used when a click in the s-plane picks a pole).
+function setInput(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+```
+
+# Transient Response {#sec-transient}
+
+::: {.epigraph}
+“Some of our old ways are better forgotten, but not all of them.”
+
+[Nnedi Okorafor]{.epigraph-author}
+:::
+
+When an input changes suddenly, a system does not jump to its new steady state.
+A car that drops into a pothole bounces before it settles, and a motor takes time to spin up after we switch it on.
+The part of the response that happens before the system settles is the *transient response*, and it is often what an engineer cares about most.
+In @sec-tf, we found where a stable system ends up with the final value theorem.
+This chapter answers how it gets there, and how long it takes.
+
+In @sec-u7-intro, we define the transient response and the numbers we use to describe it.
+@sec-u7-first treats first-order systems, whose responses are set by a single time constant.
+@sec-u7-second treats second-order systems, which can overshoot and oscillate, and connects the shape of their responses to the locations of their poles.
+@sec-u7-design turns response specifications into a region of the $s$-plane, and @sec-u7-dominant shows when a higher-order system behaves like a second-order one.
+
+By the end of this chapter, you should be able to:
+
+1. explain what the transient response is and define the peak time, maximum overshoot, and settling time;
+2. find the step and ramp responses of a first-order system from its time constant;
+3. classify a second-order system as undamped, underdamped, critically damped, or overdamped from its damping ratio or its poles;
+4. compute the peak time, maximum overshoot, and settling time of an underdamped second-order system, and derive the formulas;
+5. predict how moving a system's poles changes its step response;
+6. sketch the region of the $s$-plane where poles meet a set of specifications; and
+7. decide when a pair of dominant poles approximates a higher-order system.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, and `stepinfo`).
+:::
+
+## Introduction {#sec-u7-intro}
+
+We start with a few systems whose transient response matters, and then define the transient response and the numbers that describe it.
+
+### Motivation {#sec-u7-motivation}
+
+@fig-u7-gallery shows three questions about transient responses.
+When a car's wheel drops into a pothole, its suspension should absorb the bump without hitting its stops, and the car should stop bouncing quickly.
+When a pilot pushes the throttle forward, the engine's thrust follows only after a delay, which the pilot has to anticipate.
+When a bungee jumper leaps from a bridge, the cord's stretch and damping decide how far they fall before they bounce back.
+In each case, the final steady state is easy to find, but the safety or comfort of the system depends on what happens before it settles.
+
+```{ojs}
+//| echo: false
+//| label: fig-u7-gallery
+//| fig-cap: "Three transient questions. A car's suspension absorbs a pothole (left), a jet engine's thrust lags a step in the throttle (center), and a bungee cord stops a jumper (right). The sketch under each drawing shows the response over time; in the center, the dashed line is the throttle command."
+transientGallery()
+```
+
+The demo below drives a *quarter-car model* over a pothole.
+The model keeps one wheel and the quarter of the car's body that rests on it, joined by the suspension's spring and damper.
+We assume the wheel follows the road exactly, so the road moves the bottom of the suspension, and the body responds.
+The body's natural frequency is $\omega_n = 8$ rad/s, which is typical of a passenger car, and the suspension can compress at most 9 cm before it hits its bump stop.
+Try a deep pothole at low speed, and then change the damping ratio $\zeta$ to keep the suspension off its stop.
+
+::: {.demo}
+[Demo 7.1: a quarter car over a pothole]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof depth7 = Inputs.range([2, 12], { value: 8, step: 0.5, label: "pothole depth (cm)" })
+```
+```{ojs}
+//| echo: false
+viewof speed7 = Inputs.range([2, 15], { value: 4, step: 0.5, label: "car speed (m/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta7p = Inputs.range([0.05, 1], { value: 0.2, step: 0.01, label: "damping ratio ζ" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+pot7 = {
+  const v = speed7, tEnd = (3 + 1.2) / v + 2.5;
+  const s = simulatePothole({ depth: depth7 / 100, zeta: zeta7p, wn: 8, v, tEnd, dt: 0.001 });
+  let iMax = 0;
+  for (let i = 1; i < s.comp.length; i++) if (s.comp[i] > s.comp[iMax]) iMax = i;
+  const cm = Float64Array.from(s.comp, (c) => 100 * c);
+  return { t: s.t, y: s.y, z: s.z, comp: s.comp, cm, v, tEnd, cMax: s.comp[iMax], tMax: s.t[iMax] };
+}
+```
+
+```{ojs}
+//| echo: false
+potScene7 = quarterCarScene({ depth: depth7 / 100 })
+```
+
+```{ojs}
+//| echo: false
+potPlot7 = specPlot({
+  series: [{ t: pot7.t, y: pot7.cm, name: "compression (cm)", color: C.blue }],
+  annotations: [
+    { type: "hline", y: 9, color: C.orange, label: "bump stop", dash: "" },
+    { type: "point", x: pot7.tMax, y: 100 * pot7.cMax, color: pot7.cMax > 0.09 ? C.orange : C.blue, label: `max ${fmt(100 * pot7.cMax)} cm` },
+  ],
+  ylabel: "suspension compression (cm)", height: 240,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">largest compression ${fmt(100 * pot7.cMax)} cm at t = ${fmt(pot7.tMax)} s ·
+${pot7.cMax > 0.09 ? html`<span class="regime">the suspension hits its bump stop</span>` : html`<span class="regime">the suspension stays within its travel</span>`}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay7p = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow7p = (replay7p, pot7, potScene7, clock(pot7.tEnd, 0.5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const c = at(pot7.t, pot7.comp, tnow7p);
+  potScene7.update({ carX: pot7.v * tnow7p, y: at(pot7.t, pot7.y, tnow7p), z: at(pot7.t, pot7.z, tnow7p), hit: c > 0.09 });
+  potPlot7.setCursor(tnow7p);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - depth7
+#|   - speed7
+#|   - zeta7p
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# depth7 (cm), speed7 (m/s), and zeta7p come from the sliders above.
+wn = 8.0                          # natural frequency of the body (rad/s)
+x0, L, edge = 3.0, 1.2, 0.15      # pothole start, length, and edge width (m)
+d = depth7 / 100
+
+def road(x):
+    return np.interp(x, [x0, x0 + edge, x0 + L - edge, x0 + L], [0, -d, -d, 0], left=0, right=0)
+
+def f(t, s):
+    z, vz = s
+    y = road(speed7 * t)
+    vy = speed7 * (road(speed7 * t + 1e-4) - road(speed7 * t - 1e-4)) / 2e-4
+    return [vz, -wn**2 * (z - y) - 2 * zeta7p * wn * (vz - vy)]
+
+t_end = (x0 + L) / speed7 + 2.5
+sol = solve_ivp(f, [0, t_end], [0, 0], max_step=1e-3)
+comp = road(speed7 * sol.t) - sol.y[0]          # suspension compression (m)
+
+fig, ax = plt.subplots()
+ax.plot(sol.t, 100 * comp, label="compression")
+ax.axhline(9, color=me.ORANGE, lw=1.5, label="bump stop")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("suspension compression (cm)")
+ax.legend()
+plt.show()
+print(f"largest compression: {100 * comp.max():.2f} cm")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/pothole.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/pothole.m){.matlab-online target="_blank"}
+:::
+:::
+
+At low speed, the wheel drops to the bottom of the pothole and the body follows it down.
+When the wheel hits the far edge, the suspension compresses sharply, and a lightly damped suspension compresses too far.
+At high speed, the wheel crosses the pothole before the body has time to move, so the body barely notices it.
+Finding the largest compression, and how long the bouncing lasts, are transient-response questions.
+
+### What Is the Transient Response? {#sec-u7-def}
+
+The response of a stable system to an input has two parts.
+The *steady-state response* is what remains as $t \to \infty$, and the *transient response* is the part that dies out.
+For example, the motor of @eq-motor-step has the response
+
+$$
+\omega(t) = \underbrace{\frac{a}{b}}_{\text{steady state}} \; \underbrace{- \frac{a}{b}e^{-bt/J}}_{\text{transient}} .
+$$
+
+The transient part comes from the poles of the transfer function, and the steady-state part comes from the poles of the input.
+That is why the poles of a system tell us so much about its transient response.
+
+We describe a transient response by a few numbers, which we can measure on a plot or compute from a model.
+We usually test a system with a unit step input, from rest, because a step is easy to apply and sudden enough to excite the transient fully.
+@fig-u7-specs marks the standard *time-domain specifications* on a step response that settles at the value 1.
+
+* The *peak time* $t_p$ is the time at which the response reaches its first, and largest, peak.
+* The *maximum overshoot* $M_p$ is how far the peak rises above the final value, as a fraction of the final value.
+  It is often given as a percentage.
+* The *settling time* $t_s$ is the time after which the response stays within 2% of its final value.
+  Some textbooks use 5% instead.
+* The *rise time* $t_r$ is the time the response takes to rise from 10% to 90% of its final value.
+  MATLAB's `stepinfo` reports it, but we will not use it in this chapter.
+
+```{ojs}
+//| echo: false
+//| label: fig-u7-specs
+//| fig-cap: "A step response that settles at the value 1, with its peak time $t_p$, maximum overshoot $M_p$, and settling time $t_s$ marked. The gray band is the 2% band around the final value; after $t_s$, the response stays inside it. Hover over the plot to read values."
+{
+  const f = secondOrderStep(0.4, 2.5, 1);
+  const { t, y } = sampleFn(f, 6, 3001);
+  const sp = measureSpecs(t, y, 1);
+  return specPlot({ series: [{ t, y, name: "x(t)", color: C.blue }], annotations: specAnnotations(sp, 1), ylabel: "response x(t)", height: 270, yDomain: [0, 1.45] });
+}
+```
+
+These numbers are trade-offs.
+A fast response, with a short peak time, tends to overshoot more, and a response with no overshoot tends to be slow.
+A designer writes specifications such as "overshoot less than 10% and settling time less than 1 s," and then chooses the system's parameters, or a controller, to meet them.
+
+::: {.callout-important title="Key idea"}
+The transient response is the part of a system's response that dies out, and it comes from the system's poles.
+The goal of this chapter is to predict the peak time, overshoot, and settling time from the transfer function, without solving the differential equation.
+:::
+
+## First-Order Systems {#sec-u7-first}
+
+A first-order system has one pole, and its responses are the simplest to predict.
+
+### Examples {#sec-u7-first-examples}
+
+A *first-order system* has a transfer function with a single pole, which we can write as
+
+$$
+G(s) = \frac{c}{Ts + 1} ,
+$$ {#eq-u7-first}
+
+where $T$ is the *time constant* and $c$ is the *DC gain*, so that a unit step settles at $c$.
+The pole is at $s = -1/T$.
+We usually study the case $c = 1$, since $c$ only scales the response.
+
+The motor of @eq-tf-motor is a first-order system.
+In this chapter, we use $T$ for the time constant, so we write the transform of the torque $\tau(t)$ as $\mathcal{T}(s)$.
+With this notation,
+
+$$
+G(s) = \frac{\Omega(s)}{\mathcal{T}(s)} = \frac{1}{Js + b} = \frac{1/b}{(J/b)s + 1} ,
+$$
+
+so the motor's time constant is $T = J/b$ and its DC gain is $c = 1/b$.
+A heavier rotor, or a smaller bearing friction, makes the motor slower.
+Many other systems are first order, or close to it, such as a cup of coffee cooling on a desk, a tank draining through a pipe, a jet engine spooling up, and the resistor-capacitor circuits of @sec-elec.
+
+A first-order system can also be unstable.
+A population whose growth rate is proportional to its size obeys $\dot{x} = rx$ with $r > 0$, so its pole is at $s = r$ in the right half-plane, and it grows exponentially instead of settling.
+In this chapter, we focus on stable systems, whose transient responses die out.
+
+### Step Response {#sec-u7-first-step}
+
+For a step input of size $a$, $U(s) = a/s$, and partial fractions give
+
+$$
+X(s) = \frac{1}{Ts + 1}\cdot\frac{a}{s} = a\left(\frac{1}{s} - \frac{T}{Ts + 1}\right) = a\left(\frac{1}{s} - \frac{1}{s + 1/T}\right),
+$$
+
+so the step response is
+
+$$
+x(t) = a\left(1 - e^{-t/T}\right) .
+$$ {#eq-u7-first-step}
+
+@tbl-u7-first lists how far the response has risen after a few time constants.
+After one time constant, it has risen 63.2% of the way to its final value, and after four, it is within 2% of it.
+So the 2% settling time of a first-order system is $t_s = 4T$.
+The slope of the response at $t = 0$ is $a/T$, so if the response kept its initial slope, it would reach its final value at $t = T$.
+
+| Time $t$ | $T$ | $2T$ | $3T$ | $4T$ | $5T$ |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| $x(t)/a = 1 - e^{-t/T}$ | 0.632 | 0.865 | 0.950 | 0.982 | 0.993 |
+
+: The step response of a first-order system after a few time constants. {#tbl-u7-first}
+
+The demo below spins up the motor with a step of torque $a$.
+Change $J$ and $b$, and watch the time constant $T = J/b$ set how fast the motor spins up, while the step size $a$ only scales the response.
+
+::: {.demo}
+[Demo 7.2: a motor's step response and its time constant]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof J7 = Inputs.range([0.5, 4], { value: 2, step: 0.1, label: "moment of inertia J (kg·m²)" })
+```
+```{ojs}
+//| echo: false
+viewof b7 = Inputs.range([0.5, 2.5], { value: 1, step: 0.05, label: "bearing damping b (N·m·s/rad)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof a7 = Inputs.range([0.5, 4], { value: 2, step: 0.1, label: "torque step a (N·m)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+fo7 = {
+  const T = J7 / b7, K = a7 / b7;
+  const tEnd = Math.min(40, Math.max(5, 5 * T));
+  const w = sampleFn(firstOrderStep(T, K), tEnd, 1201);
+  const th = Float64Array.from(w.t, (t) => K * (t - T * (1 - Math.exp(-t / T))));
+  const tangent = Float64Array.from(w.t, (t) => (t <= T ? (K * t) / T : NaN));
+  return { T, K, tEnd, t: w.t, w: w.y, th, tangent };
+}
+```
+
+```{ojs}
+//| echo: false
+rotor7 = rotorSchematic({ tauMax: 4 })
+```
+
+```{ojs}
+//| echo: false
+foPlot7 = specPlot({
+  series: [
+    { t: fo7.t, y: fo7.w, name: "ω(t)", color: C.blue },
+    { t: fo7.t, y: fo7.tangent, name: "initial slope", color: C.gray, dash: "4,4", width: 1.5 },
+  ],
+  annotations: [
+    { type: "hline", y: fo7.K, color: C.gray, label: "final value a/b", labelLeft: true },
+    { type: "vline", x: fo7.T, color: C.purple, label: "t = T" },
+    { type: "vline", x: 4 * fo7.T, color: C.series_gold, label: "t = 4T", row: 1 },
+    { type: "point", x: fo7.T, y: 0.632 * fo7.K, color: C.purple, label: "63.2%", anchor: "end" },
+    { type: "point", x: 4 * fo7.T, y: 0.982 * fo7.K, color: C.series_gold, label: "98.2%", anchor: "end" },
+  ],
+  ylabel: "angular velocity ω (rad/s)", height: 250, yDomain: [0, 1.2 * fo7.K],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">time constant T = J/b = ${fmt(fo7.T)} s · pole at s = −1/T = ${fmt(-1 / fo7.T)} ·
+settling time 4T = ${fmt(4 * fo7.T)} s · final speed a/b = ${fmt(fo7.K)} rad/s</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay7m = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow7m = (replay7m, fo7, rotor7, clock(fo7.tEnd, fo7.tEnd / 6))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  rotor7.update({ angle: at(fo7.t, fo7.th, tnow7m), omega: at(fo7.t, fo7.w, tnow7m), tau: a7 });
+  foPlot7.setCursor(tnow7m);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - J7
+#|   - b7
+#|   - a7
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# J7, b7, and a7 (J, b, and the torque step a) come from the sliders above.
+T = J7 / b7                                   # time constant (s)
+G = signal.TransferFunction([1], [J7, b7])    # Omega(s) / torque(s) = 1 / (J s + b)
+t = np.linspace(0, min(40, max(5, 5 * T)), 800)
+t, w_unit = signal.step(G, T=t)
+w = a7 * w_unit                               # linearity: scale by the step size
+
+fig, ax = plt.subplots()
+ax.plot(t, w, label=r"$\omega(t)$")
+ax.axhline(a7 / b7, color=me.GRAY, ls="--", lw=1.5, label="final value $a/b$")
+for k, frac, c in [(1, 0.632, me.PURPLE), (4, 0.982, me.SERIES_GOLD)]:
+    ax.axvline(k * T, color=c, ls="--", lw=1.5)
+    ax.plot(k * T, frac * a7 / b7, "o", color=c, ms=8)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel(r"angular velocity $\omega$ (rad/s)")
+ax.legend()
+plt.show()
+print(f"T = {T:.3f} s, settling time 4T = {4 * T:.3f} s")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/first_order_step.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/first_order_step.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+The step response of a first-order system rises without overshoot, with the shape $1 - e^{-t/T}$.
+It reaches 63.2% of its final value at $t = T$ and settles within 2% at $t_s = 4T$.
+The pole is at $s = -1/T$, so a pole farther to the left gives a faster response.
+:::
+
+### Ramp Response {#sec-u7-ramp}
+
+A step input asks a system to move to a new value.
+A *ramp* input, $u(t) = rt$ for $t \ge 0$, asks it to follow a target that moves at a constant rate $r$, as in @sec-ramp.
+For example, a radar dish turns to point at an airplane that crosses the sky at a constant angular rate.
+Suppose the dish's angle $\theta$ follows the commanded angle $u$ through the first-order transfer function $\Theta(s)/U(s) = 1/(Ts + 1)$.
+With $U(s) = r/s^2$, partial fractions give
+
+$$
+\Theta(s) = \frac{1}{Ts + 1}\cdot\frac{r}{s^2} = r\left(\frac{1}{s^2} - \frac{T}{s} + \frac{T}{s + 1/T}\right),
+$$
+
+so the ramp response is
+
+$$
+\theta(t) = r\left(t - T + Te^{-t/T}\right) .
+$$ {#eq-u7-ramp}
+
+The tracking error is the difference between the target and the output,
+
+$$
+e(t) = u(t) - \theta(t) = rT\left(1 - e^{-t/T}\right),
+$$
+
+which grows from zero and settles at the *steady-state error* $e_{ss} = rT$.
+After the transient, the output is a copy of the input delayed by $T$ seconds, so the dish trails the airplane by a constant angle.
+A faster system, with a smaller $T$, follows more closely, and a faster target, with a larger $r$, is harder to follow.
+
+::: {.demo}
+[Demo 7.3: a radar dish tracking an airplane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof T7 = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "time constant T (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof r7 = Inputs.range([5, 30], { value: 15, step: 1, label: "airplane rate r (°/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+ramp7 = {
+  const tEnd = 180 / r7;
+  const th = sampleFn(firstOrderRamp(T7, r7), tEnd, 1201);
+  const u = Float64Array.from(th.t, (t) => r7 * t);
+  const tA = 0.85 * tEnd;
+  return { tEnd, t: th.t, u, th: th.y, tA, uA: r7 * tA, thA: firstOrderRamp(T7, r7)(tA) };
+}
+```
+
+```{ojs}
+//| echo: false
+radar7 = trackingScene()
+```
+
+```{ojs}
+//| echo: false
+rampPlot7 = specPlot({
+  series: [
+    { t: ramp7.t, y: ramp7.u, name: "airplane angle u(t)", color: C.gray, dash: "6,4", width: 2 },
+    { t: ramp7.t, y: ramp7.th, name: "dish angle θ(t)", color: C.blue },
+  ],
+  annotations: [{ type: "arrow", x: ramp7.tA, y0: ramp7.thA, y1: ramp7.uA, color: C.orange, label: `error ${fmt(ramp7.uA - ramp7.thA)}°`, labelAbove: true }],
+  ylabel: "angle (degrees)", height: 250, yDomain: [0, 190],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">steady-state error rT = ${fmt(r7 * T7)}° · the dish lags the airplane by T = ${fmt(T7)} s</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay7r = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow7r = (replay7r, ramp7, radar7, clock(ramp7.tEnd, ramp7.tEnd / 8))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  radar7.update({ u: at(ramp7.t, ramp7.u, tnow7r), theta: at(ramp7.t, ramp7.th, tnow7r) });
+  rampPlot7.setCursor(tnow7r);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - T7
+#|   - r7
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# T7 (time constant, s) and r7 (airplane rate, deg/s) come from the sliders above.
+G = signal.TransferFunction([1], [T7, 1])
+t = np.linspace(0, 180 / r7, 800)
+u = r7 * t                                    # ramp input
+t, theta, _ = signal.lsim(G, U=u, T=t)
+
+fig, ax = plt.subplots()
+ax.plot(t, u, color=me.GRAY, ls="--", label="airplane angle $u(t)$")
+ax.plot(t, theta, label=r"dish angle $\theta(t)$")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("angle (degrees)")
+ax.legend()
+plt.show()
+print(f"final error: {u[-1] - theta[-1]:.2f} deg; rT = {r7 * T7:.2f} deg")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/ramp_tracking.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/ramp_tracking.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+A first-order system with unit DC gain follows a ramp $u = rt$ with a constant lag.
+After the transient, the output trails the input by $T$ seconds, so the steady-state error is $rT$.
+:::
+
+## Second-Order Systems {#sec-u7-second}
+
+A first-order response always creeps up to its final value.
+Many systems instead overshoot and oscillate before they settle, which a single pole cannot produce.
+
+### Motivation {#sec-u7-second-motivation}
+
+Think again about the car in a pothole, the bungee jumper, or a person landing from a jump, whose knees bend and spring back.
+Each of these systems has a mass, something that stores energy like a spring, and something that dissipates energy like a damper.
+The mass carries momentum past the equilibrium, and the spring pulls it back, so the response can overshoot and oscillate.
+If we remove the spring from a spring-mass-damper, the equation $m\ddot{x} + b\dot{x} = u$ is first order in the velocity $\dot{x}$, and the velocity creeps up to its final value like the motor's.
+Second-order behavior needs two ways to store energy, here as kinetic energy in the mass and potential energy in the spring, that trade energy back and forth.
+
+### Key Properties {#sec-u7-props}
+
+Recall from @sec-damping that the spring-mass-damper $m\ddot{x} + b\dot{x} + kx = u$ can be written in the *standard form*
+
+$$
+\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = \frac{u}{m},
+\qquad
+\omega_n = \sqrt{\frac{k}{m}},
+\qquad
+\zeta = \frac{b}{2\sqrt{mk}} ,
+$$
+
+with the *natural frequency* $\omega_n$ and the *damping ratio* $\zeta$.
+With $u = 0$ and the initial conditions $x(0) = x_0$ and $\dot{x}(0) = \dot{x}_0$, the Laplace transform gives the free response
+
+$$
+X(s) = \frac{(s + b/m)\,x_0 + \dot{x}_0}{s^2 + (b/m)\,s + k/m} .
+$$ {#eq-u7-free}
+
+Its poles are the roots of the characteristic polynomial, which factors as $ms^2 + bs + k = m(s - p_+)(s - p_-)$, with
+
+$$
+p_\pm = \frac{-b \pm \sqrt{b^2 - 4mk}}{2m} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1} .
+$$ {#eq-u7-poles}
+
+The sign of the discriminant $b^2 - 4mk$, or equivalently whether $\zeta$ is less than, equal to, or greater than 1, decides the kind of response, as @tbl-u7-damping summarizes.
+
+| Discriminant | Damping ratio | Poles | Name | Free response |
+|:--|:--|:--|:--|:--|
+| $b^2 - 4mk < 0$, $b = 0$ | $\zeta = 0$ | $\pm j\omega_n$ | undamped | oscillates forever |
+| $b^2 - 4mk < 0$ | $0 < \zeta < 1$ | $-\zeta\omega_n \pm j\omega_d$ | underdamped | decaying oscillation |
+| $b^2 - 4mk = 0$ | $\zeta = 1$ | $-\omega_n$, repeated | critically damped | decays without oscillating |
+| $b^2 - 4mk > 0$ | $\zeta > 1$ | two distinct negative real poles | overdamped | decays slowly without oscillating |
+
+: The four kinds of second-order response. Here $\omega_d = \omega_n\sqrt{1 - \zeta^2}$. {#tbl-u7-damping}
+
+Each case has its own form of solution, which we find with partial fractions as in @sec-pfe.
+
+**Underdamped**, $0 < \zeta < 1$.
+The poles are the complex pair $-\zeta\omega_n \pm j\omega_d$, with the *damped natural frequency* $\omega_d = \omega_n\sqrt{1 - \zeta^2}$, and the free response is @eq-underdamped,
+
+$$
+x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin(\omega_d t)\right).
+$$
+
+The response oscillates at $\omega_d$ inside the decaying *envelope* $\pm Ae^{-\zeta\omega_n t}$, where $A$ is the oscillation's amplitude.
+The real part of the poles sets how fast the envelope shrinks, and the imaginary part sets how fast the response oscillates.
+Since $\omega_d < \omega_n$ whenever $\zeta > 0$, damping slows the oscillation down as well as shrinking it.
+For light damping, the difference is small; for example, $\zeta = 0.2$ gives $\omega_d = 0.98\,\omega_n$.
+
+**Critically damped**, $\zeta = 1$.
+The poles are both at $-\omega_n$, so the denominator of @eq-u7-free is $(s + \omega_n)^2$, and partial fractions with a repeated pole give
+
+$$
+x(t) = e^{-\omega_n t}\big(x_0 + (\dot{x}_0 + \omega_n x_0)\,t\big) .
+$$ {#eq-u7-critical}
+
+The factor $t$ comes from the repeated pole, but the exponential wins, so the response decays without oscillating.
+
+**Overdamped**, $\zeta > 1$.
+The poles are distinct and real, $p_\pm = -\omega_n\big(\zeta \mp \sqrt{\zeta^2 - 1}\big)$, and
+
+$$
+x(t) = c_1 e^{p_+ t} + c_2 e^{p_- t},
+\qquad
+c_1 = \frac{\dot{x}_0 - p_- x_0}{p_+ - p_-},
+\qquad
+c_2 = \frac{p_+ x_0 - \dot{x}_0}{p_+ - p_-} .
+$$ {#eq-u7-overdamped}
+
+The pole $p_+$ is closer to the origin, so its term decays more slowly and dominates the response.
+As $\zeta$ grows, $p_+$ moves toward the origin, approaching $-\omega_n/(2\zeta)$, so a heavily overdamped system returns to rest very slowly.
+
+The demo below shows the free response from $x_0 = 1$ and $\dot{x}_0 = 0$.
+The thin curves show three fixed damping ratios for reference, and the thick curve shows the damping ratio you choose.
+Watch the poles in the $s$-plane as you change $\zeta$, and notice where the response settles fastest.
+
+::: {.demo}
+[Demo 7.4: free vibration and the damping ratio]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta7f = Inputs.range([0, 3], { value: 0.5, step: 0.01, label: "damping ratio ζ" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wn7f = Inputs.range([1, 8], { value: 4, step: 0.1, label: "natural frequency ωₙ (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+fam7 = {
+  const tEnd = 6, n = 1501;
+  const ref = [[0.2, C.purple], [1, C.orange], [5, C.series_gold]].map(([z, color]) => ({ ...sampleFn(secondOrderFree(z, wn7f, 1, 0), tEnd, n), name: `ζ = ${z}`, color, width: 1.5 }));
+  const cur = { ...sampleFn(secondOrderFree(zeta7f, wn7f, 1, 0), tEnd, n), name: `your ζ = ${fmt(zeta7f)}`, color: C.blue, width: 3 };
+  let last = -1;
+  for (let i = 0; i < cur.y.length; i++) if (Math.abs(cur.y[i]) > 0.02) last = i;
+  const ts = last === cur.y.length - 1 ? null : cur.t[last + 1];
+  const poleOf = (z) => z < 1 ? [[-z * wn7f, wn7f * Math.sqrt(1 - z * z)], [-z * wn7f, -wn7f * Math.sqrt(1 - z * z)]]
+    : [[-wn7f * (z - Math.sqrt(z * z - 1)), 0], [-wn7f * (z + Math.sqrt(z * z - 1)), 0]];
+  const regime = zeta7f === 0 ? "undamped" : zeta7f < 1 ? "underdamped" : Math.abs(zeta7f - 1) < 1e-9 ? "critically damped" : "overdamped";
+  return { ref, cur, ts, poles: poleOf(zeta7f), refPoles: [0.2, 1].flatMap(poleOf), regime };
+}
+```
+
+```{ojs}
+//| echo: false
+specPlot({
+  series: [...fam7.ref, fam7.cur],
+  annotations: [{ type: "band", y0: -0.02, y1: 0.02 }],
+  ylabel: "position x (m)", height: 280, yDomain: [-1.05, 1.05],
+})
+```
+
+:::: {layout="[[50,50]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+{
+  const p = sPlaneDesign({ width: 340, height: 280, xDomain: [-16, 2], yDomain: [-9, 9], title: "Poles of the spring-mass-damper for the chosen damping ratio" });
+  p.update({ poles: fam7.poles, ghost: fam7.refPoles });
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout"><span class="regime">${fam7.regime}</span><br>
+poles ${fam7.poles[0][1] > 0 ? `${fmt(fam7.poles[0][0])} ± ${fmt(fam7.poles[0][1])}j` : `${fmt(fam7.poles[0][0])} and ${fmt(fam7.poles[1][0])}`}<br>
+settles within 0.02 m at ${fam7.ts === null ? "more than 6 s" : `t = ${fmt(fam7.ts)} s`}<br>
+<span style="color:${C.gray}">gray crosses: poles for ζ = 0.2 and ζ = 1</span></div>`
+```
+::::
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - zeta7f
+#|   - wn7f
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# zeta7f and wn7f come from the sliders above; x(0) = 1, xdot(0) = 0.
+t = np.linspace(0, 6, 1201)
+fig, ax = plt.subplots()
+for i, zeta in enumerate([0.5, 0.7, 1.0, 1.5, 5.0, zeta7f]):
+    f = lambda t, z, zeta=zeta: [z[1], -2 * zeta * wn7f * z[1] - wn7f**2 * z[0]]
+    sol = solve_ivp(f, [0, 6], [1, 0], t_eval=t, rtol=1e-8)
+    slider = i == 5
+    ax.plot(t, sol.y[0], lw=3 if slider else 1.5, label=rf"$\zeta$ = {zeta:g}" + (" (slider)" if slider else ""))
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("position $x$ (m)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/damping_family.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/damping_family.m){.matlab-online target="_blank"}
+:::
+:::
+
+As $\zeta$ grows from 0 to 1, the envelope $e^{-\zeta\omega_n t}$ shrinks faster, so the oscillation dies out sooner.
+The poles move along a circle of radius $\omega_n$ toward the real axis, and they meet at $-\omega_n$ when $\zeta = 1$.
+As $\zeta$ grows past 1, the poles split along the real axis, and the pole $p_+$ moves toward the origin, so the response gets slower again.
+
+::: {.callout-important title="Key idea"}
+Up to $\zeta = 1$, more damping makes the free response die out faster, because the envelope $e^{-\zeta\omega_n t}$ shrinks faster.
+Beyond $\zeta = 1$, more damping makes the response slower, because one pole moves toward the origin.
+Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate, and a little less damping settles even faster if a small overshoot is acceptable.
+:::
+
+### Step Response {#sec-u7-step}
+
+Now we push the spring-mass-damper with a step force of size $a$, starting from rest.
+Its transfer function is $G(s) = X(s)/U(s) = 1/(ms^2 + bs + k)$, and the final value theorem of @sec-ivt-fvt gives
+
+$$
+\lim_{t\to\infty} x(t) = \lim_{s\to 0} s\cdot\frac{1}{ms^2 + bs + k}\cdot\frac{a}{s} = \frac{a}{k} ,
+$$
+
+which is how far a force $a$ stretches the spring.
+To compare the shapes of different responses, it helps to scale the transfer function so that its DC gain is 1.
+Multiplying $G(s)$ by $k$, and dividing the numerator and denominator by $m$, gives the *standard second-order transfer function*
+
+$$
+G(s) = \frac{k}{ms^2 + bs + k} = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} ,
+$$ {#eq-u7-std}
+
+whose response to a step of size $a$ settles at $a$.
+For the spring-mass-damper, this is the response to a step force of size $ka$, which settles at $x = a$.
+
+For a step of size $a$, $X(s) = \omega_n^2 a / \big(s(s^2 + 2\zeta\omega_n s + \omega_n^2)\big)$, and partial fractions give the step responses below.
+In the underdamped case, $0 < \zeta < 1$,
+
+$$
+\begin{aligned}
+x(t) &= a\left[1 - e^{-\zeta\omega_n t}\left(\cos(\omega_d t) + \frac{\zeta}{\sqrt{1 - \zeta^2}}\sin(\omega_d t)\right)\right] \\
+&= a - \frac{a}{\sqrt{1 - \zeta^2}}\,e^{-\zeta\omega_n t}\sin(\omega_d t + \phi),
+\qquad \phi = \tan^{-1}\frac{\sqrt{1 - \zeta^2}}{\zeta} .
+\end{aligned}
+$$ {#eq-u7-step-ud}
+
+In the critically damped case, $\zeta = 1$,
+
+$$
+x(t) = a\left[1 - e^{-\omega_n t}\left(1 + \omega_n t\right)\right] .
+$$ {#eq-u7-step-cd}
+
+In the overdamped case, $\zeta > 1$, with $p_\pm$ from @eq-u7-poles,
+
+$$
+x(t) = a\left[1 + \frac{p_- e^{p_+ t} - p_+ e^{p_- t}}{p_+ - p_-}\right] .
+$$ {#eq-u7-step-od}
+
+Each response starts at $x(0) = 0$ with zero slope, since the mass starts at rest, and settles at $a$.
+Only the underdamped response overshoots.
+
+### Response Specifications {#sec-u7-specs}
+
+For the underdamped step response @eq-u7-step-ud, the three specifications of @sec-u7-def have simple formulas,
+
+$$
+t_p = \frac{\pi}{\omega_d},
+\qquad
+M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}},
+\qquad
+t_s \approx \frac{4}{\zeta\omega_n} .
+$$ {#eq-u7-specs}
+
+We derive each one below.
+
+**Peak time.**
+The response peaks where its slope is zero.
+Differentiating @eq-u7-step-ud, the cosine terms cancel, and
+
+$$
+\dot{x}(t) = \frac{a\,\omega_n}{\sqrt{1 - \zeta^2}}\,e^{-\zeta\omega_n t}\sin(\omega_d t) .
+$$
+
+This is zero when $\omega_d t = 0, \pi, 2\pi, \ldots$.
+The response starts at $t = 0$ and reaches its first peak at $\omega_d t_p = \pi$, so $t_p = \pi/\omega_d$, which is half a period of the damped oscillation.
+
+**Maximum overshoot.**
+The maximum overshoot is the peak's height above the final value, as a fraction of the final value, $M_p = \big(x(t_p) - a\big)/a$.
+At $t_p$, $\cos(\omega_d t_p) = -1$ and $\sin(\omega_d t_p) = 0$, so @eq-u7-step-ud gives $x(t_p) = a\big(1 + e^{-\zeta\omega_n\pi/\omega_d}\big)$ and
+
+$$
+M_p = e^{-\zeta\omega_n\pi/\omega_d} = e^{-\zeta\pi/\sqrt{1 - \zeta^2}} .
+$$
+
+The overshoot depends only on the damping ratio, not on $\omega_n$ or $a$, as @tbl-u7-overshoot shows.
+
+| $\zeta$ | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
+|:--|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| $M_p$ (%) | 72.9 | 52.7 | 37.2 | 25.4 | 16.3 | 9.5 | 4.6 | 1.5 | 0.2 |
+
+: The maximum overshoot of the standard second-order system. {#tbl-u7-overshoot}
+
+**Settling time.**
+The oscillating term in @eq-u7-step-ud is never larger than its envelope, $\big(a/\sqrt{1 - \zeta^2}\big)e^{-\zeta\omega_n t}$.
+Once the envelope is inside the 2% band, so is the response, which happens when
+
+$$
+\frac{a}{\sqrt{1 - \zeta^2}}\,e^{-\zeta\omega_n t_s} = 0.02\,a ,
+\qquad\text{so}\qquad
+\zeta\omega_n t_s = -\ln\left(0.02\sqrt{1 - \zeta^2}\right) .
+$$
+
+The right side is 3.91 as $\zeta \to 0$ and 4.74 at $\zeta = 0.9$, and it is close to 4 for the damping ratios we use most.
+So $t_s \approx 4/(\zeta\omega_n)$, the same rule as $t_s = 4T$ for a first-order system, with the time constant $1/(\zeta\omega_n)$ of the envelope.
+@fig-u7-ts compares this rule with the envelope's bound and with the true settling time.
+The true settling time is a little shorter than the envelope's bound, and it jumps, because the response itself enters the band near a peak or a trough, while the envelope enters it gradually.
+
+```{ojs}
+//| echo: false
+//| label: fig-u7-ts
+//| fig-cap: "The settling time, scaled by $\\zeta\\omega_n$, against the damping ratio. The rule $t_s \\approx 4/(\\zeta\\omega_n)$ (gray) lies close to the time at which the envelope enters the 2% band (orange) and to the true settling time of the response (blue)."
+{
+  const zs = [], tsTrue = [], tsEnv = [], four = [];
+  for (let z = 0.05; z <= 0.951; z += 0.005) {
+    const { t, y } = sampleFn(secondOrderStep(z, 1, 1), 6 / z, 6001);
+    zs.push(z);
+    tsTrue.push(measureSpecs(t, y, 1).ts * z);
+    tsEnv.push(-Math.log(0.02 * Math.sqrt(1 - z * z)));
+    four.push(4);
+  }
+  return specPlot({
+    series: [
+      { t: zs, y: tsTrue, name: "true settling time", color: C.blue, width: 2 },
+      { t: zs, y: tsEnv, name: "envelope bound", color: C.orange, width: 2 },
+      { t: zs, y: four, name: "rule ζωₙtₛ = 4", color: C.gray, dash: "6,4", width: 2 },
+    ],
+    xlabel: "damping ratio ζ", ylabel: "ζωₙ tₛ", yDomain: [2, 5.2], height: 260, xTip: (v) => `ζ = ${fmt(v)}`,
+  });
+}
+```
+
+The demo below plots the step response with its specifications marked, and compares the formulas @eq-u7-specs with the values measured from the plot.
+The starting values, $\zeta = 0.32$ and $\omega_n = 3.16$ rad/s, match a spring-mass-damper with $m = 1$ kg, $b = 2$ N·s/m, and $k = 10$ N/m.
+
+::: {.demo}
+[Demo 7.5: the specifications of a second-order step response]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta7s = Inputs.range([0.05, 1.5], { value: 0.32, step: 0.01, label: "damping ratio ζ" })
+```
+```{ojs}
+//| echo: false
+viewof wn7s = Inputs.range([1, 8], { value: 3.16, step: 0.01, label: "natural frequency ωₙ (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof a7s = Inputs.range([0.5, 4], { value: 3, step: 0.1, label: "step size a" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+st7 = {
+  const sigSlow = zeta7s < 1 ? zeta7s * wn7s : wn7s * (zeta7s - Math.sqrt(zeta7s * zeta7s - 1));
+  const tEnd = Math.min(40, Math.max(3, 6.4 / sigSlow));
+  const { t, y } = sampleFn(secondOrderStep(zeta7s, wn7s, a7s), tEnd, 6001);
+  return { t, y, sp: measureSpecs(t, y, a7s), fo: specFormulas(zeta7s, wn7s) };
+}
+```
+
+```{ojs}
+//| echo: false
+specPlot({
+  series: [{ t: st7.t, y: st7.y, name: "x(t)", color: C.blue }],
+  annotations: specAnnotations(st7.sp, a7s),
+  ylabel: "response x(t)", height: 280,
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const fo = st7.fo, sp = st7.sp, ud = zeta7s < 1;
+  const row = (name, f, m) => `<tr><td>${name}</td><td>${f}</td><td>${m}</td></tr>`;
+  const div = html`<div class="me-readout"></div>`;
+  div.innerHTML = `<table style="margin:0;width:auto;border-spacing:14px 2px;border-collapse:separate">
+    <tr><th></th><th>formula</th><th>measured</th></tr>
+    ${row("peak time tₚ (s)", ud ? fmt(fo.tp) : "no peak", sp.tp === null ? "no peak" : fmt(sp.tp))}
+    ${row("overshoot Mₚ (%)", ud ? fmt(100 * fo.Mp) : "0", fmt(100 * sp.Mp))}
+    ${row("settling time tₛ (s)", ud ? fmt(fo.ts) : "no formula", sp.ts === null ? "not settled" : fmt(sp.ts))}
+  </table>`;
+  return div;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - zeta7s
+#|   - wn7s
+#|   - a7s
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# zeta7s, wn7s, and a7s come from the sliders above.
+G = signal.TransferFunction([wn7s**2], [1, 2 * zeta7s * wn7s, wn7s**2])
+t = np.linspace(0, 40, 20001)
+t, x = signal.step(G, T=t)
+x = a7s * x
+
+# Measure the specifications from the samples.
+i_peak = np.argmax(x)
+Mp = (x[i_peak] - a7s) / a7s
+outside = np.nonzero(np.abs(x - a7s) > 0.02 * a7s)[0]
+ts = t[outside[-1] + 1]
+print(f"measured: tp = {t[i_peak]:.3f} s, Mp = {100 * Mp:.1f}%, ts = {ts:.3f} s")
+if zeta7s < 1:
+    wd = wn7s * np.sqrt(1 - zeta7s**2)
+    print(f"formulas: tp = {np.pi / wd:.3f} s, Mp = {100 * np.exp(-zeta7s * np.pi / np.sqrt(1 - zeta7s**2)):.1f}%, ts = {4 / (zeta7s * wn7s):.3f} s")
+
+fig, ax = plt.subplots()
+ax.axhspan(0.98 * a7s, 1.02 * a7s, color=me.GRAY_LIGHT)
+ax.plot(t, x)
+ax.plot(t[i_peak], x[i_peak], "o", color=me.ORANGE, ms=8)
+ax.axvline(ts, color=me.SERIES_GOLD, ls="--", lw=1.5)
+ax.set_xlim(0, min(40, 2 * ts))
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("response $x(t)$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/second_order_specs.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/second_order_specs.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+For an underdamped second-order system, the peak time is $t_p = \pi/\omega_d$, the maximum overshoot is $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and the 2% settling time is about $4/(\zeta\omega_n)$.
+The overshoot depends only on the damping ratio.
+:::
+
+### Pole Locations {#sec-u7-poles}
+
+The standard second-order system @eq-u7-std has the poles
+
+$$
+p_\pm = -\zeta\omega_n \pm j\omega_n\sqrt{1 - \zeta^2} = -\zeta\omega_n \pm j\omega_d
+$$
+
+when it is underdamped.
+@fig-u7-pole-geometry shows where these poles sit in the $s$-plane.
+The distance from the origin to each pole is $\sqrt{(\zeta\omega_n)^2 + \omega_d^2} = \omega_n$, the real part is $-\zeta\omega_n$, and the imaginary part is $\pm\omega_d$.
+The angle $\theta$ between the imaginary axis and the line to the pole satisfies $\sin\theta = \zeta$, or equivalently $\tan\theta = \zeta/\sqrt{1 - \zeta^2}$.
+
+```{ojs}
+//| echo: false
+//| label: fig-u7-pole-geometry
+//| fig-cap: "The poles of an underdamped second-order system. They lie a distance $\\omega_n$ from the origin, with real part $-\\zeta\\omega_n$ and imaginary parts $\\pm\\omega_d$. The angle $\\theta$ from the imaginary axis satisfies $\\sin\\theta = \\zeta$."
+poleGeometryFigure()
+```
+
+Each specification in @eq-u7-specs depends on one feature of this picture.
+
+* The settling time $t_s \approx 4/(\zeta\omega_n)$ depends only on the real part.
+  Poles on the same vertical line have the same envelope, so they settle at the same time.
+* The peak time $t_p = \pi/\omega_d$ depends only on the imaginary part.
+  Poles on the same horizontal line oscillate at the same frequency, so they peak at the same time.
+* The overshoot $M_p$ depends only on $\zeta = \sin\theta$.
+  Poles on the same line through the origin have the same overshoot.
+* Poles on the same circle around the origin have the same natural frequency $\omega_n$.
+
+In the demo below, click anywhere in the $s$-plane to move the pole pair there, or use the sliders.
+The dashed lines through the pole show the four families above, and the gray curve is the response before your last move.
+Try moving the poles along each dashed line, and check which specification stays the same.
+
+::: {.demo}
+[Demo 7.6: moving the poles]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof sig7 = Inputs.range([0.2, 5.5], { value: 1, step: 0.05, label: "decay rate σ = ζωₙ (1/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wd7 = Inputs.range([0, 6.5], { value: 3, step: 0.05, label: "damped frequency ωd (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+hist7 = []
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+pl7 = {
+  const wn = Math.hypot(sig7, wd7), zeta = sig7 / wn;
+  const last = hist7[hist7.length - 1];
+  if (!last || last.sig !== sig7 || last.wd !== wd7) {
+    const { t, y } = sampleFn(secondOrderStep(zeta, wn, 1), 8, 3201);
+    hist7.push({ sig: sig7, wd: wd7, t, y });
+  }
+  const cur = hist7[hist7.length - 1], prev = hist7.length > 1 ? hist7[hist7.length - 2] : null;
+  return { cur, prev, wn, zeta, fo: specFormulas(zeta, wn) };
+}
+```
+
+:::: {layout="[[42,58]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+{
+  const p = sPlaneDesign({ width: 340, height: 340, xDomain: [-6, 1], yDomain: [-7, 7] });
+  p.update({
+    poles: [[-sig7, wd7], [-sig7, -wd7]],
+    ghost: pl7.prev ? [[-pl7.prev.sig, pl7.prev.wd], [-pl7.prev.sig, -pl7.prev.wd]] : [],
+    guides: [-sig7, wd7],
+  });
+  p.onpick = ([re, im]) => {
+    setInput(viewof sig7, Math.min(5.5, Math.max(0.2, Math.round(-re * 20) / 20)));
+    setInput(viewof wd7, Math.min(6.5, Math.round(im * 20) / 20));
+  };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+specPlot({
+  series: [
+    ...(pl7.prev ? [{ t: pl7.prev.t, y: pl7.prev.y, name: "previous", color: C.gray, width: 1.5 }] : []),
+    { t: pl7.cur.t, y: pl7.cur.y, name: "now", color: C.blue },
+  ],
+  annotations: [{ type: "band", y0: 0.98, y1: 1.02 }, { type: "hline", y: 1, color: C.gray }],
+  ylabel: "step response x(t)", height: 300, width: 460, yDomain: [0, 1.85],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">ζ = ${fmt(pl7.zeta)} · ωₙ = ${fmt(pl7.wn)} rad/s ·
+tₚ = ${pl7.fo.tp === null ? "none" : `${fmt(pl7.fo.tp)} s`} · Mₚ = ${pl7.fo.Mp === null ? "0" : `${fmt(100 * pl7.fo.Mp)}%`} · tₛ ≈ 4/σ = ${fmt(4 / sig7)} s</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - sig7
+#|   - wd7
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# The poles are at -sig7 +/- j wd7 (from the sliders above).
+wn = np.hypot(sig7, wd7)
+zeta = sig7 / wn
+G = signal.TransferFunction([wn**2], [1, 2 * sig7, wn**2])   # (s + sigma)^2 + wd^2 in the denominator
+t, x = signal.step(G, T=np.linspace(0, 8, 1601))
+print(f"zeta = {zeta:.3f}, wn = {wn:.3f} rad/s, poles = {np.roots(G.den)}")
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8, 3.2), gridspec_kw={"width_ratios": [1, 1.6]})
+ax1.plot([-sig7, -sig7], [wd7, -wd7], "x", ms=10, mew=3)
+ax1.axhline(0, color=me.BLACK, lw=1); ax1.axvline(0, color=me.BLACK, lw=1)
+ax1.set_xlim(-6, 1); ax1.set_ylim(-7, 7)
+ax1.set_xlabel("Re $s$"); ax1.set_ylabel("Im $s$")
+ax2.plot(t, x)
+ax2.axhline(1, color=me.GRAY, ls="--", lw=1.5)
+ax2.set_xlabel("time $t$ (s)"); ax2.set_ylabel("step response $x(t)$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/pole_location.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/pole_location.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+Moving a pair of poles to the left shortens the settling time.
+Moving them away from the real axis makes the response oscillate faster and peak sooner.
+Rotating them toward the imaginary axis lowers the damping ratio and raises the overshoot.
+:::
+
+## Designing with Pole Locations {#sec-u7-design}
+
+The geometry of @sec-u7-poles lets us turn a set of specifications into a region of the $s$-plane.
+Each specification is an inequality on one feature of the poles.
+
+* An overshoot of at most $M_{\max}$ needs $\zeta \ge \zeta_{\min}$, where solving $M_{\max} = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$ for $\zeta$ gives $\zeta_{\min} = -\ln M_{\max} \big/ \sqrt{\pi^2 + (\ln M_{\max})^2}$.
+  The poles must lie inside a wedge around the negative real axis.
+* A settling time of at most $t_{s,\max}$ needs $\zeta\omega_n \ge 4/t_{s,\max}$.
+  The poles must lie to the left of a vertical line.
+* A peak time of at most $t_{p,\max}$ needs $\omega_d \ge \pi/t_{p,\max}$.
+  The poles must lie farther from the real axis than a horizontal line.
+
+The poles meet all three specifications when they lie in the intersection of these regions.
+For example, a car's suspension might need an overshoot of at most 10% and a settling time of at most 1 s.
+Then $\zeta \ge 0.59$ and $\zeta\omega_n \ge 4$ s⁻¹.
+A quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets both, with $M_p = 9.5\%$ and $t_s \approx 0.83$ s, and it needs a spring with $k = m\omega_n^2 = 16\,000$ N/m and a damper with $b = 2\zeta\omega_n m = 2400$ N·s/m.
+
+In the demo below, set the three specifications and watch the allowed region, shaded green, change.
+Then click in the $s$-plane to test a pole location.
+
+::: {.demo}
+[Demo 7.7: the design region]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof Mmax7 = Inputs.range([1, 50], { value: 10, step: 0.5, label: "largest overshoot (%)" })
+```
+```{ojs}
+//| echo: false
+viewof tsmax7 = Inputs.range([0.5, 4], { value: 2, step: 0.05, label: "longest settling time (s)" })
+```
+```{ojs}
+//| echo: false
+viewof tpmax7 = Inputs.range([0.3, 3], { value: 1.5, step: 0.05, label: "longest peak time (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof sigD7 = Inputs.range([0.2, 8], { value: 2.4, step: 0.05, label: "test pole decay rate σ (1/s)" })
+```
+```{ojs}
+//| echo: false
+viewof wdD7 = Inputs.range([0.05, 8], { value: 3.2, step: 0.05, label: "test pole frequency ωd (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+dr7 = {
+  const lnM = Math.log(Mmax7 / 100);
+  const zetaMin = -lnM / Math.sqrt(Math.PI ** 2 + lnM ** 2), sigmaMin = 4 / tsmax7, wdMin = Math.PI / tpmax7;
+  const wn = Math.hypot(sigD7, wdD7), zeta = sigD7 / wn, fo = specFormulas(zeta, wn);
+  const { t, y } = sampleFn(secondOrderStep(zeta, wn, 1), Math.max(5, 1.6 * tsmax7), 2401);
+  const checks = [
+    ["overshoot", `${fmt(100 * fo.Mp)}%`, 100 * fo.Mp <= Mmax7 + 1e-9],
+    ["settling time", `${fmt(fo.ts)} s`, fo.ts <= tsmax7 + 1e-9],
+    ["peak time", `${fmt(fo.tp)} s`, fo.tp <= tpmax7 + 1e-9],
+  ];
+  return { zetaMin, sigmaMin, wdMin, wn, zeta, fo, t, y, checks };
+}
+```
+
+:::: {layout="[[45,55]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+{
+  const p = sPlaneDesign({ width: 360, height: 360, xDomain: [-8, 1], yDomain: [-8, 8], guideLabels: false, title: "Design region in the s-plane: a wedge for overshoot, a vertical line for settling time, and horizontal lines for peak time" });
+  p.update({ poles: [[-sigD7, wdD7], [-sigD7, -wdD7]], region: { zetaMin: dr7.zetaMin, sigmaMin: dr7.sigmaMin, wdMin: dr7.wdMin }, poleColor: dr7.checks.every((c) => c[2]) ? C.blue : C.orange });
+  p.onpick = ([re, im]) => {
+    setInput(viewof sigD7, Math.min(8, Math.max(0.2, Math.round(-re * 20) / 20)));
+    setInput(viewof wdD7, Math.min(8, Math.max(0.05, Math.round(im * 20) / 20)));
+  };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+specPlot({
+  series: [{ t: dr7.t, y: dr7.y, name: "x(t)", color: C.blue }],
+  annotations: [
+    { type: "band", y0: 0.98, y1: 1.02 },
+    { type: "hline", y: 1 + Mmax7 / 100, color: C.orange, label: "overshoot limit", dash: "" },
+    { type: "vline", x: tsmax7, color: C.purple, label: "settling limit", dash: "" },
+    { type: "vline", x: tpmax7, color: C.series_gold, label: "peak limit", dash: "", row: 1 },
+  ],
+  ylabel: "step response x(t)", height: 300, width: 440, yDomain: [0, 1.8],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">ζ ≥ ${fmt(dr7.zetaMin)}, σ ≥ ${fmt(dr7.sigmaMin)}, ωd ≥ ${fmt(dr7.wdMin)} ·
+${dr7.checks.map(([name, v, ok], i) => html`${i ? " · " : ""}<span style="color:${ok ? C.correct : C.orange};font-weight:700">${ok ? "✓" : "✗"} ${name} ${v}</span>`)}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - Mmax7
+#|   - tsmax7
+#|   - tpmax7
+#|   - sigD7
+#|   - wdD7
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# Specifications and the test pole come from the sliders above.
+lnM = np.log(Mmax7 / 100)
+zeta_min = -lnM / np.sqrt(np.pi**2 + lnM**2)
+sigma_min = 4 / tsmax7
+wd_min = np.pi / tpmax7
+print(f"zeta >= {zeta_min:.3f}, sigma >= {sigma_min:.3f}, wd >= {wd_min:.3f}")
+
+wn = np.hypot(sigD7, wdD7)
+zeta = sigD7 / wn
+Mp = np.exp(-zeta * np.pi / np.sqrt(1 - zeta**2))
+print(f"test pole: Mp = {100 * Mp:.1f}%, ts = {4 / sigD7:.2f} s, tp = {np.pi / wdD7:.2f} s")
+print("meets all specifications:", zeta >= zeta_min and sigD7 >= sigma_min and wdD7 >= wd_min)
+
+# Shade the allowed region (upper half; the lower half is its mirror image).
+x = np.linspace(-8, -sigma_min, 200)
+top = np.minimum(8, -x * np.sqrt(1 - zeta_min**2) / zeta_min)
+fig, ax = plt.subplots()
+for s in (1, -1):
+    ax.fill_between(x, s * wd_min, s * np.maximum(top, wd_min), color=me.CORRECT, alpha=0.15)
+ax.plot([-sigD7, -sigD7], [wdD7, -wdD7], "x", ms=10, mew=3)
+ax.axhline(0, color=me.BLACK, lw=1); ax.axvline(0, color=me.BLACK, lw=1)
+ax.set_xlim(-8, 1); ax.set_ylim(-8, 8)
+ax.set_xlabel("Re $s$"); ax.set_ylabel("Im $s$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/design_region.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/design_region.m){.matlab-online target="_blank"}
+:::
+:::
+
+Tighter specifications shrink the region.
+A shorter settling time pushes the vertical line to the left, and a smaller overshoot narrows the wedge.
+Poles far to the left are fast, but they need stiff springs and strong dampers, or large actuator forces in a controlled system, so a designer usually picks poles just inside the region.
+Choosing a controller that places the poles inside such a region is the subject of @sec-control.
+
+::: {.callout-important title="Key idea"}
+Each time-domain specification limits one feature of the poles.
+The overshoot limits the damping ratio, the settling time limits the real part, and the peak time limits the imaginary part.
+Together they define a region of the $s$-plane where the poles must lie.
+:::
+
+## Higher-Order Systems and Dominant Poles {#sec-u7-dominant}
+
+Real systems often have more than two poles.
+The formulas of @sec-u7-specs still apply approximately when a pair of complex poles is much closer to the imaginary axis than all the other poles.
+Each pole contributes a term like $e^{pt}$ to the response, and the terms from poles far to the left die out quickly.
+After a short time, only the slowest poles remain, and they decide the shape of the response, as @sec-poles first noted.
+We call them the *dominant poles*.
+
+Consider adding a real pole at $s = -p$ to the standard second-order system, scaled so that the DC gain stays 1,
+
+$$
+G_3(s) = \frac{\omega_n^2\,p}{\left(s^2 + 2\zeta\omega_n s + \omega_n^2\right)(s + p)} .
+$$
+
+If $p$ is much larger than $\zeta\omega_n$, the extra factor $p/(s + p)$ is close to 1 for the slow part of the response, and $G_3$ behaves like the second-order system @eq-u7-std.
+A common rule of thumb is that the approximation is good when the other poles are at least five times farther from the imaginary axis than the dominant pair.
+If $p$ is small, the real pole is the slowest, and the response looks like a sluggish first-order one.
+
+::: {.demo}
+[Demo 7.8: dominant poles]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta7d = Inputs.range([0.1, 0.9], { value: 0.4, step: 0.01, label: "damping ratio ζ" })
+```
+```{ojs}
+//| echo: false
+viewof wn7d = Inputs.range([1, 4], { value: 2, step: 0.05, label: "natural frequency ωₙ (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof p7d = Inputs.range([0.2, 30], { value: 10, step: 0.1, label: "third pole at s = −p" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+dp7 = {
+  const sig = zeta7d * wn7d, wd = wn7d * Math.sqrt(1 - zeta7d ** 2);
+  const tEnd = Math.min(30, Math.max(4, 8 / sig, 8 / p7d));
+  const den2 = [1, 2 * sig, wn7d ** 2];
+  const g3 = tf([wn7d ** 2 * p7d], polyMul(den2, [1, p7d]));
+  const r3 = stepResponse(g3, { tEnd, dt: tEnd / 4000 });
+  const r2 = sampleFn(secondOrderStep(zeta7d, wn7d, 1), tEnd, 4001);
+  return { sig, wd, tEnd, r3, r2, s3: measureSpecs(r3.t, r3.y, 1), s2: measureSpecs(r2.t, r2.y, 1), ratio: p7d / sig };
+}
+```
+
+:::: {layout="[[40,60]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+{
+  const p = sPlaneDesign({ width: 320, height: 300, xDomain: [-12, 1], yDomain: [-5, 5], guideLabels: false, title: "Poles of the third-order system: a complex pair and a real pole" });
+  p.update({ poles: [[-dp7.sig, dp7.wd], [-dp7.sig, -dp7.wd], [-p7d, 0]] });
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+specPlot({
+  series: [
+    { t: dp7.r2.t, y: dp7.r2.y, name: "second-order approximation", color: C.gray, dash: "6,4", width: 2 },
+    { t: dp7.r3.t, y: dp7.r3.y, name: "third-order system", color: C.blue },
+  ],
+  annotations: [{ type: "band", y0: 0.98, y1: 1.02 }],
+  ylabel: "step response", height: 300, width: 480, yDomain: [0, 1.85],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const f = (sp) => `Mₚ = ${fmt(100 * sp.Mp)}%, tₛ = ${sp.ts === null ? "not settled" : `${fmt(sp.ts)} s`}`;
+  return html`<div class="me-readout">p / (ζωₙ) = ${fmt(dp7.ratio)} ·
+  <span class="regime">${dp7.ratio >= 5 ? "the complex pair dominates" : dp7.ratio <= 1 ? "the real pole dominates" : "neither clearly dominates"}</span><br>
+  third order: ${f(dp7.s3)} · second-order approximation: ${f(dp7.s2)}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - zeta7d
+#|   - wn7d
+#|   - p7d
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# zeta7d, wn7d, and p7d come from the sliders above.
+den2 = [1, 2 * zeta7d * wn7d, wn7d**2]
+G2 = signal.TransferFunction([wn7d**2], den2)
+G3 = signal.TransferFunction([wn7d**2 * p7d], np.polymul(den2, [1, p7d]))
+t = np.linspace(0, min(30, max(4, 8 / (zeta7d * wn7d), 8 / p7d)), 2000)
+_, x2 = signal.step(G2, T=t)
+_, x3 = signal.step(G3, T=t)
+print("poles of G3:", np.roots(G3.den))
+
+fig, ax = plt.subplots()
+ax.plot(t, x2, color=me.GRAY, ls="--", label="second-order approximation")
+ax.plot(t, x3, label="third-order system")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("step response")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch07/dominant_poles.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/dominant_poles.m){.matlab-online target="_blank"}
+:::
+:::
+
+When the real pole is far to the left, the two curves are almost the same.
+As it moves toward the complex pair, the third-order response rises more slowly and overshoots less, and the second-order formulas stop being accurate.
+When the real pole is closer to the imaginary axis than the complex pair, it dominates, and the response looks first order.
+Zeros of the transfer function also change the transient response, which we do not study here.
+
+::: {.callout-important title="Key idea"}
+The poles closest to the imaginary axis decay most slowly and dominate the response.
+When the other poles are at least about five times farther to the left, a higher-order system behaves like its dominant pair, and we can use the second-order formulas.
+:::
+
+## Summary {#sec-u7-summary}
+
+The transient response is the part of a system's response that dies out, and the system's poles set its shape and its speed.
+We describe a step response by its peak time $t_p$, its maximum overshoot $M_p$, and its 2% settling time $t_s$.
+A first-order system $1/(Ts + 1)$ has a pole at $-1/T$, rises without overshoot to 63.2% of its final value at $t = T$, and settles at $t_s = 4T$.
+It follows a ramp $rt$ with a steady-state error of $rT$.
+A second-order system is undamped, underdamped, critically damped, or overdamped as $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, or $\zeta > 1$.
+Critical damping gives the fastest response without oscillation, and too much damping makes the response slow again.
+An underdamped second-order system has $t_p = \pi/\omega_d$, $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and $t_s \approx 4/(\zeta\omega_n)$.
+In the $s$-plane, the real part of its poles sets the settling time, the imaginary part sets the peak time, and the angle sets the overshoot, so a set of specifications defines a region where the poles must lie.
+A higher-order system whose other poles lie far to the left behaves like its dominant pair of poles.

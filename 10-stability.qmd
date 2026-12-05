@@ -1,0 +1,1489 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, pendulumPair, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tf, feedback, stepResponse, lsim, roots, polyMul, polyAdd } from "./assets/js/tf.js"
+import { matrixHTML } from "./assets/js/ch05.js"
+import { motivationFigure, unityLoop, simulateRocket, rocketDelayMargin, rocketScene, parseCoeffs, routhTable, routhHTML, polyUnicode, rootsPlot, phasePlane, logspace, freqResponse, margins, wrapPhase, bodePlot, cancellationResponse, simulateDelayLoop } from "./assets/js/ch10.js"
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Set an Observable input from code (used when a click in a plot picks an initial state).
+function setInput(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// fmt with a typographic minus sign, for readouts.
+fm = (v, d) => fmt(v, d).replace(/^-/, "−")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Text for a list of roots [re, im], such as "−1.5 ± 1.94j, −4".
+function rootsText(rs) {
+  const out = [];
+  for (const [re, im] of rs) {
+    if (im < -1e-9) continue;
+    const r = fmt(Math.abs(re) < 1e-9 ? 0 : re).replace(/^-/, "−");
+    out.push(im > 1e-9 ? `${r} ± ${fmt(im)}j` : r);
+  }
+  return out.join(", ");
+}
+```
+
+# Stability {#sec-stab}
+
+::: {.epigraph}
+“We prefer to explore the universe by traveling inward, as opposed to outward.”
+
+[Nnedi Okorafor]{.epigraph-author}
+:::
+
+Every model in this course so far has had a question hiding behind it.
+If we nudge the system, does it settle back down, or does it run away?
+A spring-mass-damper settles, a pencil balanced on its tip falls over, and a rocket balancing on its engine does whichever its controller allows.
+This chapter makes that question precise, and gives tests that answer it from a transfer function, a state-space model, or a Bode plot.
+
+In @sec-u10-intro, we see why stability matters and define it.
+@sec-u10-tf tests the stability of a transfer function with its poles, and with the Routh-Hurwitz criterion when the poles are hard to find.
+@sec-u10-ss tests a state-space model with its eigenvalues, and extends the test to nonlinear systems by linearizing about an equilibrium.
+@sec-u10-freq reads the stability of a feedback loop from its frequency response, with the phase margin and the gain margin.
+@sec-u10-practical covers three practical cases that trip up engineers, which are marginal stability, unstable pole-zero cancellation, and time delay.
+
+By the end of this chapter, you should be able to:
+
+1. define bounded-input, bounded-output stability and explain how it relates to the natural response;
+2. decide whether a transfer function is stable from its poles;
+3. build Routh's table and use it to find the range of a gain that keeps a system stable;
+4. decide whether a state-space model is stable from its eigenvalues, and whether an equilibrium of a nonlinear system is stable from its linearization;
+5. find the phase margin and the gain margin of a feedback loop from its Bode plot, and explain what they measure; and
+6. explain why marginal stability, cancelling an unstable pole, and time delay are dangerous in practice.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, `margin`) and, for Routh's table, the Symbolic Math Toolbox.
+:::
+
+## Introduction {#sec-u10-intro}
+
+We start with why engineers care about stability, and then define it.
+
+### Motivation {#sec-u10-motivation}
+
+@fig-u10-motivation shows the same pendulum in two positions.
+Hanging down, a small nudge makes it swing a little and settle back, so we can predict where it will be long after the nudge.
+Balanced upright, a small nudge grows until the pendulum falls, and the smallest uncertainty in the nudge changes where it lands.
+
+```{ojs}
+//| echo: false
+//| label: fig-u10-motivation
+//| fig-cap: "The same pendulum near two equilibria. Hanging down (left), a small nudge dies out, so the equilibrium is stable. Balanced upright (right), a small nudge grows, so the equilibrium is unstable."
+motivationFigure()
+```
+
+Two ideas guide this chapter.
+
+::: {.callout-important title="Key idea"}
+We want the systems we model or control to behave predictably, which means that small disturbances should stay small.
+We also want our models to be physically plausible, so a model that predicts unbounded growth is either describing a real failure or is wrong.
+:::
+
+Instability is not only a property of textbook pendulums.
+A rocket stands on the thrust of its engine like a broom balanced on a fingertip, and without control it tips over and breaks apart.
+Its flight computer measures the tilt and swivels the engine nozzle to push the tail back under the nose, much as your hand chases the bottom of the broom.
+
+The demo below simulates a rocket's tilt angle $\theta$, linearized about vertical, as
+
+$$
+\ddot{\theta} = a\theta + b\delta , \qquad \delta(t) = -\big(k_p\,\theta(t - T) + k_d\,\dot{\theta}(t - T)\big) ,
+$$ {#eq-u10-rocket}
+
+with $a = 4$ s^−2^ and $b = 10$ s^−2^.
+The term $a\theta$ is the unstable part, since gravity and drag push a tilted rocket further over.
+The nozzle angle $\delta$ comes from a controller with a proportional gain $k_p$ and a derivative gain $k_d$, and the controller sees the tilt $T$ seconds late, because sensing and computing take time.
+The rocket starts at a small tilt, and if the tilt passes 60°, the flight is lost.
+Start with the default gains and slide the delay $T$ to the right.
+
+::: {.demo}
+[Demo 10.1: balancing a rocket on its engine]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kpR = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "proportional gain kₚ" })
+```
+```{ojs}
+//| echo: false
+viewof kdR = Inputs.range([0, 1], { value: 0.3, step: 0.01, label: "derivative gain k_d (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof delayR = Inputs.range([0, 0.4], { value: 0.05, step: 0.005, label: "delay T (s)" })
+```
+```{ojs}
+//| echo: false
+viewof theta0R = Inputs.range([1, 15], { value: 5, step: 1, label: "initial tilt θ(0) (deg)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+rocket = simulateRocket({ kp: kpR, kd: kdR, T: delayR, theta0: theta0R * Math.PI / 180, tEnd: 8 })
+rocketM = rocketDelayMargin({ kp: kpR, kd: kdR })
+```
+
+:::: {layout="[[36,64]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+rocketView = rocketScene()
+```
+
+```{ojs}
+//| echo: false
+rocketPlot = timePlot({
+  series: [
+    { t: rocket.t, y: rocket.theta, name: "tilt θ (deg)", color: C.blue },
+    { t: rocket.t, y: rocket.delta, name: "nozzle angle δ (deg)", color: C.orange },
+  ],
+  xDomain: [0, 8], ylabel: "angle (deg)", height: 300, width: 460, directLabels: false,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+viewof replayR = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowR = (replayR, rocket, rocketView, clock(rocket.t[rocket.t.length - 1], 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  rocketView.update({ theta: at(rocket.t, rocket.theta, tnowR), delta: at(rocket.t, rocket.delta, tnowR), lost: rocket.lost !== null && tnowR >= rocket.lost });
+  rocketPlot.setCursor(tnowR);
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">${!rocketM.stable0
+  ? html`<span class="regime">Unstable even with no delay.</span> The controller needs b·kₚ > a, that is kₚ > 0.4, and k_d > 0.`
+  : html`Closed-loop poles with no delay: ${rootsText(rocketM.poles)}. The loop stays stable for delays up to T* = ${fmt(rocketM.Tstar)} s. ·
+    <span class="regime" style="color:${rocket.lost !== null ? C.emphasis : C.navy}">${rocket.lost !== null ? `Lost control at t = ${fmt(rocket.lost)} s.` : delayR < rocketM.Tstar ? "Stable: the tilt dies out." : "Unstable: the tilt grows."}</span>`}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kpR
+#|   - kdR
+#|   - delayR
+#|   - theta0R
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kpR, kdR, delayR, and theta0R (k_p, k_d, T, theta(0) in degrees) come from the sliders above.
+a, b = 4.0, 10.0                 # theta'' = a theta + b delta
+dt, t_end = 0.0005, 8.0
+n, lag = int(t_end / dt), int(round(delayR / dt))
+theta, omega = np.zeros(n + 1), np.zeros(n + 1)
+theta[0] = np.radians(theta0R)   # the rocket sat at theta(0) before t = 0
+last = n
+for k in range(n):
+    j = k - lag
+    th_d, om_d = (theta[j], omega[j]) if j >= 0 else (theta[0], 0.0)
+    delta = -(kpR * th_d + kdR * om_d)
+    omega[k + 1] = omega[k] + dt * (a * theta[k] + b * delta)
+    theta[k + 1] = theta[k] + dt * omega[k + 1]
+    if abs(theta[k + 1]) > np.radians(60):
+        last = k + 1
+        print(f"lost control at t = {last * dt:.2f} s")
+        break
+
+# Delay at which a pair of closed-loop poles reaches the imaginary axis, s = +-jw.
+W = np.roots([1, 2 * a - (b * kdR)**2, a**2 - (b * kpR)**2]).real.max()
+w = np.sqrt(W)
+print(f"critical delay T* = {np.arctan2(kdR * w, kpR) / w:.3f} s")
+
+t = np.arange(last + 1) * dt
+fig, ax = plt.subplots()
+ax.plot(t, np.degrees(theta[:last + 1]))
+ax.set_xlim(0, t_end)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel(r"tilt $\theta$ (deg)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/rocket.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/rocket.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the default gains, the rocket rights itself for small delays, and the tilt dies out in about two seconds.
+Near $T = 0.24$ s, the tilt oscillates for a long time, and beyond that delay, each correction arrives late enough to push the rocket further over.
+Nothing about the rocket changed, only the timing of the controller.
+We come back to this effect in @sec-u10-delay.
+
+### Definitions {#sec-u10-definitions}
+
+We now make "settles down" and "runs away" precise.
+A signal $u(t)$ is *bounded* if there is a number $M$ with $|u(t)| \le M$ for all $t \ge 0$.
+
+- A system is *stable* if every bounded input produces a bounded output.
+  This is called bounded-input, bounded-output (BIBO) stability.
+- A system is *unstable* if there is at least one bounded input that produces an unbounded output.
+- A linear system is *asymptotically stable* if its natural response, the response to an initial condition with no input, decays to zero as $t \to \infty$.
+
+For a system described by a rational transfer function with no cancelled poles, the first and third definitions agree, so we simply call such a system stable.
+@sec-u10-cancel shows what can go wrong when a pole is cancelled.
+
+These definitions apply to mathematical models.
+No real signal is unbounded, since a real system saturates, breaks, or runs out of energy first.
+When a model predicts unbounded growth, it tells us that the real system leaves the range where the model is valid, which in practice is often a failure.
+So we use the stability of a model to predict whether the real system stays near the operating point where we designed it.
+
+## Stability of Transfer Functions {#sec-u10-tf}
+
+We start with linear systems described by transfer functions, where poles answer the question completely.
+
+### Poles Determine Stability {#sec-u10-poles}
+
+Write a transfer function in factored form, as in @eq-pole-zero,
+
+$$
+G(s) = K\,\frac{(s + z_1)(s + z_2)\cdots(s + z_m)}{(s + p_1)(s + p_2)\cdots(s + p_n)} ,
+$$
+
+so its poles are $s = -p_1, \ldots, -p_n$.
+
+::: {.callout-important title="Key idea"}
+A system with transfer function $G(s)$ is stable if and only if every pole has a negative real part, that is, $\operatorname{Re}(-p_i) < 0$ for every $i$.
+Equivalently, every pole lies in the open left half of the $s$-plane.
+:::
+
+To see why, expand the response in partial fractions, as in @sec-pfe.
+Each real pole at $s = -p$ contributes a term
+
+$$
+\mathcal{L}^{-1}\left[\frac{1}{s + p}\right] = e^{-pt} ,
+$$
+
+which decays if $-p < 0$ and grows if $-p > 0$.
+Each pair of complex poles at $s = -a \pm j\omega$ contributes terms such as
+
+$$
+\mathcal{L}^{-1}\left[\frac{s + a}{(s + a)^2 + \omega^2}\right] = e^{-at}\cos(\omega t) ,
+$$
+
+which oscillate inside the envelope $\pm e^{-at}$.
+Only the real part $-a$ decides whether the envelope shrinks or grows, and the imaginary part $\omega$ only sets how fast the term oscillates.
+Demo 2.3 in @sec-poles lets you drag a pair of poles across the imaginary axis and watch the envelope switch from decaying to growing.
+Demo 4.3 in @sec-tf-stability shows the same switch for a ball in a bowl and a ball on a hill.
+
+A pole exactly on the imaginary axis is a borderline case, which @sec-u10-marginal discusses.
+
+### The Routh-Hurwitz Criterion {#sec-u10-routh}
+
+Checking the poles requires the roots of the denominator,
+
+$$
+s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0 = 0 ,
+$$ {#eq-u10-char}
+
+which is called the *characteristic equation*.
+For a polynomial of degree 3 or more, finding the roots by hand is hard.
+In practice, MATLAB's `roots` or `pole` finds them in an instant for given numbers.
+The harder question is a design question.
+If the polynomial contains a gain $K$ that we get to choose, which values of $K$ keep the system stable?
+The *Routh-Hurwitz criterion* answers it without solving for the roots.
+
+**A quick necessary condition.** If every root has a negative real part, then every factor of the polynomial has the form $(s + p)$ with $p > 0$ or $(s^2 + 2a s + a^2 + \omega^2)$ with $a > 0$.
+Multiplying such factors gives only positive coefficients.
+So, if any coefficient $a_i$ is zero or negative, the system is not stable.
+The converse is false.
+The polynomial $s^3 + s^2 + s + 6$ has only positive coefficients, but it factors as $(s + 2)(s^2 - s + 3)$, which has two roots in the right half-plane.
+
+**Routh's table.** Routh's table arranges the coefficients in two rows and builds every further row from the two above it.
+For @eq-u10-char, the table is
+
+| row | column 1 | column 2 | column 3 | $\cdots$ |
+|:--|:--|:--|:--|:--|
+| $s^n$ | $R_{11} = 1$ | $R_{12} = a_{n-2}$ | $R_{13} = a_{n-4}$ | $\cdots$ |
+| $s^{n-1}$ | $R_{21} = a_{n-1}$ | $R_{22} = a_{n-3}$ | $R_{23} = a_{n-5}$ | $\cdots$ |
+| $s^{n-2}$ | $R_{31}$ | $R_{32}$ | $R_{33}$ | $\cdots$ |
+| $\vdots$ | $\vdots$ | | | |
+| $s^0$ | $R_{n+1,1}$ | 0 | 0 | |
+
+: Routh's table for a polynomial of degree $n$. Coefficients past $a_0$ are zero. {#tbl-u10-routh}
+
+Each new entry is a 2 × 2 determinant of the two rows above, divided by the first entry of the row just above,
+
+$$
+R_{ij} = \frac{R_{i-1,1}\,R_{i-2,j+1} - R_{i-2,1}\,R_{i-1,j+1}}{R_{i-1,1}} .
+$$ {#eq-u10-routh-entry}
+
+For example, $R_{31} = (a_{n-1}a_{n-2} - a_{n-3})/a_{n-1}$ and $R_{32} = (a_{n-1}a_{n-4} - a_{n-5})/a_{n-1}$.
+Each row has about one fewer nonzero entry than the row two above it, and the table ends with the $s^0$ row.
+
+::: {.callout-important title="Key idea"}
+The number of roots of the characteristic equation in the right half-plane equals the number of sign changes in the first column of Routh's table.
+So the system is stable if and only if every coefficient $a_i$ is positive and every entry in the first column is positive.
+:::
+
+**Example.** In @sec-u10-pm, we close a feedback loop around $32K/(s^3 + 4s^2 + 16s + 32)$ with an adjustable gain $K$, which gives the characteristic equation
+
+$$
+s^3 + 4s^2 + 16s + 32(1 + K) = 0 .
+$$
+
+The table is
+
+| row | column 1 | column 2 |
+|:--|:--|:--|
+| $s^3$ | 1 | 16 |
+| $s^2$ | 4 | $32(1 + K)$ |
+| $s^1$ | $\dfrac{4 \cdot 16 - 1 \cdot 32(1 + K)}{4} = 8(1 - K)$ | 0 |
+| $s^0$ | $32(1 + K)$ | 0 |
+
+: Routh's table for $s^3 + 4s^2 + 16s + 32(1 + K)$. {#tbl-u10-routh-example}
+
+The first column is positive exactly when $1 - K > 0$ and $1 + K > 0$, so the closed loop is stable for $-1 < K < 1$.
+At $K = 1$, the $s^1$ row is all zeros, which signals roots on the imaginary axis.
+
+**Two special cases.** Building the table can fail in two ways, and each has a standard fix.
+
+- *A zero in the first column, with other entries in its row nonzero.* The next row would divide by zero.
+  Replace the zero by a small positive number $\varepsilon$, finish the table, and count sign changes as $\varepsilon \to 0^+$.
+- *A whole row of zeros.* This happens when the polynomial has roots placed symmetrically about the origin, such as a pair $\pm j\omega$ or a pair $\pm\sigma$.
+  The row above defines an *auxiliary polynomial* $A(s)$, with powers of $s$ that drop by two from the row's power.
+  Its roots are the symmetric roots, and we replace the zero row by the coefficients of $dA/ds$ and continue.
+  Sign changes still count roots in the right half-plane, and roots of $A(s)$ on the imaginary axis make the system at best marginally stable.
+
+The demo below builds Routh's table for any polynomial you type, as coefficients separated by commas with the highest power first.
+A coefficient can contain the gain $K$, which the slider sets.
+Hover over an entry to see how it was computed, and compare the sign changes with the roots plotted in the $s$-plane.
+
+::: {.demo}
+[Demo 10.2: Routh's table]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof routhPreset = Inputs.select(new Map([
+  ["s³ + 4s² + 16s + 32(1 + K)", "1, 4, 16, 32*(1 + K)"],
+  ["s⁴ + 2s³ + s² + s + 2", "1, 2, 1, 1, 2"],
+  ["s⁴ + s³ + 2s² + 2s + 3 (zero in the first column)", "1, 1, 2, 2, 3"],
+  ["s³ + 2s² + s + 2 (row of zeros)", "1, 2, 1, 2"],
+  ["s⁵ + s⁴ + 4s³ + 24s² + 3s + 63 (row of zeros)", "1, 1, 4, 24, 3, 63"],
+  ["s³ + s² + s + 6 (positive coefficients, unstable)", "1, 1, 1, 6"],
+]), { label: "example" })
+```
+```{ojs}
+//| echo: false
+viewof routhText = Inputs.text({ label: "coefficients", value: routhPreset, width: 260 })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof kRouth = Inputs.range([0, 3], { value: 0.5, step: 0.01, label: "gain K (if used)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+routh = {
+  const p = parseCoeffs(routhText, kRouth);
+  if (p.error) return p;
+  return { ...p, table: routhTable(p.coeffs), rs: roots(p.coeffs) };
+}
+```
+
+```{ojs}
+//| echo: false
+routh.error
+  ? html`<div class="me-readout" style="color:${C.emphasis}">${routh.error}</div>`
+  : html`<div class="me-readout">characteristic polynomial: <i>${polyUnicode(routh.coeffs)}</i></div>`
+```
+
+```{ojs}
+//| echo: false
+routh.error ? html`` : html`${routhHTML(routh.table)}`
+```
+
+:::: {layout="[[50,50]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+routh.error ? html`` : rootsPlot(routh.rs, { width: 340, height: 300 })
+```
+
+```{ojs}
+//| echo: false
+{
+  if (routh.error) return html``;
+  const T = routh.table, rhp = routh.rs.filter(([re]) => re > 1e-6).length;
+  const verdict = T.changes > 0 ? "unstable" : T.jw > 0 ? "not asymptotically stable (roots on the imaginary axis)" : "stable";
+  return html`<div class="me-readout">${T.changes} sign change${T.changes === 1 ? "" : "s"} in the first column, so ${T.changes} root${T.changes === 1 ? "" : "s"} in the right half-plane${T.hasAux ? `, and ${T.jw} root${T.jw === 1 ? "" : "s"} on the imaginary axis from the auxiliary polynomial` : ""}. ·
+    Roots: ${rootsText(routh.rs)}, with ${rhp} in the right half-plane. ·
+    <span class="regime" style="color:${T.changes > 0 ? C.emphasis : C.navy}">The system is ${verdict}.</span></div>`;
+}
+```
+::::
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - routhText
+#|   - kRouth
+import numpy as np
+import sympy as sp
+
+K, eps = sp.symbols("K epsilon", positive=True)
+
+def routh(a):
+    """Routh's table for the coefficients a (highest power first), as a list of rows."""
+    n = len(a) - 1
+    m = n // 2 + 1
+    pad = lambda r: list(r) + [0] * (m + 1 - len(r))
+    rows = [pad(a[0::2]), pad(a[1::2])]
+    for i in range(1, n + 1):
+        if i >= 2:
+            r1, r2 = rows[i - 1], rows[i - 2]
+            rows.append(pad([sp.simplify((r1[0] * r2[j + 1] - r2[0] * r1[j + 1]) / r1[0]) for j in range(m)]))
+        p = n - i
+        if all(v == 0 for v in rows[i]):
+            # Row of zeros: use the derivative of the auxiliary polynomial from the row above.
+            rows[i] = pad([c * (p + 1 - 2 * k) for k, c in enumerate(rows[i - 1][:m])])
+            print(f"row s^{p} was all zeros; it now holds dA/ds")
+        elif rows[i][0] == 0:
+            rows[i][0] = eps   # zero in the first column: replace it with a small eps > 0
+    return [r[:m] for r in rows]
+
+# routhText and kRouth come from the inputs above.
+a = [sp.sympify(c.replace("^", "**"), locals={"K": K}).subs(K, sp.Rational(str(kRouth)))
+     for c in routhText.split(",")]
+table = routh(a)
+for i, row in enumerate(table):
+    print(f"s^{len(table) - 1 - i}:", "   ".join(str(v) for v in row))
+
+# Signs of the first column as eps -> 0+.
+first = [float(row[0].subs(eps, sp.Rational(1, 10**9))) if row[0] != 0 else 0.0 for row in table]
+changes = sum(1 for u, v in zip(first, first[1:]) if u * v < 0)
+print("sign changes in the first column:", changes)
+print("roots:", np.round(np.roots([float(c) for c in a]), 4))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/routh.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/routh.m){.matlab-online target="_blank"}
+:::
+:::
+
+For the first example, slide $K$ past 1 and watch the $s^1$ entry $8(1 - K)$ turn negative, which adds two sign changes, as two roots cross into the right half-plane.
+The example with only positive coefficients shows that the quick test is not enough, since its first column still changes sign twice.
+
+### Hurwitz's Determinants {#sec-u10-hurwitz}
+
+Hurwitz gave an equivalent test with determinants, which is convenient when the coefficients are symbols.
+Build the $n \times n$ *Hurwitz matrix* from the coefficients of @eq-u10-char, with $a_n = 1$ and $a_k = 0$ for $k < 0$,
+
+$$
+H = \begin{bmatrix}
+a_{n-1} & a_{n-3} & a_{n-5} & \cdots & 0 \\
+1 & a_{n-2} & a_{n-4} & \cdots & 0 \\
+0 & a_{n-1} & a_{n-3} & \cdots & 0 \\
+0 & 1 & a_{n-2} & \cdots & 0 \\
+\vdots & \vdots & \vdots & \ddots & \vdots \\
+0 & 0 & \cdots & & a_0
+\end{bmatrix} .
+$$
+
+Let $H_i$ be the determinant of its upper-left $i \times i$ block, so $H_1 = a_{n-1}$ and
+
+$$
+H_2 = \det\begin{bmatrix} a_{n-1} & a_{n-3} \\ 1 & a_{n-2} \end{bmatrix} = a_{n-1}a_{n-2} - a_{n-3} .
+$$
+
+The system is stable if and only if every coefficient $a_i$ is positive and $H_i > 0$ for $i = 2, \ldots, n - 1$.
+The two tests are the same test in different clothes, since the first column of Routh's table is $R_{11} = 1$, $R_{21} = H_1$, and $R_{i1} = H_{i-1}/H_{i-2}$ for $i \ge 3$.
+For the example above, $H_2 = 4 \cdot 16 - 32(1 + K) = 32(1 - K)$, which again requires $K < 1$.
+
+## Stability in State Space {#sec-u10-ss}
+
+We now turn to state-space models, where eigenvalues play the role of poles, and then to nonlinear systems.
+
+### Eigenvalues Determine Stability {#sec-u10-eig}
+
+For the state-space model $\dot{x} = Ax + Bu$ of @sec-ss, the natural response is
+
+$$
+\dot{x} = Ax \quad\implies\quad x(t) = e^{At}x(0) .
+$$
+
+As @sec-ss-stability showed, each mode of $e^{At}$ evolves as $e^{\lambda_i t}$, where $\lambda_i$ is an eigenvalue of $A$.
+If any eigenvalue has a positive real part, its mode grows exponentially from almost every initial state.
+
+::: {.callout-important title="Key idea"}
+The linear system $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
+The eigenvalues of $A$ are the poles of the transfer function, so this is the pole test of @sec-u10-poles in another form.
+:::
+
+### Nonlinear Systems and Linearization {#sec-u10-lyapunov}
+
+Most real systems are nonlinear, so we cannot ask about "the" eigenvalues of $A$.
+Instead, we ask about the stability of each *equilibrium*, a state where the system can rest.
+Consider an autonomous, time-invariant nonlinear system $\dot{x} = f(x)$ with an equilibrium point $x^\star$, so that $f(x^\star) = 0$.
+Near the equilibrium, the linearization of @sec-lin gives
+
+$$
+\dot{x} \approx J(x - x^\star) , \qquad J = \frac{\partial f}{\partial x}\bigg|_{x = x^\star} ,
+$$
+
+where $J$ is the *Jacobian matrix* of $f$, the matrix of partial derivatives $J_{ij} = \partial f_i/\partial x_j$, evaluated at the equilibrium.
+
+*Lyapunov's first method*, also called his indirect method, uses the eigenvalues of $J$.
+
+- If every eigenvalue of $J$ has a negative real part, the equilibrium is stable, and every state that starts close enough to $x^\star$ returns to it.
+- If any eigenvalue of $J$ has a positive real part, the equilibrium is unstable.
+- If some eigenvalues lie on the imaginary axis and none has a positive real part, the method says nothing, and the neglected nonlinear terms decide.
+
+**Example: the pendulum.** The damped pendulum of @sec-pendulum, with $g/L = 4$ s^−2^ and a damping coefficient $c$, has the state $x = (\theta, \dot{\theta})$ and
+
+$$
+f(x) = \begin{bmatrix} \dot{\theta} \\ -4\sin\theta - c\,\dot{\theta} \end{bmatrix}, \qquad
+J = \begin{bmatrix} 0 & 1 \\ -4\cos\theta^\star & -c \end{bmatrix} .
+$$
+
+Its equilibria are $\theta^\star = 0$, hanging down, and $\theta^\star = \pi$, balanced upright, both with $\dot{\theta} = 0$.
+At $\theta^\star = 0$, the eigenvalues solve $\lambda^2 + c\lambda + 4 = 0$, so both have negative real parts whenever $c > 0$, and the hanging pendulum is stable.
+At $\theta^\star = \pi$, they solve $\lambda^2 + c\lambda - 4 = 0$, whose roots have a negative product, so one is positive, and the upright pendulum is unstable for every $c$.
+This is @fig-u10-motivation in equations.
+
+In the demo below, the arrows show $f(x)$ in the state plane.
+Click anywhere to release the pendulum from that state.
+The blue curve is the nonlinear model, and the dashed orange curve is the linearization about the nearest equilibrium.
+
+::: {.demo}
+[Demo 10.3: equilibria of a pendulum]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof cPend = Inputs.range([0, 2], { value: 0.5, step: 0.05, label: "damping c (1/s)" })
+```
+```{ojs}
+//| echo: false
+viewof th0Pend = Inputs.range([-1.2, 4.4], { value: 0.9, step: 0.01, label: "initial angle θ(0) (rad)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof w0Pend = Inputs.range([-6, 6], { value: 0, step: 0.1, label: "initial rate θ̇(0) (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+pend = {
+  const c = cPend, eq = Math.abs(th0Pend - Math.PI) < Math.abs(th0Pend) ? Math.PI : 0;
+  const nl = simulateODE((t, z) => [z[1], -4 * Math.sin(z[0]) - c * z[1]], [th0Pend, w0Pend], { tEnd: 12, dt: 0.01 });
+  const k = 4 * Math.cos(eq);
+  const li = simulateODE((t, z) => [z[1], -k * z[0] - c * z[1]], [th0Pend - eq, w0Pend], { tEnd: 12, dt: 0.01 });
+  // Stop drawing the linear model once it is far outside the plot.
+  let nLin = li.t.length;
+  for (let i = 0; i < li.t.length; i++) if (Math.abs(li.X[0][i]) > 8 || Math.abs(li.X[1][i]) > 20) { nLin = i + 1; break; }
+  const J = [[0, 1], [-k, -c]];
+  const disc = c * c / 4 - k;
+  const lam = disc >= 0 ? [[-c / 2 + Math.sqrt(disc), 0], [-c / 2 - Math.sqrt(disc), 0]] : [[-c / 2, Math.sqrt(-disc)], [-c / 2, -Math.sqrt(-disc)]];
+  const maxRe = Math.max(lam[0][0], lam[1][0]);
+  return {
+    eq, J, lam, maxRe, t: nl.t, th: nl.X[0], w: nl.X[1],
+    linT: li.t.slice(0, nLin), linTh: Array.from(li.X[0].slice(0, nLin), (v) => v + eq), linW: li.X[1].slice(0, nLin),
+  };
+}
+```
+
+:::: {layout="[[52,48]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+pendPlane = {
+  const p = phasePlane({
+    xDomain: [-1.2, 4.4], yDomain: [-6, 6], field: (x, v) => [v, -4 * Math.sin(x) - cPend * v],
+    xlabel: "θ", ylabel: "θ̇", width: 400, height: 330,
+    marks: [{ x: 0, y: 0, label: "θ = 0", filled: true }, { x: Math.PI, y: 0, label: "θ = π", filled: false }],
+  });
+  p.onpick = ([x, v]) => { setInput(viewof th0Pend, Math.round(x * 100) / 100); setInput(viewof w0Pend, Math.round(v * 10) / 10); };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+pendPair = pendulumPair({ width: 400, height: 300, rodPx: 100, labels: ["nonlinear model", `linearized about θ = ${pend.eq === 0 ? "0" : "π"}`] })
+```
+::::
+
+```{ojs}
+//| echo: false
+viewof replayP = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowP = (replayP, pend, pendPlane, pendPair, clock(12, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const th = at(pend.t, pend.th, tnowP), w = at(pend.t, pend.w, tnowP);
+  const tl = Math.min(tnowP, pend.linT[pend.linT.length - 1]);
+  pendPlane.update({
+    paths: [{ x: pend.th, y: pend.w, color: C.blue }, { x: pend.linTh, y: pend.linW, color: C.orange, dash: "7,5" }],
+    point: [th, w],
+  });
+  const wrapAngle = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+  pendPair.update({ left: wrapAngle(th), right: wrapAngle(at(pend.linT, pend.linTh, tl)) });
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">nearest equilibrium θ* = ${pend.eq === 0 ? "0" : "π"} · Jacobian J = ${matrixHTML(pend.J)} · eigenvalues ${rootsText(pend.lam)} ·
+  <span class="regime" style="color:${pend.maxRe > 1e-9 ? C.emphasis : C.navy}">${pend.maxRe > 1e-9 ? "unstable equilibrium" : pend.maxRe < -1e-9 ? "stable equilibrium" : "eigenvalues on the imaginary axis, so the linearization cannot decide"}</span></div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - cPend
+#|   - th0Pend
+#|   - w0Pend
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# cPend, th0Pend, and w0Pend (c, theta(0), thetadot(0)) come from the inputs above; g/L = 4.
+def f(t, z):
+    th, w = z
+    return [w, -4 * np.sin(th) - cPend * w]
+
+for eq in (0.0, np.pi):
+    J = np.array([[0, 1], [-4 * np.cos(eq), -cPend]])
+    print(f"theta* = {eq:.3f}: eigenvalues of J =", np.round(np.linalg.eigvals(J), 3))
+
+sol = solve_ivp(f, [0, 12], [th0Pend, w0Pend], max_step=0.01)
+TH, W = np.meshgrid(np.linspace(-1.2, 4.4, 25), np.linspace(-6, 6, 25))
+fig, ax = plt.subplots()
+ax.streamplot(TH, W, W, -4 * np.sin(TH) - cPend * W, color=me.GRAY, density=0.8, linewidth=0.8)
+ax.plot(sol.y[0], sol.y[1])
+ax.plot([0, np.pi], [0, 0], "o", color=me.NAVY, ms=8)
+ax.set_xlim(-1.2, 4.4)
+ax.set_ylim(-6, 6)
+ax.set_xlabel(r"angle $\theta$ (rad)")
+ax.set_ylabel(r"rate $\dot{\theta}$ (rad/s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/pendulum.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/pendulum.m){.matlab-online target="_blank"}
+:::
+:::
+
+Near $\theta = 0$, the two curves agree, and both spiral into the equilibrium.
+Released near $\theta = \pi$, both leave the equilibrium along the same direction, which is the eigenvector of the positive eigenvalue.
+Far from an equilibrium, the curves part ways.
+From a large swing, the linear model can even predict the wrong outcome, since the nonlinear pendulum may swing over the top and settle at $\theta = 2\pi$.
+Set $c = 0$ and release the pendulum near $\theta = 0$.
+The eigenvalues are $\pm 2j$, so Lyapunov's first method cannot decide, and the nonlinear pendulum swings forever without settling.
+
+::: {.callout-important title="Key idea"}
+We can learn whether an equilibrium of a nonlinear system is stable by linearizing about it and checking the eigenvalues of the Jacobian.
+:::
+
+This tool has limits.
+
+- It only describes a region around the equilibrium, and that region can be small.
+  It does not say how far the state can stray and still return.
+- It does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
+
+Lyapunov's second method answers these questions with energy-like functions of the state.
+It is outside the scope of this course, and ME 6402 (Nonlinear Systems) covers it.
+
+## Stability in the Frequency Domain {#sec-u10-freq}
+
+Most systems we want to stabilize sit inside a feedback loop.
+This section reads the stability of a closed loop from the frequency response of the open loop, which we can often measure directly.
+
+### Phase Lag and Positive Feedback {#sec-u10-phase-lag}
+
+Recall from @sec-freq that a stable linear system $G(s)$ driven by $u(t) = A\sin(\omega t)$ settles to
+
+$$
+y(t) = |G(j\omega)|\,A\sin\big(\omega t + \varphi\big), \qquad \varphi = \angle G(j\omega) .
+$$
+
+For realistic systems, the phase $\varphi$ is negative, meaning the output lags the input, and the lag grows with frequency.
+At some frequency the lag reaches 180°, so the output is delayed by half a period and is upside down relative to the input.
+
+@fig-u10-loop shows *unity negative feedback* around a *loop transfer function* $L(s)$.
+The loop subtracts the output from the reference, and the error $e = r - y$ drives $L$.
+The closed-loop transfer function is
+
+$$
+\frac{Y(s)}{R(s)} = \frac{L(s)}{1 + L(s)} ,
+$$ {#eq-u10-closed-loop}
+
+so the closed-loop poles are the roots of $1 + L(s) = 0$, where $L(s) = -1$.
+
+```{ojs}
+//| echo: false
+//| label: fig-u10-loop
+//| fig-cap: "Unity negative feedback around a loop transfer function $L(s)$. The error $E = R - Y$ drives $L(s)$, whose output $Y$ is fed back and subtracted."
+unityLoop()
+```
+
+A lag of 180° flips the sign of the feedback.
+To see this, open the loop, set $r = 0$, and send a sinusoid $e(t) = \sin(\omega t)$ into $L$.
+It comes out as $y(t) = |L(j\omega)|\sin(\omega t + \varphi)$, and the summer feeds back $-y$.
+If $\varphi = -180°$, then $-y$ is exactly in phase with $e$, so the feedback reinforces the signal instead of opposing it.
+If, in addition, $|L(j\omega)| \ge 1$, the signal that comes back is at least as large as the one that went in, so it can sustain itself or grow with no input at all.
+
+::: {.demo}
+[Demo 10.4: phase lag flips the sign of feedback]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof phiLag = Inputs.range([0, 180], { value: 120, step: 1, label: "phase lag of L (deg)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof gainLag = Inputs.range([0, 2], { value: 0.8, step: 0.05, label: "gain |L(jω)|" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+lag = {
+  const t = Array.from({ length: 801 }, (_, i) => (i * 4 * Math.PI) / 800), p = (phiLag * Math.PI) / 180;
+  return { t, e: t.map((v) => Math.sin(v)), y: t.map((v) => gainLag * Math.sin(v - p)), fb: t.map((v) => -gainLag * Math.sin(v - p)) };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: lag.t, y: lag.e, name: "e(t), into L", label: "e", color: C.blue },
+    { t: lag.t, y: lag.y, name: "y(t), out of L", label: "y", color: C.orange },
+    { t: lag.t, y: lag.fb, name: "−y(t), fed back", label: "−y", color: C.purple, dash: "7,5" },
+  ],
+  xlabel: "ωt (rad)", ylabel: "signal", yDomain: [-2.1, 2.1], height: 260, xTip: (v) => `ωt = ${fmt(v)} rad`,
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const off = 180 - phiLag;
+  const verdict = off < 1 && gainLag >= 1 ? ["The fed-back signal matches or beats the input in phase and size, so the loop can oscillate on its own.", C.emphasis]
+    : off < 1 ? ["The fed-back signal is in phase with the input but smaller, so each trip around the loop shrinks it.", C.navy]
+    : ["The fed-back signal is out of phase with the input, so it partly cancels it.", C.navy];
+  return html`<div class="me-readout">−y and e differ in phase by ${fmt(off)}°, and −y has ${fmt(gainLag)} times the amplitude of e · <span class="regime" style="color:${verdict[1]}">${verdict[0]}</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - phiLag
+#|   - gainLag
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# phiLag (deg) and gainLag come from the sliders above.
+wt = np.linspace(0, 4 * np.pi, 801)
+e = np.sin(wt)
+y = gainLag * np.sin(wt - np.radians(phiLag))
+
+fig, ax = plt.subplots()
+ax.plot(wt, e, label="$e$, into $L$")
+ax.plot(wt, y, label="$y$, out of $L$")
+ax.plot(wt, -y, "--", label="$-y$, fed back")
+ax.set_xlabel(r"$\omega t$ (rad)")
+ax.set_ylabel("signal")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/phase_lag.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/phase_lag.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+At the frequency where the loop's phase lag reaches 180°, negative feedback acts like positive feedback.
+For the loop to be stable, the loop gain at that frequency must be less than 1, which is negative in decibels.
+:::
+
+This picture is an intuition rather than a proof.
+The precise statement is the Nyquist stability criterion, which later control courses cover.
+For the loops in this chapter, where $L(s)$ is itself stable and its gain crosses 1 only once, the intuition gives the right answer.
+The phase margin and the gain margin turn it into two numbers.
+
+### Phase Margin {#sec-u10-pm}
+
+The *gain crossover frequency* $\omega_c$ is where the loop gain crosses 0 dB, so $|L(j\omega_c)| = 1$.
+The *phase margin* is how far the phase at that frequency is from −180°,
+
+$$
+\text{PM} = 180° + \angle L(j\omega_c) .
+$$ {#eq-u10-pm}
+
+The phase margin should be positive for the closed loop to be stable, and the larger it is, the further the loop is from positive feedback.
+A phase margin of zero means $L(j\omega_c) = -1$, so the closed loop has poles at $s = \pm j\omega_c$ and oscillates forever at $\omega_c$.
+
+**Example 1.** Take $L(s) = 32/(s^2 + 4s + 32)$.
+Setting $|L(j\omega)|^2 = 32^2/\big((32 - \omega^2)^2 + 16\omega^2\big) = 1$ gives $\omega^4 - 48\omega^2 = 0$, so $\omega_c = \sqrt{48} \approx 6.93$ rad/s.
+There, $\angle L(j\omega_c) = -\operatorname{atan2}(4\omega_c,\ 32 - \omega_c^2) = -120°$, so the phase margin is 60°.
+This loop is far from positive feedback.
+
+**Example 2.** Take $L(s) = 32/(s^3 + 4s^2 + 16s + 32)$.
+At $\omega = 4$ rad/s, the denominator is $(4j)^3 + 4(4j)^2 + 16(4j) + 32 = -64j - 64 + 64j + 32 = -32$, so $L(4j) = -1$ exactly.
+The gain crossover is at $\omega_c = 4$ rad/s, the phase there is −180°, and the phase margin is 0°.
+The closed-loop characteristic polynomial is $s^3 + 4s^2 + 16s + 64 = (s + 4)(s^2 + 16)$, which has poles at $\pm 4j$.
+
+### Gain Margin {#sec-u10-gm}
+
+The *phase crossover frequency* $\omega_{180}$ is where the phase of the loop reaches −180°.
+The *gain margin* is how far the gain at that frequency is below 0 dB,
+
+$$
+\text{GM} = 0\ \text{dB} - 20\log_{10}|L(j\omega_{180})| .
+$$ {#eq-u10-gm}
+
+It is the factor, in decibels, by which we could multiply the loop gain before the closed loop becomes unstable.
+The gain margin should be positive for the closed loop to be stable.
+
+For Example 1, the phase of a second-order system approaches −180° but never reaches it, so the gain margin is infinite, and no gain makes that loop unstable.
+For Example 2, the phase reaches −180° at $\omega_{180} = 4$ rad/s, where the gain is exactly 1, so the gain margin is 0 dB.
+If we scale the loop by a gain $K$, the gain at 4 rad/s becomes $K$, and the gain margin becomes $-20\log_{10}K$, which is positive only for $K < 1$.
+This matches the Routh table of @tbl-u10-routh-example.
+
+In the demo below, choose $G_1(s) = 32/(s^2 + 4s + 32)$ from Example 1 or $G_2(s) = 32/(s^3 + 4s^2 + 16s + 32)$ from Example 2, choose a gain $K$, and read both margins from the Bode plot of $L(s) = K\,G(s)$.
+The closed-loop step response of @eq-u10-closed-loop appears on the right.
+
+::: {.demo}
+[Demo 10.5: gain and phase margins]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof sysM = Inputs.radio(["G₁, second order", "G₂, third order"], { value: "G₂, third order", label: "plant" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof kM = Inputs.range([0.1, 3], { value: 0.5, step: 0.01, label: "gain K" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+mrg = {
+  const den = sysM.startsWith("G₁") ? [1, 4, 32] : [1, 4, 16, 32];
+  const num = [32 * kM];
+  const L = freqResponse(num, den);
+  const w = logspace(0.1, 100, 500), F = w.map(L);
+  const m = margins(L, 0.01, 1000);
+  const cl = feedback(tf(num, den));
+  const cp = roots(cl.den);
+  return { w, mag: F.map((f) => f.mag), phase: F.map((f) => f.phase), m, step: stepResponse(cl, { tEnd: 10, dt: 0.005 }), cp, maxRe: Math.max(...cp.map((r) => r[0])) };
+}
+```
+
+:::: {layout="[[50,50]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+bodePlot({ w: mrg.w, mag: mrg.mag, phase: mrg.phase, m: mrg.m, magDomain: [-80, 20], phaseDomain: [-270, 0], width: 400, height: 380 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: mrg.step.t, y: mrg.step.y, name: "closed-loop step response y(t)", color: C.blue }],
+  ylabel: "output y", yDomain: [-0.5, 2], height: 300, width: 400,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const m = mrg.m;
+  const pm = m.wc === null ? "no gain crossover, so PM = ∞" : `ωc = ${fmt(m.wc)} rad/s, PM = ${fm(m.pm)}°`;
+  const gm = m.w180 === null ? "phase never reaches −180°, so GM = ∞" : `ω₁₈₀ = ${fmt(m.w180)} rad/s, GM = ${fm(m.gm)} dB`;
+  const st = mrg.maxRe > 1e-6 ? ["unstable", C.emphasis] : mrg.maxRe > -1e-6 ? ["marginally stable", C.emphasis] : ["stable", C.navy];
+  return html`<div class="me-readout">${pm} · ${gm} · closed-loop poles ${rootsText(mrg.cp)} · <span class="regime" style="color:${st[1]}">closed loop ${st[0]}</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - sysM
+#|   - kM
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# sysM (which plant) and kM (the gain K) come from the inputs above.
+den = [1, 4, 32] if sysM.startswith("G₁") else [1, 4, 16, 32]
+num = [32 * kM]
+w = np.logspace(-1, 2, 2000)
+Ljw = np.polyval(num, 1j * w) / np.polyval(den, 1j * w)
+mag = 20 * np.log10(np.abs(Ljw))
+phase = np.degrees(np.unwrap(np.angle(Ljw)))
+
+# Margins from the sampled curves: the first crossing of 0 dB and of -180 degrees.
+i = np.where(np.diff(np.sign(mag)) < 0)[0]
+if i.size:
+    wc = np.interp(0, mag[[i[0] + 1, i[0]]], w[[i[0] + 1, i[0]]])
+    print(f"gain crossover {wc:.3f} rad/s, PM = {180 + np.interp(wc, w, phase):.1f} deg")
+j = np.where(np.diff(np.sign(phase + 180)) < 0)[0]
+if j.size:
+    w180 = np.interp(-180, phase[[j[0] + 1, j[0]]], w[[j[0] + 1, j[0]]])
+    print(f"phase crossover {w180:.3f} rad/s, GM = {-np.interp(w180, w, mag):.2f} dB")
+
+cl_den = np.polyadd(den, num)                  # 1 + L = 0
+print("closed-loop poles:", np.round(np.roots(cl_den), 3))
+t, y = signal.step((num, cl_den), T=np.linspace(0, 10, 1000))
+
+fig, (a1, a2, a3) = plt.subplots(3, 1, figsize=(6, 7))
+a1.semilogx(w, mag); a1.axhline(0, color=me.GRAY, ls="--"); a1.set_ylabel("magnitude (dB)")
+a2.semilogx(w, phase); a2.axhline(-180, color=me.GRAY, ls="--"); a2.set_ylabel("phase (deg)")
+a2.set_xlabel(r"frequency $\omega$ (rad/s)")
+a3.plot(t, y); a3.set_ylim(-0.5, 2); a3.set_xlabel("time $t$ (s)"); a3.set_ylabel("closed-loop $y$")
+fig.tight_layout()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/gain_phase_margins.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/gain_phase_margins.m){.matlab-online target="_blank"}
+:::
+:::
+
+For $G_2$, raising $K$ shifts the magnitude curve up without changing the phase curve.
+The gain margin shrinks by the same number of decibels, and at $K = 1$ both margins reach zero together, since the two crossovers meet at 4 rad/s.
+For $G_1$, no gain drives the phase margin to zero, though a larger gain does reduce it and makes the step response ring longer.
+
+::: {.callout-important title="Key idea"}
+The phase margin and the gain margin measure how far a feedback loop is from the point $L(j\omega) = -1$, where it would oscillate forever.
+The phase margin is the extra phase lag the loop can tolerate, and the gain margin is the extra gain it can tolerate, before the closed loop becomes unstable.
+:::
+
+## Practical Considerations {#sec-u10-practical}
+
+This section covers three situations where a stability analysis on paper can mislead.
+
+### Marginal Stability {#sec-u10-marginal}
+
+A linear system is *marginally stable* when it has simple, non-repeated poles on the imaginary axis and all its other poles have negative real parts.
+Its natural response neither decays nor grows, so it is not asymptotically stable.
+It is also not BIBO stable, because an input at the frequency of the imaginary-axis poles produces resonance, an output that grows without bound, as @sec-tf-stability showed for an undamped spring and mass.
+If an imaginary-axis pole is repeated, even the natural response grows, as $t\cos(\omega t)$, and the system is unstable.
+
+For example,
+
+$$
+G(s) = \frac{1}{(s + 1)(s^2 + 2)}
+$$
+
+has a pole at $-1$ and a pair at $\pm j\sqrt{2}$.
+Its step response settles toward $1/2$ but keeps oscillating between about 0.21 and 0.79 at $\sqrt{2}$ rad/s forever.
+
+In the demo below, the complex pair is $s^2 + 2\sqrt{2}\,\zeta s + 2$, so the damping ratio $\zeta$ moves the pair across the imaginary axis.
+Choose a sine input and set its frequency to $\sqrt{2} \approx 1.41$ rad/s.
+
+::: {.demo}
+[Demo 10.6: marginal stability and resonance]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof zetaRes = Inputs.range([-0.05, 0.3], { value: 0, step: 0.01, label: "damping ratio ζ" })
+```
+```{ojs}
+//| echo: false
+viewof inRes = Inputs.radio(["unit step", "sine at ω"], { value: "unit step", label: "input" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wRes = Inputs.range([0.5, 3], { value: 1, step: 0.01, label: "input frequency ω (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+res = {
+  const den = polyMul([1, 1], [1, 2 * Math.SQRT2 * zetaRes, 2]);
+  const u = inRes === "unit step" ? () => 1 : (t) => Math.sin(wRes * t);
+  const r = lsim(tf([1], den), u, { tEnd: 40, dt: 0.005 });
+  const ps = roots(den), maxRe = Math.max(...ps.map((p) => p[0]));
+  return { ...r, u: Array.from(r.t, u), ps, maxRe };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: res.t, y: res.u, name: "input u(t)", label: "u", color: C.gray, dash: "6,4", width: 1.75 },
+    { t: res.t, y: res.y, name: "output y(t)", label: "y", color: C.blue },
+  ],
+  ylabel: "signal", height: 270,
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const st = res.maxRe > 1e-9 ? ["unstable", C.emphasis] : res.maxRe > -1e-9 ? ["marginally stable", C.emphasis] : ["asymptotically stable", C.navy];
+  return html`<div class="me-readout">poles ${rootsText(res.ps)} · <span class="regime" style="color:${st[1]}">${st[0]}</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - zetaRes
+#|   - inRes
+#|   - wRes
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# zetaRes, inRes, and wRes (zeta, input type, omega) come from the inputs above.
+den = np.polymul([1, 1], [1, 2 * np.sqrt(2) * zetaRes, 2])
+print("poles:", np.round(np.roots(den), 4))
+t = np.linspace(0, 40, 4001)
+u = np.ones_like(t) if inRes == "unit step" else np.sin(wRes * t)
+_, y, _ = signal.lsim(([1], den), u, t)
+
+fig, ax = plt.subplots()
+ax.plot(t, u, "--", color=me.GRAY, lw=1.75, label="input $u$")
+ax.plot(t, y, label="output $y$")
+ax.set_xlabel("time $t$ (s)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/resonance.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/resonance.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $\zeta = 0$ and a sine at $\sqrt{2}$ rad/s, the output grows linearly in time, even though every input value lies between −1 and 1.
+A tiny positive $\zeta$ keeps the response bounded, though large, and a tiny negative $\zeta$ makes even the step response grow.
+A marginally stable model is fragile, since any small error in the model can push its poles to either side of the axis.
+
+### Unstable Pole-Zero Cancellation {#sec-u10-cancel}
+
+Consider an unstable plant,
+
+$$
+P(s) = \frac{X(s)}{U(s)} = \frac{1}{(s - 1)(s + 2)} .
+$$
+
+A tempting idea is to filter the command through $C(s) = (s - 1)/(s + 5)$, whose zero at $s = 1$ cancels the unstable pole.
+On paper, the combination is $C(s)P(s) = 1/\big((s + 5)(s + 2)\big)$, which is stable.
+
+This fails for two reasons.
+
+- We never know a real system's poles exactly.
+  If the pole is really at $s = 1 + \delta$, the cancellation leaves a term proportional to $\delta\,e^{(1 + \delta)t}$, which eventually dominates however small $\delta$ is.
+- Even with a perfect cancellation, the unstable mode is still inside the plant.
+  Any initial condition or disturbance that reaches the plant directly excites $e^{t}$, and the filter cannot see it to cancel it.
+
+The demo below computes the step response of $C(s)P(s)$ exactly, with the pole at $1 + \delta$.
+
+::: {.demo}
+[Demo 10.7: an unstable pole that almost cancels]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof deltaPZ = Inputs.radio(new Map([["0 (exact)", 0], ["10⁻⁶", 1e-6], ["10⁻⁴", 1e-4], ["10⁻²", 1e-2]]), { value: 0, label: "pole error δ" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof icPZ = Inputs.radio(new Map([["at rest", 0], ["x(0) = 10⁻⁶", 1e-6]]), { value: 0, label: "plant starts" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+pz = {
+  const r = cancellationResponse({ delta: deltaPZ, x0: icPZ, tEnd: 20 });
+  const ideal = cancellationResponse({ delta: 0, x0: 0, tEnd: 20 });
+  const i = Array.from(r.y).findIndex((v) => Math.abs(v) > 0.3);
+  return { ...r, ideal: ideal.y, leave: i < 0 ? null : r.t[i] };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: pz.t, y: pz.ideal, name: "design, exact cancellation", label: "design", color: C.gray, dash: "6,4" },
+    { t: pz.t, y: pz.y, name: "actual output x(t)", label: "actual", color: C.blue },
+  ],
+  ylabel: "output x", yDomain: [-0.1, 0.3], height: 270, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">coefficient of e<sup>(1 + δ)t</sup>: ${fm(pz.grow)} · <span class="regime" style="color:${pz.leave === null ? C.navy : C.emphasis}">${pz.leave === null ? "The output stays near 0.1 for the whole run." : `The output leaves the plot at t = ${fmt(pz.leave)} s.`}</span></div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - deltaPZ
+#|   - icPZ
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# deltaPZ (the pole error) and icPZ (the plant's initial position) come from the inputs above.
+p = 1 + deltaPZ
+num = [1, -1]                                            # zero of C(s) at s = 1
+den = np.polymul(np.polymul([1, 5], [1, -p]), [1, 2])    # (s + 5)(s - p)(s + 2)
+# Step response: residues of C P / s.
+r, poles, _ = signal.residue(num, np.polymul(den, [1, 0]))
+t = np.linspace(0, 20, 2001)
+x = np.real(sum(ri * np.exp(pi * t) for ri, pi in zip(r, poles)))
+x += icPZ * (2 * np.exp(p * t) + p * np.exp(-2 * t)) / (p + 2)   # free response from x(0)
+
+fig, ax = plt.subplots()
+ax.plot(t, x)
+ax.set_ylim(-0.1, 0.3)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("output $x$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/cancellation.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/cancellation.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $\delta = 10^{-6}$, the output follows the design for about 15 seconds and then runs away.
+Each factor of 100 in $\delta$ shortens that time by about $\ln 100 \approx 4.6$ seconds, since the unstable term has to grow from $\delta/18$ to the size of the output.
+
+::: {.callout-important title="Key idea"}
+Never cancel an unstable pole with a zero.
+The unstable mode stays inside the system, and model errors, initial conditions, or disturbances bring it back.
+Stabilize an unstable plant with feedback instead, which moves its poles.
+:::
+
+### Time Delay {#sec-u10-delay}
+
+Many real loops contain a pure time delay $T$, where a signal arrives $T$ seconds late, so $y(t) = u(t - T)$.
+By the time-shift property of the Laplace transform, its transfer function is $e^{-sT}$.
+On the imaginary axis,
+
+$$
+\left|e^{-j\omega T}\right| = 1, \qquad \angle e^{-j\omega T} = -\omega T \ \text{rad} ,
+$$
+
+so a delay leaves the gain unchanged and adds a phase lag that grows in proportion to the frequency, without bound.
+MATLAB's `bode` draws this lag either unwrapped, as one curve that falls forever, or wrapped back into the range from −180° to 180°, where it appears as a sawtooth that jumps every time the lag passes another 360°.
+
+A delay attacks the phase margin directly.
+It does not change the crossover frequency $\omega_c$, since it does not change the gain, but it adds $\omega_c T$ radians of lag there, so
+
+$$
+\text{PM}_T = \text{PM}_0 - \omega_c T \cdot \frac{180°}{\pi} .
+$$
+
+The loop becomes unstable when this reaches zero, at the *delay margin*
+
+$$
+T_{\max} = \frac{\text{PM}_0 \ \text{(in radians)}}{\omega_c} .
+$$ {#eq-u10-delay-margin}
+
+**Example.** For $L(s) = 2e^{-sT}/(s + 1)$, the gain crossover solves $2/\sqrt{\omega^2 + 1} = 1$, so $\omega_c = \sqrt{3} \approx 1.73$ rad/s.
+Without delay, the phase there is $-\arctan\sqrt{3} = -60°$, so $\text{PM}_0 = 120°$, and the delay margin is $(2\pi/3)/\sqrt{3} \approx 1.21$ s.
+With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
+
+::: {.demo}
+[Demo 10.8: time delay eats phase margin]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kDel = Inputs.range([0.5, 5], { value: 2, step: 0.1, label: "loop gain K" })
+```
+```{ojs}
+//| echo: false
+viewof tDel = Inputs.range([0, 2], { value: 0.1, step: 0.01, label: "delay T (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wrapDel = Inputs.radio(["unwrapped", "wrapped"], { value: "unwrapped", label: "phase plot" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+dl = {
+  const L = freqResponse([kDel], [1, 1], tDel), L0 = freqResponse([kDel], [1, 1], 0);
+  const w = logspace(0.01, 100, 900), F = w.map(L);
+  let phase = F.map((f) => f.phase);
+  if (wrapDel === "wrapped") {
+    phase = phase.map(wrapPhase);
+    // Break the curve where it jumps by a full turn.
+    phase = phase.map((p, i) => (i > 0 && Math.abs(p - phase[i - 1]) > 180 ? NaN : p));
+  }
+  const m = margins(L, 0.01, 1000), m0 = margins(L0, 0.01, 1000);
+  const Tmax = m0.wc === null ? Infinity : (m0.pm * Math.PI / 180) / m0.wc;
+  return { w, mag: F.map((f) => f.mag), phase, m, m0, Tmax, step: simulateDelayLoop({ K: kDel, T: tDel, tEnd: 30 }) };
+}
+```
+
+:::: {layout="[[50,50]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+bodePlot({ w: dl.w, mag: dl.mag, phase: dl.phase, m: dl.m, wrapped: wrapDel === "wrapped",
+  magDomain: [-45, 20], phaseDomain: wrapDel === "wrapped" ? [-180, 180] : [-720, 0], width: 400, height: 380 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: dl.step.t, y: dl.step.y, name: "closed-loop step response y(t)", color: C.blue }],
+  xDomain: [0, 30], ylabel: "output y", yDomain: [-1, 2.5], height: 300, width: 400,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const m = dl.m;
+  if (m.wc === null) return html`<div class="me-readout">The loop gain never reaches 0 dB, so no delay can make this loop unstable. · <span class="regime">closed loop stable</span></div>`;
+  const ok = tDel < dl.Tmax;
+  return html`<div class="me-readout">ωc = ${fmt(m.wc)} rad/s · PM without delay = ${fm(dl.m0.pm)}° · PM with delay = ${fm(m.pm)}° · delay margin T<sub>max</sub> = ${fmt(dl.Tmax)} s ·
+    <span class="regime" style="color:${ok ? C.navy : C.emphasis}">closed loop ${ok ? "stable" : "unstable"}</span></div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kDel
+#|   - tDel
+#|   - wrapDel
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kDel, tDel, and wrapDel (K, T, phase plot style) come from the inputs above.
+w = np.logspace(-2, 2, 2000)
+mag = 20 * np.log10(kDel / np.sqrt(w**2 + 1))
+phase = np.degrees(-np.arctan(w) - w * tDel)
+if wrapDel == "wrapped":
+    phase = (phase + 180) % 360 - 180
+
+if kDel > 1:
+    wc = np.sqrt(kDel**2 - 1)
+    pm0 = 180 - np.degrees(np.arctan(wc))
+    print(f"wc = {wc:.3f} rad/s, PM = {pm0 - np.degrees(wc * tDel):.1f} deg, delay margin = {np.radians(pm0) / wc:.3f} s")
+
+# Closed loop: y' = -y + K e(t - T), e = 1 - y, from rest.
+dt, t_end = 0.001, 30.0
+n, lag = int(t_end / dt), int(round(tDel / dt))
+y = np.zeros(n + 1)
+for k in range(n):
+    e = 1 - y[k - lag] if k >= lag else 0.0
+    y[k + 1] = y[k] + dt * (-y[k] + kDel * e)
+t = np.arange(n + 1) * dt
+
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 3.5))
+a1.semilogx(w, phase)
+a1.set_xlabel(r"frequency $\omega$ (rad/s)"); a1.set_ylabel("phase (deg)")
+a2.plot(t, y); a2.set_ylim(-1, 2.5)
+a2.set_xlabel("time $t$ (s)"); a2.set_ylabel("closed-loop $y$")
+fig.tight_layout()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch10/delay.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch10/delay.m){.matlab-online target="_blank"}
+:::
+:::
+
+As $T$ grows, the phase curve tilts down faster while the magnitude curve stays put, and the phase margin shrinks until the step response rings and then grows.
+A larger gain $K$ moves the crossover to a higher frequency, where the same delay costs more phase, so a fast loop tolerates less delay.
+The wrapped plot crosses −180° many times, but the crossing that matters is the one near the gain crossover.
+The problem is not that the closed loop becomes unstable for some input frequencies.
+Stability does not depend on the input at all, and the delay makes the whole closed loop unstable once it uses up the phase margin at $\omega_c$.
+
+The rocket of Demo 10.1 failed the same way.
+Its closed-loop poles reach the imaginary axis at the delay $T^\star$ where $e^{-j\omega T^\star}$ cancels the phase lead of the controller at the crossover frequency.
+For the default gains, that frequency is about 3.1 rad/s and $T^\star \approx 0.24$ s.
+
+Delays are everywhere in engineered systems.
+A digital controller needs time to sample, compute, and send its command.
+A car or an airplane feels the air at its front before the same air reaches its rear surfaces.
+A human operator reacts about 0.2 s after seeing a change.
+
+::: {.callout-important title="Key idea"}
+A time delay adds phase lag without changing the gain, so it reduces the phase margin at the crossover frequency, and enough delay makes any feedback loop with a gain crossover unstable.
+:::
+
+## Summary {#sec-u10-summary}
+
+A system is BIBO stable if every bounded input gives a bounded output, and for a rational transfer function without cancelled poles this is the same as asymptotic stability, a natural response that decays to zero.
+A transfer function is stable exactly when every pole has a negative real part, and a state-space model is stable exactly when every eigenvalue of $A$ has a negative real part.
+The Routh-Hurwitz criterion counts the roots in the right half-plane without solving for them, by counting sign changes in the first column of Routh's table, which makes it the tool for finding the range of a gain that keeps a loop stable.
+An equilibrium of a nonlinear system is stable if every eigenvalue of its Jacobian has a negative real part, and unstable if any has a positive real part, but this test only describes a neighborhood of the equilibrium.
+In a feedback loop, a phase lag of 180° turns negative feedback into positive feedback, and the phase margin and the gain margin measure how far the loop is from that point.
+Three practical cases need care.
+A marginally stable system resonates, an unstable pole cannot be cancelled by a zero, and a time delay erodes the phase margin until the loop goes unstable.

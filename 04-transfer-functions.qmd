@@ -1,0 +1,1215 @@
+---
+engine: markdown
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, simulateSMD, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tf, poles, impulseResponse, lsim, polyText } from "./assets/js/tf.js"
+import { sPlaneFigure, sample } from "./assets/js/ch02.js"
+import { blockDiagramBuilder, bdResult } from "./assets/js/bdbuilder.js"
+import { tfGallery, rotorSchematic, dragCarScene, ballSurface, seriesDiagram, loopDiagram, smdBlockDiagram, rulesFigure, example1Stages, example2Stages, diagramStepper, drawDiagram } from "./assets/js/ch04.js"
+```
+
+# Transfer Functions and Block Diagrams {#sec-tf}
+
+::: {.epigraph}
+“When the reasoning mind is forced to confront the impossible again and again, it has no choice but to adapt.”
+
+[N. K. Jemisin]{.epigraph-author}
+:::
+
+In @sec-solving-odes, we solved differential equations by transforming them, solving for the output, and inverting.
+Every time, the output's transform came out as a product of two factors, one set by the system and one set by the input.
+The factor set by the system is called the *transfer function*, and it is the subject of this chapter.
+
+A transfer function describes a system once, independent of any particular input, and it answers the questions engineers ask most often.
+It gives the response to any input, the value the response settles to, and whether the system is stable.
+Block diagrams then connect transfer functions into larger systems, such as a plant with a feedback controller.
+
+@sec-tf-def defines transfer functions and shows how to find them.
+@sec-tf-use uses them to compute outputs, final values, and stability.
+@sec-improper explains why a physical system's transfer function cannot have a numerator of higher degree than its denominator.
+@sec-bd introduces block diagrams, and @sec-bd-algebra reduces any block diagram to a single transfer function.
+
+By the end of this chapter, you should be able to:
+
+1. find the transfer function of a linear ODE model, and recover the ODE from a transfer function;
+2. classify a transfer function as strictly proper, proper, biproper, or improper;
+3. compute a system's response to an input from its transfer function;
+4. find a response's final value with the final value theorem;
+5. decide whether a system is stable from its poles;
+6. draw a block diagram of an ODE model; and
+7. reduce a block diagram to a single transfer function, with block diagram algebra or with intermediate signals.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `feedback`) and, for the symbolic examples, the Symbolic Math Toolbox.
+:::
+
+## Transfer Functions {#sec-tf-def}
+
+Engineers model many real systems with transfer functions.
+The systems in @fig-tf-gallery come from published research.
+Models like these predict how an airplane pitches in turbulence, how a hand holding a haptic stylus moves when the device pushes on it, and how a car's lateral position responds to steering.
+In each case, the model is a transfer function $G(s)$ from an input signal to an output signal, identified from experiments or derived from physics.
+
+```{ojs}
+//| echo: false
+//| label: fig-tf-gallery
+//| fig-cap: "Three systems described by transfer functions. An airplane's pitch angle $\\theta$ responds to a vertical gust $w$ (left). The tip of a haptic stylus moves by $x$ when the device applies a force $f$ to the hand holding it (center). A car's lateral position $y$ responds to its steering angle $\\delta$ (right). Each block $G(s)$ maps the input's transform to the output's transform."
+tfGallery()
+```
+
+In this section, we define the transfer function, classify transfer functions by the degrees of their numerator and denominator, and convert between transfer functions and differential equations.
+
+### Definition {#sec-tf-definition}
+
+A *transfer function* relates a system's output signal to its input signal algebraically.
+For a system with input $u(t)$ and output $y(t)$, the transfer function is the ratio of their Laplace transforms, computed with every initial condition set to zero:
+
+$$
+G(s) = \frac{Y(s)}{U(s)} .
+$$ {#eq-tf-def}
+
+We draw this relationship as a block with the input entering and the output leaving, as in @fig-tf-block.
+
+```{ojs}
+//| echo: false
+//| label: fig-tf-block
+//| fig-cap: "A system with transfer function $G(s)$, input $U(s)$, and output $Y(s) = G(s)U(s)$."
+drawDiagram({
+  width: 640, height: 80, title: "U(s) enters a block G(s), which outputs Y(s)",
+  blocks: [{ x: 320, y: 40, w: 110, h: 46, html: "<span style=\"font-style:normal;font-family:Roboto,Arial,sans-serif;font-size:13px\">system</span><br><i>G</i>(<i>s</i>)", size: 17 }],
+  wires: [{ pts: [[200, 40], [263, 40]] }, { pts: [[375, 40], [440, 40]] }],
+  labels: [{ x: 190, y: 40, text: "U(s)", anchor: "end" }, { x: 450, y: 40, text: "Y(s)", anchor: "start" }],
+})
+```
+
+Two points in @eq-tf-def are easy to get wrong.
+First, the initial conditions are zero, because a transfer function describes how the system responds to its input alone; the response to initial conditions is computed separately, as in @sec-solving.
+Second, $G(s)$ is a ratio of transforms, not the transform of a ratio.
+In general, $Y(s)/U(s) \neq \mathcal{L}[y(t)/u(t)]$, since the Laplace transform of a quotient is not the quotient of the transforms.
+
+A transfer function is a function of $s$ alone.
+For example, $A(s) = s^2/(s^2 + 1)$, $B(s) = -1/\big((s + 1)(s - 1)\big)$, $C(s) = s^2 + 2s + 3$, and $D(s) = e^{-2s}/s$ are all transfer functions.
+The expression $e(t)/u(t)$ is not one, because it contains functions of time.
+Neither is $(\dot{x}(t) + 2)/(s^2 + 3)$, which mixes a time derivative with $s$.
+An equation such as $F(s) = (2F(s) + 3)/(G(s) + s)$ defines $F$ only implicitly; solving it for $F(s)$ gives a transfer function.
+
+::: {.callout-important title="Key idea"}
+A transfer function, a linear ODE, a state-space model (@sec-ss), and a block diagram are four descriptions of the same linear time-invariant system.
+Each makes some questions easier.
+Transfer functions make it easy to find a response's final value and to check stability.
+:::
+
+### Poles, Zeros, and Properness {#sec-properness}
+
+Most transfer functions are ratios of polynomials,
+
+$$
+G(s) = \frac{N(s)}{D(s)} = \frac{b_m s^m + \cdots + b_1 s + b_0}{s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0} ,
+$$ {#eq-tf-rational}
+
+where we have divided through so that the leading coefficient of the denominator is 1.
+As in @sec-poles, the *zeros* of $G$ are the roots of $N(s)$ and the *poles* are the roots of $D(s)$.
+The denominator's degree $n$ is the *order* of the system.
+
+The degrees of the numerator and denominator decide whether a physical system can have this transfer function:
+
+- $G$ is *strictly proper* if $m < n$, which is the usual case for physical systems;
+- $G$ is *proper* if $m \leq n$;
+- $G$ is *biproper* if $m = n$, so the input passes directly to the output, as well as through the system's dynamics; and
+- $G$ is *improper* if $m > n$.
+
+Proper transfer functions describe *causal* systems, whose output depends only on present and past inputs.
+An improper transfer function differentiates its input, which a physical system cannot do exactly; @sec-improper explains why.
+
+### Finding a Transfer Function {#sec-finding-tf}
+
+Finding a transfer function takes three steps:
+
+1. derive the system's ODE model;
+2. take the Laplace transform, with all initial conditions set to zero; and
+3. solve for the ratio of the output's transform to the input's transform.
+
+**Example.** A mass $m$ hangs from a spring with constant $k$, and a force $u$ pushes the mass downward.
+Measuring the mass's position $x$ downward from static equilibrium removes gravity from the model, as @sec-equilibrium shows, which gives the ODE
+
+$$
+m\ddot{x} + kx = u .
+$$
+
+Transforming with zero initial conditions gives $ms^2 X(s) + kX(s) = U(s)$.
+If the output is the position, $y = x$, the transfer function is
+
+$$
+G(s) = \frac{Y(s)}{U(s)} = \frac{1}{ms^2 + k} .
+$$ {#eq-tf-spring-mass}
+
+Its poles are the roots of $ms^2 + k$, at $s = \pm j\sqrt{k/m}$.
+They are imaginary, so by @sec-poles the mass oscillates at $\sqrt{k/m}$ rad/s whenever it is disturbed.
+
+### From a Transfer Function to an ODE {#sec-tf-to-ode}
+
+The steps run just as well in reverse, since multiplying by $s$ corresponds to differentiating in time.
+Cross-multiplying @eq-tf-rational gives
+
+$$
+\left(s^n + a_{n-1}s^{n-1} + \cdots + a_0\right) Y(s) = \left(b_m s^m + \cdots + b_0\right) U(s) ,
+$$
+
+and replacing each $s^k$ with the $k$-th time derivative gives the ODE
+
+$$
+y^{(n)} + a_{n-1}y^{(n-1)} + \cdots + a_1\dot{y} + a_0 y = b_m u^{(m)} + \cdots + b_1\dot{u} + b_0 u .
+$$ {#eq-tf-to-ode}
+
+For example, $Y(s) = \dfrac{b_1 s + b_0}{s^2 + a_1 s + a_0}\, U(s)$ corresponds to $\ddot{y} + a_1\dot{y} + a_0 y = b_1\dot{u} + b_0 u$.
+A zero in the transfer function means that the output responds to the input's derivative as well as to the input itself.
+
+## Using a Transfer Function {#sec-tf-use}
+
+A transfer function answers three common questions about a system.
+In this section, we use it to compute the output for a given input, to find the value the output settles to, and to check whether the system is stable.
+
+### Computing the Output {#sec-tf-output}
+
+Rearranging @eq-tf-def gives the output's transform for any input,
+
+$$
+Y(s) = G(s)\,U(s), \qquad y(t) = \mathcal{L}^{-1}\big[G(s)\,U(s)\big] ,
+$$ {#eq-tf-output}
+
+where $U(s) = \mathcal{L}[u(t)]$.
+We invert the product with partial fractions, as in @sec-solving.
+The input contributes poles of its own, so $y(t)$ contains terms from the system's poles, which describe how the system moves on its own, and terms from the input's poles, which describe the steady motion the input forces.
+
+**Example: motor armature.** The rotor of an electric motor has moment of inertia $J$ and spins in bearings with viscous damping $b$, as in @sec-rotor.
+An input torque $\tau$ drives it, and its output is the angular velocity $\omega$.
+Summing torques gives $J\dot{\omega} + b\omega = \tau$, and transforming with $\omega(0) = 0$ gives $(Js + b)\,\Omega(s) = T(s)$, so
+
+$$
+G(s) = \frac{\Omega(s)}{T(s)} = \frac{1}{Js + b} .
+$$ {#eq-tf-motor}
+
+For a step of torque $\tau(t) = a\,\mathbf{1}(t)$, $T(s) = a/s$, and partial fractions give
+
+$$
+\Omega(s) = \frac{1}{Js + b}\cdot\frac{a}{s} = \frac{a}{b}\left(\frac{1}{s} - \frac{1}{s + b/J}\right), \qquad \omega(t) = \frac{a}{b}\left(1 - e^{-bt/J}\right) .
+$$ {#eq-motor-step}
+
+With $J = 1$, $b = 2$, and $a = 2$, this is $\omega(t) = 1 - e^{-2t}$.
+The rotor speeds up and approaches $a/b$, with a time constant $J/b$.
+
+::: {.demo}
+[Demo 4.1: spinning up a motor]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof J = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "inertia J (kg·m²)" })
+```
+```{ojs}
+//| echo: false
+viewof b = Inputs.range([0.2, 4], { value: 2, step: 0.05, label: "damping b (N·m·s/rad)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof a = Inputs.range([0, 4], { value: 2, step: 0.1, label: "step torque a (N·m)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+motor = {
+  const tEnd = Math.min(30, Math.max(5, (6 * J) / b));
+  const w = sample((t) => (a / b) * (1 - Math.exp((-b * t) / J)), { tEnd, n: 1201 });
+  const th = sample((t) => (a / b) * (t - (J / b) * (1 - Math.exp((-b * t) / J))), { tEnd, n: 1201 });
+  return { tEnd, t: w.t, w: w.y, th: th.y };
+}
+```
+
+```{ojs}
+//| echo: false
+rotorFig = rotorSchematic({ tauMax: 4 })
+```
+
+```{ojs}
+//| echo: false
+motorPlot = timePlot({
+  series: [
+    { t: motor.t, y: motor.w, name: "ω(t)", color: C.blue },
+    { t: motor.t, y: motor.t.map(() => a / b), name: "final value a/b", color: C.gray, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "angular velocity ω (rad/s)", height: 230, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">G(s) = 1/(${polyText([J, b])}) · pole at s = −b/J = ${fmt(-b / J)} ·
+time constant J/b = ${fmt(J / b)} s · final speed a/b = ${fmt(a / b)} rad/s</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayMotor = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowMotor = (replayMotor, motor, clock(motor.tEnd, motor.tEnd / 6))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  rotorFig.update({ angle: at(motor.t, motor.th, tnowMotor), omega: at(motor.t, motor.w, tnowMotor), tau: a });
+  motorPlot.setCursor(tnowMotor);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - J
+#|   - b
+#|   - a
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# J, b, and a come from the sliders above.
+G = signal.TransferFunction([1], [J, b])     # Omega(s) / T(s) = 1 / (J s + b)
+t = np.linspace(0, min(30, max(5, 6 * J / b)), 600)
+t, w_unit = signal.step(G, T=t)              # response to a unit step of torque
+w = a * w_unit                               # linearity: scale by the step size
+
+fig, ax = plt.subplots()
+ax.plot(t, w, label=r"$\omega(t)$")
+ax.axhline(a / b, color=me.GRAY, ls="--", lw=1.5, label="final value $a/b$")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel(r"angular velocity $\omega$ (rad/s)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/motor_step.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/motor_step.m){.matlab-online target="_blank"}
+:::
+:::
+
+**Example: a car with linear drag.** A car of mass $m$ is pushed by a drive force $u$ and slowed by a drag force $c\dot{x}$ proportional to its speed.
+Its ODE is $m\ddot{x} = u - c\dot{x}$, so with position as the output,
+
+$$
+G(s) = \frac{X(s)}{U(s)} = \frac{1}{ms^2 + cs} = \frac{1}{s\,(ms + c)} .
+$$ {#eq-tf-car}
+
+The pole at $s = 0$ is an integrator, which turns speed into position.
+For a constant force $u = F_0\,\mathbf{1}(t)$ starting from rest,
+
+$$
+X(s) = \frac{F_0}{s^2\,(ms + c)} = \frac{A_1}{s^2} + \frac{A_2}{s} + \frac{A_3}{ms + c} .
+$$
+
+Before computing the coefficients, we can predict the shape of $x(t)$.
+The car accelerates until drag balances the drive force at the terminal speed $F_0/c$, so for large $t$ the position should grow like a straight line of slope $F_0/c$.
+The $A_1/s^2$ term produces exactly that ramp, the $A_3$ term decays, and the $A_2/s$ term is a constant offset.
+That offset is not zero.
+The car spends its first few seconds slower than its terminal speed, so it falls behind a car that had been moving at $F_0/c$ all along.
+Solving for the coefficients gives
+
+$$
+x(t) = \frac{F_0}{c}\left[t - \frac{m}{c}\left(1 - e^{-ct/m}\right)\right] ,
+$$ {#eq-car-position}
+
+so for large $t$, the car trails the straight line $(F_0/c)\,t$ by the distance $F_0 m/c^2$.
+
+::: {.demo}
+[Demo 4.2: a car accelerating against drag]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof m = Inputs.range([500, 2000], { value: 1000, step: 50, label: "mass m (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof c = Inputs.range([20, 200], { value: 100, step: 5, label: "drag c (N·s/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof F0 = Inputs.range([500, 4000], { value: 2000, step: 100, label: "drive force F₀ (N)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+car = {
+  const tEnd = 40, tc = m / c, vT = F0 / c;
+  const x = sample((t) => vT * (t - tc * (1 - Math.exp(-t / tc))), { tEnd, n: 1201 });
+  const v = sample((t) => vT * (1 - Math.exp(-t / tc)), { tEnd, n: 1201 });
+  return { tEnd, tc, vT, t: x.t, x: x.y, v: v.y, line: x.t.map((t) => Math.max(0, vT * (t - tc))), xMax: 1.05 * x.y[x.y.length - 1] };
+}
+```
+
+```{ojs}
+//| echo: false
+carFig = dragCarScene()
+```
+
+```{ojs}
+//| echo: false
+carPlot = timePlot({
+  series: [
+    { t: car.t, y: car.x, name: "x(t)", color: C.blue },
+    { t: car.t, y: car.line, name: "asymptote (F₀/c)(t − m/c)", color: C.gray, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "position x (m)", height: 230, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">terminal speed F₀/c = ${fmt(car.vT)} m/s · time constant m/c = ${fmt(car.tc)} s ·
+distance lost to the start F₀m/c² = ${fmt(car.vT * car.tc)} m</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayCar = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCar = (replayCar, car, clock(car.tEnd, 4))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  carFig.update({ x: at(car.t, car.x, tnowCar), v: at(car.t, car.v, tnowCar), u: F0 / 1000, c: c / 1000, xMax: car.xMax });
+  carPlot.setCursor(tnowCar);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - m
+#|   - c
+#|   - F0
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# m, c, and F0 come from the sliders above.
+G = signal.TransferFunction([1], [m, c, 0])   # X(s) / U(s) = 1 / (m s^2 + c s)
+t = np.linspace(0, 40, 800)
+t, x_unit = signal.step(G, T=t)
+x = F0 * x_unit
+
+fig, ax = plt.subplots()
+ax.plot(t, x, label="$x(t)$")
+ax.plot(t, np.maximum(0, F0 / c * (t - m / c)), "--", color=me.GRAY, lw=1.5,
+        label="asymptote $(F_0/c)(t - m/c)$")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("position $x$ (m)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/car_drag.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/car_drag.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Initial and Final Values {#sec-tf-final-value}
+
+The final value theorem (@sec-ivt-fvt) gives the value an output settles to directly from $G(s)U(s)$.
+For the motor and a step torque of size $a$,
+
+$$
+\lim_{t\to\infty} \omega(t) = \lim_{s\to 0} s\,\Omega(s) = \lim_{s\to 0} s\cdot\frac{1}{Js + b}\cdot\frac{a}{s} = \frac{a}{b} ,
+$$
+
+which matches @eq-motor-step without inverting anything.
+For any stable system and a step input of size $a$, the same computation gives a final value of $a\,G(0)$.
+The value $G(0)$ is called the system's *DC gain*, or steady-state gain.
+
+The theorem applies only if the output settles.
+For the car, $sX(s) = F_0/\big(s(ms + c)\big)$ still has a pole at $s = 0$, so the theorem does not apply, which agrees with the car's position growing without bound.
+
+### Checking Stability {#sec-tf-stability}
+
+A system is *stable* if every bounded input produces a bounded output.
+This definition is called bounded-input, bounded-output (BIBO) stability, and @sec-stab studies it in depth.
+For a system with a rational transfer function, it is equivalent to a test on the poles:
+
+::: {.callout-important title="Key idea"}
+A system is stable if and only if every pole of its transfer function has a negative real part.
+:::
+
+Each pole contributes a term to every response.
+A pole with a negative real part contributes a decaying term, and a pole with a positive real part contributes a growing one, which no input can cancel.
+
+A pole on the imaginary axis is a borderline case.
+The undamped spring-mass of @eq-tf-spring-mass has poles at $\pm j\sqrt{k/m}$.
+If we poke it with an impulse, $u = \delta(t)$ and $U(s) = 1$, so
+
+$$
+y(t) = \mathcal{L}^{-1}\left[\frac{1}{ms^2 + k}\right] = \frac{1}{\sqrt{mk}}\,\sin\!\left(\sqrt{k/m}\; t\right) ,
+$$
+
+which oscillates forever with a bounded amplitude.
+That system is called *marginally stable*.
+It is not BIBO stable, since a sinusoidal input at exactly $\sqrt{k/m}$ rad/s makes the oscillation grow without bound, which is called resonance.
+
+**Example: a ball on a hill.** A ball balanced on top of a hill is the standard example of an unstable system.
+Near the top, gravity pushes the ball away from the peak with a force that grows with its distance $x$ from the peak.
+With a unit mass and a suitable choice of units, its model is $\ddot{x} - x = u$, and its transfer function is
+
+$$
+G(s) = \frac{1}{s^2 - 1} = \frac{1}{(s + 1)(s - 1)} .
+$$
+
+The pole at $s = +1$ makes it unstable.
+A poke, $U(s) = 1$, gives
+
+$$
+x(t) = \mathcal{L}^{-1}\left[\frac{-1/2}{s + 1} + \frac{1/2}{s - 1}\right] = -\tfrac{1}{2}e^{-t} + \tfrac{1}{2}e^{t} ,
+$$
+
+and the $e^{t}$ term grows without bound, so the ball rolls off.
+The same ball in a bowl has the model $\ddot{x} + x = u$, with poles at $\pm j$, and it rocks back and forth instead.
+
+The demo below generalizes both cases to $\ddot{x} + b\dot{x} + kx = u$.
+A positive curvature $k$ is a bowl and a negative one is a hill, and $b$ is rolling friction.
+Press *Poke* to hit the ball with a unit impulse, and watch how the poles predict what it does.
+
+::: {.demo}
+[Demo 4.3: poles and stability]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kb = Inputs.range([-1, 4], { value: 1, step: 0.05, label: "curvature k (1/s²)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof bb = Inputs.range([0, 2], { value: 0.3, step: 0.05, label: "friction b (1/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+ball = {
+  const g = tf([1], [1, bb, kb]);
+  const r = impulseResponse(g, { tEnd: 12, dt: 0.004 });
+  const p = poles(g);
+  const maxRe = Math.max(...p.map((z) => z[0]));
+  const verdict = maxRe < -1e-9 ? "stable: every pole has a negative real part, so the ball settles"
+    : maxRe > 1e-9 ? "unstable: a pole has a positive real part, so the ball rolls away"
+    : "marginally stable: a pole is on the imaginary axis, so the ball never settles";
+  return { g, r, p, verdict };
+}
+```
+
+:::: {layout="[[58,42]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+ballFig = ballSurface({ k: kb, xMax: 3 })
+```
+
+```{ojs}
+//| echo: false
+sPlaneFigure({ poles: ball.p, xDomain: [-2.5, 1.5], yDomain: [-2.5, 2.5], width: 300, height: 270 })
+```
+::::
+
+```{ojs}
+//| echo: false
+ballPlot = timePlot({
+  series: [{ t: ball.r.t, y: ball.r.y, name: "x(t)", color: C.blue }],
+  ylabel: "position x", height: 200, yDomain: [-3, 3],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">G(s) = 1/(${polyText(ball.g.den)}) · poles at ${ball.p.map((z) => `${fmt(z[0])}${z[1] ? (z[1] > 0 ? " + j" : " − j") + fmt(Math.abs(z[1])) : ""}`).join(", ")} · ${ball.verdict}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof poke = Inputs.button("Poke")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowBall = (poke, ball, ballFig, clock(12, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  ballFig.update({ x: at(ball.r.t, ball.r.y, tnowBall) });
+  ballPlot.setCursor(tnowBall);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kb
+#|   - bb
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kb (curvature k) and bb (friction b) come from the sliders above.
+den = [1, bb, kb]                          # s^2 + b s + k
+print("poles:", np.roots(den))
+t = np.linspace(0, 12, 1200)
+t, x = signal.impulse(([1], den), T=t)     # response to a unit impulse (a poke)
+
+fig, ax = plt.subplots()
+ax.plot(t, x)
+ax.set_ylim(-3, 3)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("position $x$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/ball_poke.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/ball_poke.m){.matlab-online target="_blank"}
+:::
+:::
+
+Three cases are worth finding.
+With $k > 0$ and $b > 0$, both poles are in the left half-plane, and the ball settles back to the bottom of the bowl.
+With $k > 0$ and $b = 0$, the poles sit on the imaginary axis, and the ball rocks forever.
+With $k < 0$, one pole is positive for every $b$, and the ball rolls away; friction slows it but cannot stop it.
+
+## Improper Transfer Functions {#sec-improper}
+
+An improper transfer function, whose numerator has a higher degree than its denominator, contains pure derivatives of the input.
+Polynomial division shows this.
+For example,
+
+$$
+\frac{X(s)}{U(s)} = \frac{s^3 + 5s^2 + 9s + 7}{s^2 + 3s + 2} = s + 2 + \frac{s + 3}{s^2 + 3s + 2} ,
+$$
+
+so the output is
+
+$$
+x(t) = \dot{u}(t) + 2u(t) + \mathcal{L}^{-1}\left[\frac{s + 3}{s^2 + 3s + 2}\,U(s)\right] .
+$$
+
+The first term is the derivative of the input.
+The second passes the input straight to the output, like a static system.
+The third is the response of a strictly proper system.
+
+The simplest improper transfer function is $G(s) = s$, which differentiates its input.
+For $u(t) = t^2$, $U(s) = 2/s^3$ and $Y(s) = s \cdot 2/s^3 = 2/s^2$, so $y(t) = 2t$, which is $\dot{u}$ as expected.
+
+No physical system differentiates exactly, for two reasons.
+First, a derivative reacts to an instantaneous change, so a step input would produce an impulse, infinite output for zero time, which no actuator or circuit can deliver.
+Second, and more important in practice, a differentiator amplifies fast signals.
+The derivative of $\varepsilon\sin\omega t$ is $\varepsilon\omega\cos\omega t$, so a tiny ripple at a high frequency $\omega$ becomes a large one.
+Every measured signal contains such high-frequency noise.
+A real differentiator, such as a tachometer circuit or the derivative term of a controller, is a proper approximation such as
+
+$$
+G_\tau(s) = \frac{s}{\tau s + 1} ,
+$$
+
+which behaves like $s$ for slow signals and stops amplifying for signals faster than about $1/\tau$ rad/s.
+
+The demo below differentiates $\sin t$ plus a small amount of fast noise.
+The ideal derivative (orange) is buried in amplified noise, while the proper approximation (blue) tracks the true derivative $\cos t$ (dashed), with a small lag.
+
+::: {.demo}
+[Demo 4.4: why we cannot build a pure differentiator]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof noise = Inputs.range([0, 0.1], { value: 0.03, step: 0.005, label: "noise size ε" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof tauF = Inputs.range([0.01, 0.5], { value: 0.2, step: 0.01, label: "filter time τ (s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+diff = {
+  const ws = [40, 53, 67, 81];
+  const n = (t) => ws.reduce((s, w) => s + Math.sin(w * t), 0) / ws.length;
+  const dn = (t) => ws.reduce((s, w) => s + w * Math.cos(w * t), 0) / ws.length;
+  const u = (t) => Math.sin(t) + noise * n(t);
+  const opt = { tEnd: 10, n: 5001 };
+  const real = lsim(tf([1, 0], [tauF, 1]), u, { tEnd: 10, dt: 0.002 });
+  return {
+    u: sample(u, opt),
+    ideal: sample((t) => Math.cos(t) + noise * dn(t), opt),
+    truth: sample(Math.cos, opt),
+    real,
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: diff.u.t, y: diff.u.y, name: "u(t) = sin t + noise", color: C.purple }],
+  ylabel: "input u", height: 170, yDomain: [-1.4, 1.4],
+})
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: diff.ideal.t, y: diff.ideal.y, name: "ideal derivative, G(s) = s", color: C.orange, width: 1.25 },
+    { t: diff.real.t, y: diff.real.y, name: "proper approximation s/(τs + 1)", color: C.blue },
+    { t: diff.truth.t, y: diff.truth.y, name: "true derivative cos t", color: C.gray, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "derivative", height: 240, yDomain: [-4, 4], directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">noise in the input: up to ${fmt(noise)} · noise in the ideal derivative: up to about ${fmt(noise * 60)} ·
+the filter passes signals slower than 1/τ = ${fmt(1 / tauF)} rad/s</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - noise
+#|   - tauF
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# noise (epsilon) and tauF (tau) come from the sliders above.
+t = np.linspace(0, 10, 5001)
+ws = np.array([40, 53, 67, 81])                 # noise frequencies (rad/s)
+n = np.sin(np.outer(t, ws)).mean(axis=1)
+u = np.sin(t) + noise * n
+
+du_ideal = np.gradient(u, t)                    # what G(s) = s would output
+_, du_real, _ = signal.lsim(([1, 0], [tauF, 1]), u, t)
+
+fig, ax = plt.subplots()
+ax.plot(t, du_ideal, lw=1.25, label="ideal derivative")
+ax.plot(t, du_real, label=r"$s/(\tau s + 1)$")
+ax.plot(t, np.cos(t), "--", color=me.GRAY, lw=1.5, label=r"true derivative $\cos t$")
+ax.set_ylim(-4, 4)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("derivative")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/differentiator_noise.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/differentiator_noise.m){.matlab-online target="_blank"}
+:::
+:::
+
+A smaller $\tau$ makes the approximation closer to a true derivative, which reduces the lag but lets more noise through.
+Choosing $\tau$ is a trade-off between the two, and it is a decision engineers make whenever they design the derivative term of a controller in @sec-control.
+
+## Block Diagrams {#sec-bd}
+
+Block diagrams draw how signals flow through a system and its feedback loops.
+They are standard in control engineering, and graphical tools such as Simulink are built on them.
+In this section, we define the notation and draw a block diagram of an ODE model.
+
+### Notation {#sec-bd-notation}
+
+Each block contains a transfer function.
+The signal leaving a block is the signal entering it multiplied by the block's transfer function, so a signal $C(s)$ entering a block $G(s)$ leaves as $G(s)\,C(s)$.
+
+Blocks in series multiply.
+In @fig-bd-series, the first block outputs $A(s) = G_1(s)X(s)$, and the second outputs $Y(s) = G_2(s)A(s)$, so the pair has the transfer function
+
+$$
+\frac{Y(s)}{X(s)} = G_1(s)\,G_2(s) .
+$$
+
+A signal between two blocks, such as $A(s)$, is called an *intermediate signal*.
+Naming intermediate signals is the main tool for working with block diagrams.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-series
+//| fig-cap: "Two blocks in series, with the intermediate signal $A(s)$ between them."
+seriesDiagram()
+```
+
+A circle is a *summer*.
+Its output is the sum of its inputs, each multiplied by the sign written next to it, so a summer with inputs $A$ (marked $+$) and $B$ (marked $-$) outputs $A - B$.
+The arrows show only the direction in which signals flow, and the signs carry the arithmetic.
+A dot where a wire splits is a *branch point*, and both branches carry the same signal.
+
+@fig-bd-loop combines these into a feedback loop.
+To find its transfer function, write one equation for each intermediate signal:
+
+$$
+Y = G_1 A, \qquad B = G_2 Y, \qquad A = X - B .
+$$
+
+Substituting the last two into the first gives $Y = G_1(X - G_2 Y)$, and solving for $Y/X$ gives
+
+$$
+\frac{Y(s)}{X(s)} = \frac{G_1(s)}{1 + G_1(s)\,G_2(s)} .
+$$ {#eq-feedback-rule}
+
+This *feedback rule* is the most important formula for block diagrams, and it holds for any negative feedback loop with $G_1$ in the forward path and $G_2$ in the feedback path.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-loop
+//| fig-cap: "A negative feedback loop. The intermediate signals are $A(s)$, entering $G_1$, and $B(s)$, the fed-back signal."
+loopDiagram()
+```
+
+### Block Diagrams of ODE Models {#sec-bd-ode}
+
+Any linear ODE can be drawn as a block diagram, using integrators $1/s$ to turn each derivative into the one below it.
+Consider a spring-mass-damper, $m\ddot{x} = u - b\dot{x} - kx$.
+Reading the equation from left to right gives the diagram in @fig-bd-smd.
+
+1. A summer forms the net force $u - b\dot{x} - kx$.
+2. A block $1/m$ turns the net force into the acceleration $\ddot{x}$.
+3. Two integrators turn $\ddot{x}$ into $\dot{x}$ and then into $x$.
+4. Feedback paths through $b$ and $k$ return the damping and spring forces to the summer.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-smd
+//| fig-cap: "Block diagram of the spring-mass-damper $m\\ddot{x} = u - b\\dot{x} - kx$. The wires carry the acceleration $\\ddot{x}$, velocity $\\dot{x}$, and position $x$."
+smdBlockDiagram()
+```
+
+Reducing the diagram recovers the transfer function.
+The inner loop, with $1/m$ and $1/s$ in its forward path and $b$ in its feedback path, reduces to $1/(ms + b)$ by @eq-feedback-rule.
+The outer loop, with $1/(ms + b)$ and $1/s$ in its forward path and $k$ in its feedback path, then gives
+
+$$
+\frac{X(s)}{U(s)} = \frac{1}{ms^2 + bs + k} ,
+$$
+
+as expected.
+With $b = 0$, this is @eq-tf-spring-mass.
+The demo below runs a unit step force through the diagram in @fig-bd-smd and plots the signal on each labeled wire.
+
+::: {.demo}
+[Demo 4.5: the signals inside a block diagram]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof ms = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "mass m (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof bs = Inputs.range([0, 3], { value: 0.6, step: 0.05, label: "damping b (N·s/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof ks = Inputs.range([0.5, 10], { value: 4, step: 0.1, label: "spring k (N/m)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+{
+  const r = simulateSMD({ m: ms, b: bs, k: ks, u: () => 1, tEnd: 12 });
+  const acc = r.x.map((x, i) => (1 - bs * r.v[i] - ks * x) / ms);
+  return timePlot({
+    series: [
+      { t: r.t, y: acc, name: "acceleration ẍ", color: C.blue },
+      { t: r.t, y: r.v, name: "velocity ẋ", color: C.orange },
+      { t: r.t, y: r.x, name: "position x", color: C.purple },
+    ],
+    ylabel: "signal", height: 250, directLabels: false,
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">X(s)/U(s) = 1/(${polyText([ms, bs, ks])}) · unit step force · final position 1/k = ${fmt(1 / ks)} m</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - ms
+#|   - bs
+#|   - ks
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# ms, bs, and ks (m, b, k) come from the sliders above.
+# Block diagram algebra on (numerator, denominator) pairs of polynomials:
+def series(g, h):
+    return np.polymul(g[0], h[0]), np.polymul(g[1], h[1])
+
+def feedback(g, h):
+    """Negative feedback, g / (1 + g h)."""
+    return (np.polymul(g[0], h[1]),
+            np.polyadd(np.polymul(g[1], h[1]), np.polymul(g[0], h[0])))
+
+integrator = ([1], [1, 0])
+inner = feedback(series(([1], [ms]), integrator), ([bs], [1]))   # U - kx  ->  xdot
+G = feedback(series(inner, integrator), ([ks], [1]))             # U  ->  x
+print("numerator:  ", G[0])
+print("denominator:", G[1], "(divide by", G[1][0], "to compare with m s^2 + b s + k)")
+
+t = np.linspace(0, 12, 1200)
+t, x = signal.step(G, T=t)
+plt.plot(t, x)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("position $x$ (m)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/smd_block_diagram.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/smd_block_diagram.m){.matlab-online target="_blank"}
+:::
+:::
+
+The acceleration jumps the instant the force switches on, because the $1/m$ block is static.
+The velocity starts with a corner, and the position starts flat, because each integrator smooths its input.
+For the same reason, a step force cannot make a mass's position or velocity jump.
+
+## Block Diagram Algebra {#sec-bd-algebra}
+
+Two block diagrams are *equivalent* if they have the same transfer function from input to output, even if their intermediate signals differ.
+The goal of block diagram algebra is to replace a whole diagram with one equivalent block, which is the diagram's transfer function.
+We use two methods, and you can mix them freely:
+
+- **block diagram reduction**, which replaces parts of a diagram with equivalent, simpler parts, using the rules in @fig-bd-rules; and
+- **intermediate signals**, which writes one equation per block and summer and eliminates every signal except the input and the output.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-rules
+//| fig-cap: "Equivalent block diagrams. Each pair has the same transfer function from $A$ to $B$ (and, for the branch point, the same signal on the branch)."
+rulesFigure()
+```
+
+The rules in @fig-bd-rules follow from writing out the signals.
+For the summer rule, the left diagram outputs $GA - C$, and the right one outputs $G(A - C/G) = GA - C$.
+For the branch point rule, the branch on the right carries $(1/G)(GA) = A$, the same signal as on the left.
+
+To reduce a diagram with intermediate signals:
+
+1. name the output of every block and summer;
+2. write one equation for each named signal, in terms of the signal or signals that enter its block or summer;
+3. eliminate every intermediate signal, leaving only the input and the output; and
+4. solve for the ratio of the output to the input.
+
+### Example 1: Overlapping Loops {#sec-bd-example1}
+
+The diagram below has two feedback loops that overlap, so the feedback rule cannot be applied to either loop directly.
+Step through its reduction with the buttons.
+
+::: {.demo}
+[Demo 4.6: reducing a diagram with overlapping loops]{.demo-title}
+
+```{ojs}
+//| echo: false
+diagramStepper(example1Stages())
+```
+:::
+
+The intermediate-signal method reaches the same answer with less drawing.
+Name the signals $C$, $D$, $E$, and $F$ as in @fig-bd-ex1-signals.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-ex1-signals
+//| fig-cap: "Example 1 with its intermediate signals $C$, $D$, $E$, and $F$ labeled."
+drawDiagram(example1Stages({ labels: true })[0].d)
+```
+
+One equation per block and summer gives
+
+$$
+C = A - F, \qquad D = G_1 C, \qquad E = D - B, \qquad F = G_2 E, \qquad B = G_3 F .
+$$
+
+Substituting from the output backward,
+
+$$
+\begin{aligned}
+B &= G_3 G_2 E = G_3 G_2 (D - B) = G_3 G_2 \big(G_1 C - B\big) \\
+&= G_3 G_2 \big(G_1 (A - F) - B\big) = G_3 G_2 \left(G_1 \left(A - \frac{B}{G_3}\right) - B\right) ,
+\end{aligned}
+$$
+
+where the last step uses $F = B/G_3$.
+Expanding gives $B = G_1 G_2 G_3 A - G_1 G_2 B - G_2 G_3 B$, so
+
+$$
+\frac{B(s)}{A(s)} = \frac{G_1 G_2 G_3}{1 + G_1 G_2 + G_2 G_3} ,
+$$ {#eq-bd-example1}
+
+the same as the last step of the demo.
+The Python and MATLAB code below does this elimination symbolically.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import sympy as sp
+
+A, B, C, D, E, F = sp.symbols("A B C D E F")
+G1, G2, G3 = sp.symbols("G1 G2 G3")
+
+# One equation per block and summer, read off the diagram.
+eqs = [sp.Eq(C, A - F), sp.Eq(D, G1 * C), sp.Eq(E, D - B),
+       sp.Eq(F, G2 * E), sp.Eq(B, G3 * F)]
+sol = sp.solve(eqs, [B, C, D, E, F], dict=True)[0]
+print("B/A =", sp.simplify(sol[B] / A))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/bd_example1.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/bd_example1.m){.matlab-online target="_blank"}
+:::
+
+### Example 2: A Diagram with Numbers {#sec-bd-example2}
+
+The second example has numbers in its blocks, so its reduction ends in a specific transfer function, whose poles we can then check.
+
+::: {.demo}
+[Demo 4.7: reducing a diagram with numbers]{.demo-title}
+
+```{ojs}
+//| echo: false
+diagramStepper(example2Stages())
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import sympy as sp
+
+s = sp.symbols("s")
+X, Y, P, Q, R = sp.symbols("X Y P Q R")   # P, Q, R are intermediate signals
+
+# P leaves the first summer, Q leaves the second summer (and enters 1/s).
+eqs = [sp.Eq(P, X - (s + 1) * Q),
+       sp.Eq(Q, P - 3 * Y),
+       sp.Eq(Y, Q / s)]
+sol = sp.solve(eqs, [Y, P, Q], dict=True)[0]
+G = sp.simplify(sol[Y] / X)
+print("Y/X =", G)
+print("poles:", sp.solve(sp.denom(G), s))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/bd_example2.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/bd_example2.m){.matlab-online target="_blank"}
+:::
+:::
+
+The result, $Y/X = 1/(s^2 + 2s + 3)$, has poles at $-1 \pm j\sqrt{2}$, so the system is stable and its step response oscillates as it settles.
+Notice that step 1 of the reduction put a block $s$, which is improper, into the diagram.
+That is fine as an intermediate step of the algebra, since the final transfer function is proper.
+
+::: {.callout-important title="Key idea"}
+Block diagram reduction and intermediate signals always give the same transfer function.
+When loops overlap, move a branch point or a summer to separate them, or name the signals and eliminate them algebraically.
+:::
+
+### Build Your Own Diagram {#sec-bd-builder}
+
+The builder below uses the intermediate-signal method on any diagram you draw.
+It names the output of every block and summer with a blue letter, writes one equation per block and summer, and solves the equations exactly for $Y(s)/U(s)$.
+Start from one of the examples in the menu, or clear the canvas and build a diagram from a homework problem to check your reduction.
+
+::: {.demo}
+[Demo 4.8: a block diagram builder]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof bd = blockDiagramBuilder()
+```
+
+```{ojs}
+//| echo: false
+bdResult(bd)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+bdJSON = bd.json
+```
+
+Try these:
+
+- In "Single feedback loop", change the sign of the feedback input from $-$ to $+$ and watch a pole cross into the right half-plane.
+- In "Spring-mass-damper", the blocks $1/2$, $3$, and $4$ are $1/m$, $b$, and $k$, so the result is $1/(ms^2 + bs + k)$. Set the damping block to $0$ and check that the poles move onto the imaginary axis.
+- In "Example 1", compare the result with @eq-bd-example1.
+- In "Single feedback loop", set both blocks to $1$ and switch the feedback sign to $+$.
+  The loop gain is then exactly $1$, and the builder explains why the diagram has no solution.
+
+The Python code solves the same signal equations symbolically in the block names $G_1, G_2, \ldots$, and then substitutes the transfer functions you typed.
+It reruns whenever you change the diagram.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - bdJSON
+import json
+import sympy as sp
+from sympy.parsing.sympy_parser import (parse_expr, standard_transformations,
+                                        implicit_multiplication_application, convert_xor)
+
+d = json.loads(bdJSON)        # the diagram above: signal equations and blocks
+s = sp.symbols("s")
+names = d["signals"] + ["U"] + [b["name"] for b in d["blocks"]]
+sym = {n: sp.Symbol(n) for n in names}
+sym["s"] = s
+
+if d["output"] is None:
+    print("Connect a wire into Y(s) first.")
+else:
+    eqs = [sp.Eq(sym[lhs], parse_expr(rhs, local_dict=sym)) for lhs, rhs in d["eqs"]]
+    sol = sp.solve(eqs, [sym[n] for n in d["signals"]], dict=True)
+    if not sol:
+        print("The signal equations have no unique solution.")
+    else:
+        Y = sym["U"] if d["output"] == "U" else sol[0][sym[d["output"]]]
+        G = sp.simplify(Y / sym["U"])
+        print("Y/U =", G)
+        rules = standard_transformations + (implicit_multiplication_application, convert_xor)
+        values = {sym[b["name"]]: parse_expr(b["expr"], local_dict={"s": s}, transformations=rules)
+                  for b in d["blocks"]}
+        print("with the block values:", sp.factor(sp.cancel(G.subs(values))))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch04/bd_builder.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch04/bd_builder.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Summary {#sec-tf-summary}
+
+A transfer function $G(s) = Y(s)/U(s)$ is the ratio of a system's output and input transforms with zero initial conditions.
+It is found from an ODE by transforming and solving, and it gives back the ODE by replacing each $s$ with a time derivative.
+Physical systems have proper transfer functions; an improper one contains pure derivatives, which amplify noise without bound.
+The output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$, the final value of a stable system's step response is $a\,G(0)$, and the system is stable exactly when every pole has a negative real part.
+Block diagrams draw systems as connected transfer functions.
+Blocks in series multiply, blocks in parallel add, and a negative feedback loop reduces to $G/(1 + GH)$.
+Any diagram reduces to a single transfer function, either by these rules or by naming and eliminating intermediate signals.

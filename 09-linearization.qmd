@@ -1,0 +1,1307 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { matrixHTML } from "./assets/js/ch05.js"
+import { simulateCarPair, carLanes, univariateFunctions, tangentPlot, bivariateFunctions, surfacePlane, pendulumPlane, eig2x2, eulerSteps, eulerPlot, rng, fitLine, sse, regressionPlot, sysIdPlot } from "./assets/js/ch09.js"
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Set an Observable input from code (used when a click in a plot picks a value).
+function setInput(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Numbers with a true minus sign, and a deviation "x − x₀" written with the sign of x₀.
+num = (v, d = 3) => fmt(v, d).replace(/^-/, "−")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+dev = (name, v, d = 3) => (v < 0 ? `${name} + ${fmt(-v, d)}` : `${name} − ${fmt(v, d)}`)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+pm = (v, d = 3) => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), d)
+```
+
+# Linearization {#sec-lin}
+
+::: {.epigraph}
+“It is good to have an end to journey toward; but it is the journey that matters, in the end.”
+
+[Ursula K. Le Guin]{.epigraph-author}
+:::
+
+Most real systems are better described by nonlinear models than by linear ones.
+A car's drag grows with the square of its speed, a pendulum's restoring torque grows with the sine of its angle, and water drains from a tank at a rate that grows with the square root of its depth.
+Yet the tools of this course, from the Laplace transform to transfer functions and the matrix exponential, all rely on superposition, which only linear models satisfy (@sec-linear-def).
+*Linearization* closes this gap.
+It approximates a nonlinear model near an operating point by a linear one, trading some accuracy for a model that we can solve and analyze by hand.
+
+In @sec-u9-motivation, we linearize a car's drag and see how well the linear model predicts the car's motion.
+@sec-u9-functions linearizes functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
+@sec-u9-ss applies the same idea to nonlinear state-space models, using the Jacobian matrix, and finds the linear model of a system near each of its equilibria.
+The last two sections use linearization in two other ways.
+@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method, and @sec-u9-regression fits a line to measured data, which is linear regression.
+
+By the end of this chapter, you should be able to:
+
+1. linearize a function of one or several variables about an operating point, and estimate where the approximation is accurate;
+2. compute the Jacobian matrices of a nonlinear state equation and write its linearization in deviation variables;
+3. find the equilibria of a nonlinear system and decide the stability of each from its linearization;
+4. simulate a differential equation with Euler's method, and choose a time step that keeps the result accurate and stable; and
+5. fit a linear model to data by least squares.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The Python code for the pendulum uses SymPy to compute a Jacobian symbolically, and the MATLAB version of that example uses the Symbolic Math Toolbox.
+:::
+
+## Motivation {#sec-u9-motivation}
+
+Recall the car model of @eq-car-model.
+With the car's mass $m$ and the driving force $f$ written out, Newton's second law gives
+
+$$
+m\ddot{x} = f - c_d\,\dot{x}^2 ,
+$$ {#eq-u9-car}
+
+where $x$ is the car's position and $c_d$ is a drag constant.
+The term $c_d\dot{x}^2$ makes this differential equation nonlinear, and none of the methods of @sec-solving-odes apply to it.
+
+Suppose the driving force tries to keep the car moving at 10 m/s, at the position $10t$ of a target point that moves at that speed.
+A simple controller pushes in proportion to the speed error and to the position error,
+
+$$
+f = -k_1(\dot{x} - 10) - k_2(x - 10t) ,
+$$ {#eq-u9-car-control}
+
+with gains $k_1 > 0$ and $k_2 > 0$.
+If the controller works, the car's speed stays near 10 m/s.
+Near that speed, the drag curve is close to its tangent line, so we replace the drag by
+
+$$
+c_d\,\dot{x}^2 \approx c_d \cdot 10^2 + (2c_d \cdot 10)(\dot{x} - 10) ,
+$$ {#eq-u9-drag-lin}
+
+which is the drag at 10 m/s plus its slope there times the change in speed.
+With this approximation, @eq-u9-car becomes a linear differential equation in $x$ with a constant input, which we know how to solve.
+
+The demo below simulates both models with the parameters $m = 1$ kg, $c_d = 1$ kg/m, $k_1 = 0.1$ N·s/m, and $k_2 = 10$ N/m, starting from $x(0) = 0$.
+The left plot shows the drag curve and the tangent line that replaces it.
+You can move the linearization speed $v^*$ away from 10 m/s to see what happens when we linearize about the wrong operating point.
+The animation draws both cars relative to the target point, so a car that keeps up with the target stands still.
+
+::: {.demo}
+[Demo 9.1: a car with nonlinear and linearized drag]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof v0Car = Inputs.range([0, 20], { value: 11, step: 0.5, label: "initial speed ẋ(0) (m/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof vLinCar = Inputs.range([2, 20], { value: 10, step: 0.5, label: "linearization speed v* (m/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+car = simulateCarPair({ m: 1, c: 1, k1: 0.1, k2: 10, vRef: 10, v0: v0Car, vLin: vLinCar, tEnd: 8, dt: 0.002 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+dragF = ({ f: (v) => v * v, df: (v) => 2 * v, domain: [0, 20], y: [-150, 400], v: "speed v", unit: "m/s" })
+```
+
+:::: {layout="[[48,52]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+carDrag = {
+  const p = tangentPlot({ width: 400, height: 320, showTol: false, ylabel: "drag force (N)" });
+  p.update({ F: dragF, t0: vLinCar, tol: 0 });
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+carPlot = timePlot({
+  series: [
+    { t: car.t, y: car.vN, name: "nonlinear model", color: C.blue },
+    { t: car.t, y: car.vL, name: "linearized model", color: C.orange, dash: "8,5" },
+  ],
+  ylabel: "speed ẋ (m/s)", height: 320, width: 420, directLabels: false, yDomain: [0, 21],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-car
+//| fig-cap: "Two cars chasing a target point that moves at 10 m/s, seen in a frame that moves with the target. The top car follows the nonlinear model (@eq-u9-car) and the bottom car follows the model with linearized drag. The road marks slide backward because the frame moves with the target."
+carScene = carLanes({ eMin: -13, eMax: 3 })
+```
+
+```{ojs}
+//| echo: false
+{
+  const n = car.t.length - 1;
+  const lagLin = -(vLinCar * vLinCar + 2 * vLinCar * (10 - vLinCar)) / 10;
+  return html`<div class="me-readout">position relative to the target at t = 8 s: nonlinear ${num(car.eN[n])} m, linearized ${num(car.eL[n])} m ·
+  steady position predicted by the linearized model: −(tangent line at 10 m/s) / k₂ = ${num(lagLin)} m</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayCar = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCar = (replayCar, car, carScene, clock(8, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  carScene.update({ t: tnowCar, eN: at(car.t, car.eN, tnowCar), eL: at(car.t, car.eL, tnowCar) });
+  carPlot.setCursor(tnowCar);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - v0Car
+#|   - vLinCar
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+m, cd, k1, k2 = 1.0, 1.0, 0.1, 10.0
+vs = vLinCar          # linearization speed v* (m/s), from the slider
+
+def force(t, z):
+    return -k1 * (z[1] - 10) - k2 * (z[0] - 10 * t)
+
+def nonlinear(t, z):
+    return [z[1], (force(t, z) - cd * z[1] ** 2) / m]
+
+def linearized(t, z):
+    drag = cd * vs**2 + 2 * cd * vs * (z[1] - vs)     # tangent line at v*
+    return [z[1], (force(t, z) - drag) / m]
+
+t = np.linspace(0, 8, 801)
+nl = solve_ivp(nonlinear, [0, 8], [0, v0Car], t_eval=t, max_step=0.01)
+li = solve_ivp(linearized, [0, 8], [0, v0Car], t_eval=t, max_step=0.01)
+
+plt.plot(t, nl.y[1], label="nonlinear model")
+plt.plot(t, li.y[1], "--", label="linearized model")
+plt.xlabel("time $t$ (s)")
+plt.ylabel(r"speed $\dot{x}$ (m/s)")
+plt.legend()
+plt.show()
+print(f"x - 10t at t = 8 s: nonlinear {nl.y[0, -1] - 80:.2f} m, linearized {li.y[0, -1] - 80:.2f} m")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/car_linearization.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/car_linearization.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $v^* = 10$ m/s and $\dot{x}(0) = 11$ m/s, the two models disagree at first.
+The car starts at the target point, so the position term of the controller is zero, and a drag of more than 100 N slows the car sharply.
+At those low speeds the tangent line underestimates the drag, so the linearized car slows less.
+Within a few seconds, the controller brings the speed back near 10 m/s, where the tangent line is accurate, and the two models agree.
+
+Both cars settle about 10 m behind the target.
+At the steady state the speed is 10 m/s, so the speed term of the controller is zero, and the position term alone must supply the drag of $c_d \cdot 10^2 = 100$ N.
+That takes a position error of $100/k_2 = 10$ m.
+The linearized model predicts this lag correctly only when $v^* = 10$ m/s, because the lag is the value of the tangent line at 10 m/s, divided by $k_2$.
+Linearizing about the wrong speed gives a model that is accurate somewhere the car never goes.
+
+::: {.callout-important title="Key idea"}
+Linearization replaces a nonlinear term by its tangent line at an operating point.
+The linear model is accurate while the system stays near that point, so we choose the operating point where we expect the system to spend its time.
+:::
+
+## Linearizing Functions {#sec-u9-functions}
+
+To linearize a function is to approximate it near an *operating point*, also called a *linearization point*, by the straight line, plane, or hyperplane that touches it there.
+You have seen this before as the first-order Taylor series.
+We start with functions of one variable and then add variables.
+
+### Functions of One Variable {#sec-u9-univariate}
+
+Consider a nonlinear function $f(t)$ of one variable.
+Its linearization takes three steps.
+
+1. Pick an operating point $t'$.
+2. Compute the derivative $\frac{df}{dt}$ and evaluate it at $t'$.
+3. Write out the linear approximation,
+
+$$
+f(t) \approx f(t') + \frac{df}{dt}\bigg|_{t = t'} (t - t') .
+$$ {#eq-u9-lin1}
+
+The right side is the tangent line to $f$ at $t'$.
+Strictly, it is *affine* in $t$, because it has the constant term $f(t')$, so it fails the superposition test of @sec-linear-def.
+It is linear in the *deviations* from the operating point, though.
+With $\delta t = t - t'$ and $\delta f = f(t) - f(t')$, @eq-u9-lin1 says that $\delta f \approx \frac{df}{dt}\big|_{t'}\,\delta t$, which is a constant times $\delta t$.
+
+For example, the pendulum's $\sin\theta$ has the derivative $\cos\theta$.
+At $\theta' = 0$, @eq-u9-lin1 gives $\sin\theta \approx \theta$, which is the small-angle approximation of @eq-pendulum-linear.
+At $\theta' = \pi/2$, it gives $\sin\theta \approx 1$, a horizontal line, because the sine is at its peak.
+The drag $v^2$ of @sec-u9-motivation has the derivative $2v$, so at $v' = 10$ m/s it gives $v^2 \approx 100 + 20(v - 10)$, as in @eq-u9-drag-lin.
+
+How far from the operating point can we trust the approximation?
+The demo below plots four functions and their tangent lines, shades the error between them, and marks in gold the interval where the error is smaller than a chosen fraction of the function's value.
+Drag the slider or click in the plot to move the operating point.
+
+::: {.demo}
+[Demo 9.2: a function and its tangent line]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof fnTan = Inputs.select(Object.keys(univariateFunctions), { value: "sin θ (pendulum)", label: "function" })
+```
+```{ojs}
+//| echo: false
+viewof tolTan = Inputs.range([0.01, 0.2], { value: 0.05, step: 0.01, label: "error tolerance (fraction of f)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof t0Tan = {
+  const F = univariateFunctions[fnTan];
+  const lo = fnTan.startsWith("√") ? 0.05 : F.domain[0];
+  const range = [Math.ceil(lo / F.step - 1e-9) * F.step, Math.floor(F.domain[1] / F.step + 1e-9) * F.step];
+  return Inputs.range(range, { value: F.start, step: F.step, label: `operating point ${F.v}′${F.unit ? ` (${F.unit})` : ""}` });
+}
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-tangent
+//| fig-cap: "A function (blue), its tangent line at the operating point (orange), and the error between them (shaded orange). The gold band marks the interval around the operating point where the error is below the chosen fraction of the function's value. Click in the plot to move the operating point."
+tanFig = tangentPlot({ width: 640, height: 320 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tanBand = tanFig.update({ F: univariateFunctions[fnTan], t0: t0Tan, tol: tolTan })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const F = univariateFunctions[fnTan];
+  const lo = fnTan.startsWith("√") ? 0.05 : F.domain[0];
+  tanFig.onpick = (x) => setInput(viewof t0Tan, Math.max(lo, Math.round(x / F.step) * F.step));
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = univariateFunctions[fnTan];
+  return html`<div class="me-readout">tangent line: f(${F.v}) ≈ ${num(F.f(t0Tan), 4)} ${pm(F.df(t0Tan), 4)} · (${dev(F.v, t0Tan)}) ·
+  error below ${Math.round(tolTan * 100)}% for ${num(tanBand[0])} ≤ ${F.v} ≤ ${num(tanBand[1])}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - fnTan
+#|   - t0Tan
+#|   - tolTan
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# Each entry: the function, its derivative, and the plotting range.
+funcs = {
+    "sin θ (pendulum)": (np.sin, np.cos, (-np.pi, np.pi)),
+    "v² (drag)": (lambda v: v**2, lambda v: 2 * v, (0, 20)),
+    "√h (tank outflow)": (np.sqrt, lambda h: 0.5 / np.sqrt(h), (0, 4)),
+    "eᵗ (exponential)": (np.exp, np.exp, (-2, 2)),
+}
+f, df, (lo, hi) = funcs[fnTan]
+t0 = t0Tan                                  # operating point, from the slider
+
+t = np.linspace(lo, hi, 1001)
+L = f(t0) + df(t0) * (t - t0)               # tangent line
+ok = np.abs(f(t) - L) <= tolTan * np.abs(f(t))
+
+plt.plot(t, f(t), label="function $f$")
+plt.plot(t, L, "--", label="tangent line")
+plt.fill_between(t, f(t), L, alpha=0.2, color=me.ORANGE)
+plt.plot(t0, f(t0), "o", color=me.ORANGE)
+plt.ylim(*np.percentile(f(t), [0, 100]) + np.array([-0.3, 0.3]) * np.ptp(f(t)))
+plt.xlabel(fnTan)
+plt.legend()
+plt.show()
+
+# The connected run of points around t0 where the error is within tolerance.
+i0 = np.argmin(np.abs(t - t0))
+a = b = i0
+while a > 0 and ok[a - 1]:
+    a -= 1
+while b < len(t) - 1 and ok[b + 1]:
+    b += 1
+print(f"error below {tolTan:.0%} for {t[a]:.3f} <= t <= {t[b]:.3f}")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/tangent_line.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/tangent_line.m){.matlab-online target="_blank"}
+:::
+:::
+
+For $\sin\theta$ at $\theta' = 0$ with a 5% tolerance, the approximation $\sin\theta \approx \theta$ holds for $|\theta| \le 0.54$ rad, about 31°.
+The error grows with the square of the distance from the operating point, since the next term of the Taylor series is $\frac{1}{2}\frac{d^2f}{dt^2}\big|_{t'}(t - t')^2$.
+A function that curves sharply, such as $\sqrt{h}$ near $h = 0$, has a narrow interval of accuracy.
+A function with zero curvature at the operating point, such as $\sin\theta$ at $\theta' = 0$, has a wide one.
+
+::: {.callout-important title="Key idea"}
+The linearization of $f(t)$ about $t'$ is its tangent line, $f(t') + \frac{df}{dt}\big|_{t'}(t - t')$.
+It is linear in the deviation $t - t'$, and its error grows with the square of that deviation, at a rate set by the curvature of $f$.
+:::
+
+### Functions of Two Variables {#sec-u9-bivariate}
+
+A function $f(x, y)$ of two variables is a surface over the $x$-$y$ plane.
+Its linearization at an operating point $(x_0, y_0)$ is the tangent plane there, and the steps are the same as for one variable, with a partial derivative for each variable:
+
+$$
+f(x, y) \approx f(x_0, y_0)
++ \frac{\partial f}{\partial x}\bigg|_{(x_0, y_0)} (x - x_0)
++ \frac{\partial f}{\partial y}\bigg|_{(x_0, y_0)} (y - y_0) .
+$$ {#eq-u9-lin2}
+
+Each partial derivative is evaluated at the operating point, with both variables set to their operating values.
+
+For example, take $f(x, y) = x^2 + y^2 + 3$ at $(x_0, y_0) = (2, 3)$.
+The partial derivatives are $\partial f/\partial x = 2x$ and $\partial f/\partial y = 2y$, which equal 4 and 6 at the operating point, and $f(2, 3) = 16$.
+So
+
+$$
+f(x, y) \approx 16 + 4(x - 2) + 6(y - 3) .
+$$
+
+At $(2.1, 3.1)$, the approximation gives $17.0$, and the exact value is $17.02$.
+At $(3, 4)$, it gives $26$, and the exact value is $28$.
+As for one variable, the approximation gets worse the farther we move from the operating point.
+
+The demo below draws a surface and its tangent plane, which you can rotate.
+
+::: {.demo}
+[Demo 9.3: a surface and its tangent plane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof fnSurf = Inputs.select(Object.keys(bivariateFunctions), { value: "x² + y² + 3", label: "function f(x, y)" })
+```
+```{ojs}
+//| echo: false
+viewof x0Surf = Inputs.range(bivariateFunctions[fnSurf].domain, { value: fnSurf.startsWith("x²") ? 2 : 0.5, step: 0.1, label: "operating point x₀" })
+```
+```{ojs}
+//| echo: false
+viewof y0Surf = Inputs.range(bivariateFunctions[fnSurf].domain, { value: fnSurf.startsWith("x²") ? 3 : 0.5, step: 0.1, label: "operating point y₀" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof azSurf = Inputs.range([-180, 180], { value: 30, step: 5, label: "view azimuth (°)" })
+```
+```{ojs}
+//| echo: false
+viewof elSurf = Inputs.range([5, 85], { value: 30, step: 5, label: "view elevation (°)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-plane
+//| fig-cap: "A surface $z = f(x, y)$ (gold) and its tangent plane (blue) at the operating point (orange dot), drawn over a patch of $\\pm 1.5$ around the operating point."
+surfFig = surfacePlane({ width: 520, height: 420 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+surfFig.update({ F: bivariateFunctions[fnSurf], x0: x0Surf, y0: y0Surf, az: azSurf, elev: elSurf, half: 1.5 })
+```
+
+```{ojs}
+//| echo: false
+{
+  const F = bivariateFunctions[fnSurf];
+  const f0 = F.f(x0Surf, y0Surf), gx = F.fx(x0Surf, y0Surf), gy = F.fy(x0Surf, y0Surf);
+  const x1 = x0Surf + 1, y1 = y0Surf + 1;
+  const plane = f0 + gx + gy, exact = F.f(x1, y1);
+  return html`<div class="me-readout">tangent plane: f(x, y) ≈ ${num(f0, 4)} ${pm(gx, 4)} (${dev("x", x0Surf, 2)}) ${pm(gy, 4)} (${dev("y", y0Surf, 2)}) ·
+  at (x₀ + 1, y₀ + 1): plane ${num(plane, 4)}, exact ${num(exact, 4)}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - fnSurf
+#|   - x0Surf
+#|   - y0Surf
+#|   - azSurf
+#|   - elSurf
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# Each entry: f, df/dx, df/dy, and the half-width of the plotted square.
+funcs = {
+    "x² + y² + 3": (lambda x, y: x**2 + y**2 + 3, lambda x, y: 2 * x, lambda x, y: 2 * y, 4),
+    "2 sin x cos y": (lambda x, y: 2 * np.sin(x) * np.cos(y),
+                      lambda x, y: 2 * np.cos(x) * np.cos(y),
+                      lambda x, y: -2 * np.sin(x) * np.sin(y), 3),
+}
+f, fx, fy, r = funcs[fnSurf]
+x0, y0 = x0Surf, y0Surf
+
+X, Y = np.meshgrid(np.linspace(-r, r, 41), np.linspace(-r, r, 41))
+P, Q = np.meshgrid(np.linspace(x0 - 1.5, x0 + 1.5, 9), np.linspace(y0 - 1.5, y0 + 1.5, 9))
+plane = f(x0, y0) + fx(x0, y0) * (P - x0) + fy(x0, y0) * (Q - y0)
+
+ax = plt.figure(figsize=(6, 5)).add_subplot(projection="3d")
+ax.plot_surface(X, Y, f(X, Y), color=me.GOLD_LIGHT, edgecolor=me.GOLD_DARK, lw=0.3, alpha=0.8)
+ax.plot_surface(P, Q, plane, color=me.BLUE, alpha=0.4)
+ax.scatter([x0], [y0], [f(x0, y0)], color=me.ORANGE, s=40)
+ax.view_init(elev=elSurf, azim=azSurf - 90)
+ax.set_xlabel("$x$"); ax.set_ylabel("$y$"); ax.set_zlabel("$z$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/tangent_plane.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/tangent_plane.m){.matlab-online target="_blank"}
+:::
+:::
+
+Rotate the view until you look along the tangent plane's edge.
+Near the operating point, the plane and the surface are hard to tell apart, and they separate at the plane's corners.
+For $2\sin x\cos y$ at $(\pi/2, 0)$, a peak of the surface, both partial derivatives are zero, so the tangent plane is flat.
+
+### Functions of Many Variables {#sec-u9-gradient}
+
+The same steps work for a scalar function of any number of variables.
+Consider a function $f: \mathbb{R}^n \to \mathbb{R}$, which takes a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and returns a number $f(x)$.
+Its *gradient* is the column vector of its partial derivatives,
+
+$$
+\nabla_x f = \left[\frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \ldots, \frac{\partial f}{\partial x_n}\right]^\top .
+$$
+
+For an operating point $x'$, the linearization is
+
+$$
+f(x) \approx f(x') + \big(\nabla_x f(x')\big)^\top (x - x') .
+$$ {#eq-u9-linn}
+
+The gradient is a column vector, so we transpose it to multiply it by the column vector $x - x'$.
+The product is the dot product of the gradient with the deviation, which adds up one term like those of @eq-u9-lin2 for each variable.
+
+For example, take $f(x) = x_1^2 x_2 + \sin x_3$ at $x' = [1, 2, 0]^\top$.
+The gradient is $[2x_1x_2,\ x_1^2,\ \cos x_3]^\top$, which equals $[4, 1, 1]^\top$ at $x'$, and $f(x') = 2$.
+So $f(x) \approx 2 + 4(x_1 - 1) + (x_2 - 2) + x_3$.
+
+## Linearizing State-Space Models {#sec-u9-ss}
+
+We now linearize a nonlinear system, rather than a single function.
+The result is a linear state-space model, so all of @sec-ss applies to it.
+
+### The Jacobian {#sec-u9-jacobian}
+
+A nonlinear state-space model has a state equation
+
+$$
+\dot{x} = f(x, u) ,
+$$ {#eq-u9-nlss}
+
+with the state $x \in \mathbb{R}^n$ and the input $u \in \mathbb{R}^m$.
+The function $f$ takes an $n$-dimensional state and an $m$-dimensional input and returns the $n$-dimensional rate of change of the state, which we write as $f: \mathbb{R}^n \times \mathbb{R}^m \to \mathbb{R}^n$.
+Its $n$ components $f_1, \ldots, f_n$ are scalar functions, one for each state.
+
+To linearize $f$ about an operating point $(x^*, u^*)$, we linearize each component with @eq-u9-linn, treating the state and the input as its variables.
+Stacking the $n$ results gives
+
+$$
+f(x, u) \approx f(x^*, u^*) + A\,(x - x^*) + B\,(u - u^*) ,
+$$ {#eq-u9-jac-lin}
+
+where the matrices $A$ and $B$ are the *Jacobians* of $f$ with respect to the state and the input,
+
+$$
+A = \frac{\partial f}{\partial x}\bigg|_{(x^*, u^*)} =
+\begin{bmatrix}
+(\nabla_x f_1)^\top \\ (\nabla_x f_2)^\top \\ \vdots \\ (\nabla_x f_n)^\top
+\end{bmatrix}
+=
+\begin{bmatrix}
+\frac{\partial f_1}{\partial x_1} & \frac{\partial f_1}{\partial x_2} & \cdots & \frac{\partial f_1}{\partial x_n} \\
+\frac{\partial f_2}{\partial x_1} & \frac{\partial f_2}{\partial x_2} & \cdots & \frac{\partial f_2}{\partial x_n} \\
+\vdots & \vdots & \ddots & \vdots \\
+\frac{\partial f_n}{\partial x_1} & \frac{\partial f_n}{\partial x_2} & \cdots & \frac{\partial f_n}{\partial x_n}
+\end{bmatrix} ,
+\qquad
+B = \frac{\partial f}{\partial u}\bigg|_{(x^*, u^*)} =
+\begin{bmatrix}
+\frac{\partial f_1}{\partial u_1} & \cdots & \frac{\partial f_1}{\partial u_m} \\
+\vdots & \ddots & \vdots \\
+\frac{\partial f_n}{\partial u_1} & \cdots & \frac{\partial f_n}{\partial u_m}
+\end{bmatrix} ,
+$$
+
+with every entry evaluated at $(x^*, u^*)$.
+Row $i$ of $A$ is the transposed gradient of $f_i$ with respect to the state, and column $j$ of $A$ holds the effects of the state $x_j$ on every rate of change.
+$A$ is $n \times n$ and $B$ is $n \times m$, the same shapes as in @eq-ss.
+
+### Equilibria and Deviation Variables {#sec-u9-deviation}
+
+We usually linearize about an *equilibrium*, a pair $(x^*, u^*)$ at which the state does not change, so
+
+$$
+f(x^*, u^*) = 0 .
+$$ {#eq-u9-equilibrium}
+
+The constant term of @eq-u9-jac-lin then vanishes.
+To finish, we measure the state and the input from the equilibrium, with the *deviation variables*
+
+$$
+\delta x = x - x^* , \qquad \delta u = u - u^* .
+$$
+
+Since $x^*$ is constant, $\delta\dot{x} = \dot{x}$, and @eq-u9-jac-lin turns the state equation into
+
+$$
+\delta\dot{x} \approx A\,\delta x + B\,\delta u .
+$$ {#eq-u9-lin-ss}
+
+This is the linear state equation of @eq-ss, written in coordinates whose origin is the equilibrium.
+When we write a linearized model as $\dot{x} = Ax + Bu$, we mean @eq-u9-lin-ss, with the deltas dropped.
+An output equation $y = h(x, u)$ linearizes in the same way, to $\delta y \approx C\,\delta x + D\,\delta u$ with $C = \partial h/\partial x$ and $D = \partial h/\partial u$ at the equilibrium.
+The static-equilibrium coordinates of @sec-equilibrium were an example of deviation variables.
+
+::: {.callout-important title="Key idea"}
+To linearize $\dot{x} = f(x, u)$, find an equilibrium with $f(x^*, u^*) = 0$, compute the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ there, and write $\delta\dot{x} = A\,\delta x + B\,\delta u$ in the deviations $\delta x = x - x^*$ and $\delta u = u - u^*$.
+:::
+
+### Example: a Car's Speed {#sec-u9-car-speed}
+
+Take the speed $v = \dot{x}$ of the car in @eq-u9-car as its state, and the driving force $f$ as its input, so
+
+$$
+\dot{v} = \frac{1}{m}\left(f - c_d v^2\right) .
+$$
+
+Every speed $v^*$ is an equilibrium, with the input $f^* = c_d v^{*2}$ that balances the drag.
+The Jacobians are $1 \times 1$, with $A = -2c_d v^*/m$ and $B = 1/m$, so
+
+$$
+\delta\dot{v} = -\frac{2c_d v^*}{m}\,\delta v + \frac{1}{m}\,\delta f .
+$$
+
+This is a first-order system with the time constant $\tau = m/(2c_d v^*)$.
+The linearized model depends on the operating point through $A$.
+A fast car responds to a change in its driving force more quickly than a slow one, because its drag changes more with each meter per second.
+
+The tracking controller of @eq-u9-car-control fits the same pattern.
+In the position error $e = x - 10t$, with $\dot{e} = \dot{x} - 10$, the linearized model of @sec-u9-motivation becomes
+
+$$
+m\ddot{e} + (k_1 + 20c_d)\,\dot{e} + k_2\, e = -100\,c_d .
+$$
+
+This is a spring-mass-damper (@sec-smd) with a constant force, so its static equilibrium is $e = -100c_d/k_2 = -10$ m, the lag of Demo 9.1.
+With the demo's values, the damping is $20.1$ N·s/m and the stiffness is $10$ N/m, which gives a damping ratio of $20.1/(2\sqrt{10}) \approx 3.2$.
+The system is overdamped, with poles at $-0.51$ and $-19.6$, so the car approaches its final lag smoothly, with a time constant of about 2 s.
+
+### Example: the Pendulum {#sec-u9-pendulum}
+
+The pendulum of @sec-pendulum, with damping added, has the equation of motion $\ddot{\theta} = -(g/L)\sin\theta - b\dot{\theta}$, where $b$ is a damping rate in 1/s.
+With the state $x = [\theta, \dot{\theta}]^\top$ and no input,
+
+$$
+\dot{x} = f(x) =
+\begin{bmatrix}
+x_2 \\ -\frac{g}{L}\sin x_1 - b x_2
+\end{bmatrix} .
+$$
+
+The equilibria satisfy $x_2 = 0$ and $\sin x_1 = 0$, so they are $\theta^* = 0, \pm\pi, \pm 2\pi, \ldots$ with $\dot{\theta}^* = 0$.
+The pendulum hangs straight down at the even multiples of $\pi$ and balances straight up at the odd ones.
+The Jacobian is
+
+$$
+A = \frac{\partial f}{\partial x}\bigg|_{x^*} =
+\begin{bmatrix}
+0 & 1 \\ -\frac{g}{L}\cos\theta^* & -b
+\end{bmatrix} .
+$$
+
+At $\theta^* = 0$, $\cos\theta^* = 1$, and the linear model is a spring-mass-damper, which with $b = 0$ is @eq-pendulum-linear.
+At $\theta^* = \pi$, $\cos\theta^* = -1$, so the "spring" term has the wrong sign and pushes the pendulum away from the equilibrium.
+The eigenvalues of $A$ are then $-b/2 \pm \sqrt{b^2/4 + g/L}$, one positive and one negative, so by @sec-ss-stability the upright pendulum is unstable.
+
+The demo below draws the pendulum's state plane with $L = 1$ m and $g = 9.81$ m/s², in the style of @sec-state.
+Choose an equilibrium to linearize about, and click in the plane to start both models from the same state.
+The blue curve is the nonlinear model, and the orange dashed curve is the linearized model, plotted as $x^* + \delta x$.
+At the upright equilibrium, the purple lines are the eigenvector directions of $A$, along which the linearized state moves straight toward or away from the equilibrium.
+
+::: {.demo}
+[Demo 9.4: a pendulum and its linearizations]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof eqPend = Inputs.radio(["θ* = 0 (hanging)", "θ* = π (upright)"], { value: "θ* = 0 (hanging)", label: "linearize about" })
+```
+```{ojs}
+//| echo: false
+viewof bPend = Inputs.range([0, 2], { value: 0.5, step: 0.05, label: "damping b (1/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof th0Pend = Inputs.range([-3.5, 7], { value: 0.6, step: 0.05, label: "initial angle θ(0) (rad)" })
+```
+```{ojs}
+//| echo: false
+viewof w0Pend = Inputs.range([-8, 8], { value: 0, step: 0.1, label: "initial rate θ̇(0) (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+// Start near the chosen equilibrium whenever the choice changes.
+{
+  const up = eqPend.includes("π");
+  setInput(viewof th0Pend, up ? 2.9 : 0.6);
+  setInput(viewof w0Pend, 0);
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+pend = {
+  const g = 9.81, b = bPend, ts = eqPend.includes("π") ? Math.PI : 0;
+  const A = [[0, 1], [-g * Math.cos(ts), -b]];
+  const nl = simulateODE((t, z) => [z[1], -g * Math.sin(z[0]) - b * z[1]], [th0Pend, w0Pend], { tEnd: 10, dt: 0.005 });
+  const li = simulateODE((t, d) => [A[0][0] * d[0] + A[0][1] * d[1], A[1][0] * d[0] + A[1][1] * d[1]], [th0Pend - ts, w0Pend], { tEnd: 10, dt: 0.005 });
+  // Keep the linearized path until it leaves the plot by a wide margin.
+  let n = li.t.length;
+  for (let i = 0; i < li.t.length; i++) if (Math.abs(li.X[0][i]) > 20 || Math.abs(li.X[1][i]) > 40) { n = i + 1; break; }
+  const lx = Array.from(li.X[0].slice(0, n), (d) => d + ts), ly = Array.from(li.X[1].slice(0, n));
+  const ev = eig2x2(A);
+  const lines = ev[0][1] === 0 && ts !== 0
+    ? ev.map(([lam]) => { const s = Math.hypot(1, lam); return { p: [ts, 0], dir: [1 / s, lam / s], color: C.purple }; })
+    : [];
+  let kind;
+  if (ev[0][1] !== 0) kind = b > 0 ? "stable, the state spirals in (complex eigenvalues with negative real part)" : "marginally stable, the state circles forever (imaginary eigenvalues)";
+  else if (ev[0][0] > 0 && ev[1][0] < 0) kind = "unstable, a saddle (one positive and one negative eigenvalue)";
+  else kind = ev[0][0] < 0 ? "stable, the state slides in (negative real eigenvalues)" : "not asymptotically stable (a zero eigenvalue)";
+  return { A, ev, ts, nl, lx, ly, lines, kind };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-pendulum
+//| fig-cap: "State plane of a damped pendulum with $L = 1$ m. Filled circles mark the hanging equilibria and open circles the upright ones. The blue curve is the nonlinear model and the orange dashed curve is the model linearized about the chosen equilibrium, from the same initial state (open blue circle). Click in the plane to choose the initial state."
+pendFig = {
+  const p = pendulumPlane({ width: 640, height: 340, field: (x, y) => [y, -9.81 * Math.sin(x) - bPend * y] });
+  p.onpick = ([x, y]) => { setInput(viewof th0Pend, Math.round(x * 20) / 20); setInput(viewof w0Pend, Math.round(y * 10) / 10); };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+pendFig.update({
+  paths: [
+    { x: Array.from(pend.nl.X[0]), y: Array.from(pend.nl.X[1]), color: C.blue },
+    { x: pend.lx, y: pend.ly, color: C.orange, dash: "7,5" },
+  ],
+  eq: [-Math.PI, 0, Math.PI, 2 * Math.PI].map((x) => ({ x, y: 0, stable: Math.abs(Math.cos(x) - 1) < 1e-9 })),
+  lines: pend.lines,
+  start: [th0Pend, w0Pend],
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const evs = pend.ev.map(([re, im]) => im === 0 ? num(re) : `${num(re)} ${im > 0 ? "+" : "−"} ${fmt(Math.abs(im), 3)}j`).join(", ");
+  return html`<div class="me-readout">A = ${matrixHTML(pend.A)} &nbsp; eigenvalues: ${evs} · the equilibrium is ${pend.kind}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - eqPend
+#|   - bPend
+#|   - th0Pend
+#|   - w0Pend
+import numpy as np
+import sympy as sp
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+g, b = 9.81, bPend
+th_star = np.pi if "π" in eqPend else 0.0     # equilibrium, from the radio buttons
+
+# Jacobian of f(x) = [x2, -g sin x1 - b x2], computed symbolically.
+x1, x2 = sp.symbols("x1 x2")
+f = sp.Matrix([x2, -g * sp.sin(x1) - b * x2])
+J = f.jacobian([x1, x2])
+A = np.array(J.subs({x1: th_star, x2: 0}), dtype=float)
+print("A =\n", A.round(3))
+print("eigenvalues:", np.linalg.eigvals(A).round(3))
+
+z0 = [th0Pend, w0Pend]
+t = np.linspace(0, 10, 2001)
+nl = solve_ivp(lambda t, z: [z[1], -g * np.sin(z[0]) - b * z[1]], [0, 10], z0, t_eval=t, rtol=1e-8)
+li = solve_ivp(lambda t, d: A @ d, [0, 10], [z0[0] - th_star, z0[1]], t_eval=t, rtol=1e-8)
+keep = np.all(np.abs(li.y) < [[20], [40]], axis=0)   # drop the part that runs off the plot
+
+plt.plot(nl.y[0], nl.y[1], label="nonlinear model")
+plt.plot(li.y[0, keep] + th_star, li.y[1, keep], "--", label="linearized model")
+plt.plot(*z0, "o", mfc="white")
+plt.xlim(-3.5, 7); plt.ylim(-8, 8)
+plt.xlabel(r"angle $\theta$ (rad)")
+plt.ylabel(r"angular velocity $\dot\theta$ (rad/s)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/pendulum_linearization.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/pendulum_linearization.m){.matlab-online target="_blank"}
+:::
+:::
+
+Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.5 of @sec-pendulum.
+Started near the upright equilibrium, both models leave it, which confirms that it is unstable.
+They leave the same way at first, along the unstable eigenvector.
+Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model only knows about the neighborhood of the upright point.
+Now start on the other purple line, the stable eigenvector, for example at $\theta(0) = 2.64$ rad and $\dot{\theta}(0) = 1.7$ rad/s with $b = 0.5$ 1/s.
+The linearized pendulum slides into the upright equilibrium and balances there.
+The nonlinear pendulum creeps over the top at less than 0.2 rad/s and falls down the other side, because its own path into the upright point curves away from the straight eigenvector line.
+
+::: {.callout-important title="Key idea"}
+A nonlinear system can have several equilibria, and each has its own linearization.
+The eigenvalues of each linearization describe the motion near that equilibrium, including whether it is stable, but they say nothing about motion far from it.
+:::
+
+## Euler Integration {#sec-u9-euler}
+
+Most nonlinear differential equations have no closed-form solution, so we solve them numerically, as `solve_ivp` in Python and `ode45` in MATLAB do.
+The simplest numerical method uses linearization in time.
+Over a short time step, a solution of $\dot{x} = f(t, x)$ is close to its tangent line, whose slope is the rate $f(t, x)$ given by the differential equation.
+
+*Euler's method* follows the tangent line for a step of length $\Delta t$, recomputes the slope at the new point, and repeats.
+Starting from the initial condition $x_0 = x(0)$ at $t_0 = 0$, it computes
+
+$$
+x_{n+1} = x_n + \Delta t\, f(t_n, x_n) ,
+\qquad
+t_{n+1} = t_n + \Delta t ,
+\qquad
+n = 0, 1, 2, \ldots ,
+$$ {#eq-u9-euler}
+
+where $x_n$ approximates $x(t_n)$.
+The first step, for example, gives $x_1 = x_0 + \Delta t\, f(0, x_0)$ as the approximation of $x(\Delta t)$.
+
+As an example, consider the car of @eq-car-model, coasting from 10 m/s against a small driving acceleration, with $u = 3$ m/s² and $c_d = 0.25$ 1/m.
+We write its drag as $c_d v|v|$, which equals $c_d v^2$ for a car moving forward but still opposes the motion if a rough approximation makes $v$ negative, so
+
+$$
+\dot{v} = u - c_d\, v\,|v| , \qquad v(0) = 10 \text{ m/s} .
+$$
+
+The car slows toward the speed at which the drag balances the driving acceleration, $\sqrt{u/c_d} = \sqrt{12} \approx 3.46$ m/s.
+The demo below compares Euler's method with an accurate solution, over the *slope field* of the differential equation, which draws the slope $f(t, v)$ at a grid of points.
+Each Euler step follows the slope at its starting point.
+
+::: {.demo}
+[Demo 9.5: Euler's method]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof dtEuler = Inputs.range([0.02, 1.2], { value: 0.2, step: 0.02, label: "time step Δt (s)" })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+euler = {
+  const u = 3, c = 0.25, f = (t, v) => u - c * v * Math.abs(v);
+  const ex = simulateODE((t, z) => [f(t, z[0])], [10], { tEnd: 5, dt: 0.001 });
+  const eu = eulerSteps(f, 10, dtEuler, 5);
+  // Euler's value at t = 1 s, read off its polyline.
+  const i = Math.min(eu.t.length - 2, Math.floor(1 / dtEuler + 1e-9));
+  const s = (1 - eu.t[i]) / dtEuler;
+  const v1 = eu.x[i] + s * (eu.x[i + 1] - eu.x[i]);
+  return { f, exact: { t: ex.t, x: ex.X[0] }, euler: eu, v1, v1x: at(ex.t, ex.X[0], 1) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-euler
+//| fig-cap: "Euler's method (orange) and an accurate solution (blue) of $\\dot{v} = 3 - 0.25\\,v|v|$ from $v(0) = 10$ m/s, over the slope field of the equation (gray). Each Euler step follows the slope at the start of the step."
+eulerFig = eulerPlot({ width: 640, height: 330, xDomain: [0, 5], yDomain: [-6, 12], f: (t, v) => 3 - 0.25 * v * Math.abs(v) })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+eulerFig.update({ exact: euler.exact, euler: euler.euler })
+```
+
+```{ojs}
+//| echo: false
+{
+  const aStart = -2 * 0.25 * 10, aEnd = -2 * 0.25 * Math.sqrt(12);   // a = -2 c v at 10 m/s and at the terminal speed
+  const m0 = 1 + aStart * dtEuler, m1 = 1 + aEnd * dtEuler;
+  const verdict = (m) => m >= 0 ? "no overshoot" : m > -1 ? "overshoot, shrinking" : "overshoot, growing";
+  return html`<div class="me-readout">at t = 1 s: accurate ${num(euler.v1x, 4)} m/s, Euler ${num(euler.v1, 4)} m/s, error ${num(euler.v1 - euler.v1x)} m/s ·
+  factor 1 + aΔt per step on a deviation: at 10 m/s ${num(m0)} (${verdict(m0)}), at 3.46 m/s ${num(m1)} (${verdict(m1)})</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - dtEuler
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+u, cd = 3.0, 0.25
+f = lambda t, v: u - cd * v * abs(v)
+dt, tf, v0 = dtEuler, 5.0, 10.0          # time step from the slider
+
+# Euler's method
+t = [0.0]
+v = [v0]
+while t[-1] < tf - 1e-9:
+    v.append(v[-1] + dt * f(t[-1], v[-1]))
+    t.append(t[-1] + dt)
+
+# An accurate solution for comparison
+ref = solve_ivp(f, [0, tf], [v0], max_step=0.001, rtol=1e-9)
+
+plt.plot(ref.t, ref.y[0], label="accurate solution")
+plt.plot(t, v, "o-", ms=4, label=f"Euler, $\\Delta t$ = {dt:.2f} s")
+plt.ylim(-6, 12)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("speed $v$ (m/s)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/euler_drag.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/euler_drag.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $\Delta t = 0.2$ s, Euler's method lags the accurate solution, because the slope at the start of each step is steeper than the average slope over the step.
+Halve the step to $0.1$ s, and the error at $t = 1$ s roughly halves, from $0.38$ to $0.18$ m/s.
+Euler's method is *first order*, which means that its error is proportional to $\Delta t$.
+
+Now raise $\Delta t$ past $0.3$ s.
+The first step overshoots the terminal speed, and past $0.45$ s it even reverses the car.
+Linearization predicts these limits roughly.
+Near a speed $v$, a small deviation from the solution obeys $\delta\dot{v} = a\,\delta v$, with $a = -2c_d v$, and one Euler step multiplies the deviation by $1 + a\Delta t$.
+At 10 m/s, $a = -5$ 1/s, so a step longer than $0.2$ s overshoots, since it makes $1 + a\Delta t$ negative, and a step longer than $0.4$ s makes the deviation grow, since it makes $|1 + a\Delta t| > 1$.
+Near the terminal speed, $a \approx -1.73$ 1/s, so steps up to $2/1.73 \approx 1.15$ s are stable there.
+Between these limits, the outcome depends on the path.
+For steps up to about $0.84$ s, each overshoot lands at a slower speed, where $|a|$ is smaller, and the method recovers.
+For longer steps, the overshoots grow without bound.
+
+`solve_ivp` and `ode45` use higher-order *Runge–Kutta* methods, which sample the slope several times within each step, and they adjust $\Delta t$ as they go to keep the error below a tolerance.
+The demos in this book use a fourth-order Runge–Kutta method with a fixed small step.
+
+::: {.callout-important title="Key idea"}
+Euler's method linearizes the solution over each time step, with $x_{n+1} = x_n + \Delta t\, f(t_n, x_n)$.
+Its error shrinks in proportion to $\Delta t$, and it becomes unstable when $\Delta t$ exceeds $2/|a|$ for the fastest local rate $a$ of the linearized system.
+:::
+
+Leonhard Euler (1707–1783) published the method in his *Institutiones calculi integralis* (1768–1770).
+It is still in use, as the first thing to try when an equation has no closed-form solution.
+In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turns to it to compute a capsule's reentry path.
+
+## Linear Regression {#sec-u9-regression}
+
+So far, we have linearized a model that we already had.
+Sometimes we have only measurements, and we want the linear model that best fits them.
+Given $N$ data points $(x_i, y_i)$, we look for the line $y \approx ax + b$ that passes as close as possible to all of them.
+The data could come from anywhere, for example measured pairs $(\dot{x}, \ddot{x})$ of a car's speed and acceleration.
+
+The *residual* of point $i$ is the vertical miss $(ax_i + b) - y_i$.
+*Least squares* chooses $a$ and $b$ to minimize the sum of the squared residuals,
+
+$$
+J(a, b) = \sum_{i=1}^{N} \big((ax_i + b) - y_i\big)^2 .
+$$ {#eq-u9-lsq}
+
+Squaring makes misses above and below the line count alike, and it penalizes large misses more than small ones.
+To solve for $a$ and $b$, stack the data into a matrix equation $\Phi\theta \approx Y$,
+
+$$
+\Phi =
+\begin{bmatrix}
+x_1 & 1 \\ x_2 & 1 \\ \vdots & \vdots \\ x_N & 1
+\end{bmatrix} ,
+\qquad
+\theta =
+\begin{bmatrix}
+a \\ b
+\end{bmatrix} ,
+\qquad
+Y =
+\begin{bmatrix}
+y_1 \\ y_2 \\ \vdots \\ y_N
+\end{bmatrix} ,
+$$
+
+so that $J = \lVert \Phi\theta - Y \rVert^2$.
+At the minimum, the gradient of $J$ with respect to $\theta$ (@sec-u9-gradient) is zero, which gives the *normal equations* $\Phi^\top\Phi\,\theta = \Phi^\top Y$, and
+
+$$
+\theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y .
+$$ {#eq-u9-pinv}
+
+The matrix $(\Phi^\top\Phi)^{-1}\Phi^\top$ is the *pseudoinverse* of $\Phi$.
+In practice, we let the software solve the problem, with `Phi \ Y` in MATLAB or `np.linalg.lstsq(Phi, Y)` in Python, which are more accurate than forming the inverse.
+
+The demo below draws noisy data from the line $y = 3x + 2$.
+Set your own line with the sliders and try to beat least squares.
+
+::: {.demo}
+[Demo 9.6: fitting a line by least squares]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof noiseReg = Inputs.range([0, 5], { value: 2, step: 0.1, label: "noise standard deviation" })
+```
+```{ojs}
+//| echo: false
+viewof nReg = Inputs.range([3, 100], { value: 30, step: 1, label: "number of points N" })
+```
+```{ojs}
+//| echo: false
+viewof seedReg = Inputs.button("Draw new data", { value: 1, reduce: (v) => v + 1 })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof aReg = Inputs.range([0, 6], { value: 2, step: 0.05, label: "your slope a" })
+```
+```{ojs}
+//| echo: false
+viewof bReg = Inputs.range([-4, 8], { value: 4, step: 0.05, label: "your intercept b" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+reg = {
+  const R = rng(1000 + seedReg), xs = [], ys = [];
+  for (let i = 0; i < nReg; i++) { const x = 5 * R.uni(); xs.push(x); ys.push(3 * x + 2 + noiseReg * R.normal()); }
+  const fit = fitLine(xs, ys);
+  return { xs, ys, fit, sseFit: sse(xs, ys, fit.a, fit.b), sseMine: sse(xs, ys, aReg, bReg) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-regression
+//| fig-cap: "Noisy data drawn from the line $y = 3x + 2$, the least-squares line (blue), and the line set by the sliders (orange dashed), with its residuals."
+regFig = regressionPlot({ width: 640, height: 330, xDomain: [0, 5], yDomain: [-6, 26] })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+regFig.update({ xs: reg.xs, ys: reg.ys, fit: reg.fit, mine: { a: aReg, b: bReg } })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">least squares: a = ${num(reg.fit.a, 4)}, b = ${num(reg.fit.b, 4)}, sum of squared residuals ${fmt(reg.sseFit, 4)} ·
+your line: ${fmt(reg.sseMine, 4)}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - noiseReg
+#|   - nReg
+#|   - aReg
+#|   - bReg
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# A separate random draw from the demo's, with the same settings.
+rng = np.random.default_rng(1)
+N = int(nReg)
+x = 5 * rng.random(N)
+y = 3 * x + 2 + noiseReg * rng.standard_normal(N)
+
+Phi = np.column_stack([x, np.ones(N)])
+(a, b), *_ = np.linalg.lstsq(Phi, y, rcond=None)
+print(f"least squares: a = {a:.3f}, b = {b:.3f}")
+print(f"sum of squared residuals: least squares {np.sum((a*x + b - y)**2):.2f}, "
+      f"your line {np.sum((aReg*x + bReg - y)**2):.2f}")
+
+xx = np.array([0, 5])
+plt.plot(x, y, "o", color=me.NAVY, ms=5, label="data")
+plt.plot(xx, a * xx + b, label="least squares")
+plt.plot(xx, aReg * xx + bReg, "--", label="your line")
+plt.xlabel("$x$"); plt.ylabel("$y$")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/linear_regression.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/linear_regression.m){.matlab-online target="_blank"}
+:::
+:::
+
+However you set the sliders, your sum of squared residuals is at least that of the least-squares line, which is the minimum of @eq-u9-lsq.
+With more points or less noise, the least-squares line moves closer to the true line $y = 3x + 2$.
+With only a few noisy points, it can miss the true slope badly.
+
+Regression gives us a second way to linearize a system, from measurements instead of equations, which is called *system identification*.
+Suppose we measure a car's speed $v$ and acceleration $\dot{v}$ while it drives near 10 m/s with a constant force $f = 100$ N, using the model of Demo 9.1.
+Fitting $\dot{v} \approx av + b$ to the data should give the linearization of $\dot{v} = (f - c_d v^2)/m$ about 10 m/s, whose slope is $A = -2c_d v^*/m = -20$ 1/s.
+The demo below tests this with simulated measurements, spread over a band of speeds around 10 m/s.
+
+::: {.demo}
+[Demo 9.7: identifying a linear model from data]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof wId = Inputs.range([0.5, 8], { value: 2, step: 0.5, label: "speed spread ± (m/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof noiseId = Inputs.range([0, 40], { value: 10, step: 1, label: "measurement noise (m/s²)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+sid = {
+  const R = rng(77), vs = [], as = [];
+  for (let i = 0; i < 40; i++) { const v = 10 + wId * (2 * R.uni() - 1); vs.push(v); as.push(100 - v * v + noiseId * R.normal()); }
+  return { vs, as, fit: fitLine(vs, as) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-u9-sysid
+//| fig-cap: "Simulated measurements of a car's acceleration against its speed, for $m = 1$ kg, $c_d = 1$ kg/m, and $f = 100$ N. The gray curve is the true model $\\dot{v} = 100 - v^2$, the orange dashed line is its tangent at 10 m/s, and the blue line is the least-squares fit to the measurements."
+sidFig = sysIdPlot({ width: 640, height: 330 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+sidFig.update({ vs: sid.vs, as: sid.as, fit: sid.fit, curve: (v) => 100 - v * v, tangent: (v) => 100 - (100 + 20 * (v - 10)) })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">fitted model: v̇ ≈ ${num(sid.fit.a, 4)} v ${pm(sid.fit.b, 4)} (tangent line: −20 v + 200) ·
+predicted equilibrium speed −b/a = ${num(-sid.fit.b / sid.fit.a, 4)} m/s (true: 10 m/s)</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - wId
+#|   - noiseId
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+m, cd, f = 1.0, 1.0, 100.0
+rng = np.random.default_rng(77)
+v = 10 + wId * (2 * rng.random(40) - 1)                   # measured speeds
+vdot = (f - cd * v**2) / m + noiseId * rng.standard_normal(40)   # measured accelerations
+
+Phi = np.column_stack([v, np.ones_like(v)])
+(a, b), *_ = np.linalg.lstsq(Phi, vdot, rcond=None)
+print(f"fitted slope a = {a:.2f} 1/s (linearization: {-2 * cd * 10 / m:.0f} 1/s)")
+print(f"predicted equilibrium speed -b/a = {-b / a:.2f} m/s")
+
+vv = np.linspace(0, 20, 200)
+plt.plot(v, vdot, "o", color=me.NAVY, ms=4, label="measurements")
+plt.plot(vv, (f - cd * vv**2) / m, color=me.GRAY, label="true model")
+plt.plot(vv, a * vv + b, label="least-squares line")
+plt.ylim(-300, 150)
+plt.xlabel("speed $v$ (m/s)"); plt.ylabel(r"acceleration $\dot{v}$ (m/s$^2$)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch09/fit_dynamics.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch09/fit_dynamics.m){.matlab-online target="_blank"}
+:::
+:::
+
+With a narrow band of speeds, the fitted line is close to the tangent line, though noise can tilt it, since the data then pin down the slope poorly.
+With a wide band, the slope is still close to $-20$ 1/s, but the line drops below the tangent, because it fits the curve's average over the band rather than its value at 10 m/s.
+The fitted model then predicts the wrong equilibrium speed.
+Like the operating point in Demo 9.1, the band of data should cover the conditions in which we will use the model, and no wider.
+
+::: {.callout-important title="Key idea"}
+Least squares fits a linear model $y \approx ax + b$ to data by minimizing the sum of squared residuals, with the solution $\theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y$.
+Fitted to measurements near an operating point, it estimates the system's linearization without its equations.
+:::
+
+## Summary {#sec-u9-summary}
+
+Linearization approximates a nonlinear function near an operating point by its tangent line, plane, or hyperplane, using the derivative, the partial derivatives, or the gradient.
+The approximation is linear in the deviations from the operating point, and its error grows with the square of their size.
+A nonlinear state equation $\dot{x} = f(x, u)$ linearizes about an equilibrium, where $f(x^*, u^*) = 0$, to $\delta\dot{x} = A\,\delta x + B\,\delta u$, with the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ evaluated at the equilibrium.
+Each equilibrium has its own linearization, and the eigenvalues of its $A$ describe the motion nearby, including whether the equilibrium is stable.
+Euler's method solves a differential equation by following its tangent line for one time step at a time; its error is proportional to the step, and too long a step makes it unstable.
+Least squares fits a line to data by minimizing the sum of squared residuals, and it can identify a system's linearization from measurements.

@@ -1,0 +1,1464 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, smdSchematic, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { ssGallery, statePlane, twoCartSchematic, masslessChain, fiveStateSchematic, ssBlockDiagram, platoonScene, simulatePlatoon, leadAccel, simulateLTI, expm, expmSeries, eig2, matVec, matrixHTML } from "./assets/js/ch05.js"
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Set an Observable input from code (used when a click in a plot picks an initial state).
+function setInput(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+```
+
+# State-Space Representation {#sec-ss}
+
+::: {.epigraph}
+“Water will wear away stone, but it won’t cook supper. Everything has its own strengths.”
+
+[Ann Leckie]{.epigraph-author}
+:::
+
+So far, we have described every system by one differential equation for one output, or by its transfer function.
+That works well for a single input and a single output, but many systems have several of each.
+A drone has three inputs and six positions and velocities, and a line of cars on a highway has a pair of them for every car.
+A *state-space model* describes all of these with a single first-order matrix differential equation, which a computer can simulate and analyze in the same way whatever the system's size.
+
+In @sec-ss-intro, we compare state-space models with transfer functions and define the *state*.
+@sec-ss-rep defines the state and output equations, and @sec-ss-states shows how to choose the states for a mechanical system.
+@sec-ss-solve solves the state equation with the matrix exponential and the Laplace transform.
+@sec-ss-props connects state-space models to block diagrams and transfer functions, shows that a system has many state-space models, and tests stability with eigenvalues.
+
+By the end of this chapter, you should be able to:
+
+1. explain what a system's state is and why its state equation is first order;
+2. write the state and output equations of a linear mechanical system, with the fewest states needed;
+3. compute the matrix exponential $e^{At}$ with the Laplace transform;
+4. solve a state equation with an initial condition and an input;
+5. convert between state-space models, block diagrams, and transfer functions;
+6. change a state-space model's coordinates, and diagonalize it with its eigenvectors; and
+7. decide whether a state-space model is stable from the eigenvalues of its state matrix.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`ss`, `lsim`, `tf`) and, for the symbolic examples, the Symbolic Math Toolbox.
+:::
+
+## Introduction {#sec-ss-intro}
+
+We start by placing state-space models next to the transfer functions of @sec-tf, and then define what a state is.
+
+### Classical and Modern Control {#sec-classical-modern}
+
+Control engineering has two traditions, which this course covers in turn.
+*Classical control* works in the frequency domain with transfer functions and the Laplace transform.
+It gives intuitive, analytical answers, and it usually treats systems with a single input and a single output (SISO).
+*Modern control* works in the time domain with state-space models.
+Its answers usually come from numerical computation, and it handles systems with multiple inputs and multiple outputs (MIMO), as well as nonlinear systems.
+
+@fig-ss-gallery shows three systems from robotics and biomechanics that are modeled in state space.
+A quadrotor drone, linearized about hover, is a double integrator in each of its three directions, which gives six states and three inputs (roll, pitch, and thrust).
+A car on a highway, described by a *bicycle model* that lumps each axle's two wheels into one, has a nonlinear state equation $\dot{z} = f(z, u)$, because its tire forces depend nonlinearly on its steering and slip angles.
+A person standing up from a chair can be modeled by the position and velocity of their center of mass, driven by the force of their legs.
+
+```{ojs}
+//| echo: false
+//| label: fig-ss-gallery
+//| fig-cap: "Three systems described by state-space models. A quadrotor drone linearized about hover (left), a car described by a nonlinear bicycle model with steering angle $\\delta$ and slip angle $\\alpha$ (center), and a person standing up, modeled by the motion of their center of mass under the leg force $u$ (right). In each block, $z$ is the state and $u$ is the input."
+ssGallery()
+```
+
+### The State of a System {#sec-state}
+
+The *state* of a system is the smallest set of variables whose present values, together with the input from now on, determine the system's whole future.
+For the spring-mass-damper of @sec-smd, knowing the position $x(0)$ is not enough to predict the motion, since a cart at $x = 1$ m could be at rest or moving fast.
+Knowing the position and the velocity is enough, so the state is the pair $(x, \dot{x})$.
+
+We can draw the state as a point in the *state plane*, with the position on the horizontal axis and the velocity on the vertical axis.
+At every point, the equation of motion gives the state's rate of change, $(\dot{x}, \ddot{x})$, which is an arrow in the plane.
+As time passes, the state moves along these arrows, and its path is called a *trajectory*.
+The demo below draws the arrows for a spring-mass-damper with $m = 1$ kg, with the position in meters and the velocity in meters per second.
+Click anywhere in the state plane, or use the sliders, to start the cart from a different state.
+
+::: {.demo}
+[Demo 5.1: the state plane of a spring-mass-damper]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kSP = Inputs.range([0, 6], { value: 4, step: 0.1, label: "spring k (N/m)" })
+```
+```{ojs}
+//| echo: false
+viewof bSP = Inputs.range([0, 3], { value: 0.5, step: 0.05, label: "damping b (N·s/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof x0SP = Inputs.range([-2.4, 2.4], { value: 1.5, step: 0.05, label: "initial position x(0) (m)" })
+```
+```{ojs}
+//| echo: false
+viewof v0SP = Inputs.range([-5.5, 5.5], { value: 0, step: 0.1, label: "initial velocity ẋ(0) (m/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+sp = {
+  const f = (t, z) => [z[1], -kSP * z[0] - bSP * z[1]];
+  const r = simulateODE(f, [x0SP, v0SP], { tEnd: 15, dt: 0.01 });
+  return { t: r.t, x: r.X[0], v: r.X[1] };
+}
+```
+
+```{ojs}
+//| echo: false
+spCart = smdSchematic({ pxPerMeter: 50, showForce: false })
+```
+
+:::: {layout="[[48,52]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+spPlane = {
+  const p = statePlane({ xDomain: [-2.5, 2.5], yDomain: [-6, 6], field: (x, v) => [v, -kSP * x - bSP * v], xlabel: "x", ylabel: "ẋ", width: 380, height: 340 });
+  p.onpick = ([x, v]) => { setInput(viewof x0SP, Math.round(x * 20) / 20); setInput(viewof v0SP, Math.round(v * 10) / 10); };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+spPlot = timePlot({
+  series: [
+    { t: sp.t, y: sp.x, name: "position x (m)", color: C.blue },
+    { t: sp.t, y: sp.v, name: "velocity ẋ (m/s)", color: C.orange },
+  ],
+  ylabel: "state", height: 300, width: 420, directLabels: false,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+viewof replaySP = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowSP = (replaySP, sp, spPlane, clock(15, 1.5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const x = at(sp.t, sp.x, tnowSP), v = at(sp.t, sp.v, tnowSP);
+  spPlane.update({ path: { x: sp.x, y: sp.v }, point: [x, v] });
+  spCart.update({ x });
+  spPlot.setCursor(tnowSP);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kSP
+#|   - bSP
+#|   - x0SP
+#|   - v0SP
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kSP, bSP, x0SP, and v0SP (k, b, x(0), xdot(0)) come from the sliders above; m = 1 kg.
+def f(t, z):
+    x, v = z
+    return [v, -kSP * x - bSP * v]
+
+sol = solve_ivp(f, [0, 15], [x0SP, v0SP], max_step=0.01)
+
+# Arrows of the state equation on a grid, and the trajectory on top.
+X, V = np.meshgrid(np.linspace(-2.5, 2.5, 21), np.linspace(-6, 6, 21))
+fig, ax = plt.subplots()
+ax.streamplot(X, V, V, -kSP * X - bSP * V, color=me.GRAY, density=0.8, linewidth=0.8)
+ax.plot(sol.y[0], sol.y[1], lw=2.5)
+ax.plot(x0SP, v0SP, "o", ms=8)
+ax.set_xlabel("position $x$ (m)")
+ax.set_ylabel(r"velocity $\dot{x}$ (m/s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/state_plane.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/state_plane.m){.matlab-online target="_blank"}
+:::
+:::
+
+Two trajectories never cross, because the arrow at a point is unique, so a state has exactly one future.
+With $b > 0$, every trajectory spirals or slides into the origin, where the cart rests.
+With $b = 0$, the trajectories are closed ellipses, and the cart oscillates forever.
+
+::: {.callout-important title="Key idea"}
+A system's state is the information needed to predict its future, given its input.
+A second-order mechanical system needs a position and a velocity for each independent mass, because its equation of motion gives the acceleration but not the velocity or the position.
+:::
+
+## State-Space Representation {#sec-ss-rep}
+
+A linear state-space model has two equations,
+
+$$
+\begin{aligned}
+\dot{x} &= Ax + Bu , \\
+y &= Cx + Du ,
+\end{aligned}
+$$ {#eq-ss}
+
+where $x \in \mathbb{R}^n$ is the *state vector*, $u \in \mathbb{R}^m$ is the *input vector*, and $y \in \mathbb{R}^p$ is the *output vector*.
+The first equation is the *state equation*, and the second is the *output equation*.
+The constant matrices have names.
+$A$ ($n \times n$) is the *state matrix*, $B$ ($n \times m$) is the *input matrix*, $C$ ($p \times n$) is the *output matrix*, and $D$ ($p \times m$) is the *direct transmission matrix*.
+
+The state equation is a first-order differential equation, even when the system is described by higher-order equations.
+The vector form handles higher derivatives by giving each of them its own state, as the examples below show.
+
+The output equation describes what we measure, which is often less than the whole state.
+For example, a phone cannot measure its velocity directly, but it measures its position with GPS and its acceleration with an accelerometer, and it estimates its velocity from those measurements.
+The matrix $C$ picks out, or combines, the states that a sensor sees, and $D$ is nonzero only if the input reaches the sensor directly.
+
+**Example 1.** A cart of mass $m$, attached to a wall by a spring $k$ and a damper $b$, is pushed by a force $u$, and we measure its position $y$:
+
+$$
+m\ddot{y} + b\dot{y} + ky = u .
+$$
+
+The equation is second order, so to get the position we integrate twice, and we need two states, the position and the velocity:
+
+$$
+x_1 = y, \qquad x_2 = \dot{y} .
+$$
+
+Differentiating each state and using the equation of motion gives
+
+$$
+\begin{aligned}
+\dot{x}_1 &= x_2 , \\
+\dot{x}_2 &= -\frac{k}{m}x_1 - \frac{b}{m}x_2 + \frac{1}{m}u ,
+\end{aligned}
+$$
+
+which in matrix form is
+
+$$
+\begin{bmatrix} \dot{x}_1 \\ \dot{x}_2 \end{bmatrix}
+= \underbrace{\begin{bmatrix} 0 & 1 \\ -k/m & -b/m \end{bmatrix}}_{A}
+\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
++ \underbrace{\begin{bmatrix} 0 \\ 1/m \end{bmatrix}}_{B} u ,
+\qquad
+y = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{C} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} + \underbrace{0}_{D}\,u .
+$$ {#eq-ss-smd}
+
+The first row of $A$ says only that the velocity is the derivative of the position.
+The second row is the equation of motion.
+
+::: {.callout-important title="Key idea"}
+A state-space model collects a set of first-order linear equations into one matrix equation.
+Each row of the state equation gives the derivative of one state.
+:::
+
+## Choosing the States {#sec-ss-states}
+
+A system has many possible state vectors, but the fewest states it can have is fixed.
+To find a minimal set of states for a linear model:
+
+1. find the highest derivative of each distinct variable across all of the system's ODEs;
+2. make one state for that variable and each of its derivatives below the highest, down to the variable itself; and
+3. check whether any variable can be eliminated, for example the position of a massless point, as in Example 3 below.
+
+For example, $5\ddot{y} + 7\dot{y} + 4y = u$ has the highest derivative $\ddot{y}$, so it needs the states $y$ and $\dot{y}$.
+Solving for $\ddot{y} = \tfrac{1}{5}(-7\dot{y} - 4y + u)$ gives
+
+$$
+\frac{d}{dt}\begin{bmatrix} y \\ \dot{y} \end{bmatrix}
+= \begin{bmatrix} 0 & 1 \\ -4/5 & -7/5 \end{bmatrix}\begin{bmatrix} y \\ \dot{y} \end{bmatrix}
++ \begin{bmatrix} 0 \\ 1/5 \end{bmatrix} u .
+$$
+
+### Example 2: Two Carts {#sec-two-carts}
+
+@fig-two-carts shows two carts.
+A spring $k_1$ attaches cart 1 to a wall, a spring $k_2$ and a damper $b$ connect the two carts, and a force $u$ pushes cart 1.
+Both positions are measured from static equilibrium.
+
+```{ojs}
+//| echo: false
+//| label: fig-two-carts
+//| fig-cap: "Two carts connected by a spring $k_2$ and a damper $b$. A spring $k_1$ attaches cart 1 to the wall, and the force $u$ pushes cart 1."
+{ const s = twoCartSchematic(); s.update({ u: 0.7 }); return s; }
+```
+
+The spring $k_2$ stretches by $x_2 - x_1$, so it pulls cart 1 forward with the force $k_2(x_2 - x_1)$ and pulls cart 2 back with the same force.
+To check the sign, hold cart 1 still and move cart 2 forward, so that $x_2$ increases.
+The spring stretches and pulls cart 1 forward, so the force on cart 1 grows with $x_2$, as $k_2(x_2 - x_1)$ does.
+The damper works the same way with the velocities.
+Newton's second law for each cart gives
+
+$$
+\begin{aligned}
+m_1\ddot{x}_1 &= -k_1 x_1 + k_2(x_2 - x_1) + b(\dot{x}_2 - \dot{x}_1) + u , \\
+m_2\ddot{x}_2 &= -k_2(x_2 - x_1) - b(\dot{x}_2 - \dot{x}_1) .
+\end{aligned}
+$$
+
+Each equation is second order, so the system needs four states.
+We call them $z = (z_1, z_2, z_3, z_4) = (x_1, \dot{x}_1, x_2, \dot{x}_2)$, using $z$ for the state so that $x_1$ and $x_2$ keep their meaning as positions.
+The state equation is
+
+$$
+\frac{d}{dt}\begin{bmatrix} z_1 \\ z_2 \\ z_3 \\ z_4 \end{bmatrix}
+= \begin{bmatrix}
+0 & 1 & 0 & 0 \\
+-\frac{k_1 + k_2}{m_1} & -\frac{b}{m_1} & \frac{k_2}{m_1} & \frac{b}{m_1} \\
+0 & 0 & 0 & 1 \\
+\frac{k_2}{m_2} & \frac{b}{m_2} & -\frac{k_2}{m_2} & -\frac{b}{m_2}
+\end{bmatrix}
+\begin{bmatrix} z_1 \\ z_2 \\ z_3 \\ z_4 \end{bmatrix}
++ \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \end{bmatrix} u .
+$$ {#eq-two-carts}
+
+If we measure both positions, the output equation is
+
+$$
+\begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
+= \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} z + 0\,u .
+$$
+
+The state vector is an abstract list of numbers, and the matrices $A$, $B$, $C$, and $D$ give each entry its physical meaning.
+The demo below builds $A$ from the sliders and simulates a step force $F_0$ on cart 1.
+
+::: {.demo}
+[Demo 5.2: two carts in state space]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof m1c = Inputs.range([0.5, 3], { value: 1, step: 0.05, label: "mass m₁ (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof m2c = Inputs.range([0.5, 3], { value: 1, step: 0.05, label: "mass m₂ (kg)" })
+```
+```{ojs}
+//| echo: false
+viewof bc = Inputs.range([0, 5], { value: 0.5, step: 0.05, label: "damping b (N·s/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof k1c = Inputs.range([1, 20], { value: 10, step: 0.5, label: "spring k₁ (N/m)" })
+```
+```{ojs}
+//| echo: false
+viewof k2c = Inputs.range([1, 20], { value: 5, step: 0.5, label: "spring k₂ (N/m)" })
+```
+```{ojs}
+//| echo: false
+viewof F0c = Inputs.range([0, 8], { value: 4, step: 0.1, label: "step force F₀ (N)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+carts = {
+  const A = [
+    [0, 1, 0, 0],
+    [-(k1c + k2c) / m1c, -bc / m1c, k2c / m1c, bc / m1c],
+    [0, 0, 0, 1],
+    [k2c / m2c, bc / m2c, -k2c / m2c, -bc / m2c],
+  ];
+  const B = [0, 1 / m1c, 0, 0];
+  const r = simulateLTI(A, B, () => F0c, [0, 0, 0, 0], { tEnd: 15, dt: 0.005 });
+  return { A, B, t: r.t, x1: r.X[0], x2: r.X[2] };
+}
+```
+
+```{ojs}
+//| echo: false
+cartsFig = twoCartSchematic({ pxPerMeter: 80, uMax: 8 })
+```
+
+```{ojs}
+//| echo: false
+cartsPlot = timePlot({
+  series: [
+    { t: carts.t, y: carts.x1, name: "x₁ (cart 1)", color: C.blue },
+    { t: carts.t, y: carts.x2, name: "x₂ (cart 2)", color: C.orange },
+  ],
+  ylabel: "position (m)", height: 230, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">A = ${matrixHTML(carts.A)} &nbsp; B = ${matrixHTML(carts.B)} &nbsp; final positions x₁ = x₂ = F₀/k₁ = ${fmt(F0c / k1c)} m</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayCarts = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCarts = (replayCarts, carts, clock(15, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  cartsFig.update({ x1: at(carts.t, carts.x1, tnowCarts), x2: at(carts.t, carts.x2, tnowCarts), u: F0c });
+  cartsPlot.setCursor(tnowCarts);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - m1c
+#|   - m2c
+#|   - k1c
+#|   - k2c
+#|   - bc
+#|   - F0c
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# m1c, m2c, k1c, k2c, bc, and F0c come from the sliders above.
+A = np.array([[0, 1, 0, 0],
+              [-(k1c + k2c) / m1c, -bc / m1c, k2c / m1c, bc / m1c],
+              [0, 0, 0, 1],
+              [k2c / m2c, bc / m2c, -k2c / m2c, -bc / m2c]])
+B = np.array([[0], [1 / m1c], [0], [0]])
+C = np.array([[1, 0, 0, 0],
+              [0, 0, 1, 0]])          # measure both positions
+D = np.zeros((2, 1))
+print("A =\n", np.round(A, 3))
+
+t = np.linspace(0, 15, 1500)
+u = F0c * np.ones_like(t)               # step force on cart 1
+_, y, _ = signal.lsim(signal.StateSpace(A, B, C, D), u, t)
+
+plt.plot(t, y[:, 0], label="$x_1$ (cart 1)")
+plt.plot(t, y[:, 1], label="$x_2$ (cart 2)")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("position (m)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/two_carts.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/two_carts.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Example 3: A Massless Point {#sec-massless}
+
+Step 3 of the procedure matters when a spring or damper meets another element at a point without mass.
+In @fig-massless, cart $m_3$, pushed by $u$, pulls on a massless point $x_2$ through a spring $k_2$, and that point pulls on cart $m_1$ through a spring $k_1$ and a damper $b$ in parallel.
+All positions are zero at static equilibrium.
+
+```{ojs}
+//| echo: false
+//| label: fig-massless
+//| fig-cap: "Cart $m_3$ pulls on cart $m_1$ through a spring $k_2$, a massless point $x_2$, and a spring $k_1$ in parallel with a damper $b$."
+masslessChain()
+```
+
+Summing forces on each body gives
+
+$$
+\begin{aligned}
+m_1\ddot{x}_1 &= k_1(x_2 - x_1) + b(\dot{x}_2 - \dot{x}_1) , \\
+0\cdot\ddot{x}_2 &= k_1(x_1 - x_2) + b(\dot{x}_1 - \dot{x}_2) + k_2(x_3 - x_2) , \\
+m_3\ddot{x}_3 &= u + k_2(x_2 - x_3) .
+\end{aligned}
+$$
+
+The point $x_2$ has no mass, so the forces on it must balance, and its highest derivative in these equations is $\dot{x}_2$.
+It therefore needs only one state, $x_2$ itself, and the system needs five states, $(x_1, \dot{x}_1, x_2, x_3, \dot{x}_3)$.
+Solving each equation for its highest derivative gives
+
+$$
+\begin{aligned}
+\ddot{x}_1 &= \frac{1}{m_1}\left(-k_1 x_1 + k_1 x_2 - b\dot{x}_1 + b\dot{x}_2\right) , \\
+\dot{x}_2 &= \frac{1}{b}\left(k_1 x_1 + b\dot{x}_1 - (k_1 + k_2)x_2 + k_2 x_3\right) , \\
+\ddot{x}_3 &= \frac{1}{m_3}\left(k_2 x_2 - k_2 x_3 + u\right) .
+\end{aligned}
+$$
+
+The first equation still contains $\dot{x}_2$, which is not a state.
+Substituting the second equation into the first cancels every term except one,
+
+$$
+\ddot{x}_1 = \frac{k_2}{m_1}\left(x_3 - x_2\right) ,
+$$
+
+which says that the force on $m_1$ is the force in the spring $k_2$, as it must be, since the massless point passes that force straight through.
+The state-space model is
+
+$$
+\frac{d}{dt}\begin{bmatrix} x_1 \\ \dot{x}_1 \\ x_2 \\ x_3 \\ \dot{x}_3 \end{bmatrix}
+= \begin{bmatrix}
+0 & 1 & 0 & 0 & 0 \\
+0 & 0 & -\frac{k_2}{m_1} & \frac{k_2}{m_1} & 0 \\
+\frac{k_1}{b} & 1 & -\frac{k_1 + k_2}{b} & \frac{k_2}{b} & 0 \\
+0 & 0 & 0 & 0 & 1 \\
+0 & 0 & \frac{k_2}{m_3} & -\frac{k_2}{m_3} & 0
+\end{bmatrix}
+\begin{bmatrix} x_1 \\ \dot{x}_1 \\ x_2 \\ x_3 \\ \dot{x}_3 \end{bmatrix}
++ \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \\ \frac{1}{m_3} \end{bmatrix} u .
+$$ {#eq-massless}
+
+## Solving State Equations {#sec-ss-solve}
+
+Given $A$, $B$, the input $u(t)$, and the initial state $x(0)$, we want the state $x(t)$.
+The answer is
+
+$$
+x(t) = e^{At}x(0) + \int_0^t e^{A(t - \tau)}Bu(\tau)\,d\tau ,
+$$ {#eq-ss-solution}
+
+and the output follows from the output equation, $y(t) = Cx(t) + Du(t)$.
+In this section, we explain what the matrix exponential $e^{At}$ is, compute it, and then solve state equations with the Laplace transform, which avoids evaluating the integral in @eq-ss-solution.
+
+Solving state equations lets us study systems with many interacting parts.
+For example, consider a line of three cars on a highway, each with adaptive cruise control.
+Each follower measures the gap to the car ahead and its relative speed, and it sets its own acceleration to keep the gap at a set distance $d$:
+
+$$
+\ddot{x}_i = k_p\left(x_{i-1} - x_i - L - d\right) + k_d\left(\dot{x}_{i-1} - \dot{x}_i\right), \qquad i = 2, 3,
+$$
+
+where $L$ is the length of a car.
+Each car has a position and a velocity, so the model has six states.
+The lead car's acceleration is the input.
+In the demo below, the lead car brakes from 20 m/s to 8 m/s and later speeds back up.
+The two gains decide whether the followers keep a safe gap.
+
+::: {.demo}
+[Demo 5.3: a line of cars with adaptive cruise control]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kp = Inputs.range([0.05, 1.5], { value: 0.5, step: 0.05, label: html`gap gain <i>k</i><sub>p</sub> (1/s²)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof kd = Inputs.range([0, 1.5], { value: 0.8, step: 0.05, label: html`speed gain <i>k</i><sub>d</sub> (1/s)` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+platoon = {
+  const r = simulatePlatoon({ kp, kd });
+  const gap = (i) => r.X[2 * i - 2].map((x, j) => x - r.X[2 * i][j] - r.L);
+  return { ...r, gap2: gap(1), gap3: gap(2) };
+}
+```
+
+```{ojs}
+//| echo: false
+platoonFig = platoonScene()
+```
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+gapPlot = timePlot({
+  series: [
+    { t: platoon.t, y: platoon.gap2, name: "gap ahead of car 2", color: C.orange },
+    { t: platoon.t, y: platoon.gap3, name: "gap ahead of car 3", color: C.purple },
+  ],
+  ylabel: "bumper gap (m)", height: 240, width: 330, directLabels: false, yDomain: [-2, 16],
+})
+```
+
+```{ojs}
+//| echo: false
+speedPlot = timePlot({
+  series: [
+    { t: platoon.t, y: platoon.X[1], name: "car 1", color: C.blue },
+    { t: platoon.t, y: platoon.X[3], name: "car 2", color: C.orange },
+    { t: platoon.t, y: platoon.X[5], name: "car 3", color: C.purple },
+  ],
+  ylabel: "speed (m/s)", height: 240, width: 330, directLabels: false, yDomain: [0, 26],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">${platoon.crash
+  ? `<span style="color:${C.emphasis}">✕</span> car ${platoon.crash.car} hits the car ahead at t = ${fmt(platoon.crash.t)} s`
+  : `<span style="color:${C.correct}">✓</span> no collision · smallest gaps: ${fmt(Math.min(...platoon.gap2))} m ahead of car 2, ${fmt(Math.min(...platoon.gap3))} m ahead of car 3`}</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayPlatoon = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowPlatoon = (replayPlatoon, platoon, clock(25, 1.5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const xs = [0, 2, 4].map((j) => at(platoon.t, platoon.X[j], tnowPlatoon));
+  const crash = platoon.crash && tnowPlatoon >= platoon.crash.t ? platoon.crash : null;
+  platoonFig.update({ xs, crash });
+  gapPlot.setCursor(tnowPlatoon);
+  speedPlot.setCursor(tnowPlatoon);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kp
+#|   - kd
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kp and kd come from the sliders above.
+L, d, v0 = 4.5, 10.0, 20.0                 # car length, desired gap, initial speed
+
+def lead_accel(t):
+    return -3.0 if 2 <= t < 6 else (2.0 if 12 <= t < 18 else 0.0)
+
+# State z = (x1, v1, x2, v2, x3, v3); the lead car's acceleration is the input.
+A = np.array([[0, 1, 0, 0, 0, 0],
+              [0, 0, 0, 0, 0, 0],
+              [0, 0, 0, 1, 0, 0],
+              [kp, kd, -kp, -kd, 0, 0],
+              [0, 0, 0, 0, 0, 1],
+              [0, 0, kp, kd, -kp, -kd]])
+B = np.array([0, 1, 0, 0, 0, 0])
+w = np.array([0, 0, 0, -kp * (L + d), 0, -kp * (L + d)])   # constant term from the gap set point
+
+sol = solve_ivp(lambda t, z: A @ z + B * lead_accel(t) + w, [0, 25],
+                [0, v0, -(L + d), v0, -2 * (L + d), v0], max_step=0.01)
+x1, x2, x3 = sol.y[0], sol.y[2], sol.y[4]
+plt.plot(sol.t, x1 - x2 - L, color=me.ORANGE, label="gap ahead of car 2")
+plt.plot(sol.t, x2 - x3 - L, color=me.PURPLE, label="gap ahead of car 3")
+plt.axhline(0, color=me.GRAY, lw=1)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("bumper gap (m)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/platoon.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/platoon.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the default gains, every gap stays positive.
+Lower the speed gain $k_d$ to about 0.4, and car 3 crashes even though car 2 does not.
+Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called *string instability*.
+Designing gains that prevent it is a control problem, and state-space models are how engineers pose it.
+
+### The Homogeneous Solution {#sec-ss-homog}
+
+We first solve the state equation without an input, $\dot{x} = Ax$ with $x(0) = x_0$, whose solution is
+
+$$
+x(t) = e^{At}x_0 .
+$$ {#eq-ss-homog}
+
+To see why, consider the scalar equation $\dot{x} = ax$, and assume a solution of the form of a power series, $x(t) = b_0 + b_1 t + b_2 t^2 + \cdots$.
+Differentiating and substituting gives
+
+$$
+b_1 + 2b_2 t + 3b_3 t^2 + \cdots = a\left(b_0 + b_1 t + b_2 t^2 + \cdots\right) .
+$$
+
+Matching the coefficients of each power of $t$ gives $b_1 = ab_0$, $b_2 = \tfrac{1}{2}ab_1 = \tfrac{1}{2}a^2 b_0$, $b_3 = \tfrac{1}{3}ab_2 = \tfrac{1}{3\cdot 2}a^3 b_0$, and in general $b_k = \tfrac{1}{k!}a^k b_0$.
+With $b_0 = x(0)$, the series is the Taylor series of the exponential,
+
+$$
+x(t) = \left(1 + at + \frac{1}{2!}a^2t^2 + \cdots + \frac{1}{k!}a^k t^k + \cdots\right)x(0) = e^{at}x(0) .
+$$
+
+The Laplace transform gives the same answer more quickly.
+Transforming $\dot{x} = ax$ gives $sX(s) - x(0) = aX(s)$, so $X(s) = x(0)/(s - a)$ and $x(t) = e^{at}x(0)$.
+The solution decays to zero if and only if the pole $a$ is negative, which matches the stability test of @sec-tf-stability.
+
+### The Matrix Exponential {#sec-expm}
+
+The same steps work for the vector equation $\dot{x} = Ax$, with the scalar $a$ replaced by the matrix $A$.
+The result defines the *matrix exponential*,
+
+$$
+e^{At} = I + At + \frac{1}{2!}A^2t^2 + \cdots + \frac{1}{k!}A^k t^k + \cdots = \sum_{k=0}^{\infty}\frac{1}{k!}A^k t^k ,
+$$ {#eq-expm-series}
+
+which is an $n \times n$ matrix called the *state transition matrix*, since it carries the state from time 0 to time $t$.
+Differentiating the series term by term shows that it solves the state equation:
+
+$$
+\frac{d}{dt}e^{At} = A + \frac{2}{2!}A^2 t + \cdots + \frac{k}{k!}A^k t^{k-1} + \cdots = A\left(I + At + \cdots + \frac{1}{(k-1)!}A^{k-1}t^{k-1} + \cdots\right) = Ae^{At} .
+$$
+
+The series always converges, but it needs more terms as $t$ grows, so it is rarely a good way to compute $e^{At}$.
+The demo below truncates the series after $N$ terms for a sliding puck, which is introduced in the example after the demo, and compares the result with the exact solution.
+
+::: {.demo}
+[Demo 5.4: truncating the series for e^{At}]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof Nterms = Inputs.range([1, 24], { value: 4, step: 1, label: "terms kept N" })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+series = {
+  const A = [[0, 1], [0, -2]], x0 = [0, 1];
+  const n = 401, tEnd = 4;
+  const t = Float64Array.from({ length: n }, (_, i) => (i * tEnd) / (n - 1));
+  const p = new Float64Array(n), v = new Float64Array(n), pe = new Float64Array(n), ve = new Float64Array(n);
+  t.forEach((ti, i) => {
+    const xN = matVec(expmSeries(A, ti, Nterms), x0);
+    p[i] = xN[0]; v[i] = xN[1];
+    pe[i] = (1 - Math.exp(-2 * ti)) / 2; ve[i] = Math.exp(-2 * ti);
+  });
+  return { t, p, v, pe, ve, errP: Math.abs(p[n - 1] - pe[n - 1]), errV: Math.abs(v[n - 1] - ve[n - 1]) };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: series.t, y: series.p, name: `position p, ${Nterms} terms`, color: C.blue },
+    { t: series.t, y: series.v, name: `velocity ṗ, ${Nterms} terms`, color: C.orange },
+    { t: series.t, y: series.pe, name: "exact p", color: C.blue, dash: "5,4", width: 1.5 },
+    { t: series.t, y: series.ve, name: "exact ṗ", color: C.orange, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "state", height: 260, directLabels: false, yDomain: [-1, 1.5],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">error at t = 4 s: ${fmt(series.errP)} m in position, ${fmt(series.errV)} m/s in velocity ·
+the largest term in the series at t = 4 s is (2·4)ᴺ/N! = ${fmt(8 ** Nterms / [...Array(Nterms).keys()].reduce((s, k) => s * (k + 1), 1))}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - Nterms
+import numpy as np
+from math import factorial
+from scipy.linalg import expm
+
+# Nterms comes from the slider above.
+A = np.array([[0.0, 1.0], [0.0, -2.0]])
+t = 4.0
+partial = sum(np.linalg.matrix_power(A * t, k) / factorial(k) for k in range(Nterms + 1))
+print("series with", Nterms, "terms:\n", np.round(partial, 4))
+print("exact e^{At} (scipy.linalg.expm):\n", np.round(expm(A * t), 4))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/expm_series.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/expm_series.m){.matlab-online target="_blank"}
+:::
+:::
+
+The Laplace transform gives $e^{At}$ in closed form.
+Transforming $\dot{x} = Ax$ gives $sX(s) - x(0) = AX(s)$, so $(sI - A)X(s) = x(0)$ and
+
+$$
+X(s) = (sI - A)^{-1}x(0), \qquad x(t) = \mathcal{L}^{-1}\left[(sI - A)^{-1}\right]x(0) .
+$$
+
+Comparing with @eq-ss-homog shows that
+
+$$
+e^{At} = \mathcal{L}^{-1}\left[(sI - A)^{-1}\right] ,
+$$ {#eq-expm-laplace}
+
+where the inverse transform acts on each entry of the matrix separately, which is allowed because the inverse transform is linear.
+@eq-expm-laplace also follows from the series, since $(sI - A)^{-1} = \tfrac{1}{s}I + \tfrac{1}{s^2}A + \tfrac{1}{s^3}A^2 + \cdots$, and each term $A^k/s^{k+1}$ is the transform of $A^k t^k/k!$.
+
+**Example: a sliding puck.** A puck of mass $m$ slides on a lubricated surface, which resists its motion with the viscous force $c\dot{p}$, so $m\ddot{p} = -c\dot{p}$.
+With $c/m = 2$ s⁻¹ and the state $x = (p, \dot{p})$,
+
+$$
+\dot{x} = Ax, \qquad A = \begin{bmatrix} 0 & 1 \\ 0 & -2 \end{bmatrix} .
+$$
+
+Then
+
+$$
+sI - A = \begin{bmatrix} s & -1 \\ 0 & s + 2 \end{bmatrix}, \qquad
+(sI - A)^{-1} = \frac{1}{s(s + 2)}\begin{bmatrix} s + 2 & 1 \\ 0 & s \end{bmatrix} = \begin{bmatrix} \frac{1}{s} & \frac{1}{s(s + 2)} \\ 0 & \frac{1}{s + 2} \end{bmatrix} ,
+$$
+
+and inverting each entry gives
+
+$$
+e^{At} = \begin{bmatrix} 1 & \tfrac{1}{2}\left(1 - e^{-2t}\right) \\ 0 & e^{-2t} \end{bmatrix} .
+$$
+
+A puck launched from $p = 0$ at 1 m/s has $x(t) = e^{At}(0, 1) = \big(\tfrac{1}{2}(1 - e^{-2t}),\ e^{-2t}\big)$, so it slows down exponentially and stops 0.5 m away.
+These are the dashed curves in Demo 5.4.
+
+### Properties of the Matrix Exponential {#sec-expm-props}
+
+The matrix exponential shares some properties with the scalar exponential, but not all of them.
+
+- **Derivative.** $\dfrac{d}{dt}e^{At} = Ae^{At} = e^{At}A$.
+- **Time shift.** $e^{A(t + \tau)} = e^{At}e^{A\tau}$, so $e^{At}$ is always invertible, with $\left(e^{At}\right)^{-1} = e^{-At}$.
+- **Sums.** $e^{(A + B)t} = e^{At}e^{Bt}$ for all $t$ if and only if $AB = BA$.
+- **Laplace transform.** $\mathcal{L}\left[e^{At}\right] = (sI - A)^{-1}$, as in @eq-expm-laplace.
+
+The matrix exponential is *not* the matrix of the exponentials of the entries of $A$.
+For the puck, the entry $e^{0\cdot t} = 1$ in the top right of the entrywise exponential would be wrong, since the correct entry is $\tfrac{1}{2}(1 - e^{-2t})$.
+The entries of $e^{At}$ are exponentials of the eigenvalues of $A$, which are 0 and $-2$ here, not of its entries.
+
+### The Nonhomogeneous Solution {#sec-ss-forced}
+
+With an input, the solution is @eq-ss-solution.
+For the scalar equation $\dot{x} = ax + bu$, multiplying both sides of $\dot{x} - ax = bu$ by $e^{-at}$ turns the left side into a derivative, by the product rule,
+
+$$
+e^{-at}\left(\dot{x} - ax\right) = \frac{d}{dt}\left(e^{-at}x\right) = e^{-at}bu .
+$$
+
+Integrating from 0 to $t$ gives $e^{-at}x(t) - x(0) = \int_0^t e^{-a\tau}bu(\tau)\,d\tau$, and multiplying by $e^{at}$ gives
+
+$$
+x(t) = e^{at}x(0) + \int_0^t e^{a(t - \tau)}bu(\tau)\,d\tau .
+$$
+
+The first term is the *zero-input response*, which the initial condition produces without any input.
+The second is the *zero-state response*, which the input produces from rest.
+The matrix case is the same, with $e^{At}$ in place of $e^{at}$, as long as $e^{At}$ stays to the left of $x(0)$ and $B$.
+
+In this course, we avoid the convolution integral by using the Laplace transform.
+Transforming $\dot{x} = Ax + Bu$ gives $sX(s) - x(0) = AX(s) + BU(s)$, so
+
+$$
+X(s) = (sI - A)^{-1}x(0) + (sI - A)^{-1}BU(s) .
+$$ {#eq-ss-laplace}
+
+The procedure is to
+
+1. take the Laplace transform of the state equation;
+2. solve for $X(s)$ as in @eq-ss-laplace; and
+3. invert each entry of $X(s)$, using partial fractions.
+
+**Example.** Solve
+
+$$
+\frac{d}{dt}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -8 & -6 \end{bmatrix}\begin{bmatrix} x_1 \\ x_2 \end{bmatrix} + \begin{bmatrix} 0 \\ 1 \end{bmatrix}u, \qquad u(t) = \mathbf{1}(t) ,
+$$
+
+first from rest, and then from $x(0) = (1, 0)$.
+The resolvent, $(sI - A)^{-1}$, is
+
+$$
+(sI - A)^{-1} = \begin{bmatrix} s & -1 \\ 8 & s + 6 \end{bmatrix}^{-1} = \frac{1}{(s + 2)(s + 4)}\begin{bmatrix} s + 6 & 1 \\ -8 & s \end{bmatrix} ,
+$$
+
+and partial fractions on each entry give the state transition matrix,
+
+$$
+e^{At} = \begin{bmatrix} 2e^{-2t} - e^{-4t} & \tfrac{1}{2}e^{-2t} - \tfrac{1}{2}e^{-4t} \\ -4e^{-2t} + 4e^{-4t} & -e^{-2t} + 2e^{-4t} \end{bmatrix} .
+$$
+
+From rest, with $U(s) = 1/s$, @eq-ss-laplace gives
+
+$$
+X(s) = \frac{1}{(s + 2)(s + 4)}\begin{bmatrix} s + 6 & 1 \\ -8 & s \end{bmatrix}\begin{bmatrix} 0 \\ 1 \end{bmatrix}\frac{1}{s} = \begin{bmatrix} \frac{1}{s(s + 2)(s + 4)} \\ \frac{1}{(s + 2)(s + 4)} \end{bmatrix} ,
+$$
+
+and partial fractions give the zero-state response
+
+$$
+x_1(t) = \frac{1}{8} - \frac{1}{4}e^{-2t} + \frac{1}{8}e^{-4t}, \qquad x_2(t) = \frac{1}{2}e^{-2t} - \frac{1}{2}e^{-4t} .
+$$
+
+From $x(0) = (1, 0)$, the zero-input response is the first column of $e^{At}$, and adding it to the zero-state response gives
+
+$$
+x_1(t) = \frac{1}{8} + \frac{7}{4}e^{-2t} - \frac{7}{8}e^{-4t}, \qquad x_2(t) = -\frac{7}{2}e^{-2t} + \frac{7}{2}e^{-4t} .
+$$
+
+The demo below plots both parts and their sum for any initial state and step size.
+
+::: {.demo}
+[Demo 5.5: zero-input and zero-state responses]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof p0 = Inputs.range([-1, 1], { value: 1, step: 0.05, label: "x₁(0)" })
+```
+```{ojs}
+//| echo: false
+viewof q0 = Inputs.range([-3, 3], { value: 0, step: 0.1, label: "x₂(0)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof aStep = Inputs.range([0, 16], { value: 1, step: 0.5, label: "step size a" })
+```
+```{ojs}
+//| echo: false
+viewof showState = Inputs.radio(["x₁", "x₂"], { value: "x₁", label: "plot" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+resp = {
+  const n = 601, tEnd = 4;
+  const t = Float64Array.from({ length: n }, (_, i) => (i * tEnd) / (n - 1));
+  const e2 = (ti) => Math.exp(-2 * ti), e4 = (ti) => Math.exp(-4 * ti);
+  const free = [
+    t.map((ti) => p0 * (2 * e2(ti) - e4(ti)) + q0 * (0.5 * e2(ti) - 0.5 * e4(ti))),
+    t.map((ti) => p0 * (-4 * e2(ti) + 4 * e4(ti)) + q0 * (-e2(ti) + 2 * e4(ti))),
+  ];
+  const forced = [
+    t.map((ti) => aStep * (1 / 8 - e2(ti) / 4 + e4(ti) / 8)),
+    t.map((ti) => aStep * (e2(ti) / 2 - e4(ti) / 2)),
+  ];
+  const total = [0, 1].map((j) => free[j].map((v, i) => v + forced[j][i]));
+  return { t, free, forced, total };
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const j = showState === "x₁" ? 0 : 1;
+  return timePlot({
+    series: [
+      { t: resp.t, y: resp.total[j], name: `total ${showState}(t)`, color: C.blue },
+      { t: resp.t, y: resp.free[j], name: "zero-input response", color: C.orange, dash: "6,4", width: 2 },
+      { t: resp.t, y: resp.forced[j], name: "zero-state response", color: C.purple, dash: "2,3", width: 2 },
+    ],
+    ylabel: showState, height: 260, directLabels: false,
+  });
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">final value x₁(∞) = a/8 = ${fmt(aStep / 8)} · x₂(∞) = 0 · eigenvalues of A: −2 and −4</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - p0
+#|   - q0
+#|   - aStep
+import sympy as sp
+
+# p0, q0 (the initial state) and aStep (the step size a) come from the sliders above.
+s = sp.symbols("s")
+t = sp.symbols("t", positive=True)
+A = sp.Matrix([[0, 1], [-8, -6]])
+B = sp.Matrix([0, 1])
+x0 = sp.Matrix([sp.nsimplify(p0), sp.nsimplify(q0)])
+a = sp.nsimplify(aStep)
+
+R = (s * sp.eye(2) - A).inv()          # the resolvent (sI - A)^-1
+X = R * x0 + R * B * a / s             # zero-input part + zero-state part
+x = X.applyfunc(lambda F: sp.inverse_laplace_transform(sp.apart(F, s), s, t))
+print("x1(t) =", sp.simplify(x[0]))
+print("x2(t) =", sp.simplify(x[1]))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/free_forced.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/free_forced.m){.matlab-online target="_blank"}
+:::
+:::
+
+The total response is the sum of the two parts, for any initial state and any step size, because the state equation is linear.
+The zero-input response depends only on $x(0)$, and the zero-state response depends only on the input.
+
+::: {.callout-important title="Key idea"}
+The state at time $t$ is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$.
+In practice, we find it as $X(s) = (sI - A)^{-1}\big(x(0) + BU(s)\big)$ and invert each entry with partial fractions.
+:::
+
+## Properties of State-Space Models {#sec-ss-props}
+
+In this section, we draw state-space models as block diagrams, convert between state-space models and transfer functions, show that a system has many state-space models, and test stability with the eigenvalues of $A$.
+
+### Block Diagrams {#sec-ss-bd}
+
+@fig-ss-bd draws @eq-ss as a block diagram.
+It is the matrix version of the spring-mass-damper diagram in @fig-bd-smd, with a single integrator acting on the whole state vector.
+
+```{ojs}
+//| echo: false
+//| label: fig-ss-bd
+//| fig-cap: "Block diagram of the state-space model $\\dot{x} = Ax + Bu$, $y = Cx + Du$. The integrator turns $\\dot{x}$ into the state $x$, which feeds back through $A$ and reaches the output through $C$."
+ssBlockDiagram()
+```
+
+### From State Space to a Transfer Function {#sec-ss-to-tf}
+
+Transforming @eq-ss with zero initial conditions gives $sX(s) = AX(s) + BU(s)$ and $Y(s) = CX(s) + DU(s)$.
+Solving the first for $X(s) = (sI - A)^{-1}BU(s)$ and substituting into the second gives the transfer function
+
+$$
+G(s) = \frac{Y(s)}{U(s)} = C(sI - A)^{-1}B + D .
+$$ {#eq-ss-to-tf}
+
+The matrix $(sI - A)^{-1}$ is the Laplace transform of the state transition matrix $e^{At}$, and it is called the *resolvent*.
+Its entries share the denominator $\det(sI - A)$, so the poles of $G(s)$ are eigenvalues of $A$.
+For the spring-mass-damper of @eq-ss-smd, @eq-ss-to-tf gives $G(s) = 1/(ms^2 + bs + k)$, as in @sec-bd-ode.
+
+**Example 4.** In @fig-five-state, two parallel springs $k$ attach cart $m_2$ to a wall, two more connect it to cart $m_1$, and a spring $k$ and a damper $b$ in series connect $m_1$ to a second wall.
+The force $u$ pushes $m_1$, and we want the transfer function from $u$ to $x_2$.
+
+```{ojs}
+//| echo: false
+//| label: fig-five-state
+//| fig-cap: "Two carts and a massless point $x_3$. The force $u$ pushes cart $m_1$, and the output is the position $x_2$ of cart $m_2$."
+fiveStateSchematic()
+```
+
+The equations of motion are
+
+$$
+\begin{aligned}
+m_1\ddot{x}_1 &= 2k(x_2 - x_1) + k(x_3 - x_1) + u , \\
+m_2\ddot{x}_2 &= -2k(x_2 - x_1) - 2kx_2 , \\
+0 &= -k(x_3 - x_1) - b\dot{x}_3 .
+\end{aligned}
+$$
+
+The point $x_3$ is massless, so it needs one state, and the state vector is $q = (x_1, \dot{x}_1, x_2, \dot{x}_2, x_3)$, with
+
+$$
+\dot{q} = \begin{bmatrix}
+0 & 1 & 0 & 0 & 0 \\
+-\frac{3k}{m_1} & 0 & \frac{2k}{m_1} & 0 & \frac{k}{m_1} \\
+0 & 0 & 0 & 1 & 0 \\
+\frac{2k}{m_2} & 0 & -\frac{4k}{m_2} & 0 & 0 \\
+\frac{k}{b} & 0 & 0 & 0 & -\frac{k}{b}
+\end{bmatrix} q + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \\ 0 \end{bmatrix} u, \qquad
+x_2 = \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \end{bmatrix} q .
+$$
+
+With $m_1 = 1$ kg, $m_2 = 10$ kg, $k = 1$ N/m, and $b = 5$ N·s/m, either @eq-ss-to-tf or transforming the equations of motion directly gives
+
+$$
+G(s) = \frac{X_2(s)}{U(s)} = \frac{5s + 1}{25s^5 + 5s^4 + 85s^3 + 12s^2 + 20s + 2} .
+$$
+
+Inverting a $5 \times 5$ matrix by hand is tedious, which is what software is for.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import sympy as sp
+
+s = sp.symbols("s")
+m1, m2, k, b = 1, 10, 1, 5
+A = sp.Matrix([[0, 1, 0, 0, 0],
+               [sp.Rational(-3 * k, m1), 0, sp.Rational(2 * k, m1), 0, sp.Rational(k, m1)],
+               [0, 0, 0, 1, 0],
+               [sp.Rational(2 * k, m2), 0, sp.Rational(-4 * k, m2), 0, 0],
+               [sp.Rational(k, b), 0, 0, 0, sp.Rational(-k, b)]])
+B = sp.Matrix([0, sp.Rational(1, m1), 0, 0, 0])
+C = sp.Matrix([[0, 0, 1, 0, 0]])
+
+G = sp.cancel((C * (s * sp.eye(5) - A).inv() * B)[0])
+num, den = sp.fraction(G)
+scale = 25 / sp.Poly(den, s).LC()       # scale to match the text
+print(f"G(s) = ({sp.expand(num * scale)}) / ({sp.expand(den * scale)})")
+print("eigenvalues of A:", [complex(sp.N(r)) for r in sp.Poly(den, s).nroots()])
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/five_state_tf.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/five_state_tf.m){.matlab-online target="_blank"}
+:::
+
+### From a Transfer Function to State Space {#sec-tf-to-ss}
+
+Going the other way, every strictly proper transfer function
+
+$$
+G(s) = \frac{Y(s)}{U(s)} = \frac{b_{n-1}s^{n-1} + \cdots + b_1 s + b_0}{s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0} = \frac{N(s)}{D(s)}
+$$
+
+has a state-space model in *companion form*.
+Split $G$ into two blocks in series, $1/D(s)$ followed by $N(s)$, and call the signal between them $v$.
+The first block says that $D(s)V(s) = U(s)$, which is the ODE
+
+$$
+v^{(n)} = -a_{n-1}v^{(n-1)} - \cdots - a_1\dot{v} - a_0 v + u ,
+$$
+
+and the second says that $Y(s) = N(s)V(s)$, or $y = b_{n-1}v^{(n-1)} + \cdots + b_1\dot{v} + b_0 v$.
+With the state $z = \left(v, \dot{v}, \ldots, v^{(n-1)}\right)$, these become
+
+$$
+\dot{z} = \begin{bmatrix}
+0 & 1 & 0 & \cdots & 0 \\
+\vdots & & \ddots & & \vdots \\
+0 & 0 & \cdots & 0 & 1 \\
+-a_0 & -a_1 & \cdots & -a_{n-2} & -a_{n-1}
+\end{bmatrix} z + \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix} u, \qquad
+y = \begin{bmatrix} b_0 & b_1 & \cdots & b_{n-1} \end{bmatrix} z .
+$$ {#eq-companion}
+
+For example, $G(s) = (s + 3)/(s^2 + 3s + 2)$ has the companion form $A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}$, $B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$, and $C = \begin{bmatrix} 3 & 1 \end{bmatrix}$.
+The demos in @sec-tf compute their responses this way, since a computer simulates a state equation more easily than it inverts a transform.
+
+### Many Models of One System {#sec-similarity}
+
+A system does not have a unique state-space model.
+Let $P$ be any invertible $n \times n$ matrix, and define new state coordinates $\hat{x}$ by $x = P\hat{x}$.
+Substituting into @eq-ss gives $P\dot{\hat{x}} = AP\hat{x} + Bu$ and $y = CP\hat{x} + Du$, so
+
+$$
+\dot{\hat{x}} = \underbrace{P^{-1}AP}_{\hat{A}}\,\hat{x} + \underbrace{P^{-1}B}_{\hat{B}}\,u, \qquad
+y = \underbrace{CP}_{\hat{C}}\,\hat{x} + Du .
+$$ {#eq-similarity}
+
+This change of coordinates is called a *similarity transform*.
+It changes the state but not the relationship between the input and the output, since
+
+$$
+\hat{C}\left(sI - \hat{A}\right)^{-1}\hat{B} + D = CP\left(P^{-1}(sI - A)P\right)^{-1}P^{-1}B + D = C(sI - A)^{-1}B + D .
+$$
+
+Changes of coordinates are familiar from mechanics.
+Rotating the axes of a car's position by a rotation matrix $R$ gives the transform $\hat{x} = Rx$, so $P = R^{-1} = R^\top$.
+For a block on a ramp inclined at the angle $\phi$, the horizontal position $x$ and the distance $\hat{x}$ along the ramp satisfy $x = (\cos\phi)\hat{x}$, so $P = \cos\phi$.
+
+The most useful transform makes $\hat{A}$ diagonal.
+If $A$ has $n$ linearly independent eigenvectors $v_1, \ldots, v_n$, with eigenvalues $\lambda_1, \ldots, \lambda_n$, then the matrix $P = \begin{bmatrix} v_1 & \cdots & v_n \end{bmatrix}$ gives
+
+$$
+\hat{A} = P^{-1}AP = \begin{bmatrix} \lambda_1 & & 0 \\ & \ddots & \\ 0 & & \lambda_n \end{bmatrix} .
+$$ {#eq-diagonal}
+
+Each new state then obeys its own scalar equation, $\dot{\hat{x}}_i = \lambda_i\hat{x}_i + \hat{b}_i u$, independent of the others.
+These decoupled states are the system's *modes*.
+
+For example, the puck's matrix $A = \begin{bmatrix} 0 & 1 \\ 0 & -2 \end{bmatrix}$ has the eigenvalues 0 and $-2$, with eigenvectors $(0.5, 0)$ and $(-0.5, 1)$.
+With $B = (0, 1)$ and $C = \begin{bmatrix} 4 & 0 \end{bmatrix}$, the transform $P = \begin{bmatrix} 0.5 & -0.5 \\ 0 & 1 \end{bmatrix}$, with $P^{-1} = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$, gives
+
+$$
+\hat{A} = \begin{bmatrix} 0 & 0 \\ 0 & -2 \end{bmatrix}, \qquad \hat{B} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad \hat{C} = \begin{bmatrix} 2 & -2 \end{bmatrix} .
+$$
+
+The first mode integrates the input, and the second is a first-order lag, so $G(s) = 2/s - 2/(s + 2) = 4/\big(s(s + 2)\big)$.
+
+### Stability {#sec-ss-stability}
+
+With no input, each mode evolves as $\hat{x}_i(t) = e^{\lambda_i t}\hat{x}_i(0)$, and the state is $x = P\hat{x}$.
+Every mode decays, for every initial state, exactly when every eigenvalue has a negative real part.
+This holds for every matrix $A$, even one that cannot be diagonalized.
+
+::: {.callout-important title="Key idea"}
+The state-space model $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
+The eigenvalues of $A$ are the poles of the transfer function, so this is the same test as in @sec-tf-stability.
+:::
+
+The puck is not asymptotically stable, since its eigenvalue at 0 means that it stops wherever its momentum carries it, instead of returning to $p = 0$.
+
+### Example: Free Vibration in Modal Coordinates {#sec-ss-modal}
+
+We now put these ideas together for a spring-mass-damper with $m = 1$ kg, $k = 2$ N/m, and $b = 3$ N·s/m, released from $x(0) = 2$ m at rest.
+With the states $x_1 = x$ and $x_2 = \dot{x}$,
+
+$$
+A = \begin{bmatrix} 0 & 1 \\ -k/m & -b/m \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix} .
+$$
+
+The eigenvalues solve $\det(\lambda I - A) = \lambda^2 + 3\lambda + 2 = 0$, so $\lambda_1 = -1$ and $\lambda_2 = -2$, and the system is stable.
+For a matrix in companion form, $v = (1, \lambda)$ is an eigenvector for each eigenvalue $\lambda$, so
+
+$$
+P = \begin{bmatrix} 1 & 1 \\ -1 & -2 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 2 & 1 \\ -1 & -1 \end{bmatrix}, \qquad
+\hat{A} = P^{-1}AP = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix} .
+$$
+
+The modal initial state is $\hat{x}(0) = P^{-1}x(0) = P^{-1}(2, 0) = (4, -2)$, so the modes are $\hat{x}_1(t) = 4e^{-t}$ and $\hat{x}_2(t) = -2e^{-2t}$.
+The position is the first entry of $x = P\hat{x}$, which is $\hat{C}\hat{x}$ with $\hat{C} = CP = \begin{bmatrix} 1 & 1 \end{bmatrix}$, so
+
+$$
+x(t) = \hat{x}_1(t) + \hat{x}_2(t) = 4e^{-t} - 2e^{-2t} .
+$$
+
+The transfer function method of @sec-solving agrees.
+Transforming $m\ddot{x} + b\dot{x} + kx = 0$ with $x(0) = 2$ and $\dot{x}(0) = 0$ gives
+
+$$
+X(s) = \frac{(ms + b)\,x(0)}{ms^2 + bs + k} = \frac{2(s + 3)}{s^2 + 3s + 2} = \frac{4}{s + 1} - \frac{2}{s + 2} .
+$$
+
+Eigenvectors are only defined up to a scale factor, so other choices of $P$ give other, equally correct modal coordinates with the same $x(t)$.
+
+The demo below shows the modes in the state plane.
+Each eigenvector is a straight line through the origin, and a trajectory that starts on one stays on it, since only that mode is excited.
+Any other trajectory is a sum of the two modes.
+The fast mode dies out first, so the trajectory turns onto the slow mode's line as it approaches the origin.
+Increase $k$ or decrease $b$ until the eigenvalues become complex, and the straight lines disappear.
+
+::: {.demo}
+[Demo 5.6: modes in the state plane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kM = Inputs.range([0.5, 6], { value: 2, step: 0.1, label: "spring k (N/m)" })
+```
+```{ojs}
+//| echo: false
+viewof bM = Inputs.range([0, 5], { value: 3, step: 0.05, label: "damping b (N·s/m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof x0M = Inputs.range([-2.8, 2.8], { value: 2, step: 0.05, label: "initial position x(0) (m)" })
+```
+```{ojs}
+//| echo: false
+viewof v0M = Inputs.range([-5.5, 5.5], { value: 0, step: 0.1, label: "initial velocity ẋ(0) (m/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+modal = {
+  const A = [[0, 1], [-kM, -bM]];
+  const lam = eig2(A);
+  const real = lam[0][1] === 0 && Math.abs(lam[0][0] - lam[1][0]) > 1e-3;
+  const n = 801, tEnd = 8;
+  const t = Float64Array.from({ length: n }, (_, i) => (i * tEnd) / (n - 1));
+  const X = Array.from(t, (ti) => matVec(expm(A, ti), [x0M, v0M]));
+  const x = X.map((v) => v[0]), v = X.map((s) => s[1]);
+  let modes = null;
+  if (real) {
+    const [l1, l2] = [lam[0][0], lam[1][0]];
+    // P = [[1, 1], [l1, l2]], so P^-1 = [[l2, -1], [-l1, 1]] / (l2 - l1).
+    const c1 = (l2 * x0M - v0M) / (l2 - l1), c2 = (-l1 * x0M + v0M) / (l2 - l1);
+    modes = { l1, l2, c1, c2, m1: Array.from(t, (ti) => c1 * Math.exp(l1 * ti)), m2: Array.from(t, (ti) => c2 * Math.exp(l2 * ti)) };
+  }
+  return { A, lam, real, t, x, v, modes };
+}
+```
+
+:::: {layout="[[48,52]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+modalPlane = {
+  const p = statePlane({ xDomain: [-3, 3], yDomain: [-6, 6], field: (x, v) => [v, -kM * x - bM * v], xlabel: "x", ylabel: "ẋ", width: 380, height: 340 });
+  p.onpick = ([x, v]) => { setInput(viewof x0M, Math.round(x * 20) / 20); setInput(viewof v0M, Math.round(v * 10) / 10); };
+  return p;
+}
+```
+
+```{ojs}
+//| echo: false
+modalPlot = timePlot({
+  series: modal.real
+    ? [
+        { t: modal.t, y: modal.x, name: "x(t) = x̂₁ + x̂₂", color: C.blue },
+        { t: modal.t, y: modal.modes.m1, name: "slow mode x̂₁(t)", color: C.orange, dash: "6,4", width: 2 },
+        { t: modal.t, y: modal.modes.m2, name: "fast mode x̂₂(t)", color: C.purple, dash: "2,3", width: 2 },
+      ]
+    : [{ t: modal.t, y: modal.x, name: "x(t)", color: C.blue }],
+  ylabel: "position (m)", height: 300, width: 420, directLabels: false,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">eigenvalues: ${modal.lam.map((z) => z[1] ? `${fmt(z[0])} ${z[1] > 0 ? "+" : "−"} j${fmt(Math.abs(z[1]))}` : fmt(z[0])).join(", ")} ·
+${modal.real
+  ? `P = ${matrixHTML([[1, 1], [modal.modes.l1, modal.modes.l2]])} Â = ${matrixHTML([[modal.modes.l1, 0], [0, modal.modes.l2]])} x̂(0) = ${matrixHTML([modal.modes.c1, modal.modes.c2])}`
+  : modal.lam[0][1]
+    ? "the eigenvalues are complex, so no real eigenvector directions exist and the trajectory spirals"
+    : "the eigenvalue is repeated, so A has only one eigenvector direction and cannot be diagonalized"}</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const lines = modal.real ? [
+    { dir: [1, modal.modes.l1], color: C.orange, label: `λ₁ = ${fmt(modal.modes.l1)}` },
+    { dir: [1, modal.modes.l2], color: C.purple, label: `λ₂ = ${fmt(modal.modes.l2)}` },
+  ] : [];
+  modalPlane.update({ path: { x: modal.x, y: modal.v }, point: [modal.x[0], modal.v[0]], lines });
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kM
+#|   - bM
+#|   - x0M
+#|   - v0M
+import numpy as np
+from scipy.linalg import expm
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kM, bM, x0M, and v0M (k, b, x(0), xdot(0)) come from the sliders above; m = 1 kg.
+A = np.array([[0.0, 1.0], [-kM, -bM]])
+lam, V = np.linalg.eig(A)
+print("eigenvalues:", np.round(lam, 3))
+
+x0 = np.array([x0M, v0M])
+t = np.linspace(0, 8, 400)
+x = np.array([expm(A * ti) @ x0 for ti in t])
+plt.plot(t, x[:, 0], label="$x(t)$")
+if np.all(np.isreal(lam)) and abs(lam[0] - lam[1]) > 1e-3:
+    P = V.real                               # columns are eigenvectors
+    xhat0 = np.linalg.solve(P, x0)           # modal initial state
+    for i in range(2):
+        # contribution of mode i to the position: (first row of P) * mode i
+        plt.plot(t, P[0, i] * xhat0[i] * np.exp(lam[i].real * t), "--",
+                 label=fr"mode $\lambda$ = {lam[i].real:.2f}")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("position (m)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch05/modes.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch05/modes.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Summary {#sec-ss-summary}
+
+A state-space model $\dot{x} = Ax + Bu$, $y = Cx + Du$ describes a linear system of any size with one first-order matrix equation.
+The state holds what we need to know to predict the future, which for a mechanical system is a position and a velocity for each mass, and only a position for a massless point.
+The solution is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$, and we compute it with the Laplace transform, using $e^{At} = \mathcal{L}^{-1}[(sI - A)^{-1}]$.
+A state-space model gives the transfer function $G(s) = C(sI - A)^{-1}B + D$, and a strictly proper transfer function gives a state-space model in companion form.
+A change of coordinates $x = P\hat{x}$ gives another model of the same system, and choosing the eigenvectors as the columns of $P$ separates the system into independent modes.
+The system is stable exactly when every eigenvalue of $A$ has a negative real part.

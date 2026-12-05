@@ -162,7 +162,7 @@ export function timePlot({
   series, width = 640, height = 260, register = "data",
   xlabel = "time t (s)", ylabel = "x (m)", sketchX = "t", sketchY = "x(t)",
   yDomain = null, xDomain = null, envelope = null, legend = true, directLabels = true,
-  valueDigits = 3,
+  valueDigits = 3, xTip = (v) => `t = ${fmt(v)} s`,
 } = {}) {
   const wrap = document.createElement("div");
   wrap.style.position = "relative";
@@ -249,6 +249,13 @@ export function timePlot({
   const ends = [];
   for (const s of series) {
     const [tt, yy] = thin(s.t, s.y);
+    if (s.fill) {
+      const y0px = sy(Math.max(y0, Math.min(y1, 0)));
+      el("path", {
+        d: `M${sx(tt[0]).toFixed(1)},${y0px.toFixed(1)}` + tt.map((tv, i) => `L${sx(tv).toFixed(1)},${sy(yy[i]).toFixed(1)}`).join("") + `L${sx(tt[tt.length - 1]).toFixed(1)},${y0px.toFixed(1)}Z`,
+        fill: s.color, "fill-opacity": 0.15, stroke: "none",
+      }, plotG);
+    }
     el("path", {
       d: tt.map((tv, i) => `${i ? "L" : "M"}${sx(tv).toFixed(1)},${sy(yy[i]).toFixed(1)}`).join(""),
       fill: "none", stroke: s.color, "stroke-width": s.width || LINE.curve, "stroke-dasharray": s.dash || null,
@@ -300,7 +307,7 @@ export function timePlot({
     const tq = Math.max(t0, Math.min(t1, t0 + ((xv - margin.left) / iw) * (t1 - t0)));
     placeAt(hover, hoverDots, tq);
     hover.setAttribute("visibility", "visible");
-    const lines = [`t = ${fmt(tq)} s`].concat(series.map((s) => `${s.name}: ${fmt(s.y[nearestIndex(s.t, tq)], valueDigits)}`));
+    const lines = [xTip(tq)].concat(series.map((s) => `${s.name}: ${fmt(s.y[nearestIndex(s.t, tq)], valueDigits)}`));
     tip.innerHTML = lines.join("<br>");
     tip.style.display = "block";
     const left = ((sx(tq) / width) * box.width) + 12;
@@ -683,6 +690,132 @@ export function pendulumPeriod({ theta0, L = 1, g = 9.81 }) {
   let x = 1, y = Math.sqrt(1 - Math.sin(theta0 / 2) ** 2);
   for (let i = 0; i < 30 && Math.abs(x - y) > 1e-15; i++) [x, y] = [(x + y) / 2, Math.sqrt(x * y)];
   return (2 * Math.PI * Math.sqrt(L / g)) / x;
+}
+
+// ---------------------------------------------------------------------------
+// General tools used by the chapter modules (assets/js/chNN.js)
+// ---------------------------------------------------------------------------
+
+export { el, mathText, sansText, arrowMarker, nextId, hatch, springPath, niceTicks, nearestIndex };
+
+/**
+ * Integrate x' = f(t, x) with fourth-order Runge-Kutta, where x is an array.
+ * Returns { t, X } with X[i] the samples of state i.
+ */
+export function simulateODE(f, x0, { tEnd = 10, dt = 0.005 } = {}) {
+  const n = Math.max(2, Math.ceil(tEnd / dt) + 1), m = x0.length;
+  const t = new Float64Array(n), X = Array.from({ length: m }, () => new Float64Array(n));
+  let x = x0.slice();
+  const add = (a, b, h) => a.map((v, i) => v + h * b[i]);
+  for (let i = 0; i < n; i++) {
+    t[i] = i * dt;
+    for (let j = 0; j < m; j++) X[j][i] = x[j];
+    if (i === n - 1) break;
+    const k1 = f(t[i], x), k2 = f(t[i] + dt / 2, add(x, k1, dt / 2));
+    const k3 = f(t[i] + dt / 2, add(x, k2, dt / 2)), k4 = f(t[i] + dt, add(x, k3, dt));
+    x = x.map((v, j) => v + (dt / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
+  }
+  return { t, X };
+}
+
+/**
+ * Square axes for the complex plane or the s-plane: a light grid with ticks,
+ * and arrowed axes through the origin labeled at their ends.
+ * Returns { wrap, svg, layer, sx, sy } so a demo can draw into layer.
+ */
+export function planeAxes({ width = 380, height = 380, xDomain = [-5, 5], yDomain = [-5, 5],
+  xlabel = "Re", ylabel = "Im", title = "Complex plane" } = {}) {
+  const wrap = document.createElement("div");
+  wrap.style.maxWidth = `${width}px`;
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  wrap.appendChild(svg);
+  el("title", {}, svg).textContent = title;
+  const m = { top: 24, right: 34, bottom: 30, left: 40 };
+  const iw = width - m.left - m.right, ih = height - m.top - m.bottom;
+  const [x0, x1] = xDomain, [y0, y1] = yDomain;
+  const sx = (v) => m.left + ((v - x0) / (x1 - x0)) * iw;
+  const sy = (v) => m.top + (1 - (v - y0) / (y1 - y0)) * ih;
+  // Short tick text (-1.2e4 rather than -1.20e+4), and on a crowded axis label only every
+  // k-th tick, counted from zero, so that neighboring labels do not overlap.
+  const tickText = (v) => {
+    const a = Math.abs(v);
+    return a >= 1e4 || a < 1e-3 ? v.toExponential(1).replace("e+", "e").replace(".0e", "e") : fmt(v);
+  };
+  const every = (ticks, gapPx, sizePx) => {
+    if (ticks.length < 2) return 1;
+    const need = Math.max(...ticks.map((v) => tickText(v).length)) * sizePx;
+    return Math.max(1, Math.ceil(need / gapPx));
+  };
+  const xt = niceTicks(x0, x1, 6), yt = niceTicks(y0, y1, 6);
+  const xStep = xt.length > 1 ? every(xt, Math.abs(sx(xt[1]) - sx(xt[0])), 6.6) : 1;
+  const xSpace = xt.length > 1 ? xt[1] - xt[0] : 1;
+  for (const v of xt) {
+    el("line", { x1: sx(v), x2: sx(v), y1: m.top, y2: m.top + ih, stroke: C.gray_light, "stroke-width": 1 }, svg);
+    if (v !== 0 && Math.round(v / xSpace) % xStep === 0) sansText(svg, sx(v), m.top + ih + 16, tickText(v), { anchor: "middle", size: 11, color: C.gray });
+  }
+  for (const v of yt) {
+    el("line", { x1: m.left, x2: m.left + iw, y1: sy(v), y2: sy(v), stroke: C.gray_light, "stroke-width": 1 }, svg);
+    if (v !== 0) sansText(svg, m.left - 6, sy(v), tickText(v), { anchor: "end", size: 11, color: C.gray });
+  }
+  const head = arrowMarker(svg, nextId("pl"));
+  const ox = sx(Math.max(x0, Math.min(x1, 0))), oy = sy(Math.max(y0, Math.min(y1, 0)));
+  el("line", { x1: m.left, x2: m.left + iw + 14, y1: oy, y2: oy, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
+  el("line", { x1: ox, x2: ox, y1: m.top + ih, y2: m.top - 12, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
+  sansText(svg, m.left + iw + 18, oy, xlabel, { size: 13 });
+  sansText(svg, ox + 6, m.top - 12, ylabel, { size: 13 });
+  const layer = el("g", {}, svg);
+  return { wrap, svg, layer, sx, sy, head };
+}
+
+/**
+ * Scrolling plot of a signal over the last `window` seconds, for demos that
+ * run live. Returns a <div> with .push(t, y) and .reset().
+ */
+export function stripChart({ width = 640, height = 170, window: win = 10, yDomain = [-1, 1],
+  ylabel = "", color = C.blue, name = "signal" } = {}) {
+  const wrap = document.createElement("div");
+  wrap.style.maxWidth = `${width}px`;
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  svg.style.display = "block";
+  wrap.appendChild(svg);
+  el("title", {}, svg).textContent = `Live plot of ${name} over the last ${win} seconds`;
+  const m = { top: 10, right: 16, bottom: 38, left: 62 };
+  const iw = width - m.left - m.right, ih = height - m.top - m.bottom;
+  const [y0, y1] = yDomain;
+  const sy = (v) => m.top + (1 - (Math.max(y0, Math.min(y1, v)) - y0) / (y1 - y0)) * ih;
+  for (const v of niceTicks(y0, y1, 4)) {
+    el("line", { x1: m.left, x2: m.left + iw, y1: sy(v), y2: sy(v), stroke: C.gray_light, "stroke-width": v === 0 ? 1.5 : 1 }, svg);
+    sansText(svg, m.left - 8, sy(v), fmt(v), { anchor: "end", color: C.gray, size: 12 });
+  }
+  el("line", { x1: m.left, x2: m.left, y1: m.top, y2: m.top + ih, stroke: C.navy }, svg);
+  el("line", { x1: m.left, x2: m.left + iw, y1: m.top + ih, y2: m.top + ih, stroke: C.navy }, svg);
+  const yl = sansText(svg, 14, m.top + ih / 2, ylabel, { anchor: "middle", size: 13 });
+  yl.setAttribute("transform", `rotate(-90 14 ${m.top + ih / 2})`);
+  sansText(svg, m.left + iw / 2, height - 4, "time t (s)", { anchor: "middle", size: 13 });
+  const ticks = el("g", {}, svg);
+  const path = el("path", { fill: "none", stroke: color, "stroke-width": LINE.curve, "stroke-linejoin": "round" }, svg);
+  const dot = el("circle", { r: 4.5, fill: color, stroke: C.white, "stroke-width": 2 }, svg);
+  let ts = [], ys = [];
+  const draw = () => {
+    if (!ts.length) { path.setAttribute("d", ""); return; }
+    const tEnd = Math.max(win, ts[ts.length - 1]), tStart = tEnd - win;
+    const sx = (v) => m.left + ((v - tStart) / win) * iw;
+    path.setAttribute("d", ts.map((tv, i) => `${i ? "L" : "M"}${sx(tv).toFixed(1)},${sy(ys[i]).toFixed(1)}`).join(""));
+    dot.setAttribute("cx", sx(ts[ts.length - 1])); dot.setAttribute("cy", sy(ys[ys.length - 1]));
+    ticks.replaceChildren();
+    for (let v = Math.ceil(tStart); v <= tEnd; v += win > 12 ? 5 : 2) {
+      el("line", { x1: sx(v), x2: sx(v), y1: m.top + ih, y2: m.top + ih + 5, stroke: C.navy }, ticks);
+      sansText(ticks, sx(v), m.top + ih + 17, fmt(v), { anchor: "middle", color: C.gray, size: 12 });
+    }
+  };
+  wrap.push = (t, y) => {
+    ts.push(t); ys.push(y);
+    while (ts.length > 2 && ts[0] < t - win - 0.5) { ts.shift(); ys.shift(); }
+    draw();
+  };
+  wrap.reset = () => { ts = []; ys = []; draw(); };
+  return wrap;
 }
 
 /**

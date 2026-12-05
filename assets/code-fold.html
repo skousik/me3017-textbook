@@ -1,0 +1,71 @@
+<script>
+// Fold the code in every demo by default.
+// MATLAB listings go inside a <details> element.
+// Python editors (created later by quarto-live) keep their header, with the Run button,
+// and hide their editor body until the reader clicks "Show code".
+(function () {
+  const chevron = '<svg class="me-fold-chevron" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 2.5 10.5 8 5 13.5 3.9 12.4 8.3 8 3.9 3.6z"/></svg>';
+
+  function foldListings(root) {
+    root.querySelectorAll("pre.sourceCode").forEach((pre) => {
+      if (/\b(js|ojs)\b/.test(pre.className)) return;      // hidden OJS sources
+      const box = pre.closest(".code-copy-outer-scaffold") || pre.closest("div.sourceCode") || pre;
+      if (box.closest("details.me-code") || box.closest(".exercise-cell")) return;
+      const lang = /\bmatlab\b/.test(pre.className) ? "MATLAB" : /\bpython\b/.test(pre.className) ? "Python" : "";
+      const first = (pre.textContent.split("\n")[0] || "").replace(/^\s*(%|#)\s*/, "").trim();
+      const details = document.createElement("details");
+      details.className = "me-code";
+      const summary = document.createElement("summary");
+      summary.innerHTML = `${chevron}<span class="me-fold-label">${lang ? lang + " code" : "Code"}</span>` +
+        (first && /^(%|#)/.test(pre.textContent.trim()) ? `<span class="me-fold-note"></span>` : "");
+      const note = summary.querySelector(".me-fold-note");
+      if (note) note.textContent = first;
+      box.parentNode.insertBefore(details, box);
+      details.append(summary, box);
+    });
+  }
+
+  function foldEditor(card) {
+    if (card.dataset.meFold) return;
+    card.dataset.meFold = "1";
+    card.classList.add("me-folded");
+    const header = card.querySelector(".exercise-editor-header");
+    if (!header) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "me-fold-toggle";
+    const sync = () => {
+      const folded = card.classList.contains("me-folded");
+      btn.innerHTML = `${chevron}<span>${folded ? "Show code" : "Hide code"}</span>`;
+      btn.setAttribute("aria-expanded", String(!folded));
+    };
+    btn.addEventListener("click", () => {
+      card.classList.toggle("me-folded");
+      sync();
+      // CodeMirror measures itself on resize; nudge it after unhiding.
+      window.dispatchEvent(new Event("resize"));
+    });
+    sync();
+    const left = header.firstElementChild || header;
+    left.appendChild(btn);
+  }
+
+  function scan(root) {
+    foldListings(root);
+    root.querySelectorAll(".exercise-editor").forEach(foldEditor);
+  }
+
+  const start = () => {
+    scan(document);
+    new MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.matches?.(".exercise-editor")) foldEditor(n);
+        else if (n.querySelector?.(".exercise-editor")) n.querySelectorAll(".exercise-editor").forEach(foldEditor);
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>

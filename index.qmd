@@ -18,8 +18,12 @@ Pick a language with the tabs below a demo; the book remembers your choice on ev
 
 To make your own plots match the ones in this book, download the style file from the top of the repository, `me3017style.py` for Python or `me3017_style.m` for MATLAB, and call `me3017style.use()` or `me3017_style()` before plotting.
 
-## Prototype status {.unnumbered}
+## Draft status {.unnumbered}
 
-This draft contains @sec-elements through @sec-free-vibration of Unit 3, Modeling Mechanical Systems.
-The other units will follow the same layout.
+This draft contains all eleven units of the course.
+The first five cover the introduction (@sec-intro), solving linear differential equations with the Laplace transform (@sec-solving-odes), modeling mechanical systems (@sec-elements through @sec-free-vibration), transfer functions and block diagrams (@sec-tf), and state-space models (@sec-ss).
+The next three cover electrical and electromechanical systems (@sec-elec), transient response (@sec-transient), and frequency response (@sec-freq).
+The last three cover linearization (@sec-lin), stability (@sec-stab), and feedback control (@sec-control).
+Two of the demos are builders.
+In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit, and each one computes the transfer function of what you drew.
 Please report errors or confusing passages with the *Report an issue* link in the sidebar.

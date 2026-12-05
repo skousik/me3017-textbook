@@ -84,6 +84,13 @@ h2 {
   font-size: 0.85rem;
 }
 
+// In a two-column demo each column can be near 300 px wide on a laptop screen,
+// so narrow the label and slider there to keep the number box inside the column.
+.demo .quarto-layout-cell form, .demo .quarto-layout-cell .observablehq form {
+  --label-width: 100px;
+  --input-width: 120px;
+}
+
 // OJS cells hide their source, but Quarto still adds a copy button; hide it.
 .code-copy-outer-scaffold:has(> .cell-code.hidden) {
   display: none;
@@ -188,4 +195,100 @@ h2 {
 
 .demo form button:hover {
   background: $me-gold-pale;
+}
+
+// Opening quote of each chapter, as on the first slide of each unit's deck.
+.epigraph {
+  max-width: 32rem;
+  margin: 0.25rem 0 1.75rem auto;
+  text-align: right;
+  font-style: italic;
+  color: $me-navy;
+}
+
+.epigraph p {
+  margin-bottom: 0.25rem;
+}
+
+.epigraph-author {
+  font-style: normal;
+  font-size: 0.9em;
+  color: $me-gray;
+}
+
+// Folded code (assets/code-fold.html). Python editors keep their header and Run button.
+.exercise-editor.me-folded .exercise-editor-body {
+  display: none;
+}
+
+.me-fold-chevron {
+  flex: none;
+  transition: transform 0.15s;
+}
+
+.me-fold-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  font-size: 0.85rem;
+  color: $me-navy;
+  background: $me-white;
+  border: 1px solid $me-gray-light;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.me-fold-toggle:hover {
+  border-color: $me-gray;
+}
+
+.me-fold-toggle[aria-expanded="true"] .me-fold-chevron,
+details.me-code[open] > summary .me-fold-chevron {
+  transform: rotate(90deg);
+}
+
+details.me-code {
+  margin: 0.75rem 0;
+  border: 1px solid $me-gray-light;
+  border-radius: 6px;
+}
+
+details.me-code > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: $me-navy;
+  background: $me-gold-pale;
+  border-radius: 6px;
+}
+
+details.me-code > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.me-code[open] > summary {
+  border-bottom: 1px solid $me-gray-light;
+  border-radius: 6px 6px 0 0;
+}
+
+details.me-code .me-fold-label {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+details.me-code .me-fold-note {
+  color: $me-gray;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+details.me-code .code-copy-outer-scaffold,
+details.me-code div.sourceCode {
+  margin: 0;
 }

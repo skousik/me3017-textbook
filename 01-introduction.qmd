@@ -1,6 +1,1064 @@
+---
+engine: markdown
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, stripChart, smdSchematic, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { systemsGallery, blockDiagram, crankSchematic, cliffScene, simulateCliff, roadScene, simulateCruise, testModels, respond, complexFigure } from "./assets/js/ch01.js"
+```
+
 # Introduction {#sec-intro}
 
-::: {.callout-note}
-This chapter is not yet written.
-It will follow Unit 1 of the lecture notes.
+::: {.epigraph}
+“All models are wrong, but some are useful.”
+
+[George E. P. Box]{.epigraph-author}
 :::
+
+A drone holds its position in a gust, a car drifts through a turn without spinning out, and a robot arm swings a payload to a stop.
+Each of these machines works because an engineer predicted how it would move before building it.
+This course teaches you to make those predictions with differential equations, and to use them to choose the inputs that make a machine do what you want.
+
+In this chapter, we set up the vocabulary for the rest of the course.
+@sec-motivation shows the kinds of systems we model.
+@sec-systems defines systems, dynamics, models, and control.
+@sec-linearity defines linearity, the property that makes most of the course's tools work.
+@sec-complex reviews the complex numbers that the Laplace transform in @sec-solving-odes relies on.
+
+By the end of this chapter, you should be able to:
+
+1. describe a system by its inputs and outputs, and draw it as a block diagram;
+2. tell a static system from a dynamic one;
+3. classify a differential equation model as linear time-invariant, linear time-varying, or nonlinear;
+4. explain the difference between open-loop and closed-loop control;
+5. test whether a function or a system is linear; and
+6. add, multiply, and divide complex numbers in rectangular and polar form.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+:::
+
+## Systems Around Us {#sec-motivation}
+
+We start with three machines from robotics research, drawn in @fig-systems.
+They look different, but each one is modeled the same way, by a set of differential equations that relate what we can command to how the machine moves.
+
+```{ojs}
+//| echo: false
+//| label: fig-systems
+//| fig-cap: "Three systems and their inputs. A quadrotor drone (left) is driven by its rotor thrusts $f_1$ and $f_2$, and we care about its position $(x, y)$. A car (center) is driven by its speed $v$ and steering angle $\\delta$, and we care about the path it traces. A two-link robot arm (right) is driven by its joint torques $\\tau_1$ and $\\tau_2$, and we care about where its hand goes."
+systemsGallery()
+```
+
+A quadrotor drone stays in the air by adjusting the thrust of each rotor.
+If the left rotor pushes harder than the right one, the drone tilts and accelerates sideways, so the drone's horizontal position depends on the history of the thrust difference, not only on its present value.
+Its flight controller measures the drone's position and tilt hundreds of times per second and corrects the thrusts, so the drone holds its position even when wind pushes it.
+
+A car is commanded by its throttle, brake, and steering angle, and its path is the result.
+Autonomous cars plan a path and then track it, and to track it they need a model that predicts how the car responds to steering at each speed.
+Research on safe drifting pushes the same idea to the limit, where the tires slide and the model must capture how the slip angle changes.
+
+A robot arm moves its hand by applying a torque at each joint.
+Each torque accelerates the links, but the links also push on each other, so a torque at the shoulder also moves the elbow.
+Fast, accurate motion therefore needs a model of how the joints interact.
+
+All three machines share a structure.
+We choose inputs (thrusts, steering, torques), the machine's state evolves according to physics, and we observe outputs (position, path, hand location).
+The rest of this course builds the tools to model that evolution and to choose the inputs.
+
+### What You Should Get out of This Course {#sec-course-goals}
+
+The machines in @fig-systems are nonlinear and have many moving parts, but much of how they behave is captured by *linear* differential equations.
+Linear models are useful for three reasons.
+
+First, many different systems share the same linear differential equation.
+A car suspension, a circuit with a resistor, inductor, and capacitor, and water flowing between two tanks can all be modeled by the same second-order equation, so one analysis covers all of them.
+
+Second, you have already solved these equations in a differential equations course.
+First- and second-order linear ordinary differential equations (ODEs) in one variable are the core of this course, and here we put them to engineering use.
+
+Third, MATLAB and Python make it easy to automate the analysis and control of linear systems.
+Each demo in this book comes with code in both languages, which you can run, edit, and reuse.
+
+No model is exact, as the statistician George Box put it in a phrase engineers repeat often: "All models are wrong, but some are useful."
+We return to this idea in @sec-models, where a demo shows how wrong a simple model can be while still being useful.
+
+## Systems, Dynamics, and Control {#sec-systems}
+
+This section defines the four terms that the rest of the course depends on.
+We say what a system is, what makes a system dynamic, what a model is, and what it means to control a system.
+
+### What Is a System? {#sec-what-system}
+
+A *component* is a single unit, such as a gear, a spring, or a battery.
+A *system* is a combination of components that act together to perform a task.
+Systems appear in every engineering domain:
+
+- mechanical systems, such as a gearbox, an engine, or a suspension;
+- electrical systems, such as a microprocessor, a solar panel, or a computer screen;
+- fluid systems, such as a dam, a water treatment plant, or a pneumatic actuator; and
+- thermal systems, such as a refrigerator, an intercooler, or a building's heating and cooling.
+
+We describe a system by what goes in and what comes out (@fig-block-system).
+An *input* is a stimulus that we apply to the system, and an *output* is a consequence that we observe.
+The drawing in @fig-block-system is a *block diagram*, in which each block is a system and each arrow is a signal that varies with time.
+
+```{ojs}
+//| echo: false
+//| label: fig-block-system
+//| fig-cap: "A block diagram of a system with one input and one output."
+blockDiagram("system")
+```
+
+### Static and Dynamic Systems {#sec-static-dynamic}
+
+Systems split into two kinds by how their outputs depend on their inputs.
+A system is *static* if its present output depends only on its present input.
+A system is *dynamic* if its present output depends on its past input as well.
+
+A dynamic system has memory, and ordinary differential equations are how we model memory.
+We will often write a dynamic system's model in the form
+
+$$
+\frac{dx}{dt} = f(x) + u ,
+$$ {#eq-ode-form}
+
+where $x(t)$ is the output, $u(t)$ is the input, and $f$ is a function that describes how the system changes on its own.
+@fig-block-integrator draws @eq-ode-form as a block diagram.
+The integrator block turns the rate of change $\dot{x}$ into $x$, and the loop through $f$ feeds the present value of $x$ back into its own rate of change.
+Because $x$ is an integral of everything that came before, its present value depends on the whole history of $u$.
+
+```{ojs}
+//| echo: false
+//| label: fig-block-integrator
+//| fig-cap: "A block diagram of @eq-ode-form. The circle adds its inputs, the block marked $\\int$ integrates its input over time, and the block marked $f$ applies the function $f$."
+blockDiagram("integrator")
+```
+
+A system that moves is not necessarily dynamic.
+Consider a bar that turns on a pin with an angular velocity $u$ that we command, and a dot fixed to the bar a distance $r = 1$ m from the pin (@fig-crank).
+The dot's speed is $v = ru$, which depends only on the present input, so the map from $u$ to $v$ is static.
+The dot's height above the pin is $h = r\sin\theta$, where the bar's angle $\theta$ obeys $\dot{\theta} = u$.
+The height depends on the angle, and the angle is the integral of every past input, so the map from $u$ to $h$ is dynamic.
+
+The demo below runs this bar live.
+Move the slider while it runs, and watch the two plots.
+The speed plot jumps the moment you move the slider, because speed depends only on the present input.
+The height plot cannot jump, and when you set $u = 0$ the bar stops wherever its history has left it.
+
+::: {.demo}
+[Demo 1.1: static and dynamic outputs of one system]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof u = Inputs.range([-2, 2], { value: 0.8, step: 0.05, label: "input u (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof resetCrank = Inputs.button("Reset to θ = 0")
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| label: fig-crank
+//| fig-cap: "A bar turning on a pin at angular velocity $u$. The orange dot is $r = 1$ m from the pin, and $h$ is its height above the pin."
+crankFig = crankSchematic()
+```
+
+```{ojs}
+//| echo: false
+speedChart = stripChart({ yDomain: [-2.2, 2.2], ylabel: "speed v (m/s)", color: C.blue, name: "the dot's speed v = ru" })
+```
+
+```{ojs}
+//| echo: false
+heightChart = stripChart({ yDomain: [-1.1, 1.1], ylabel: "height h (m)", color: C.orange, name: "the dot's height h = r sin θ" })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+crankLoop = {
+  resetCrank;
+  speedChart.reset();
+  heightChart.reset();
+  let theta = 0, t = 0, last = performance.now();
+  while (true) {
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    const uNow = (viewof u).value;
+    theta += uNow * dt;
+    t += dt;
+    crankFig.update({ theta, u: uNow });
+    speedChart.push(t, uNow);
+    heightChart.push(t, Math.sin(theta));
+    yield t;
+  }
+}
+```
+:::
+
+### Modeling Dynamical Systems {#sec-models}
+
+A *model* is an approximate representation of a system that we want to analyze.
+In this course, models are mathematical, usually a set of differential equations.
+A model lets us test an idea about a system without experimenting on the system itself, which is cheaper and safer than building a drone and watching it crash.
+
+The word *dynamic* means changing, and *dynamical* means the same thing.
+Engineers usually say *dynamical system*, and if something moves or changes over time, it is likely a dynamical system.
+
+A model leaves things out on purpose.
+Consider a ball that rolls off a cliff with horizontal speed $\dot{x}(0) = 10$ m/s from the origin $x(0) = y(0) = 0$, with $y$ measured upward.
+If gravity is the only force on the ball, its equations of motion are
+
+$$
+\ddot{x} = 0, \qquad \ddot{y} = -g ,
+$$ {#eq-cliff-model}
+
+and integrating twice gives
+
+$$
+x(t) = \dot{x}(0)\,t, \qquad y(t) = -\tfrac{1}{2} g t^2 .
+$$ {#eq-cliff-solution}
+
+This model ignores air drag.
+A model with linear drag adds a force opposite to the velocity, $\ddot{x} = -c\dot{x}$ and $\ddot{y} = -g - c\dot{y}$, where $c$ is a drag constant per unit mass with units of 1/s.
+In the demo below, the dashed orange path is the no-drag model in @eq-cliff-solution, and the solid blue path is the ball with drag.
+
+::: {.demo}
+[Demo 1.2: all models are wrong]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof v0 = Inputs.range([2, 15], { value: 10, step: 0.5, label: "launch speed (m/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof c = Inputs.range([0, 0.6], { value: 0.2, step: 0.01, label: "drag c (1/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cliffModel = simulateCliff({ v0, c: 0 })
+cliffReal = simulateCliff({ v0, c })
+cliffT = Math.max(cliffModel.t[cliffModel.t.length - 1], cliffReal.t[cliffReal.t.length - 1])
+```
+
+```{ojs}
+//| echo: false
+cliffFig = cliffScene()
+```
+
+```{ojs}
+//| echo: false
+{
+  const xm = cliffModel.x[cliffModel.x.length - 1], xr = cliffReal.x[cliffReal.x.length - 1];
+  return html`<div class="me-readout">cliff height 20 m ·
+  model lands at x = ${fmt(xm)} m after ${fmt(cliffModel.t[cliffModel.t.length - 1])} s ·
+  ball with drag lands at x = ${fmt(xr)} m after ${fmt(cliffReal.t[cliffReal.t.length - 1])} s ·
+  model error ${fmt((100 * (xm - xr)) / xr, 2)}%</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayCliff = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCliff = (replayCliff, cliffModel, cliffReal, clock(cliffT, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  cliffFig.setPaths(cliffModel, cliffReal);
+  const p = (s) => [at(s.t, s.x, tnowCliff), at(s.t, s.y, tnowCliff)];
+  cliffFig.update({ model: p(cliffModel), actual: p(cliffReal) });
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - v0
+#|   - c
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# v0 (launch speed, m/s) and c (drag per unit mass, 1/s) come from the sliders.
+g, h = 9.81, 20.0                    # gravity (m/s^2) and cliff height (m)
+
+def f(t, z, c):
+    x, y, vx, vy = z
+    return [vx, vy, -c * vx, -g - c * vy]
+
+def ground(t, z, c):
+    return z[1] + h                  # zero when the ball reaches y = -h
+ground.terminal = True
+
+fig, ax = plt.subplots()
+for drag, name, style in [(0.0, "model, no drag", "--"), (c, "with drag", "-")]:
+    sol = solve_ivp(f, [0, 10], [0, 0, v0, 0], args=(drag,), events=ground, max_step=0.01)
+    ax.plot(sol.y[0], sol.y[1], style, label=f"{name}: lands at x = {sol.y[0, -1]:.1f} m")
+ax.set_xlabel("$x$ (m)")
+ax.set_ylabel("$y$ (m)")
+ax.set_aspect("equal")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch01/projectile_drag.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch01/projectile_drag.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the default drag, the no-drag model overshoots the landing point by about 15%.
+Whether that error matters depends on the question.
+To decide whether the ball clears a 5 m ditch at the bottom of the cliff, the simple model is good enough; to land it in a 1 m bucket, it is not.
+A model is useful when its errors are small compared with what the decision needs, which is what Box meant.
+
+::: {.callout-important title="Key idea"}
+A model is a deliberate simplification.
+Judge a model by whether its predictions are accurate enough for the decision you need to make, not by whether it includes every effect.
+:::
+
+### Linear, Time-Varying, and Nonlinear Models {#sec-model-classes}
+
+This course mainly deals with *linear* systems, which @sec-linearity defines precisely.
+For now, a linear system is one whose ODE model has the dependent variable and its derivatives appearing only in linear combinations, that is, each multiplied by a coefficient and added up.
+We sort ODE models into three classes by their coefficients:
+
+- A *linear time-invariant* (LTI) model has constant coefficients, as in $\ddot{x} + 3\dot{x} + 2x = u$.
+- A *linear time-varying* (LTV) model has coefficients that depend on time, as in $\ddot{x} + \cos(t)\,\dot{x} + 2x = u$.
+- A *nonlinear* model has the dependent variable or its derivatives appear nonlinearly, as in $\ddot{x} + (x^2 + 1)\,\dot{x} + x = u$.
+
+Most of this course is about LTI models, because the Laplace transform of @sec-solving-odes solves them exactly.
+
+#### Time Invariance
+
+A system is *time-invariant* if delaying its input delays its output by the same amount and changes nothing else.
+Let a system map an input $u(t)$ to an output $y(t)$.
+The system is time-invariant if, for every delay $\delta$, the input $u(t - \delta)$ produces the output $y(t - \delta)$.
+For a system that has no input, such as $\dot{x} = f(x)$, the test is whether a delayed solution $x(t - \delta)$ still satisfies the same ODE.
+An ODE in which time appears only through $x$ and its derivatives passes this test.
+An ODE in which $t$ appears on its own fails it, and the model is time-varying.
+
+**Example.** Show that $\dot{x}(t) = 2t\,x(t)^2$ is time-varying.
+
+Let $x(t)$ be a solution and let $z(t) = x(t - \delta)$ be the same solution delayed by $\delta$.
+By the chain rule, $\dot{z}(t) = \dot{x}(t - \delta)$, and evaluating the ODE at time $t - \delta$ gives
+
+$$
+\dot{z}(t) = 2(t - \delta)\,x(t - \delta)^2 = 2(t - \delta)\,z(t)^2 .
+$$
+
+For $z$ to satisfy the original ODE, we would need $\dot{z}(t) = 2t\,z(t)^2$, which differs from the line above whenever $\delta \neq 0$ and $z(t) \neq 0$.
+The delayed solution does not satisfy the original ODE, so the system is time-varying.
+The coefficient $2t$ is the cause, since it makes the system respond differently to the same state at different times.
+
+#### Two Models from Later Units
+
+The spring-mass-damper in @fig-smd-preview is the standard example of an LTI model.
+A cart of mass $m$ is attached to a wall through a spring with constant $k$ and a damper with constant $b$, and an input force $u$ pushes it.
+@sec-smd derives its differential equation of motion,
+
+$$
+m\ddot{x} + b\dot{x} + kx = u ,
+$$ {#eq-intro-smd}
+
+in which $x$ is the cart's position and every coefficient is constant.
+
+```{ojs}
+//| echo: false
+//| label: fig-smd-preview
+//| fig-cap: "A spring-mass-damper, as drawn in @sec-smd. The input force $u$ pushes the cart, and $x$ is its position."
+{
+  const fig = smdSchematic({ uMax: 1 });
+  fig.update({ x: 0, u: 0.8 });
+  return fig;
+}
+```
+
+A car's speed gives a nonlinear model.
+The car's acceleration is the difference between the driving acceleration $u$ from the engine and the aerodynamic drag, which grows with the square of speed:
+
+$$
+\ddot{x} = u - c_d\,\dot{x}^2 ,
+$$ {#eq-car-model}
+
+where $x$ is the car's position and $c_d$ is a drag constant.
+The $\dot{x}^2$ term makes the model nonlinear.
+@sec-intro-control uses this model to design a cruise controller.
+
+### Control {#sec-intro-control}
+
+To *control* something is to limit or regulate it.
+To control a system means to choose or create its input signal so that its output follows a desired signal.
+For example, a car's speed is an output that we control with the throttle and brake.
+
+Instead of choosing the input signal $u(t)$ directly, we usually design a *control law*, a rule that computes $u$ from what we know.
+The system we want to control is called the *plant*.
+A *controller*, also called a compensator, computes the input to the plant, usually from a *reference* signal that says what the output should be.
+
+#### Open-Loop and Closed-Loop Control
+
+Controllers come in two kinds, depending on whether they measure the output.
+In *open-loop* control (@fig-open-loop), the input does not depend on the output.
+The controller uses what it knows about the plant ahead of time to turn the reference into an input.
+A microwave, a toaster, and a thrown football are open loop, since none of them adjusts to what happens after it starts.
+An open-loop controller cannot correct for a *disturbance*, an unmeasured input such as a gust of wind or a hill, because it never sees the disturbance's effect.
+
+```{ojs}
+//| echo: false
+//| label: fig-open-loop
+//| fig-cap: "Open-loop control. The controller sees only the reference input, so a disturbance changes the output without the controller knowing."
+blockDiagram("open")
+```
+
+In *closed-loop* control (@fig-closed-loop), the input depends on the output.
+A sensor measures the output and feeds it back, and the controller acts on the *error*, the difference between the reference and the measured output.
+Cruise control and a home thermostat are closed loop.
+A closed-loop controller can also use a model of the plant, and because it reacts to the error, it can compensate for disturbances that it cannot measure directly.
+
+```{ojs}
+//| echo: false
+//| label: fig-closed-loop
+//| fig-cap: "Closed-loop control. The measured output is subtracted from the reference, and the controller acts on the error."
+blockDiagram("closed")
+```
+
+#### Example: Cruise Control
+
+We now design both kinds of controller for the car model in @eq-car-model.
+Write $v = \dot{x}$ for the car's speed, $v_\text{des}$ for the desired speed, and $\hat{c}$ for the value of the drag constant that we believe the car has.
+On flat ground, a car at constant speed $v_\text{des}$ needs a driving acceleration that cancels the drag, $u = \hat{c}\,v_\text{des}^2$.
+An open-loop controller applies exactly that:
+
+$$
+u_\text{open} = \hat{c}\,v_\text{des}^2 .
+$$ {#eq-cruise-open}
+
+A closed-loop controller adds a correction that grows with the speed error:
+
+$$
+u_\text{closed} = \hat{c}\,v^2 + k\,(v_\text{des} - v) ,
+$$ {#eq-cruise-closed}
+
+where $k > 0$ is a feedback gain with units of 1/s.
+The first term cancels the drag at the present speed.
+The second term is a *proportional controller*.
+When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle, and when it is too fast, the controller removes it.
+The sign matters, since with $k(v - v_\text{des})$ instead, the controller would push the car further from the desired speed.
+
+In the demo below, both cars start at $v_\text{des} = 20$ m/s with $\hat{c} = 6 \times 10^{-4}$ 1/m, and the road climbs a hill between 500 m and 800 m.
+The hill adds a disturbance $-g\sin\varphi$ to the car's acceleration, where $\varphi$ is the road's angle.
+The engine and brakes limit $u$ to between $-5$ and $3$ m/s².
+
+::: {.demo}
+[Demo 1.3: open-loop and closed-loop cruise control]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof k = Inputs.range([0, 2], { value: 0.5, step: 0.05, label: "feedback gain k (1/s)" })
+```
+```{ojs}
+//| echo: false
+viewof grade = Inputs.range([0, 8], { value: 5, step: 0.5, label: "hill grade (%)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof ratio = Inputs.range([0.5, 1.5], { value: 1, step: 0.05, label: "true drag ÷ assumed drag" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cruise = simulateCruise({ k, grade: grade / 100, cTrue: 6e-4 * ratio, tEnd: 60 })
+```
+
+```{ojs}
+//| echo: false
+road = roadScene({ grade: grade / 100 })
+```
+
+```{ojs}
+//| echo: false
+cruisePlot = timePlot({
+  series: [
+    { t: cruise.t, y: cruise.open.v, name: "open loop", color: C.blue },
+    { t: cruise.t, y: cruise.closed.v, name: "closed loop", color: C.orange },
+    { t: cruise.t, y: cruise.t.map(() => 20), name: "desired", color: C.gray, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "speed v (m/s)", height: 250, valueDigits: 3, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const minOf = (a) => Math.min(...a);
+  return html`<div class="me-readout">slowest speed: open loop ${fmt(minOf(cruise.open.v))} m/s ·
+  closed loop ${fmt(minOf(cruise.closed.v))} m/s ·
+  open-loop car is ${fmt(cruise.closed.p[cruise.closed.p.length - 1] - cruise.open.p[cruise.open.p.length - 1])} m behind after 60 s</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayCruise = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCruise = (replayCruise, cruise, road, clock(60, 4))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  road.update({ pOpen: at(cruise.t, cruise.open.p, tnowCruise), pClosed: at(cruise.t, cruise.closed.p, tnowCruise) });
+  cruisePlot.setCursor(tnowCruise);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - k
+#|   - grade
+#|   - ratio
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# k (gain, 1/s), grade (%), and ratio (true drag / assumed drag) come from the sliders.
+g, v_des, c_hat = 9.81, 20.0, 6e-4
+c_true = ratio * c_hat
+hill = (500.0, 800.0)                 # where the hill starts and ends (m)
+
+def hill_accel(p):
+    on_hill = hill[0] <= p <= hill[1]
+    return g * np.sin(np.arctan(grade / 100)) if on_hill else 0.0
+
+def drive(controller, t_end=60.0, dt=0.01):
+    p, v, ts, vs = 0.0, v_des, [], []
+    for i in range(int(t_end / dt) + 1):
+        u = np.clip(controller(v), -5.0, 3.0)
+        ts.append(i * dt)
+        vs.append(v)
+        v = max(0.0, v + dt * (u - c_true * v * abs(v) - hill_accel(p)))
+        p += dt * v
+    return ts, vs
+
+open_loop = lambda v: c_hat * v_des**2
+closed_loop = lambda v: c_hat * v**2 + k * (v_des - v)
+
+fig, ax = plt.subplots()
+for controller, name in [(open_loop, "open loop"), (closed_loop, "closed loop")]:
+    ax.plot(*drive(controller), label=name)
+ax.axhline(v_des, color=me.GRAY, ls="--", lw=1.5, label="desired")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("speed $v$ (m/s)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch01/cruise_control.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch01/cruise_control.m){.matlab-online target="_blank"}
+:::
+:::
+
+The open-loop car slows on the hill and recovers slowly afterward, because nothing in its controller notices that the speed has dropped.
+The closed-loop car loses about $g\sin\varphi / k$ of speed on the hill, since that is the error at which the feedback term balances the hill.
+Raising $k$ shrinks this error.
+Setting the drag ratio away from 1 makes the model wrong, which shifts the open-loop car's steady speed on flat ground but barely affects the closed-loop car.
+Feedback lets a controller work with an imperfect model.
+
+::: {.callout-important title="Key idea"}
+An open-loop controller relies entirely on its model of the plant.
+A closed-loop controller measures the output and corrects the error, so it can reject disturbances and tolerate model errors that an open-loop controller cannot.
+:::
+
+#### Modeling, Analysis, and Control
+
+Controlling a dynamic system takes three steps, and the units of this course follow them.
+
+1. *Modeling* derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
+2. *Analysis* derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
+3. *Control* chooses inputs that give the system the properties we want, which @sec-control covers.
+
+For a static system, control is comparatively easy, since the present output depends only on the present input, so we choose the input that gives the output we want now.
+For a dynamic system, today's input affects tomorrow's output, and the analysis tools of this course tell us how.
+
+## Linearity {#sec-linearity}
+
+Linearity is the property that makes the tools in this course work.
+We define it for functions, explain why it matters for dynamic systems, and then check it for a few common operations.
+
+### What Is Linearity? {#sec-linear-def}
+
+A function $f$ is *linear* if it has two properties.
+For every pair of inputs $x_1, x_2$ and every scalar $a$:
+
+$$
+\begin{aligned}
+f(a x_1) &= a f(x_1) && \text{(homogeneity)} \\
+f(x_1 + x_2) &= f(x_1) + f(x_2) && \text{(additivity)}
+\end{aligned}
+$$ {#eq-linearity}
+
+Together, the two properties say that $f(a_1 x_1 + a_2 x_2) = a_1 f(x_1) + a_2 f(x_2)$, which is called *superposition*.
+The input to $f$ need not be a number.
+It can be a vector, or even a whole function of time, as it is when $f$ is a system that maps an input signal to an output signal.
+
+A function whose graph is a straight line is not necessarily linear.
+For $f(x) = mx + b$ with $b \neq 0$, homogeneity fails, since
+
+$$
+f(2x) = 2mx + b \neq 2mx + 2b = 2f(x) .
+$$
+
+Such a function is called *affine*.
+Every linear function satisfies $f(0) = 0$, which gives a quick test: if $f(0) \neq 0$, then $f$ is not linear.
+
+### Why Linearity Matters {#sec-linear-why}
+
+A *linear combination* of $x_1$ and $x_2$ is $a_1 x_1 + a_2 x_2$, where the coefficients $a_1$ and $a_2$ are scalars.
+A linear dynamic system is one whose ODE is a linear combination of a dependent variable and its derivatives, as in @eq-intro-smd.
+For such a system, superposition holds for the map from input to output (with zero initial conditions).
+The response to a sum of inputs is the sum of the responses to each input, and doubling the input doubles the response.
+
+Superposition is why linear systems are easy to analyze.
+We can break a complicated input into simple pieces, find the response to each piece, and add the results.
+The course does this in three ways:
+
+- with the Laplace transform and complex numbers in @sec-solving-odes (Unit 2);
+- in the time domain with state-space models (@sec-ss); and
+- in the frequency domain, with sinusoidal inputs (@sec-freq).
+
+Nonlinear systems do not have these tools, but most of them can be approximated by linear systems near an operating point.
+Unit 3 shows this with the pendulum in @sec-pendulum, and @sec-lin develops the method, which is called linearization.
+
+The demo below tests superposition and time invariance on four first-order models, each started from $x(0) = 0$.
+The input is the sum of a step $u_1(t) = A_1 \cdot 1(t - 1)$, which switches on at $t = 1$ s, and a sine $u_2(t) = A_2 \sin(2(t - 3)) \cdot 1(t - 3)$, which switches on at $t = 3$ s, where $1(t)$ is the unit step.
+The middle plot compares the response to $u_1 + u_2$ with the sum of the responses to $u_1$ and to $u_2$; these match for every $A_1, A_2$ only if the model satisfies superposition.
+The bottom plot compares the response to the input delayed by $\tau$, started from $x(\tau) = 0$, with the original response delayed by $\tau$; these match for every $\tau$ only if the model is time-invariant.
+
+::: {.demo}
+[Demo 1.4: testing superposition and time invariance]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof model = Inputs.select(new Map(Object.entries(testModels).map(([key, m]) => [m.label, key])), { label: "model", value: "lti", width: 420 })
+```
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof A1 = Inputs.range([-2, 2], { value: 1, step: 0.1, label: "step size A₁" })
+```
+```{ojs}
+//| echo: false
+viewof A2 = Inputs.range([-2, 2], { value: 1, step: 0.1, label: "sine size A₂" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof tau = Inputs.range([0, 4], { value: 2, step: 0.1, label: "delay τ (s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+lin = {
+  const f = testModels[model].f;
+  const u1 = (t) => (t >= 1 ? A1 : 0);
+  const u2 = (t) => (t >= 3 ? A2 * Math.sin(2 * (t - 3)) : 0);
+  const u = (t) => u1(t) + u2(t);
+  const dt = 0.01, shift = Math.round(tau / dt);
+  const r1 = respond(f, u1, { dt }), r2 = respond(f, u2, { dt }), r12 = respond(f, u, { dt });
+  const rDelay = respond(f, (t) => u(t - tau), { dt, t0: tau });
+  const t = r12.t;
+  const sum = r1.x.map((v, i) => v + r2.x[i]);
+  const delayed = t.map((_, i) => (i >= shift ? r12.x[i - shift] : 0));
+  const gap = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i])));
+  return {
+    t, u: t.map(u), uDelay: t.map((s) => u(s - tau)),
+    r12: r12.x, sum, rDelay: rDelay.x, delayed,
+    gapSup: gap(r12.x, sum), gapTI: gap(rDelay.x, delayed),
+  };
+}
+verdict = (g) => (g < 1e-3 ? html`<b>holds</b>` : html`<b>fails</b>`)
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: lin.t, y: lin.u, name: "u₁ + u₂", color: C.blue },
+    { t: lin.t, y: lin.uDelay, name: "delayed by τ", color: C.orange, dash: "6,4" },
+  ],
+  ylabel: "input u", height: 170, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: lin.t, y: lin.r12, name: "response to u₁ + u₂", color: C.blue },
+    { t: lin.t, y: lin.sum, name: "sum of responses", color: C.orange, dash: "6,4" },
+  ],
+  ylabel: "x", height: 210, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">superposition: largest gap ${fmt(lin.gapSup)} · ${verdict(lin.gapSup)}</div>`
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: lin.t, y: lin.rDelay, name: "response to delayed input", color: C.blue },
+    { t: lin.t, y: lin.delayed, name: "delayed response", color: C.orange, dash: "6,4" },
+  ],
+  ylabel: "x", height: 210, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">time invariance: largest gap ${fmt(lin.gapTI)} · ${verdict(lin.gapTI)}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - model
+#|   - A1
+#|   - A2
+#|   - tau
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# model, A1, A2, and tau come from the controls above.
+models = {
+    "lti": lambda t, x, u: -x + u,
+    "affine": lambda t, x, u: -x + u + 0.5,
+    "ltv": lambda t, x, u: -(1 + 0.8 * np.cos(t)) * x + u,
+    "nonlinear": lambda t, x, u: -x - 2 * x**3 + u,
+}
+f = models[model]
+u1 = lambda t: A1 * (t >= 1)
+u2 = lambda t: A2 * np.sin(2 * (t - 3)) * (t >= 3)
+u = lambda t: u1(t) + u2(t)
+
+t = np.linspace(0, 12, 1201)
+def respond(inp, t0=0.0):
+    """Response to inp starting from x(t0) = 0; x is zero before t0."""
+    keep = t >= t0 - 1e-9
+    sol = solve_ivp(lambda s, x: [f(s, x[0], inp(s))], [t[keep][0], 12], [0.0],
+                    t_eval=t[keep], max_step=0.01)
+    x = np.zeros_like(t)
+    x[keep] = sol.y[0]
+    return x
+
+x12 = respond(u)
+x_sum = respond(u1) + respond(u2)
+x_delay_in = respond(lambda s: u(s - tau), t0=tau)
+x_delay_out = np.interp(t - tau, t, x12, left=0.0)
+print(f"superposition gap:   {np.max(np.abs(x12 - x_sum)):.2e}")
+print(f"time-invariance gap: {np.max(np.abs(x_delay_in - x_delay_out)):.2e}")
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, x12, label="response to $u_1 + u_2$")
+ax1.plot(t, x_sum, "--", label="sum of responses")
+ax2.plot(t, x_delay_in, label="response to delayed input")
+ax2.plot(t, x_delay_out, "--", label="delayed response")
+ax2.set_xlabel("time $t$ (s)")
+for ax in (ax1, ax2):
+    ax.set_ylabel("$x$")
+    ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch01/superposition_test.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch01/superposition_test.m){.matlab-online target="_blank"}
+:::
+:::
+
+The four models pass and fail different tests.
+The LTI model passes both.
+The model with a constant term $0.5$ is time-invariant, but it fails superposition, because the constant drives $x$ away from zero even with no input; it is affine, like $mx + b$.
+The time-varying model satisfies superposition but fails time invariance, because the coefficient $\cos t$ makes the response depend on when the input arrives.
+The nonlinear model is time-invariant, and it nearly passes superposition for small $A_1$ and $A_2$, where the $x^3$ term is negligible; raise them to see it fail.
+That last observation is the basis of linearization, which approximates a nonlinear model by a linear one for small motions.
+
+::: {.callout-important title="Key idea"}
+A system is linear if superposition holds: the response to a sum of scaled inputs is the same sum of scaled responses.
+Linearity and time invariance are separate properties, and the LTI systems that this course focuses on have both.
+:::
+
+### Examples of Linear Operations {#sec-linear-examples}
+
+Several operations that we use constantly are linear, and checking @eq-linearity for each is a good exercise.
+
+A linear combination of variables is a linear function of those variables.
+Collect the variables in a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and the coefficients in a constant vector $a$.
+Then the linear combination is the dot product $f(x) = a^\top x = a_1 x_1 + \cdots + a_n x_n$, and
+
+$$
+f(c_1 x + c_2 y) = a^\top (c_1 x + c_2 y) = c_1 a^\top x + c_2 a^\top y = c_1 f(x) + c_2 f(y) .
+$$
+
+The derivative is linear, since for any differentiable functions $x(t)$ and $y(t)$ and scalars $c_1$ and $c_2$,
+
+$$
+\frac{d}{dt}\big(c_1 x(t) + c_2 y(t)\big) = c_1 \frac{dx}{dt} + c_2 \frac{dy}{dt} .
+$$
+
+The integral is linear for the same reason:
+
+$$
+\int_0^t \big(c_1 x(s) + c_2 y(s)\big)\, ds = c_1 \int_0^t x(s)\, ds + c_2 \int_0^t y(s)\, ds .
+$$
+
+Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output.
+The Laplace transform in @sec-solving-odes is an integral, so it is linear too, and that is what lets it turn linear ODEs into algebra.
+
+## Review: Complex Numbers {#sec-complex}
+
+The Laplace transform in @sec-solving-odes produces complex numbers, so we review them here.
+We define complex numbers, give their rectangular and polar forms, and list the operations we use.
+
+### Definitions {#sec-complex-def}
+
+The *imaginary unit* is $j = \sqrt{-1}$, so that $j^2 = -1$.
+Engineers write $j$ rather than $i$, because $i$ usually denotes electric current.
+A *complex number* is
+
+$$
+z = a + jb ,
+$$ {#eq-complex-rect}
+
+where $a$ and $b$ are real numbers.
+We call $a = \operatorname{Re}(z)$ the *real part* and $b = \operatorname{Im}(z)$ the *imaginary part*.
+@eq-complex-rect is the *rectangular form*, and it plots $z$ as the point $(a, b)$ on the *complex plane*, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
+
+The same point can be given by its distance from the origin and its angle from the positive real axis.
+The *magnitude* and *phase angle* of $z$ are
+
+$$
+|z| = \sqrt{a^2 + b^2}, \qquad \angle z = \operatorname{atan2}(b, a) ,
+$$ {#eq-complex-mag}
+
+where $\operatorname{atan2}$ is the two-argument arctangent, which places the angle in the correct quadrant.
+The plain $\tan^{-1}(b/a)$ gives the wrong angle when $a < 0$.
+Euler's formula,
+
+$$
+e^{j\theta} = \cos\theta + j\sin\theta ,
+$$ {#eq-euler}
+
+turns these into the *polar form* $z = |z|\,e^{j\angle z}$.
+The *complex conjugate* of $z = a + jb$ is $\bar{z} = a - jb = |z|\,e^{-j\angle z}$, which is $z$ reflected across the real axis.
+
+### Operations {#sec-complex-ops}
+
+Each operation is easiest in one of the two forms.
+For $z_1 = a_1 + jb_1$ and $z_2 = a_2 + jb_2$, addition and subtraction work part by part in rectangular form:
+
+$$
+z_1 \pm z_2 = (a_1 \pm a_2) + j(b_1 \pm b_2) .
+$$
+
+Multiplication expands like a product of binomials, using $j^2 = -1$:
+
+$$
+z_1 z_2 = (a_1 a_2 - b_1 b_2) + j(a_1 b_2 + a_2 b_1) .
+$$
+
+In polar form, magnitudes multiply and angles add:
+
+$$
+z_1 z_2 = |z_1||z_2|\,e^{j(\angle z_1 + \angle z_2)} .
+$$ {#eq-complex-mult}
+
+Division is easiest in polar form, where magnitudes divide and angles subtract.
+In rectangular form, multiply the numerator and the denominator by the conjugate of the denominator, which makes the denominator real:
+
+$$
+\frac{z_1}{z_2} = \frac{z_1 \bar{z}_2}{z_2 \bar{z}_2} = \frac{(a_1 a_2 + b_1 b_2) + j(a_2 b_1 - a_1 b_2)}{a_2^2 + b_2^2} .
+$$
+
+A number times its conjugate is its squared magnitude, $z\bar{z} = |z|^2$, which is real.
+
+Use the demo below to check @eq-complex-mult.
+The product $z_1 z_2$ (purple) always has length $|z_1||z_2|$ and angle $\angle z_1 + \angle z_2$.
+
+::: {.demo}
+[Demo 1.5: complex numbers in the plane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof r1 = Inputs.range([0.2, 1.6], { value: 1.5, step: 0.05, label: "|z₁|" })
+```
+```{ojs}
+//| echo: false
+viewof th1 = Inputs.range([-180, 180], { value: 30, step: 1, label: "∠z₁ (deg)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof r2 = Inputs.range([0.2, 1.6], { value: 1.2, step: 0.05, label: "|z₂|" })
+```
+```{ojs}
+//| echo: false
+viewof th2 = Inputs.range([-180, 180], { value: 60, step: 1, label: "∠z₂ (deg)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cz = {
+  const rad = Math.PI / 180;
+  const z1 = [r1 * Math.cos(th1 * rad), r1 * Math.sin(th1 * rad)];
+  const z2 = [r2 * Math.cos(th2 * rad), r2 * Math.sin(th2 * rad)];
+  const prod = [z1[0] * z2[0] - z1[1] * z2[1], z1[0] * z2[1] + z1[1] * z2[0]];
+  const d = z2[0] ** 2 + z2[1] ** 2;
+  const quot = [(z1[0] * z2[0] + z1[1] * z2[1]) / d, (z2[0] * z1[1] - z1[0] * z2[1]) / d];
+  return { z1, z2, prod, quot };
+}
+clean = (v) => (Math.abs(v) < 1e-9 ? 0 : v)
+rect = (z) => `${fmt(clean(z[0]))} ${z[1] < -1e-9 ? "−" : "+"} j${fmt(Math.abs(clean(z[1])))}`
+polar = (z) => `${fmt(Math.hypot(z[0], z[1]))} ∠ ${fmt((Math.atan2(z[1], z[0]) * 180) / Math.PI)}°`
+```
+
+```{ojs}
+//| echo: false
+complexFigure({ z1: cz.z1, z2: cz.z2, R: 3 })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">
+z₁ = ${rect(cz.z1)} = ${polar(cz.z1)}<br>
+z₂ = ${rect(cz.z2)} = ${polar(cz.z2)}<br>
+z₁z₂ = ${rect(cz.prod)} = ${polar(cz.prod)}<br>
+z₁/z₂ = ${rect(cz.quot)} = ${polar(cz.quot)}
+</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - r1
+#|   - th1
+#|   - r2
+#|   - th2
+import cmath
+import numpy as np
+
+# Python writes the imaginary unit as 1j. cmath.rect builds z from polar form.
+z1 = cmath.rect(r1, np.radians(th1))
+z2 = cmath.rect(r2, np.radians(th2))
+
+for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
+                ("z1 * z2", z1 * z2), ("z1 / z2", z1 / z2)]:
+    print(f"{name:9s} = {z.real:+.3f} {z.imag:+.3f}j"
+          f"   |z| = {abs(z):.3f}, angle = {np.degrees(cmath.phase(z)):+.1f} deg")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch01/complex_ops.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch01/complex_ops.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Summary {#sec-intro-summary}
+
+A system turns inputs into outputs.
+It is static if its output depends only on the present input, and dynamic if the output also depends on past inputs, in which case we model it with an ODE.
+Models are approximations, and a good model is accurate enough for the decision at hand.
+LTI models have constant coefficients, LTV models have coefficients that change with time, and nonlinear models have the dependent variable or its derivatives appear nonlinearly.
+Open-loop control computes the input from the reference alone, while closed-loop control feeds the measured output back, which lets it reject disturbances and tolerate model errors.
+A linear system satisfies superposition, and that property is what makes the Laplace transform of @sec-solving-odes work.
+Complex numbers are added in rectangular form and multiplied or divided most easily in polar form.

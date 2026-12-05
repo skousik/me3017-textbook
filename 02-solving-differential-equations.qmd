@@ -1,6 +1,1257 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tankSchematic, laplaceSignals, laplaceNumeric, sample, sPlaneFigure, camSchematic } from "./assets/js/ch02.js"
+```
+
 # Solving Linear Differential Equations {#sec-solving-odes}
 
-::: {.callout-note}
-This chapter is not yet written.
-It will follow Unit 2 of the lecture notes, which introduces the Laplace transform used in @sec-smd and @sec-undamped.
+::: {.epigraph}
+“Nature laughs at the difficulties of integration.”
+
+[Pierre-Simon Laplace]{.epigraph-author}
 :::
+
+Every model in this course is a differential equation, and to predict what a system does we have to solve it.
+In this chapter, we learn the Laplace transform, which turns a linear differential equation with constant coefficients into an algebra problem.
+@sec-laplace-motivation shows why we need a new method.
+@sec-laplace-def defines the transform, @sec-transforms derives the transforms of the signals we use most, and @sec-properties lists the properties that make the transform useful.
+@sec-solving puts these together to solve differential equations, and @sec-signals builds complicated input signals out of simple ones.
+
+By the end of this chapter, you should be able to:
+
+1. compute the Laplace transform of a signal from its definition, and look up common transforms in a table;
+2. use the linearity, time-shift, and differentiation properties to transform a differential equation;
+3. find the poles and zeros of a transform and predict from them whether a response decays or oscillates;
+4. invert a rational transform with partial fraction expansion, including repeated and complex poles;
+5. use the final value theorem to find where a response settles; and
+6. write a piecewise signal as a sum of shifted steps and ramps, and transform it.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+:::
+
+## Why We Need a New Method {#sec-laplace-motivation}
+
+We start with a tank of water that drains through a pipe at its bottom (@fig-tank).
+Let $q(t)$ be the volume of water in the tank, in liters, and let $r(t)$ be the rate at which water flows in, in liters per second.
+The more water the tank holds, the higher the pressure at the outlet and the faster the water leaves, so we model the outflow rate as $cq$, where $c > 0$ is a flow coefficient with units of 1/s.
+The volume changes at the rate water comes in minus the rate it goes out:
+
+$$
+\dot{q} = -cq + r .
+$$ {#eq-tank}
+
+With no inflow, $r = 0$, @eq-tank is $\dot{q} = -cq$, and calculus gives the solution directly.
+Separating variables and integrating gives
+
+$$
+q(t) = q(0)\,e^{-ct} ,
+$$
+
+so the tank drains exponentially.
+With an inflow, $r \neq 0$, we need another strategy.
+For a constant $r$, an integrating factor still works, but for an inflow that varies in time, or for a second-order equation, the integrals become tedious.
+The Laplace transform handles all of these cases the same way, by turning calculus into algebra.
+
+The demo below shows the tank with a constant inflow $r$.
+Its solution, which @sec-tank-revisited derives with the Laplace transform, is
+
+$$
+q(t) = q(0)\,e^{-ct} + \frac{r}{c}\left(1 - e^{-ct}\right) .
+$$ {#eq-tank-solution}
+
+::: {.demo}
+[Demo 2.1: draining and filling a tank]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof q0 = Inputs.range([0, 50], { value: 40, step: 1, label: "initial volume q(0) (L)" })
+```
+```{ojs}
+//| echo: false
+viewof r = Inputs.range([0, 10], { value: 4, step: 0.1, label: "inflow r (L/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof c = Inputs.range([0.05, 1], { value: 0.2, step: 0.01, label: "flow coefficient c (1/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+tank = {
+  const tEnd = Math.min(60, Math.max(10, 5 / c));
+  const { t, y } = sample((s) => q0 * Math.exp(-c * s) + (r / c) * (1 - Math.exp(-c * s)), { tEnd, n: 1201 });
+  return { t, q: y, tEnd, qMax: 1.15 * Math.max(q0, r / c, 1) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| label: fig-tank
+//| fig-cap: "A tank with volume $q$, inflow rate $r$, and outflow rate $cq$."
+tankFig = tankSchematic()
+```
+
+```{ojs}
+//| echo: false
+tankPlot = timePlot({
+  series: [
+    { t: tank.t, y: tank.q, name: "q(t)", color: C.blue },
+    { t: tank.t, y: tank.t.map(() => r / c), name: "r/c", color: C.gray, dash: "5,4", width: 1.5 },
+  ],
+  ylabel: "volume q (L)", height: 230, directLabels: false, yDomain: [0, tank.qMax],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">time constant 1/c = ${fmt(1 / c)} s ·
+final volume r/c = ${fmt(r / c)} L ·
+animation runs ${fmt(tank.tEnd / 10, 2)}× real time</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayTank = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowTank = (replayTank, tank, clock(tank.tEnd, tank.tEnd / 10))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const q = at(tank.t, tank.q, tnowTank);
+  tankFig.update({ q, r, out: c * q, qMax: tank.qMax });
+  tankPlot.setCursor(tnowTank);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - q0
+#|   - r
+#|   - c
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# q0 (L), r (L/s), and c (1/s) come from the sliders above.
+t_end = min(60, max(10, 5 / c))
+sol = solve_ivp(lambda t, q: -c * q + r, [0, t_end], [q0], max_step=0.05)
+t = np.linspace(0, t_end, 400)
+q_formula = q0 * np.exp(-c * t) + (r / c) * (1 - np.exp(-c * t))
+
+fig, ax = plt.subplots()
+ax.plot(sol.t, sol.y[0], label="numerical solution")
+ax.plot(t, q_formula, "--", label="formula")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("volume $q$ (L)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch02/tank_response.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch02/tank_response.m){.matlab-online target="_blank"}
+:::
+:::
+
+Whatever the initial volume, the tank settles at $q = r/c$, where the outflow $cq$ equals the inflow $r$.
+The flow coefficient sets how fast it gets there: after one time constant $1/c$, the volume has covered 63% of the distance to its final value.
+
+## The Laplace Transform {#sec-laplace-def}
+
+Solving differential equations is hard, and algebra is comparatively easy.
+The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$, and under this conversion, derivatives become multiplication by $s$.
+A linear differential equation in $t$ therefore becomes an algebraic equation in $s$.
+
+The *Laplace transform* of a signal $f(t)$ is
+
+$$
+F(s) = \mathcal{L}[f(t)] = \int_{0^-}^{\infty} f(t)\, e^{-st}\, dt ,
+$$ {#eq-laplace}
+
+where $s$ is a complex number.
+We write the transformed signal with the capital letter of the time signal, so $\mathcal{L}[x(t)] = X(s)$ and $\mathcal{L}[q(t)] = Q(s)$, and we call $F(s)$ the *s-domain* signal.
+The lower limit $0^-$ means a time infinitesimally before zero, $0^- = \lim_{\varepsilon \to 0^+} (-\varepsilon)$.
+It makes the integral include anything that happens exactly at $t = 0$, such as an impulse, which matters in @sec-impulse and @sec-differentiation.
+The transform ignores $f(t)$ for $t < 0$, so we assume throughout that signals start at $t = 0$.
+
+The integral converges only when the real part of $s$ is large enough to make $f(t)e^{-st}$ decay.
+For the signals in this course, such values of $s$ exist, and we assume $s$ is one of them.
+
+The transform has an inverse,
+
+$$
+f(t) = \mathcal{L}^{-1}[F(s)] = \frac{1}{2\pi j} \int_{\gamma - j\infty}^{\gamma + j\infty} F(s)\, e^{st}\, ds ,
+$$ {#eq-inverse-laplace}
+
+where $\gamma$ is a real number chosen so that the integral converges.
+We give @eq-inverse-laplace for completeness only.
+In this course, we never evaluate it; instead, we break $F(s)$ into pieces whose inverse transforms we look up in a table.
+
+To see what @eq-laplace computes, pick a real value of $s$ in the demo below.
+The transform $F(s)$ is the area under the weighted signal $f(t)e^{-st}$, shaded in orange.
+A larger $s$ weights later times less, so the area shrinks.
+The second plot traces $F(s)$ as $s$ varies, with the dot at your chosen $s$.
+
+::: {.demo}
+[Demo 2.2: the Laplace integral]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof sig = Inputs.select(new Map(Object.entries(laplaceSignals).map(([key, v]) => [v.label, key])), { label: "signal f(t)", value: "exp", width: 260 })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof sval = Inputs.range([0.2, 3], { value: 0.5, step: 0.05, label: "real s" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+lap = {
+  const L = laplaceSignals[sig];
+  const fs = sample(L.f, { tEnd: 10, n: 1001 });
+  const ws = sample((t) => L.f(t) * Math.exp(-sval * t), { tEnd: 10, n: 1001 });
+  const sGrid = Float64Array.from({ length: 281 }, (_, i) => 0.2 + i * 0.01);
+  return { L, fs, ws, sGrid, Fgrid: sGrid.map(L.F), numeric: laplaceNumeric(L.f, sval), exact: L.F(sval) };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: lap.fs.t, y: lap.fs.y, name: "f(t)", color: C.blue },
+    { t: lap.ws.t, y: lap.ws.y, name: "f(t) e^(−st)", color: C.orange, fill: true },
+  ],
+  ylabel: "signal", height: 220, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+lapPlot = timePlot({
+  series: [{ t: lap.sGrid, y: lap.Fgrid, name: "F(s)", color: C.purple }],
+  xlabel: "s (real)", ylabel: "F(s)", height: 200, xTip: (v) => `s = ${fmt(v)}`,
+})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+lapPlot.setCursor(sval)
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">area under f(t)e<sup>−st</sup> = ${fmt(lap.numeric, 4)} ·
+formula F(s) = ${lap.L.formula} = ${fmt(lap.exact, 4)}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - sig
+#|   - sval
+import numpy as np
+from scipy.integrate import quad
+
+# sig and sval come from the controls above.
+signals = {
+    "step": (lambda t: 1.0, lambda s: 1 / s),
+    "exp": (lambda t: np.exp(-t), lambda s: 1 / (s + 1)),
+    "ramp": (lambda t: t, lambda s: 1 / s**2),
+    "sin": (lambda t: np.sin(2 * t), lambda s: 2 / (s**2 + 4)),
+    "cos": (lambda t: np.cos(2 * t), lambda s: s / (s**2 + 4)),
+    "pulse": (lambda t: 1.0 * (t < 1), lambda s: (1 - np.exp(-s)) / s),
+}
+f, F = signals[sig]
+area, _ = quad(lambda t: f(t) * np.exp(-sval * t), 0, np.inf, limit=200)
+print(f"integral of f(t) e^(-st) at s = {sval}: {area:.5f}")
+print(f"table formula F(s):                {F(sval):.5f}")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch02/laplace_integral.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch02/laplace_integral.m){.matlab-online target="_blank"}
+:::
+:::
+
+For a sine or cosine, the weighted signal takes both signs, so parts of the area cancel.
+For a ramp at small $s$, the weighted signal decays slowly, and the area grows like $1/s^2$.
+
+### A First Example {#sec-laplace-example}
+
+Before deriving any transforms, we preview how the method works on
+
+$$
+\ddot{x} + 3\dot{x} + 2x = 0, \qquad x(0) = a, \quad \dot{x}(0) = b .
+$$ {#eq-first-example}
+
+Using the differentiation property of @sec-differentiation, the transform of @eq-first-example is $s^2 X(s) - sa - b + 3\big(sX(s) - a\big) + 2X(s) = 0$.
+This is an algebraic equation in $X(s)$, and solving it gives
+
+$$
+X(s) = \frac{as + 3a + b}{s^2 + 3s + 2} = \frac{2a + b}{s + 1} - \frac{a + b}{s + 2} .
+$$
+
+The second equality, a partial fraction expansion, splits $X(s)$ into terms of the form $1/(s + p)$, whose inverse transform is $e^{-pt}$ (@sec-exponential).
+Looking up each term gives the solution:
+
+$$
+x(t) = (2a + b)\,e^{-t} - (a + b)\,e^{-2t} .
+$$
+
+The rest of this chapter fills in each step.
+We derive the transforms of common signals, the properties that transform a whole differential equation, and the partial fraction expansion that splits $X(s)$ into pieces.
+
+## Common Laplace Transforms {#sec-transforms}
+
+To solve differential equations, we need the transforms of the signals that appear in them.
+The general strategy has three steps:
+
+1. take the Laplace transform of both sides of the differential equation;
+2. solve the resulting algebraic equation for the transformed signal; and
+3. take the inverse transform of each term by looking it up in a table.
+
+In this section, we derive the table entries for five signals: the exponential, the step, the ramp, the sine and cosine, and the impulse.
+
+### Exponential {#sec-exponential}
+
+Exponentials model anything that decays or grows at a rate proportional to its size, such as a fading sound, a discharging capacitor, or the draining tank of @sec-laplace-motivation.
+For $f(t) = e^{-at}$ with a constant $a$,
+
+$$
+\mathcal{L}\left[e^{-at}\right] = \int_{0}^{\infty} e^{-at} e^{-st}\, dt = \int_{0}^{\infty} e^{-(s + a)t}\, dt = \left[\frac{-e^{-(s + a)t}}{s + a}\right]_0^\infty = \frac{1}{s + a} .
+$$ {#eq-lt-exp}
+
+The integral converges only when $\operatorname{Re}(s) > -a$, so that $e^{-(s + a)t}$ decays; we assume this holds.
+The transform has a single *pole*, a value of $s$ where it is infinite, at $s = -a$.
+
+### Step {#sec-step}
+
+The *unit step*, or Heaviside function, models a switch that turns on at $t = 0$:
+
+$$
+\mathbf{1}(t) = \begin{cases} 0, & t < 0, \\ 1, & t \geq 0. \end{cases}
+$$ {#eq-step}
+
+Its transform is @eq-lt-exp with $a = 0$,
+
+$$
+\mathcal{L}[\mathbf{1}(t)] = \int_0^\infty e^{-st}\, dt = \frac{1}{s} .
+$$ {#eq-lt-step}
+
+Steps model on-off events, such as pressing a button, opening a valve, or applying a constant force.
+
+The value of the step exactly at $t = 0$ is a convention.
+Engineers pick whichever value is convenient, and we use $\mathbf{1}(0) = 1$.
+Since the Laplace transform ignores what a signal does before $t = 0$, multiplying a signal by $\mathbf{1}(t)$ does not change its transform.
+We use the step to make explicit that a signal starts at zero, as in $f(t) = e^{-at}\,\mathbf{1}(t)$, which is zero for $t < 0$ and $e^{-at}$ afterward.
+If the step is omitted, assume it is there.
+
+### Ramp {#sec-ramp}
+
+A ramp $f(t) = t\,\mathbf{1}(t)$ grows at a constant rate, like a gas pedal pressed steadily further.
+Integrating by parts, with $\int u\, dv = uv - \int v\, du$, $u = t$, and $dv = e^{-st}\,dt$,
+
+$$
+\mathcal{L}[t] = \left[\frac{-t e^{-st}}{s}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\, dt = 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2} .
+$$ {#eq-lt-ramp}
+
+### Sine and Cosine {#sec-sinusoid}
+
+Sines and cosines model anything that oscillates, such as sound, vibration, or alternating current.
+To transform $\sin\omega t$ for a constant $\omega$, we write it with Euler's formula (@eq-euler) as a sum of two exponentials,
+
+$$
+\sin\omega t = \frac{e^{j\omega t} - e^{-j\omega t}}{2j} .
+$$
+
+Each exponential transforms by @eq-lt-exp, with $a = -j\omega$ and $a = j\omega$, so
+
+$$
+\mathcal{L}[\sin\omega t] = \frac{1}{2j}\left(\frac{1}{s - j\omega} - \frac{1}{s + j\omega}\right) = \frac{1}{2j}\cdot\frac{2j\omega}{s^2 + \omega^2} = \frac{\omega}{s^2 + \omega^2} .
+$$ {#eq-lt-sin}
+
+The same steps with $\cos\omega t = \left(e^{j\omega t} + e^{-j\omega t}\right)/2$ give
+
+$$
+\mathcal{L}[\cos\omega t] = \frac{s}{s^2 + \omega^2} .
+$$ {#eq-lt-cos}
+
+Both transforms have poles at $s = \pm j\omega$, on the imaginary axis.
+Poles off the real axis always mean oscillation, as @sec-poles shows.
+
+### Impulse {#sec-impulse}
+
+The *unit impulse*, or Dirac delta $\delta(t)$, models an instantaneous bump at $t = 0$, such as a hammer tap or a collision.
+Think of it as a rectangular pulse of width $\varepsilon$ and height $1/\varepsilon$, so that its area is 1, in the limit as $\varepsilon \to 0$.
+The limit is zero everywhere except $t = 0$, and its integral over any interval containing 0 is
+
+$$
+\int_{0^-}^{0^+} \delta(t)\, dt = 1 .
+$$
+
+An impulse scaled by a constant $A$, written $A\delta(t)$, has area $A$.
+Because $e^{-st} = 1$ at $t = 0$, the transform of the impulse is
+
+$$
+\mathcal{L}[\delta(t)] = \int_{0^-}^{\infty} \delta(t)\, e^{-st}\, dt = 1 .
+$$ {#eq-lt-impulse}
+
+This is where the lower limit $0^-$ matters, since an integral starting at $0^+$ would miss the impulse entirely and give 0.
+
+The impulse and the step are related, since the step is the running integral of the impulse:
+
+$$
+\mathbf{1}(t) = \int_{0^-}^{t} \delta(\tau)\, d\tau, \qquad \delta(t) = \frac{d}{dt}\mathbf{1}(t) .
+$$ {#eq-step-impulse}
+
+### Table of Transforms {#sec-table}
+
+@tbl-laplace collects these transforms, along with three that @sec-solving derives from the properties in @sec-properties.
+
+| $f(t)$, for $t \geq 0$ | $F(s)$ |
+|:---|:---|
+| $\delta(t)$ | $1$ |
+| $\mathbf{1}(t)$ | $\dfrac{1}{s}$ |
+| $t$ | $\dfrac{1}{s^2}$ |
+| $e^{-at}$ | $\dfrac{1}{s + a}$ |
+| $t\,e^{-at}$ | $\dfrac{1}{(s + a)^2}$ |
+| $\sin\omega t$ | $\dfrac{\omega}{s^2 + \omega^2}$ |
+| $\cos\omega t$ | $\dfrac{s}{s^2 + \omega^2}$ |
+| $e^{-at}\sin\omega t$ | $\dfrac{\omega}{(s + a)^2 + \omega^2}$ |
+| $e^{-at}\cos\omega t$ | $\dfrac{s + a}{(s + a)^2 + \omega^2}$ |
+
+: Laplace transforms of common signals. {#tbl-laplace}
+
+## Properties of the Laplace Transform {#sec-properties}
+
+The properties in this section let us transform signals and equations without evaluating @eq-laplace each time.
+We cover linearity, time shift, differentiation, integration, the initial and final value theorems, and poles and zeros.
+The most important is the differentiation property, which is what turns differential equations into algebra.
+
+### Linearity {#sec-lt-linearity}
+
+The Laplace transform is an integral, and integrals are linear (@sec-linear-examples).
+For signals $f_1$ and $f_2$ and constants $a_1$ and $a_2$,
+
+$$
+\mathcal{L}[a_1 f_1(t) + a_2 f_2(t)] = a_1 F_1(s) + a_2 F_2(s) .
+$$ {#eq-lt-linearity}
+
+The inverse transform is linear too, which is why we can invert a sum term by term.
+
+### Time Shift {#sec-time-shift}
+
+Delaying a signal by $\tau \geq 0$ multiplies its transform by $e^{-s\tau}$.
+Let $g(t) = f(t - \tau)\,\mathbf{1}(t - \tau)$ be the signal $f$ delayed so that it starts at $t = \tau$.
+Then
+
+$$
+\mathcal{L}\left[f(t - \tau)\,\mathbf{1}(t - \tau)\right] = e^{-s\tau}\, F(s) .
+$$ {#eq-lt-shift}
+
+The shifted step $\mathbf{1}(t - \tau)$ is essential, since it makes $g$ zero until $t = \tau$.
+Without it, $f(t - \tau)$ would include a piece of $f$ from before its own start.
+
+For example, the exponential $f(t) = a e^{-bt}$ has $F(s) = a/(s + b)$.
+Delayed by $\tau$, it becomes $g(t) = a e^{-b(t - \tau)}\,\mathbf{1}(t - \tau)$, which is zero until $t = \tau$ and then decays from $a$, and its transform is $G(s) = e^{-s\tau} a/(s + b)$.
+
+In the other direction, $G(s) = e^{-s\tau}/s$ is the transform of a unit step delayed by $\tau$, $g(t) = \mathbf{1}(t - \tau)$, which jumps from 0 to 1 at $t = \tau$.
+
+### Differentiation {#sec-differentiation}
+
+Differentiating in time multiplies the transform by $s$ and subtracts the initial value:
+
+$$
+\mathcal{L}\left[\frac{df}{dt}\right] = sF(s) - f(0^-) .
+$$ {#eq-lt-derivative}
+
+The proof integrates @eq-laplace by parts, as the box below shows.
+
+::: {.callout-note collapse="true"}
+## Proof of the differentiation property
+Integrate by parts with $u = e^{-st}$ and $dv = \dot{f}(t)\,dt$:
+
+$$
+\int_{0^-}^{\infty} \dot{f}(t)\, e^{-st}\, dt = \Big[f(t)\, e^{-st}\Big]_{0^-}^{\infty} + s \int_{0^-}^{\infty} f(t)\, e^{-st}\, dt = 0 - f(0^-) + sF(s) .
+$$
+
+The boundary term at $\infty$ vanishes for any $s$ at which the transform converges.
+:::
+
+The initial value is taken at $0^-$, just before any jump at $t = 0$.
+For a step, $f(0^-) = 0$ and $f(0^+) = 1$.
+@eq-lt-derivative gives $\mathcal{L}[\tfrac{d}{dt}\mathbf{1}(t)] = s \cdot \tfrac{1}{s} - 0 = 1$, which matches @eq-lt-impulse and @eq-step-impulse.
+Using $f(0^+)$ instead would give 0, which misses the impulse.
+
+The two sinusoids check @eq-lt-derivative.
+For $f(t) = \sin\omega t$, $f(0^-) = 0$, and
+
+$$
+\mathcal{L}\left[\frac{d}{dt}\sin\omega t\right] = s\,\frac{\omega}{s^2 + \omega^2} - 0 = \omega\,\frac{s}{s^2 + \omega^2} = \mathcal{L}[\omega\cos\omega t] ,
+$$
+
+as it should, since the derivative of $\sin\omega t$ is $\omega\cos\omega t$.
+For $f(t) = \cos\omega t$, defined for all $t$, the value just before zero is $f(0^-) = \cos 0 = 1$, and
+
+$$
+\mathcal{L}\left[\frac{d}{dt}\cos\omega t\right] = s\,\frac{s}{s^2 + \omega^2} - 1 = \frac{-\omega^2}{s^2 + \omega^2} = \mathcal{L}[-\omega\sin\omega t] .
+$$
+
+If we instead treat the cosine as switched on at $t = 0$, as $\cos(\omega t)\,\mathbf{1}(t)$, then $f(0^-) = 0$, and the jump from 0 to 1 adds an impulse to the derivative.
+@eq-lt-derivative then gives $s^2/(s^2 + \omega^2)$, which is the transform of $\delta(t) - \omega\sin\omega t$, so it is also correct.
+The two answers differ by the impulse, which is why the value just before zero matters.
+In a differential equation, $f(0^-)$ is the initial condition, the state of the system before any input arrives.
+
+Applying @eq-lt-derivative twice gives the transform of a second derivative,
+
+$$
+\mathcal{L}\left[\frac{d^2 f}{dt^2}\right] = s^2 F(s) - s f(0^-) - \dot{f}(0^-) ,
+$$ {#eq-lt-second-derivative}
+
+and in general,
+
+$$
+\mathcal{L}\left[\frac{d^n f}{dt^n}\right] = s^n F(s) - \sum_{k=1}^{n} s^{n-k}\, \frac{d^{k-1} f}{dt^{k-1}}(0^-) .
+$$ {#eq-lt-nth-derivative}
+
+For a signal $x(t)$ with initial conditions $x(0)$ and $\dot{x}(0)$, @eq-lt-second-derivative reads $\mathcal{L}[\ddot{x}] = s^2 X(s) - s\,x(0) - \dot{x}(0)$.
+From here on, we write $x(0)$ for $x(0^-)$, since physical positions and velocities do not jump.
+
+### Integration {#sec-lt-integration}
+
+Integrating in time divides the transform by $s$:
+
+$$
+\mathcal{L}\left[\int_{0^-}^{t} f(\tau)\, d\tau\right] = \frac{F(s)}{s} ,
+$$ {#eq-lt-integral}
+
+for any signal $f$ whose transform exists.
+The step and impulse illustrate it, since $\mathbf{1}(t)$ is the integral of $\delta(t)$ and $1/s = 1/s$.
+We rarely use @eq-lt-integral directly, because we invert transforms with the table rather than by integrating.
+
+### Initial and Final Value Theorems {#sec-ivt-fvt}
+
+The initial and final value theorems give a signal's value at the start and at the end directly from its transform, without inverting it.
+They are especially useful for systems modeled directly in the $s$-domain, such as the transfer functions and block diagrams of Unit 4.
+
+The *initial value theorem* (IVT) states that if $f$ and $\dot{f}$ have Laplace transforms and the limit on the right exists, then
+
+$$
+f(0^+) = \lim_{s \to \infty} sF(s) .
+$$ {#eq-ivt}
+
+The *final value theorem* (FVT) states that if $f$ and $\dot{f}$ have Laplace transforms and $f(t)$ settles to a limit as $t \to \infty$, then
+
+$$
+f(\infty) = \lim_{t \to \infty} f(t) = \lim_{s \to 0} sF(s) .
+$$ {#eq-fvt}
+
+The condition is essential.
+The FVT applies only if $f(t)$ actually settles, which is the case when every pole of $sF(s)$ has a negative real part.
+For $f(t) = \sin t$, $sF(s) = s/(s^2 + 1) \to 0$ as $s \to 0$, but $\sin t$ never settles, so the FVT does not apply and its answer of 0 is meaningless.
+
+**Example.** For $f(t) = e^{-at} + 1$ with $a > 0$, inspection gives $f(\infty) = 1$.
+The transform is
+
+$$
+F(s) = \frac{1}{s + a} + \frac{1}{s} = \frac{2s + a}{s(s + a)} ,
+$$
+
+so $sF(s) = (2s + a)/(s + a)$, whose only pole $-a$ is negative.
+The FVT applies and gives $\lim_{s \to 0} sF(s) = a/a = 1$, which matches.
+
+::: {.callout-note collapse="true"}
+## Proof of the final value theorem
+Take the limit $s \to 0$ of the differentiation property, @eq-lt-derivative:
+
+$$
+\lim_{s \to 0} \int_{0^-}^{\infty} \dot{f}(t)\, e^{-st}\, dt = \lim_{s \to 0} \big(sF(s) - f(0^-)\big) .
+$$
+
+On the left, $e^{-st} \to 1$, and if $f$ settles, the limit can be moved inside the integral, which gives $\int_{0^-}^{\infty} \dot{f}(t)\, dt = f(\infty) - f(0^-)$.
+Equating the two sides and cancelling $f(0^-)$ gives @eq-fvt.
+:::
+
+### Poles and Zeros {#sec-poles}
+
+The transforms we work with are usually *rational functions*, ratios of two polynomials in $s$.
+Factoring the numerator $N(s)$ and the denominator $D(s)$ gives
+
+$$
+F(s) = \frac{N(s)}{D(s)} = K\,\frac{(s + z_1)(s + z_2)\cdots(s + z_m)}{(s + p_1)(s + p_2)\cdots(s + p_n)} ,
+$$ {#eq-pole-zero}
+
+where $K$ is a constant.
+The *zeros* of $F$ are the roots of the numerator, $s = -z_1, \ldots, -z_m$, where $F(s) = 0$.
+The *poles* of $F$ are the roots of the denominator, $s = -p_1, \ldots, -p_n$, where $F(s)$ is infinite.
+Note the signs, since a factor $(s + 5)$ puts a pole at $s = -5$.
+For example,
+
+$$
+F(s) = \frac{(s + 2)(s + 10)}{(s + 1)(s + 5)(s + 15)}
+$$
+
+has zeros at $-2$ and $-10$ and poles at $-1$, $-5$, and $-15$.
+
+Poles determine how a signal behaves in time.
+After partial fraction expansion (@sec-pfe), each real pole $s = -p$ contributes a term $e^{-pt}$, and each pair of complex poles $s = \sigma \pm j\omega$ contributes $e^{\sigma t}\cos\omega t$ and $e^{\sigma t}\sin\omega t$.
+This gives two rules:
+
+- If every pole has a negative real part, every term decays, and the further left the poles are, the faster the decay.
+- If a pole has a nonzero imaginary part, the signal oscillates, at a frequency equal to the imaginary part.
+
+Real systems that do not blow up have poles with negative real parts, so most poles we meet lie in the left half of the $s$-plane.
+@sec-stab makes this precise as the definition of stability.
+
+The demo below places a pair of poles at $s = \sigma \pm j\omega$ and plots the corresponding signal $e^{\sigma t}\cos\omega t$, with the envelope $\pm e^{\sigma t}$ dashed.
+
+::: {.demo}
+[Demo 2.3: where the poles are decides what the signal does]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof sigma = Inputs.range([-2, 0.5], { value: -0.4, step: 0.05, label: "real part σ (1/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof omega = Inputs.range([0, 6], { value: 3, step: 0.1, label: "imaginary part ω (rad/s)" })
+```
+:::::
+::::
+
+:::: {layout="[[38,62]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+sPlaneFigure({ poles: omega > 0 ? [[sigma, omega], [sigma, -omega]] : [[sigma, 0]], xDomain: [-3, 1], yDomain: [-7, 7], width: 260, height: 320 })
+```
+
+```{ojs}
+//| echo: false
+{
+  const wave = sample((t) => Math.exp(sigma * t) * Math.cos(omega * t), { tEnd: 10, n: 2001 });
+  const env = sample((t) => Math.exp(sigma * t), { tEnd: 10, n: 2001 });
+  return timePlot({
+    series: [{ t: wave.t, y: wave.y, name: "e^(σt) cos ωt", color: C.blue }],
+    envelope: { t: env.t, upper: env.y, lower: env.y.map((v) => -v) },
+    ylabel: "signal", height: 300, width: 440, directLabels: false,
+  });
+}
+```
+::::
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">poles at s = ${fmt(sigma)} ${omega > 0 ? html`± j${fmt(omega)}` : ""} ·
+${sigma < 0 ? html`decays to 2% after 4/|σ| = ${fmt(4 / -sigma)} s` : sigma === 0 ? "neither grows nor decays" : html`grows by a factor of e every ${fmt(1 / sigma)} s`} ·
+${omega > 0 ? html`oscillation period 2π/ω = ${fmt((2 * Math.PI) / omega)} s` : "no oscillation"}</div>`
+```
+:::
+
+::: {.callout-important title="Key idea"}
+The poles of a transform tell you how the signal behaves without inverting it.
+The real part of a pole sets how fast its term decays (negative) or grows (positive), and the imaginary part sets how fast it oscillates.
+:::
+
+## Solving Differential Equations {#sec-solving}
+
+We now put the pieces together.
+In this section, we state the procedure, develop partial fraction expansion for each kind of pole, and solve three examples, including the tank from @sec-laplace-motivation.
+
+### The Procedure {#sec-procedure}
+
+To solve a linear differential equation with constant coefficients for a signal $x(t)$:
+
+1. Take the Laplace transform of both sides, using @eq-lt-nth-derivative for the derivatives and @tbl-laplace for the input.
+2. Solve the resulting algebraic equation for $X(s)$.
+3. Expand $X(s)$ in partial fractions (@sec-pfe).
+4. Invert each term with @tbl-laplace.
+
+For @eq-first-example, step 1 gives $s^2 X - sa - b + 3(sX - a) + 2X = 0$, and step 2 gives $X(s) = (as + 3a + b)/(s^2 + 3s + 2)$.
+Steps 3 and 4 need partial fractions, which we develop next.
+
+### Partial Fraction Expansion {#sec-pfe}
+
+Partial fraction expansion (PFE) rewrites a rational function as a sum of simple fractions, each of which is in @tbl-laplace.
+For example, with $a = 1$ and $b = 0$ in @eq-first-example,
+
+$$
+X(s) = \frac{s + 3}{(s + 1)(s + 2)} = \frac{A_1}{s + 1} + \frac{A_2}{s + 2} .
+$$
+
+Multiplying both sides by $(s + 1)(s + 2)$ gives $s + 3 = A_1(s + 2) + A_2(s + 1) = (A_1 + A_2)s + (2A_1 + A_2)$.
+Matching the coefficients of $s$ and of 1 gives $A_1 + A_2 = 1$ and $2A_1 + A_2 = 3$, so $A_1 = 2$ and $A_2 = -1$, and
+
+$$
+x(t) = \mathcal{L}^{-1}\left[\frac{2}{s + 1} - \frac{1}{s + 2}\right] = 2e^{-t} - e^{-2t} .
+$$
+
+Matching coefficients always works, but there is a faster way to find each coefficient, which depends on the kind of poles $X(s)$ has.
+In each case, the numerator's degree must be lower than the denominator's; if it is not, divide the polynomials first.
+
+**Case 1, distinct real poles.** If the poles $-p_1, \ldots, -p_n$ are all different,
+
+$$
+X(s) = \frac{A_1}{s + p_1} + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n}, \qquad A_i = (s + p_i)\,X(s)\Big|_{s = -p_i} .
+$$ {#eq-pfe-distinct}
+
+To see why, multiply both sides by $(s + p_i)$.
+Every term on the right except $A_i$ keeps a factor $(s + p_i)$, which vanishes at $s = -p_i$.
+In the example, $A_1 = (s + 3)/(s + 2)\big|_{s = -1} = 2$ and $A_2 = (s + 3)/(s + 1)\big|_{s = -2} = -1$, as before.
+Each coefficient $A_i$ is called the *residue* of $X$ at the pole $-p_i$.
+
+**Case 2, a repeated pole.** If the pole $-p_1$ is repeated $k$ times, it gets $k$ terms, one for each power of $(s + p_1)$ up to $k$:
+
+$$
+X(s) = \frac{N(s)}{(s + p_1)^k (s + p_2)\cdots(s + p_n)} = \frac{A_{1,k}}{(s + p_1)^k} + \frac{A_{1,k-1}}{(s + p_1)^{k-1}} + \cdots + \frac{A_{1,1}}{s + p_1} + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n} .
+$$
+
+The coefficient of $1/(s + p_1)^{k-j}$, for $j = 0, 1, \ldots, k - 1$, is
+
+$$
+A_{1,k-j} = \frac{1}{j!}\,\frac{d^j}{ds^j}\Big[(s + p_1)^k X(s)\Big]_{s = -p_1} ,
+$$ {#eq-pfe-repeated}
+
+and the coefficients $A_2, \ldots, A_n$ of the other poles follow Case 1.
+Problems worked by hand in this course rarely repeat a pole more than twice.
+For a double pole, $k = 2$, @eq-pfe-repeated gives
+
+$$
+A_{1,2} = (s + p_1)^2 X(s)\Big|_{s = -p_1}, \qquad A_{1,1} = \frac{d}{ds}\Big[(s + p_1)^2 X(s)\Big]_{s = -p_1} .
+$$
+
+Keep track of the subscripts, since the coefficient found without differentiating belongs to the highest power.
+The term $1/(s + p)^2$ inverts to $t\,e^{-pt}$, which you can check by applying the differentiation property to $F(s) = 1/(s + p)$ with respect to $s$, or by evaluating @eq-laplace directly.
+
+**Case 3, several repeated poles.** The approach is the same as Case 2, applied to each repeated pole.
+The algebra is long by hand, and we leave it to software (@sec-symbolic).
+
+**Case 4, complex poles.** Complex poles come in conjugate pairs $\sigma \pm j\omega$, and they are distinct, so @eq-pfe-distinct still applies, with complex residues.
+A shortcut avoids complex arithmetic.
+Complete the square in the quadratic factor, $s^2 + 2as + b = (s + a)^2 + \omega^2$ with $\omega^2 = b - a^2$, and match the two corresponding table entries, which combine into
+
+$$
+\mathcal{L}\left[B\,e^{-at}\cos\omega t + D\,e^{-at}\sin\omega t\right] = \frac{B\,(s + a) + D\,\omega}{(s + a)^2 + \omega^2} .
+$$ {#eq-lt-damped}
+
+The demo below solves @eq-first-example with its poles moved.
+We write the characteristic polynomial as $(s + p_1)(s + p_2)$, so the equation is $\ddot{x} + (p_1 + p_2)\dot{x} + p_1 p_2\, x = 0$, with $x(0) = a$ and $\dot{x}(0) = b$.
+By @eq-pfe-distinct, its solution is
+
+$$
+x(t) = A_1 e^{-p_1 t} + A_2 e^{-p_2 t}, \qquad A_1 = \frac{a p_2 + b}{p_2 - p_1}, \quad A_2 = \frac{a p_1 + b}{p_1 - p_2} .
+$$ {#eq-two-modes}
+
+Each exponential is called a *mode* of the system.
+Set $p_1 = p_2$ to see the repeated-pole case, where the solution becomes $x(t) = a\,e^{-pt} + (pa + b)\,t\,e^{-pt}$.
+
+::: {.demo}
+[Demo 2.4: a solution is a sum of modes]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof p1 = Inputs.range([0.2, 4], { value: 1, step: 0.05, label: "pole −p₁, p₁ =" })
+```
+```{ojs}
+//| echo: false
+viewof p2 = Inputs.range([0.2, 4], { value: 2, step: 0.05, label: "pole −p₂, p₂ =" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof a = Inputs.range([-2, 2], { value: 1, step: 0.1, label: "x(0) = a" })
+```
+```{ojs}
+//| echo: false
+viewof b = Inputs.range([-4, 4], { value: 0, step: 0.1, label: "ẋ(0) = b" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+modes = {
+  const rep = Math.abs(p1 - p2) < 1e-9;
+  if (rep) {
+    const p = p1;
+    return {
+      rep, p,
+      m1: sample((t) => a * Math.exp(-p * t), { tEnd: 8, n: 801 }),
+      m2: sample((t) => (p * a + b) * t * Math.exp(-p * t), { tEnd: 8, n: 801 }),
+      A1: a, A2: p * a + b,
+    };
+  }
+  const A1 = (a * p2 + b) / (p2 - p1), A2 = (a * p1 + b) / (p1 - p2);
+  return {
+    rep, A1, A2,
+    m1: sample((t) => A1 * Math.exp(-p1 * t), { tEnd: 8, n: 801 }),
+    m2: sample((t) => A2 * Math.exp(-p2 * t), { tEnd: 8, n: 801 }),
+  };
+}
+```
+
+:::: {layout="[[38,62]]" layout-valign="center"}
+```{ojs}
+//| echo: false
+sPlaneFigure({ poles: [[-p1, 0], [-p2, 0]], xDomain: [-4.5, 1], yDomain: [-3, 3], width: 260, height: 220 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: modes.m1.t, y: modes.m1.y.map((v, i) => v + modes.m2.y[i]), name: "x(t)", color: C.blue },
+    { t: modes.m1.t, y: modes.m1.y, name: modes.rep ? "a e^(−pt)" : "A₁ e^(−p₁t)", color: C.orange, dash: "6,4", width: 2 },
+    { t: modes.m2.t, y: modes.m2.y, name: modes.rep ? "(pa + b) t e^(−pt)" : "A₂ e^(−p₂t)", color: C.purple, dash: "6,4", width: 2 },
+  ],
+  ylabel: "x", height: 280, width: 440, directLabels: false,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  // Write c·rest with its sign, as " + c rest" or " − |c| rest" (or just "c rest" when first).
+  const term = (c, rest, first = false) => {
+    const mag = `${fmt(Math.abs(c))}${rest}`;
+    return first ? `${c < 0 ? "−" : ""}${mag}` : ` ${c < 0 ? "−" : "+"} ${mag}`;
+  };
+  const e = (p) => html`e<sup>−${fmt(p)}t</sup>`;
+  if (modes.rep) {
+    const p = fmt(modes.p);
+    return html`<div class="me-readout">repeated pole at s = −${p} ·
+      X(s) = ${term(modes.A1, `/(s + ${p})`, true)}${term(modes.A2, `/(s + ${p})²`)} ·
+      x(t) = ${term(modes.A1, " ", true)}${e(modes.p)}${term(modes.A2, " t ")}${e(modes.p)}</div>`;
+  }
+  return html`<div class="me-readout">X(s) = ${term(modes.A1, `/(s + ${fmt(p1)})`, true)}${term(modes.A2, `/(s + ${fmt(p2)})`)} ·
+    x(t) = ${term(modes.A1, " ", true)}${e(p1)}${term(modes.A2, " ")}${e(p2)}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - p1
+#|   - p2
+#|   - a
+#|   - b
+import numpy as np
+import sympy as sp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+s = sp.symbols("s")
+t = sp.symbols("t", positive=True)
+# p1, p2, a, b come from the sliders; nsimplify turns them into exact fractions.
+P1, P2, A, B = (sp.nsimplify(v) for v in (p1, p2, a, b))
+
+# Transform of x'' + (p1 + p2) x' + p1 p2 x = 0 with x(0) = a, x'(0) = b:
+X = (A * s + (P1 + P2) * A + B) / ((s + P1) * (s + P2))
+print("partial fractions: X(s) =", sp.apart(X, s))
+x = sp.simplify(sp.inverse_laplace_transform(X, s, t))
+print("solution:          x(t) =", x)
+
+tt = np.linspace(0, 8, 400)
+fig, ax = plt.subplots()
+ax.plot(tt, sp.lambdify(t, x, "numpy")(tt) + 0 * tt)
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("$x$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch02/pfe_symbolic.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch02/pfe_symbolic.m){.matlab-online target="_blank"}
+:::
+:::
+
+The pole closer to the origin gives the mode that lasts longer, so it dominates the response after the first moment.
+With $p_1 = 1$ and $p_2 = 4$, the $e^{-4t}$ mode is gone by $t = 1$ s, and $x(t)$ is almost exactly $A_1 e^{-t}$ from then on.
+@sec-transient uses this idea to approximate complicated systems by their slowest poles.
+
+### Example: Complex Poles {#sec-complex-example}
+
+Consider the transform
+
+$$
+F(s) = \frac{15}{s\,(s^2 + 2s + 5)} ,
+$$
+
+which is the response of $\ddot{f} + 2\dot{f} + 5f = 15\cdot\mathbf{1}(t)$ from rest, $f(0) = \dot{f}(0) = 0$.
+The quadratic factor has roots $s = -1 \pm 2j$, so $F$ has a real pole at 0 and a complex pair.
+We expand it as
+
+$$
+F(s) = \frac{A_1}{s} + \frac{A_2 s + A_3}{s^2 + 2s + 5} .
+$$
+
+The real pole follows Case 1, $A_1 = sF(s)\big|_{s = 0} = 15/5 = 3$.
+For the others, multiply both sides by $s(s^2 + 2s + 5)$:
+
+$$
+15 = 3(s^2 + 2s + 5) + s(A_2 s + A_3) = (3 + A_2)s^2 + (6 + A_3)s + 15 .
+$$
+
+Matching the coefficients of $s^2$ and $s$ gives $A_2 = -3$ and $A_3 = -6$.
+To use @eq-lt-damped, complete the square, $s^2 + 2s + 5 = (s + 1)^2 + 2^2$, and split the numerator into a multiple of $(s + 1)$ and a multiple of $\omega = 2$:
+
+$$
+F(s) = \frac{3}{s} + \frac{-3s - 6}{(s + 1)^2 + 2^2} = \frac{3}{s} - 3\,\frac{s + 1}{(s + 1)^2 + 2^2} - \frac{3}{2}\cdot\frac{2}{(s + 1)^2 + 2^2} .
+$$
+
+Inverting each term with @tbl-laplace gives
+
+$$
+f(t) = 3 - 3e^{-t}\left(\cos 2t + \tfrac{1}{2}\sin 2t\right) ,
+$$ {#eq-complex-example}
+
+which @fig-complex-example plots.
+The FVT agrees, since every pole of $sF(s) = 15/(s^2 + 2s + 5)$ has real part $-1$ and $\lim_{s\to 0} sF(s) = 3$.
+
+```{ojs}
+//| echo: false
+//| label: fig-complex-example
+//| fig-cap: "The solution @eq-complex-example. The complex poles $-1 \\pm 2j$ make it oscillate with period $\\pi$ s inside an envelope that decays like $e^{-t}$, and it settles at the final value 3."
+{
+  const f = sample((t) => 3 - 3 * Math.exp(-t) * (Math.cos(2 * t) + 0.5 * Math.sin(2 * t)), { tEnd: 8, n: 801 });
+  return timePlot({
+    series: [
+      { t: f.t, y: f.y, name: "f(t)", color: C.blue },
+      { t: f.t, y: f.t.map(() => 3), name: "final value", color: C.gray, dash: "5,4", width: 1.5 },
+    ],
+    ylabel: "f", height: 220, directLabels: false,
+  });
+}
+```
+
+### Example: The Tank, Revisited {#sec-tank-revisited}
+
+We now derive @eq-tank-solution.
+Transforming @eq-tank with the differentiation property gives $sQ(s) - q(0) = -cQ(s) + R(s)$, so
+
+$$
+Q(s) = \frac{q(0)}{s + c} + \frac{R(s)}{s + c} .
+$$
+
+The first term is the response to the initial volume, and the second is the response to the inflow.
+For a constant inflow $r$, $R(s) = r/s$, and Case 1 gives
+
+$$
+\frac{r}{s(s + c)} = \frac{r}{c}\left(\frac{1}{s} - \frac{1}{s + c}\right) .
+$$
+
+Inverting both terms gives @eq-tank-solution.
+The FVT gives the final volume without inverting at all, since $\lim_{s \to 0} sQ(s) = 0 + r/c$.
+The same steps work for any inflow whose transform we know.
+A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$, and only the partial fraction expansion changes.
+
+### Symbolic Software {#sec-symbolic}
+
+Symbolic algebra systems take transforms, expand partial fractions, and invert transforms exactly.
+In MATLAB, the Symbolic Math Toolbox provides `laplace`, `ilaplace`, and `partfrac`; in Python, the SymPy package provides `laplace_transform`, `inverse_laplace_transform`, and `apart`.
+The code tabs under Demo 2.4 use both.
+
+Declare time as positive.
+For example, MATLAB's `laplace(heaviside(t - tau))` gives the expected $e^{-s\tau}/s$ only if `t` and `tau` are declared with `syms t tau positive`.
+Without that, the software cannot assume the delay is in the future, and it returns a more general and less useful answer.
+
+## Signal Modeling {#sec-signals}
+
+Inputs to real systems are rarely a single step or ramp.
+We can build complicated signals by shifting and adding the simple ones, and then transform them term by term using linearity and the time-shift property.
+
+### Building Signals from Steps and Ramps {#sec-building-signals}
+
+A difference of two steps makes a rectangular pulse.
+The signal
+
+$$
+y(t) = c\,\mathbf{1}(t - a) - c\,\mathbf{1}(t - b), \qquad 0 < a < b ,
+$$
+
+switches on to height $c$ at $t = a$ and back off at $t = b$ (@fig-pulse).
+By linearity and @eq-lt-shift, its transform is
+
+$$
+Y(s) = \frac{c}{s}\left(e^{-as} - e^{-bs}\right) .
+$$
+
+```{ojs}
+//| echo: false
+//| label: fig-pulse
+//| fig-cap: "A pulse (blue) built from a step up at $t = a$ (orange, dashed) and a step down at $t = b$ (purple, dashed), here with $a = 1$ s, $b = 3$ s, and $c = 1$."
+{
+  const up = sample((t) => (t >= 1 ? 1 : 0), { tEnd: 5, n: 1001 });
+  const down = sample((t) => (t >= 3 ? -1 : 0), { tEnd: 5, n: 1001 });
+  return timePlot({
+    series: [
+      { t: up.t, y: up.y.map((v, i) => v + down.y[i]), name: "y(t)", color: C.blue },
+      { t: up.t, y: up.y, name: "c·1(t − a)", color: C.orange, dash: "6,4", width: 2 },
+      { t: down.t, y: down.y, name: "−c·1(t − b)", color: C.purple, dash: "6,4", width: 2 },
+    ],
+    ylabel: "signal", height: 210, directLabels: false, yDomain: [-1.2, 1.2],
+  });
+}
+```
+
+### Example: A Cam Follower {#sec-cam}
+
+A cam is a shaped disk that turns on a shaft and pushes a follower up and down.
+The snail cam in Demo 2.5 lifts its follower steadily and then drops it all at once, which is how many machines time a repeated motion, such as a stamping press.
+During one revolution, the follower's lift is
+
+$$
+f(t) = \begin{cases} \dfrac{c}{b - a}\,(t - a), & a \leq t < b, \\ 0, & \text{otherwise}. \end{cases}
+$$ {#eq-cam}
+
+To transform $f$, write it as a sum of shifted ramps and steps.
+A ramp of slope $c/(b - a)$ that starts at $t = a$ produces the rise.
+A ramp of the opposite slope that starts at $t = b$ cancels the rise, and a step of $-c$ at $t = b$ drops the follower back to zero.
+Together,
+
+$$
+f(t) = \frac{c}{b - a}\Big[(t - a)\,\mathbf{1}(t - a) - (t - b)\,\mathbf{1}(t - b)\Big] - c\,\mathbf{1}(t - b) ,
+$$ {#eq-cam-sum}
+
+and by linearity, @eq-lt-shift, and @tbl-laplace,
+
+$$
+F(s) = \frac{c}{b - a}\cdot\frac{e^{-as} - e^{-bs}}{s^2} - \frac{c\,e^{-bs}}{s} .
+$$ {#eq-cam-transform}
+
+Integrating @eq-cam directly against $e^{-st}$, by parts, gives the same result with more work.
+Move the sliders below to see how the three pieces add up to the follower's motion.
+
+::: {.demo}
+[Demo 2.5: a cam follower built from ramps and steps]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof ta = Inputs.range([0, 1.8], { value: 1, step: 0.05, label: "rise starts, a (s)" })
+```
+```{ojs}
+//| echo: false
+viewof tb = Inputs.range([2, 3.8], { value: 3, step: 0.05, label: "drop time, b (s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof lift = Inputs.range([0.2, 1], { value: 1, step: 0.05, label: "lift c (cm)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cam = {
+  const k = lift / (tb - ta);
+  const fcam = (t) => (t >= ta && t < tb ? k * (t - ta) : 0);
+  const opt = { tEnd: 4, n: 1601 };
+  return {
+    fcam,
+    r1: sample((t) => (t >= ta ? k * (t - ta) : 0), opt),
+    r2: sample((t) => (t >= tb ? -k * (t - tb) : 0), opt),
+    st: sample((t) => (t >= tb ? -lift : 0), opt),
+    f: sample(fcam, opt),
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+camFig = camSchematic({ f: cam.fcam, T: 4, cMax: 1 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: cam.r1.t, y: cam.r1.y, name: "ramp at a", color: C.blue },
+    { t: cam.r2.t, y: cam.r2.y, name: "negative ramp at b", color: C.orange },
+    { t: cam.st.t, y: cam.st.y, name: "negative step at b", color: C.purple },
+  ],
+  ylabel: "pieces (cm)", height: 210, directLabels: false, yDomain: [-1.1, 1.6],
+})
+```
+
+```{ojs}
+//| echo: false
+camPlot = timePlot({
+  series: [{ t: cam.f.t, y: cam.f.y, name: "f(t)", color: C.blue }],
+  ylabel: "lift f (cm)", height: 180, directLabels: false, yDomain: [0, 1.1],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">F(s) = ${fmt(lift / (tb - ta))} (e<sup>−${fmt(ta)}s</sup> − e<sup>−${fmt(tb)}s</sup>)/s² − ${fmt(lift)} e<sup>−${fmt(tb)}s</sup>/s</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayCam = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCam = (replayCam, cam, clock(12, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  camFig.update({ t: tnowCam });
+  camPlot.setCursor(tnowCam % 4);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - ta
+#|   - tb
+#|   - lift
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# ta (rise start a), tb (drop time b), and lift (height c) come from the sliders.
+# The cells on this page share one Python namespace, so we keep the slider names
+# rather than reusing a, b, and c, which Demo 2.4 reads.
+step = lambda t: 1.0 * (t >= 0)          # unit step 1(t)
+t = np.linspace(0, 4, 1601)
+slope = lift / (tb - ta)
+
+ramp_up = slope * (t - ta) * step(t - ta)
+ramp_down = -slope * (t - tb) * step(t - tb)
+drop = -lift * step(t - tb)
+f_sum = ramp_up + ramp_down + drop
+f_direct = np.where((t >= ta) & (t < tb), slope * (t - ta), 0.0)
+print("largest difference from the piecewise formula:", np.max(np.abs(f_sum - f_direct)))
+
+fig, ax = plt.subplots()
+for y, name in [(ramp_up, "ramp at $a$"), (ramp_down, "negative ramp at $b$"),
+                (drop, "negative step at $b$")]:
+    ax.plot(t, y, lw=1.5, label=name)
+ax.plot(t, f_sum, color=me.NAVY, label="sum $f(t)$")
+ax.set_xlabel("time $t$ (s)")
+ax.set_ylabel("lift (cm)")
+ax.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch02/cam_signal.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch02/cam_signal.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+Any signal made of straight pieces and jumps can be written as a sum of shifted steps and ramps.
+Linearity and the time-shift property then give its transform term by term, with a factor $e^{-\tau s}$ for each piece that starts at $t = \tau$.
+:::
+
+## Summary {#sec-solving-summary}
+
+The Laplace transform turns a linear differential equation with constant coefficients into an algebraic equation.
+To solve a differential equation, we transform it, solve for the unknown transform, expand the result in partial fractions, and invert each term with a table.
+The properties below do most of the work.
+
+| Property | Time domain | $s$-domain |
+|:---|:---|:---|
+| Linearity | $a_1 f_1(t) + a_2 f_2(t)$ | $a_1 F_1(s) + a_2 F_2(s)$ |
+| Time shift | $f(t - \tau)\,\mathbf{1}(t - \tau)$ | $e^{-s\tau} F(s)$ |
+| Differentiation | $\dot{f}(t)$ | $sF(s) - f(0^-)$ |
+| Second derivative | $\ddot{f}(t)$ | $s^2 F(s) - sf(0^-) - \dot{f}(0^-)$ |
+| Integration | $\int_{0^-}^{t} f(\tau)\,d\tau$ | $F(s)/s$ |
+| Initial value | $f(0^+)$ | $\lim_{s\to\infty} sF(s)$ |
+| Final value, if $f$ settles | $f(\infty)$ | $\lim_{s\to 0} sF(s)$ |
+
+: Properties of the Laplace transform. {#tbl-lt-properties}
+
+The poles of a transform predict the signal's behavior.
+Poles in the left half-plane give decaying terms, poles off the real axis give oscillation, and the pole nearest the imaginary axis gives the slowest term.
+Unit 3 applies these tools to mechanical systems, and Unit 4 uses the $s$-domain to model whole systems with transfer functions.

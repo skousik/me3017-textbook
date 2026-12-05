@@ -1,0 +1,1626 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tf, lsim, tfText } from "./assets/js/tf.js"
+import { bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorsFigure, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+// Set an Observable input from code (used when a click on a Bode plot picks a frequency).
+function setInput(input, value) {
+  input.value = value;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+```
+
+# Frequency Response {#sec-freq}
+
+::: {.epigraph}
+“One does not play memories of music; one plays music itself. And lifetimes, from beginning to end, are as sheets of music, ready to be played.”
+
+[Ryka Aoki]{.epigraph-author}
+:::
+
+In @sec-tf, we computed a system's response to steps, impulses, and other inputs that start and then hold still.
+Many inputs never hold still.
+A car drives over a road with regular ripples, a building sways in gusts of wind, and a guitar string vibrates hundreds of times per second.
+This chapter studies how a linear system responds to an input that oscillates forever, and how that response changes with the input's frequency.
+
+The answer has a simple form.
+When a stable linear system is driven by a sinusoid, its output settles to a sinusoid of the same frequency, scaled by a *gain* and shifted by a *phase*.
+Both numbers come straight from the transfer function, evaluated at $s = j\omega$.
+A *Bode plot* draws the gain and the phase against frequency, and engineers can sketch one by hand from the poles and zeros.
+
+In @sec-u8-intro, we measure a pendulum's response to shaking and define frequency response.
+@sec-u8-stf shows that the steady-state output is a sinusoid, and computes its gain and phase from the *sinusoidal transfer function* $G(j\omega)$.
+@sec-u8-bode introduces Bode plots, sketches them from basic factors, and uses them to predict outputs.
+@sec-u8-vibration applies these tools to vibration, from a car's suspension to a system with two natural frequencies.
+
+By the end of this chapter, you should be able to:
+
+1. explain what a system's frequency response is, and what its gain and phase mean;
+2. compute the steady-state response of a stable system to a sinusoidal input from $G(j\omega)$;
+3. convert between gains and decibels;
+4. sketch the Bode plot of a transfer function from its basic factors, with straight-line asymptotes;
+5. read the gain and phase at a frequency off a Bode plot, and write the output they predict;
+6. find a second-order system's resonant frequency and explain how damping changes its peak; and
+7. find the natural frequencies and mode shapes of a system with two degrees of freedom.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+On most Bode plots, you can hover to read values, and on some you can click to choose a frequency.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `bode`, `lsim`, `freqresp`).
+:::
+
+## Introduction {#sec-u8-intro}
+
+We start with questions that frequency response answers, then measure the frequency response of a pendulum by experiment.
+
+### Motivation {#sec-u8-motivation}
+
+@fig-u8-gallery shows three questions that are all about shaking.
+How bumpy a road can a car drive on before its passengers feel every ripple?
+What rhythm of footsteps makes a footbridge sway?
+Why do loudspeakers come in different sizes, a large woofer for low notes and a small tweeter for high ones?
+Each question asks how strongly a system responds to an input that oscillates at a given frequency.
+Singers know the same effect, since a falsetto and a chest voice put their energy into different frequencies.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-gallery
+//| fig-cap: "Three questions about shaking. A car drives over a rippled road (left), walkers make a footbridge sway in its first mode (center), and a large and a small loudspeaker produce long and short sound waves (right). In each case, the size of the response depends on the frequency of the input."
+vibrationGallery()
+```
+
+As Prof. Al Ferri puts it, “If you understand a linear system’s frequency response, you know everything about it!”
+By the end of this chapter, you will see why.
+
+### Shaking a Pendulum {#sec-u8-pendulum}
+
+Consider the pendulum of @sec-pendulum, hanging from a motor that applies a torque $u$ at its pivot.
+The pendulum has mass $m$ at the end of a massless rod of length $\ell$, so its moment of inertia about the pivot is $J = m\ell^2$.
+Friction in the pivot applies a torque $-b\dot{\theta}$.
+For small angles, its DEOM is
+$$
+\ddot{\theta} + \frac{b}{J}\dot{\theta} + \frac{g}{\ell}\theta = \frac{u}{J}.
+$$ {#eq-u8-pendulum}
+We drive the motor with a sinusoidal torque $u(t) = A\sin(\omega t)$ and watch the angle $\theta(t)$.
+After the start-up motion dies out, the pendulum swings back and forth at the same frequency $\omega$ as the motor, with some amplitude $B$ and some delay.
+
+In Demo 8.1, you run this experiment.
+Each time you choose a drive frequency, the demo simulates the pendulum until it reaches a steady swing, measures the ratio $B/A$ of the output amplitude to the input amplitude, and measures how far the swing lags the torque.
+It plots each measurement as a dot on two plots against frequency.
+Try a slow frequency, a fast one, and several near $\sqrt{g/\ell} \approx 4.4$ rad/s.
+
+::: {.demo}
+[Demo 8.1: measuring a pendulum's frequency response]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof w81 = Inputs.range([0.5, 30], { value: 2, transform: Math.log, format: (x) => x.toFixed(2), label: "drive frequency ω (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof model81 = Inputs.toggle({ label: "show the model's curve", value: false })
+```
+```{ojs}
+//| echo: false
+viewof clear81 = Inputs.button("Clear measurements")
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+pend81 = {
+  const m = 0.2, ell = 0.5, g = 9.81, b = 0.04, J = m * ell * ell, A = 0.05, w = w81;
+  const T = (2 * Math.PI) / w, dt = Math.min(0.01, T / 60), tEnd = 40;
+  const u = (t) => A * Math.sin(w * t);
+  const r = simulateODE((t, x) => [x[1], (u(t) - b * x[1] - m * g * ell * x[0]) / J], [0, 0], { tEnd, dt });
+  const meas = lockIn(r.t, r.X[0], w, Math.max(1, Math.floor(12 / T)));
+  if (meas.phase > 90) meas.phase -= 360;
+  const tShow = Math.min(40, Math.max(8, 6 * T)), n = Math.round(tShow / dt) + 1;
+  const t = Array.from(r.t.slice(0, n));
+  const G = tf([1 / J], [1, b / J, (m * g * ell) / J]);
+  return {
+    A, J, G, meas, tShow, t,
+    th: Array.from(r.X[0].slice(0, n)),
+    u: t.map(u),
+    uScaled: t.map((tt) => u(tt) / (m * g * ell)),
+    model: gainPhase(G, w),
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+pendFig81 = drivenPendulum()
+```
+
+```{ojs}
+//| echo: false
+plot81 = timePlot({
+  series: [
+    { t: pend81.t, y: pend81.uScaled, name: "torque u(t)/(mgℓ)", color: C.gray, width: 2 },
+    { t: pend81.t, y: pend81.th, name: "angle θ(t)", color: C.blue },
+  ],
+  ylabel: "angle (rad)", height: 220, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+store81 = ({ pts: [], clears: 0 })
+```
+
+```{ojs}
+//| echo: false
+bode81 = {
+  if (clear81 !== store81.clears) { store81.pts = []; store81.clears = clear81; }
+  const p = pend81;
+  store81.pts = store81.pts.filter((q) => Math.abs(q.w - w81) > 1e-9)
+    .concat([{ w: w81, mag: 20 * Math.log10(p.meas.amp / p.A), phase: p.meas.phase }])
+    .sort((a, b) => a.w - b.w);
+  const pts = store81.pts;
+  const series = [{ w: pts.map((q) => q.w), mag: pts.map((q) => q.mag), phase: pts.map((q) => q.phase), name: "measured", kind: "points", color: C.orange }];
+  if (model81) series.push({ ...bode(p.G, logspace(-0.6, 1.75, 300)), name: "model", color: C.blue, width: 2 });
+  const fig = bodePlot({
+    series, wDomain: [0.3, 50], magDomain: [-60, 20], phaseDomain: [-180, 0],
+    magLabel: "B/A (dB)", phaseLabel: "phase (°)", title: "Measured gain and phase of the pendulum",
+    onPick: (w) => setInput(viewof w81, Math.max(0.5, Math.min(30, w))),
+  });
+  fig.setMarker(w81, { mag: 20 * Math.log10(p.meas.amp / p.A), phase: p.meas.phase });
+  return fig;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">measured: B/A = ${fmt(pend81.meas.amp / pend81.A)} rad/(N·m), so ${fmt(20 * Math.log10(pend81.meas.amp / pend81.A))} dB · the swing lags the torque by ${fmt(-pend81.meas.phase)}° · ${(bode81, store81.pts.length)} measurement${store81.pts.length === 1 ? "" : "s"} so far</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay81 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow81 = (replay81, pend81, clock(pend81.tShow, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  pendFig81.update({ theta: at(pend81.t, pend81.th, tnow81), u: at(pend81.t, pend81.u, tnow81), uMax: pend81.A });
+  plot81.setCursor(tnow81);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - w81
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# w81 (the drive frequency) comes from the slider above.
+m, ell, g, b = 0.2, 0.5, 9.81, 0.04
+J = m * ell**2
+A = 0.05                                     # torque amplitude (N·m)
+u = lambda t: A * np.sin(w81 * t)
+f = lambda t, x: [x[1], (u(t) - b * x[1] - m * g * ell * x[0]) / J]
+t = np.linspace(0, 40, 8001)
+x = solve_ivp(f, (0, 40), [0, 0], t_eval=t, max_step=0.01).y[0]
+
+# Measure amplitude and phase over whole periods at the end (after the transient).
+T = 2 * np.pi / w81
+keep = t >= 40 - max(1, int(12 // T)) * T
+a = 2 * np.mean(x[keep] * np.sin(w81 * t[keep]))
+c = 2 * np.mean(x[keep] * np.cos(w81 * t[keep]))
+print(f"B/A = {np.hypot(a, c) / A:.3f} rad/(N·m), phase = {np.degrees(np.arctan2(c, a)):.1f} deg")
+
+plt.plot(t, u(t) / (m * g * ell), color=me.GRAY, label=r"$u(t)/(mg\ell)$")
+plt.plot(t, x, color=me.BLUE, label=r"$\theta(t)$")
+plt.xlim(0, min(40, max(8, 6 * T)))
+plt.xlabel("time $t$ (s)")
+plt.ylabel("angle (rad)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/pendulum_experiment.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/pendulum_experiment.m){.matlab-online target="_blank"}
+:::
+:::
+
+The measurements show a pattern that holds for many mechanical systems.
+At low frequencies, the pendulum follows the torque in step, with the same deflection that a constant torque of the same size would produce.
+Near $\omega = \sqrt{g/\ell}$, the swing grows several times larger, and it lags the torque by about a quarter of a period.
+This large response is called *resonance*.
+At high frequencies, the pendulum barely moves, and it swings opposite to the torque.
+
+The plots use logarithmic axes for both frequency and amplitude ratio, which is why the dots in the upper plot are in decibels (dB), a logarithmic unit we define in @sec-u8-db.
+Logarithmic axes help in two ways.
+An output with the same amplitude as the input lands at exactly 0 dB, so the plot shows at a glance whether the system amplifies or attenuates.
+A response that falls off like a power of the frequency, such as $1/\omega^2$ at high frequencies here, becomes a straight line.
+
+### Definition of Frequency Response {#sec-u8-def}
+
+A system's *frequency response* describes how its steady-state output oscillation depends on the frequency of a sinusoidal input.
+We make three assumptions.
+
+1. The input is a sinusoid $u(t) = A\sin(\omega t)$ at a chosen frequency $\omega$.
+2. We look at the output only after the transient has died out, when the system has reached a *steady-state* oscillation.
+3. The steady-state output is a sinusoid at the same frequency, $y(t) = B\sin(\omega t + \varphi)$.
+
+The third assumption holds for every stable linear system, as we prove in @sec-u8-proof.
+The frequency response then comes down to two numbers at each frequency.
+The *gain* $B/A$ is the ratio of the output amplitude to the input amplitude.
+The *phase* $\varphi$ is the shift of the output relative to the input.
+A negative phase means that the output lags the input, by a time $-\varphi/\omega$ when $\varphi$ is in radians.
+
+@fig-u8-gain-phase shows both quantities for one input and output.
+Notice that the gain is a ratio of amplitudes, not a difference, so a gain of 2 means that the output swings twice as far as the input.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-gain-phase
+//| fig-cap: "Gain and phase. The input $u(t) = \\sin(t)$ (gray) drives the system $G(s) = 1/(s + 1)$. After the transient, the output (blue) is a sinusoid at the same frequency with amplitude $B = 1/\\sqrt{2} \\approx 0.71$, so the gain is $B/A \\approx 0.71$. Its peaks come $\\pi/4 \\approx 0.79$ s after the input's peaks, so the phase is $\\varphi = -45°$."
+{
+  const g = tf([1], [1, 1]);
+  const r = lsim(g, (t) => Math.sin(t), { tEnd: 16, dt: 0.01 });
+  return timePlot({
+    series: [
+      { t: r.t, y: Array.from(r.t, (t) => Math.sin(t)), name: "input u(t) = sin(t)", color: C.gray, width: 2 },
+      { t: r.t, y: r.y, name: "output y(t)", color: C.blue },
+    ],
+    ylabel: "signal", height: 220, directLabels: false,
+  });
+}
+```
+
+::: {.callout-important title="Key idea"}
+When a stable linear system is driven by a sinusoid, its steady-state output is a sinusoid at the same frequency.
+The frequency response gives the *gain*, the ratio of output amplitude to input amplitude, and the *phase*, the shift of the output relative to the input, at every frequency.
+:::
+
+## The Sinusoidal Transfer Function {#sec-u8-stf}
+
+We now compute the gain and phase from the transfer function instead of measuring them.
+
+### Gain and Phase {#sec-u8-gain-phase}
+
+Suppose a stable system with transfer function $G(s)$ has input $u(t) = A\sin(\omega t)$.
+Replace $s$ with $j\omega$ in the transfer function to get the *sinusoidal transfer function* $G(j\omega)$.
+For each $\omega$, $G(j\omega)$ is a complex number, which we can write in polar form with Euler's formula (@eq-euler) as
+$$
+G(j\omega) = |G(j\omega)|\,e^{j\angle G(j\omega)}.
+$$
+The steady-state output is then
+$$
+y(t) = |G(j\omega)|\,A\sin\big(\omega t + \angle G(j\omega)\big).
+$$ {#eq-u8-ss}
+In other words, the gain is the magnitude of $G(j\omega)$, and the phase is its angle,
+$$
+\frac{B}{A} = |G(j\omega)| = \frac{|Y(j\omega)|}{|U(j\omega)|}, \qquad
+\varphi = \angle G(j\omega) = \operatorname{atan2}\big(\operatorname{Im} G(j\omega),\ \operatorname{Re} G(j\omega)\big).
+$$ {#eq-u8-gain-phase}
+The four-quadrant arctangent $\operatorname{atan2}$ is the angle of the point $(\operatorname{Re} G, \operatorname{Im} G)$ in the complex plane (@sec-complex).
+The ordinary $\tan^{-1}(\operatorname{Im}/\operatorname{Re})$ gives the same angle only when the real part is positive, so watch the quadrant when $\operatorname{Re} G(j\omega) < 0$.
+
+The magnitude and angle of a ratio of complex numbers are easy to compute from the numerator and denominator,
+$$
+\left|\frac{N}{D}\right| = \frac{|N|}{|D|}, \qquad \angle\frac{N}{D} = \angle N - \angle D.
+$$
+
+### Example: A First-Order System {#sec-u8-first-order}
+
+Consider the stable first-order system
+$$
+G(s) = \frac{Y(s)}{U(s)} = \frac{1}{s+1},
+$$
+with input $u(t) = \sin(\omega t)$, whose transform is $U(s) = \omega/(s^2 + \omega^2)$.
+We use a sine instead of a cosine, so that $U(s)$ has no $s$ in its numerator.
+The output's transform, expanded in partial fractions as in @sec-pfe, is
+$$
+Y(s) = \frac{1}{s+1}\cdot\frac{\omega}{s^2 + \omega^2} = \frac{a}{s+1} + \frac{bs + c}{s^2 + \omega^2},
+\qquad a = c = \frac{\omega}{1+\omega^2},\quad b = -\frac{\omega}{1+\omega^2}.
+$$
+The inverse transform, with the cosine and sine terms combined into one sinusoid, is
+$$
+y(t) = \underbrace{\frac{\omega}{1+\omega^2}e^{-t}}_{\text{decays to } 0} + \frac{1}{\sqrt{1+\omega^2}}\sin\big(\omega t - \tan^{-1}\omega\big).
+$$
+After the exponential term decays, the output is a sinusoid with gain $1/\sqrt{1+\omega^2}$ and phase $-\tan^{-1}\omega$.
+The sinusoidal transfer function gives the same numbers directly, since
+$$
+|G(j\omega)| = \frac{1}{|j\omega + 1|} = \frac{1}{\sqrt{1+\omega^2}}, \qquad
+\angle G(j\omega) = \angle 1 - \angle(1 + j\omega) = -\tan^{-1}\omega.
+$$
+At low frequencies, the output follows the input with almost no change.
+At $\omega = 1$ rad/s, the gain is $1/\sqrt{2}$ and the output lags by $45°$, as in @fig-u8-gain-phase.
+At high frequencies, the gain falls like $1/\omega$ and the output lags by almost $90°$.
+
+Demo 8.2 drives three systems with a sinusoid.
+The orange dashed curve is the steady state that @eq-u8-ss predicts, and the output converges to it once the transient dies out.
+The Bode plot below marks the gain and phase at the input frequency; click it to choose a frequency, or press *Sweep* to watch the marker move from low to high frequencies.
+
+::: {.demo}
+[Demo 8.2: a sinusoid through a system]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof sys82 = Inputs.select(new Map([
+  ["first order: 1/(s + 1)", "first"],
+  ["second order: 4/(s² + 0.8s + 4)", "second"],
+  ["high pass: s/(s + 1)", "high"],
+]), { label: "system G(s)" })
+```
+```{ojs}
+//| echo: false
+viewof w82 = Inputs.range([0.1, 50], { value: 1, transform: Math.log, format: (x) => x.toFixed(2), label: "input frequency ω (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof A82 = Inputs.range([0.5, 2], { value: 1, step: 0.1, label: "input amplitude A" })
+```
+```{ojs}
+//| echo: false
+viewof sweep82 = Inputs.button("Sweep ω from 0.1 to 50 rad/s")
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+G82 = ({ first: tf([1], [1, 1]), second: tf([4], [1, 0.8, 4]), high: tf([1, 0], [1, 1]) })[sys82]
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+sim82 = {
+  const w = w82, T = (2 * Math.PI) / w;
+  const tEnd = Math.min(150, Math.max(12, 2.5 * T)), dt = Math.min(0.01, T / 50);
+  const r = lsim(G82, (t) => A82 * Math.sin(w * t), { tEnd, dt });
+  const b = bode(G82, [w]), gain = 10 ** (b.mag[0] / 20), phase = b.phase[0];
+  const t = Array.from(r.t);
+  return {
+    t, y: Array.from(r.y), u: t.map((tt) => A82 * Math.sin(w * tt)),
+    yss: t.map((tt) => gain * A82 * Math.sin(w * tt + (phase * Math.PI) / 180)),
+    gain, mag: b.mag[0], phase,
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: sim82.t, y: sim82.u, name: "input u(t)", color: C.gray, width: 2 },
+    { t: sim82.t, y: sim82.y, name: "output y(t)", color: C.blue },
+    { t: sim82.t, y: sim82.yss, name: "predicted steady state", color: C.orange, dash: "6,5", width: 2 },
+  ],
+  ylabel: "signal", height: 230, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+bode82 = bodePlot({
+  series: [{ ...bode(G82, logspace(-1.5, 2, 400)), name: "G(jω)", color: C.blue }],
+  wDomain: [10 ** -1.5, 100], height: 380, title: "Bode plot of the chosen system",
+  onPick: (w) => setInput(viewof w82, Math.max(0.1, Math.min(50, w))),
+})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+bode82.setMarker(w82, { mag: sim82.mag, phase: sim82.phase })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">|G(jω)| = ${fmt(sim82.gain)} (${fmt(sim82.mag)} dB) · ∠G(jω) = ${fmt(sim82.phase)}° · steady-state amplitude ${fmt(sim82.gain * A82)} · the output ${sim82.phase < 0 ? "lags" : "leads"} by ${fmt(Math.abs(sim82.phase) * Math.PI / 180 / w82)} s</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  if (sweep82 === 0) return;
+  const t0 = performance.now(), dur = 10000;
+  while (true) {
+    const f = Math.min(1, (performance.now() - t0) / dur);
+    setInput(viewof w82, 0.1 * 500 ** f);
+    if (f >= 1) break;
+    yield f;
+    await new Promise((r) => setTimeout(r, 60));
+  }
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - sys82
+#|   - w82
+#|   - A82
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# sys82, w82, and A82 (system, input frequency, amplitude) come from the controls above.
+systems = {"first": ([1], [1, 1]), "second": ([4], [1, 0.8, 4]), "high": ([1, 0], [1, 1])}
+num, den = systems[sys82]
+G = signal.TransferFunction(num, den)
+
+_, Gjw = signal.freqresp(G, [w82])          # G(jω) at the input frequency
+gain, phase = abs(Gjw[0]), np.angle(Gjw[0])
+print(f"|G(jw)| = {gain:.3f} ({20 * np.log10(gain):.1f} dB), angle G(jw) = {np.degrees(phase):.1f} deg")
+
+T = 2 * np.pi / w82
+t = np.arange(0, min(150, max(12, 2.5 * T)), min(0.01, T / 50))
+u = A82 * np.sin(w82 * t)
+_, y, _ = signal.lsim(G, u, t)
+plt.plot(t, u, color=me.GRAY, label="input $u(t)$")
+plt.plot(t, y, color=me.BLUE, label="output $y(t)$")
+plt.plot(t, gain * A82 * np.sin(w82 * t + phase), "--", color=me.ORANGE, label="predicted steady state")
+plt.xlabel("time $t$ (s)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/sine_response.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/sine_response.m){.matlab-online target="_blank"}
+:::
+:::
+
+The high-pass system $s/(s+1)$ behaves opposite to the first-order system.
+It blocks slow inputs, passes fast ones, and makes its output *lead* the input, with a positive phase.
+The second-order system amplifies inputs near $\omega = 2$ rad/s, its natural frequency, just like the pendulum.
+
+### Why the Output Is a Sinusoid {#sec-u8-proof}
+
+We now show that @eq-u8-ss holds for any stable transfer function.
+Write the transfer function in terms of its zeros and poles, and the input's transform, as
+$$
+G(s) = K\frac{(s+z_1)(s+z_2)\cdots(s+z_m)}{(s+p_1)(s+p_2)\cdots(s+p_n)}, \qquad U(s) = \frac{A\omega}{s^2 + \omega^2}.
+$$
+Assume the poles $-p_1, \ldots, -p_n$ are distinct, and that none of them is $\pm j\omega$.
+Since $s^2 + \omega^2 = (s + j\omega)(s - j\omega)$, the partial fraction expansion of the output is
+$$
+Y(s) = G(s)U(s) = \frac{a}{s + j\omega} + \frac{\bar{a}}{s - j\omega} + \frac{b_1}{s + p_1} + \cdots + \frac{b_n}{s + p_n},
+$$
+where $\bar{a}$ is the complex conjugate of $a$.
+Its inverse transform is
+$$
+y(t) = a e^{-j\omega t} + \bar{a}e^{j\omega t} + \underbrace{b_1e^{-p_1 t} + \cdots + b_n e^{-p_n t}}_{\text{decays to } 0}.
+$$
+The system is stable, so every pole has a negative real part, and every term $b_i e^{-p_i t}$ decays to zero.
+What remains is the steady-state output.
+The cover-up method gives its coefficients,
+$$
+a = G(s)\frac{A\omega}{s^2 + \omega^2}(s + j\omega)\bigg|_{s = -j\omega} = \frac{A\,G(-j\omega)}{-2j}
+= -\frac{A}{2j}|G(j\omega)|e^{-j\angle G(j\omega)},
+$$
+since $G(-j\omega)$ is the complex conjugate of $G(j\omega)$ for a transfer function with real coefficients.
+Then $\bar{a} = \frac{A}{2j}|G(j\omega)|e^{j\angle G(j\omega)}$, and the steady-state output is
+$$
+y(t) = |G(j\omega)|\frac{A}{2j}\left(e^{j(\omega t + \angle G(j\omega))} - e^{-j(\omega t + \angle G(j\omega))}\right)
+= |G(j\omega)|A\sin\big(\omega t + \angle G(j\omega)\big),
+$$
+using $e^{jx} - e^{-jx} = 2j\sin x$, which follows from Euler's formula.
+Repeated poles add terms like $t^k e^{-p_i t}$, which also decay, so the result holds for them too.
+
+The proof needs stability.
+If any pole has a nonnegative real part, its term does not decay, and the output never settles to the sinusoid of @eq-u8-ss.
+A frequency response measured or computed for an unstable system does not describe a steady state that we can observe.
+
+::: {.callout-important title="Key idea"}
+For a stable system, the steady-state response to $A\sin(\omega t)$ is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
+The poles of $G(s)$ only contribute transients, which decay, and the input's poles at $\pm j\omega$ leave a sinusoid scaled and shifted by $G(j\omega)$.
+:::
+
+### Relationship to the Fourier Transform {#sec-u8-fourier}
+
+Frequency response is useful for far more than pure sinusoids, because many signals are sums of sinusoids.
+A periodic signal $f(t)$ with period $P$ can be written as its *Fourier series*,
+$$
+f(t) = \sum_{n=-\infty}^{\infty} c_n e^{2\pi j \frac{n}{P} t},
+$$
+a sum of sinusoids at the frequencies $n/P$ hertz with complex coefficients $c_n$.
+A signal that is not periodic can be written as an integral over all frequencies instead, with weights given by its *Fourier transform*,
+$$
+F(j\omega) = \int_{-\infty}^{\infty} f(t)e^{-j\omega t}\,dt.
+$$
+This is the Laplace transform with $s = j\omega$, except that the integral starts at $-\infty$ instead of at $0$.
+For a signal that is zero before $t = 0$, and whose Laplace transform converges on the imaginary axis, the two agree.
+
+Since the system is linear, superposition (@sec-linearity) tells us what happens to a sum of sinusoids.
+Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency, and the output is the sum of the results.
+This is why the frequency response tells us everything about a linear system, and we use it on a guitar note in @sec-u8-pedal.
+
+## Bode Plots {#sec-u8-bode}
+
+A *Bode plot* shows a system's gain and phase against frequency, on logarithmic frequency axes.
+It shows at a glance how strong and how delayed the output gets as the input frequency changes.
+Demo 8.2 already drew one for each system.
+In this section, we learn to sketch Bode plots by hand, which tells us how each pole and zero shapes the response.
+
+### Decibels and Logarithmic Axes {#sec-u8-db}
+
+A Bode plot draws the gain in *decibels* (dB),
+$$
+|G(j\omega)|_{\text{dB}} = 20\log_{10}|G(j\omega)|.
+$$
+@tbl-u8-db lists some common values.
+A gain above 1 is positive in decibels, and a gain below 1 is negative.
+Each factor of 10 in gain adds 20 dB, and the frequency axis is divided into *decades*, each a factor of 10 in frequency.
+In acoustics, 1 dB is roughly the smallest change in loudness that a listener can notice.
+
+| gain $\lvert G \rvert$ | 0.01 | 0.1 | $1/\sqrt{2}$ | 1 | $\sqrt{2}$ | 2 | 10 | 100 |
+|:--|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| decibels | −40 | −20 | −3 | 0 | 3 | 6 | 20 | 40 |
+
+: Gains and their values in decibels. {#tbl-u8-db}
+
+Logarithms turn multiplication into addition, since $\log(ab) = \log a + \log b$.
+In @sec-tf, we composed systems in series by multiplying their transfer functions.
+On a Bode plot, the gains of systems in series add in decibels, and their phases add too, since $\angle(G_1G_2) = \angle G_1 + \angle G_2$.
+So we can build the Bode plot of a complicated transfer function by adding the plots of simple pieces.
+
+::: {.callout-important title="Key idea"}
+A Bode plot shows how much a system amplifies a sinusoid (the gain, in dB) and how much it delays it (the phase), at every input frequency.
+Because the gain is logarithmic, the plots of factors that multiply add together.
+:::
+
+### Basic Factors {#sec-u8-basic}
+
+We build Bode plots from five basic factors, a constant gain and the four in @fig-u8-basic.
+For each, we find the exact gain and phase, and the straight-line *asymptotes* that approximate them.
+Our hand sketches will be slightly wrong near the corners, but useful.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-basic
+//| fig-cap: "Bode plots of four basic factors. The exact curves are blue, and the straight-line asymptotes used for sketching are orange and dashed. An integrator falls at −20 dB/decade with phase −90°, and a differentiator rises at +20 dB/decade with phase +90°. A first-order system is flat up to its corner frequency 1/T, then falls at −20 dB/decade. A second-order system is flat up to its natural frequency, then falls at −40 dB/decade; with light damping, it has a resonance peak."
+basicFactorsFigure()
+```
+
+**Constant gain.**
+For $G(s) = K$ with $K > 0$, the gain is $20\log_{10} K$ at every frequency and the phase is $0°$.
+The Bode plot is a horizontal line.
+A negative $K$ has the same gain and a phase of $-180°$.
+
+**Integrator.**
+For $G(s) = 1/s$, we have $G(j\omega) = 1/(j\omega) = -j/\omega$.
+The gain is
+$$
+20\log_{10}\left|\frac{1}{j\omega}\right| = -20\log_{10}\omega,
+$$
+a straight line with slope −20 dB/decade that crosses 0 dB at $\omega = 1$.
+The phase is $\angle(-j/\omega) = -90°$ at every frequency, since $-j/\omega$ points straight down in the complex plane.
+In the time domain, $\int A\sin(\omega t)\,dt = -\frac{A}{\omega}\cos(\omega t) + c = \frac{A}{\omega}\sin\left(\omega t - \frac{\pi}{2}\right) + c$, which shows both the gain $1/\omega$ and the lag of $90°$.
+
+**Differentiator.**
+For $G(s) = s$, we have $G(j\omega) = j\omega$, with gain $20\log_{10}\omega$ and phase $+90°$.
+The gain rises at +20 dB/decade, since the derivative of $\sin(\omega t)$ is $\omega\cos(\omega t)$, which grows with frequency.
+The positive phase means that $\cos(\omega t)$ reaches its peaks a quarter period before $\sin(\omega t)$ does, so the output leads the input.
+A pure differentiator amplifies fast noise without limit, which is one reason a physical system cannot have an improper transfer function (@sec-improper).
+
+**First-order system.**
+For $G(s) = 1/(Ts + 1)$, with time constant $T > 0$, the gain and phase are
+$$
+20\log_{10}|G(j\omega)| = -20\log_{10}\sqrt{(\omega T)^2 + 1}, \qquad \angle G(j\omega) = -\tan^{-1}(\omega T).
+$$
+When $\omega T \ll 1$, the gain is about $1$, or 0 dB.
+When $\omega T \gg 1$, the gain is about $1/(\omega T)$, a line falling at −20 dB/decade.
+The two asymptotes meet at the *corner frequency* $\bar{\omega} = 1/T$, where the exact gain is $1/\sqrt{2}$, or −3 dB.
+The phase goes from $0°$ to $-90°$, passing $-45°$ at the corner.
+To sketch it, draw $0°$ up to one decade below the corner, a line falling at −45°/decade to $-90°$ at one decade above the corner, and $-90°$ after that.
+
+**Second-order system.**
+For the standard second-order system of @sec-damping, with natural frequency $\omega_\text{n}$ and damping ratio $\zeta$,
+$$
+G(s) = \frac{\omega_\text{n}^2}{s^2 + 2\zeta\omega_\text{n}s + \omega_\text{n}^2}, \qquad
+G(j\omega) = \frac{1}{\big(1 - (\omega/\omega_\text{n})^2\big) + j\,2\zeta\omega/\omega_\text{n}}.
+$$
+The numerator $\omega_\text{n}^2$ makes the gain start at 0 dB.
+When $\omega \ll \omega_\text{n}$, the gain is about 0 dB.
+When $\omega \gg \omega_\text{n}$, the gain is about $(\omega/\omega_\text{n})^{-2}$, which is $-40\log_{10}(\omega/\omega_\text{n})$ dB, a line falling at −40 dB/decade.
+The corner frequency is the natural frequency.
+The phase goes from $0°$ to $-180°$, passing $-90°$ at $\omega_\text{n}$.
+A rough sketch falls at −90°/decade from $0.1\,\omega_\text{n}$ to $10\,\omega_\text{n}$, and the exact phase changes faster near $\omega_\text{n}$ when the damping is light.
+
+### Resonance {#sec-u8-resonance}
+
+Near the corner frequency, the second-order system's gain depends strongly on the damping ratio.
+At $\omega = \omega_\text{n}$, the real part of the denominator of $G(j\omega)$ vanishes, and $|G(j\omega_\text{n})| = 1/(2\zeta)$.
+When $\zeta < 1/\sqrt{2}$, the gain has a *resonance peak* above its low-frequency value of 1.
+The peak occurs at the *resonant frequency*, slightly below the natural frequency, with height $M_\text{r}$,
+$$
+\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}, \qquad M_\text{r} = \frac{1}{2\zeta\sqrt{1 - \zeta^2}}.
+$$ {#eq-u8-resonance}
+The lighter the damping, the taller and narrower the peak.
+For the system $10/(s^2 + s + 10)$, with $\omega_\text{n} = \sqrt{10}$ and $\zeta \approx 0.16$, the peak is about 3.2, or 10 dB, at $\omega_\text{r} \approx 3.08$ rad/s.
+Demo 8.3 shows the peak as you change $\zeta$.
+
+::: {.demo}
+[Demo 8.3: second-order resonance]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof z83 = Inputs.range([0.05, 1.5], { value: 0.2, step: 0.01, label: "damping ratio ζ" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wn83 = Inputs.range([0.5, 5], { value: 1, step: 0.05, label: "natural frequency ωₙ (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+res83 = {
+  const w = logspace(-1.3, 1.7, 500);
+  const family = [0.05, 0.1, 0.2, 0.4, 0.7, 1].map((z) => factorCurves([{ type: "pair", wn: wn83, zeta: z }], w));
+  const cur = factorCurves([{ type: "pair", wn: wn83, zeta: z83 }], w);
+  const asym = factorCurves([{ type: "pair", wn: wn83, zeta: z83 }], w, { exact: false });
+  const peak = z83 < Math.SQRT1_2;
+  const wr = peak ? wn83 * Math.sqrt(1 - 2 * z83 * z83) : null;
+  const Mr = peak ? 1 / (2 * z83 * Math.sqrt(1 - z83 * z83)) : 1;
+  return { w, family, cur, asym, peak, wr, Mr };
+}
+```
+
+```{ojs}
+//| echo: false
+{
+  const series = [{ ...res83.cur, name: `ζ = ${fmt(z83)}`, color: C.blue }];
+  res83.family.forEach((c, i) => series.push({ ...c, name: "ζ = 0.05, 0.1, 0.2, 0.4, 0.7, 1", legend: i === 0, color: C.gray, width: 1.25, opacity: 0.55 }));
+  series.push({ ...res83.asym, name: "asymptotes", color: C.orange, dash: "7,5", width: 2 });
+  const fig = bodePlot({ series, wDomain: [0.05, 50], magDomain: [-60, 30], phaseDomain: [-180, 0], height: 400, title: "Bode plot of a second-order system for several damping ratios" });
+  if (res83.peak) fig.setMarker(res83.wr);
+  return fig;
+}
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">${res83.peak
+  ? `resonant frequency ωᵣ = ωₙ√(1 − 2ζ²) = ${fmt(res83.wr)} rad/s · peak Mᵣ = ${fmt(res83.Mr)} (${fmt(20 * Math.log10(res83.Mr))} dB)`
+  : `ζ ≥ 1/√2, so there is no resonance peak; the gain never rises above 1`} · gain at ωₙ is 1/(2ζ) = ${fmt(1 / (2 * z83))}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - z83
+#|   - wn83
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# z83 and wn83 (damping ratio and natural frequency) come from the sliders above.
+w = np.logspace(-1.3, 1.7, 500)
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(6.4, 5))
+for z in [0.05, 0.1, 0.2, 0.4, 0.7, 1]:
+    _, mag, ph = signal.bode(([wn83**2], [1, 2 * z * wn83, wn83**2]), w)
+    ax1.semilogx(w, mag, color=me.GRAY, lw=1, alpha=0.6)
+    ax2.semilogx(w, ph, color=me.GRAY, lw=1, alpha=0.6)
+_, mag, ph = signal.bode(([wn83**2], [1, 2 * z83 * wn83, wn83**2]), w)
+ax1.semilogx(w, mag, color=me.BLUE, label=f"$\\zeta$ = {z83:.2f}")
+ax2.semilogx(w, ph, color=me.BLUE)
+if z83 < 1 / np.sqrt(2):
+    wr = wn83 * np.sqrt(1 - 2 * z83**2)
+    Mr = 1 / (2 * z83 * np.sqrt(1 - z83**2))
+    ax1.plot(wr, 20 * np.log10(Mr), "o", color=me.ORANGE)
+    print(f"resonant frequency {wr:.3f} rad/s, peak {Mr:.3f} ({20 * np.log10(Mr):.1f} dB)")
+ax1.set_ylim(-60, 30)
+ax1.set_ylabel("gain (dB)")
+ax2.set_ylabel("phase (deg)")
+ax2.set_xlabel(r"frequency $\omega$ (rad/s)")
+ax1.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/resonance.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/resonance.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+A lightly damped second-order system amplifies inputs near its natural frequency.
+Its gain peaks at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$ when $\zeta < 1/\sqrt{2}$, and the peak grows like $1/(2\zeta)$ as the damping shrinks.
+:::
+
+### Combining Factors {#sec-u8-combine}
+
+Most transfer functions are products and ratios of the basic factors.
+Since the gains in decibels and the phases of factors add,
+$$
+20\log_{10}|G_1G_2| = 20\log_{10}|G_1| + 20\log_{10}|G_2|, \qquad \angle(G_1G_2) = \angle G_1 + \angle G_2,
+$$
+we sketch each factor's asymptotes and add them.
+Division becomes subtraction, so the Bode plot of $1/G$ is the plot of $G$ flipped upside down, in both gain and phase.
+A constant factor $K$ shifts the gain plot up by $20\log_{10}K$ and leaves the phase unchanged.
+For example, $G(s) = 10/(10s + 1)$ has the same shape as $F(s) = 1/(10s + 1)$, shifted up by 20 dB, with the same corner frequency.
+
+To sketch a Bode plot by hand, follow four steps.
+
+1. Write the transfer function as a product of basic factors, with each first-order factor in the form $Ts + 1$ so that it starts at 0 dB.
+2. Collect the constants into a single gain $K$, which sets the vertical offset.
+3. Sketch the asymptotes of each factor.
+4. Add the gains and add the phases.
+
+**Example 1.**
+Sketch the Bode plot of
+$$
+G(s) = \frac{10s}{10s + 1} = 10 \cdot s \cdot \frac{1}{10s + 1}.
+$$
+The factor $10s$ is a differentiator shifted up by 20 dB.
+Its gain crosses 0 dB where $|10j\bar{\omega}| = 1$, which gives
+$$
+20\log_{10}|10j\bar{\omega}| = 20\log_{10}10 + 20\log_{10}\bar{\omega} = 20 + 20\log_{10}\bar{\omega} = 0
+\quad\Longrightarrow\quad \bar{\omega} = 10^{-1}.
+$$
+So the gain of $10s$ rises at +20 dB/decade through 0 dB at $\omega = 0.1$, with phase $+90°$.
+The factor $1/(10s+1)$ has its corner at $\omega = 0.1$ as well, where it starts to fall at −20 dB/decade.
+Above the corner, the two slopes cancel, and the total gain is flat at 0 dB.
+The phase starts at $+90°$ and falls at −45°/decade from $\omega = 0.01$ to $\omega = 1$, ending at $0°$.
+@fig-u8-ex1 shows the sketch next to the exact curve.
+This system passes high frequencies and blocks low ones, so it is a *high-pass filter*.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-ex1
+//| fig-cap: "Bode plot of $G(s) = 10s/(10s + 1)$. The gray dotted lines are the asymptotes of the factors $10$, $s$, and $1/(10s+1)$. Their sum (orange, dashed) is the hand sketch, which matches the exact curve (blue) except within about a decade of the corner at $\\omega = 0.1$ rad/s."
+factorBode([{ type: "gain", K: 10 }, { type: "origin", n: 1 }, { type: "pole", wc: 0.1 }], { wDomain: [1e-3, 10], magDomain: [-60, 40], phaseDomain: [-45, 135], height: 400, title: "Bode plot of 10s/(10s + 1)" })
+```
+
+**Example 2.**
+Sketch the Bode plot of
+$$
+G(s) = \frac{s + 10^5}{s + 1} = 10^5\cdot\big(10^{-5}s + 1\big)\cdot\frac{1}{s + 1}.
+$$
+Rewriting the zero as $10^{-5}s + 1$ pulls out the constant $10^5$, which shifts the gain up by $20 \cdot 5 = 100$ dB.
+The pole has its corner at $\omega = 1$, where the gain starts to fall at −20 dB/decade.
+The zero has its corner at $\omega = 10^5$, where its +20 dB/decade cancels the pole's slope.
+Between the corners, the gain falls 100 dB over five decades, from 100 dB to 0 dB.
+The phase falls at −45°/decade from $\omega = 0.1$ to $\omega = 10$ because of the pole, stays at $-90°$, and rises at +45°/decade from $\omega = 10^4$ to $\omega = 10^6$ because of the zero.
+@fig-u8-ex2 shows the result.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-ex2
+//| fig-cap: "Bode plot of $G(s) = (s + 10^5)/(s + 1)$. The constant $10^5$ shifts the gain up by 100 dB. The pole at $\\omega = 1$ bends the gain down, and the zero at $\\omega = 10^5$ bends it back to flat."
+factorBode([{ type: "gain", K: 1e5 }, { type: "zero", wc: 1e5 }, { type: "pole", wc: 1 }], { wDomain: [1e-2, 1e7], magDomain: [-20, 120], phaseDomain: [-135, 135], height: 400, title: "Bode plot of (s + 10^5)/(s + 1)" })
+```
+
+**Example 3: a motor.**
+A DC motor turns a voltage $v_\text{i}$ into a shaft angle $\theta$ in four stages.
+The armature circuit turns voltage into current, $I(s)/V_\text{i}(s) = 1/(10s+1)$.
+The motor turns current into torque, $T(s)/I(s) = K_\text{t}$, with torque constant $K_\text{t} = 1$ N·m/A.
+The rotor, with inertia and bearing damping, turns torque into angular velocity, $\Omega(s)/T(s) = 1/(100s+1)$.
+Finally, the angle is the integral of the angular velocity, $\Theta(s)/\Omega(s) = 1/s$.
+We neglect the back-EMF, the voltage that the spinning motor induces in its own armature, which @sec-elec models.
+The stages are in series, so
+$$
+G(s) = \frac{\Theta(s)}{V_\text{i}(s)} = \frac{1}{s}\cdot\frac{1}{10s + 1}\cdot\frac{1}{100s + 1}.
+$$
+The integrator gives a line at −20 dB/decade through 0 dB at $\omega = 1$, extended back to low frequencies.
+The rotor's pole bends the slope to −40 dB/decade at $\omega = 0.01$, and the armature's pole bends it to −60 dB/decade at $\omega = 0.1$.
+The phase starts at $-90°$ and ends at $-270°$, as @fig-u8-motor shows.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-motor
+//| fig-cap: "Bode plot of a motor from input voltage to shaft angle, $G(s) = 1/\\big(s(10s+1)(100s+1)\\big)$. Each pole adds −20 dB/decade to the slope after its corner and eventually −90° to the phase."
+factorBode([{ type: "origin", n: -1 }, { type: "pole", wc: 0.1 }, { type: "pole", wc: 0.01 }], { wDomain: [1e-4, 10], magDomain: [-120, 100], phaseDomain: [-270, 0], height: 400, title: "Bode plot of a motor from voltage to angle" })
+```
+
+Demo 8.4 lets you build a transfer function from basic factors and compare the sketch with the exact curve.
+Try reproducing the three examples above, and notice where the sketch is least accurate.
+
+::: {.demo}
+[Demo 8.4: a Bode plot builder]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof on84 = Inputs.checkbox(["real pole 1", "real pole 2", "real zero", "complex pole pair"], { value: ["real pole 1"], label: "include" })
+```
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof K84 = Inputs.range([0.01, 1000], { value: 1, transform: Math.log, format: (x) => x.toPrecision(3), label: "gain K" })
+```
+```{ojs}
+//| echo: false
+viewof n84 = Inputs.range([-2, 2], { value: 0, step: 1, label: "zeros (+) or poles (−) at s = 0" })
+```
+```{ojs}
+//| echo: false
+viewof p184 = Inputs.range([0.001, 1000], { value: 1, transform: Math.log, format: (x) => x.toPrecision(3), label: "real pole 1 corner (rad/s)" })
+```
+```{ojs}
+//| echo: false
+viewof p284 = Inputs.range([0.001, 1000], { value: 100, transform: Math.log, format: (x) => x.toPrecision(3), label: "real pole 2 corner (rad/s)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof z84 = Inputs.range([0.001, 1000], { value: 10, transform: Math.log, format: (x) => x.toPrecision(3), label: "real zero corner (rad/s)" })
+```
+```{ojs}
+//| echo: false
+viewof wn84 = Inputs.range([0.001, 1000], { value: 10, transform: Math.log, format: (x) => x.toPrecision(3), label: "pole pair ωₙ (rad/s)" })
+```
+```{ojs}
+//| echo: false
+viewof zeta84 = Inputs.range([0.02, 1], { value: 0.2, step: 0.01, label: "pole pair ζ" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+fac84 = {
+  const f = [{ type: "gain", K: K84 }];
+  if (n84 !== 0) f.push({ type: "origin", n: n84 });
+  if (on84.includes("real pole 1")) f.push({ type: "pole", wc: p184 });
+  if (on84.includes("real pole 2")) f.push({ type: "pole", wc: p284 });
+  if (on84.includes("real zero")) f.push({ type: "zero", wc: z84 });
+  if (on84.includes("complex pole pair")) f.push({ type: "pair", wn: wn84, zeta: zeta84 });
+  return f;
+}
+```
+
+```{ojs}
+//| echo: false
+factorBode(fac84, { wDomain: [1e-3, 1e3], n: 500, height: 440, title: "Bode plot built from the chosen factors" })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">G(s) = ${fac84.map(factorText).filter((s) => s !== "1").join(" · ")} = ${tfText(factorsTF(fac84))}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - on84
+#|   - K84
+#|   - n84
+#|   - p184
+#|   - p284
+#|   - z84
+#|   - wn84
+#|   - zeta84
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# The checkboxes and sliders above choose the factors.
+num, den = np.array([K84]), np.array([1.0])
+if n84 > 0:
+    num = np.polymul(num, [1] + [0] * n84)
+if n84 < 0:
+    den = np.polymul(den, [1] + [0] * -n84)
+if "real pole 1" in on84:
+    den = np.polymul(den, [1 / p184, 1])
+if "real pole 2" in on84:
+    den = np.polymul(den, [1 / p284, 1])
+if "real zero" in on84:
+    num = np.polymul(num, [1 / z84, 1])
+if "complex pole pair" in on84:
+    num = np.polymul(num, [wn84**2])
+    den = np.polymul(den, [1, 2 * zeta84 * wn84, wn84**2])
+print("num =", np.round(num, 4), " den =", np.round(den, 4))
+
+w = np.logspace(-3, 3, 600)
+_, mag, ph = signal.bode((num, den), w)
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True, figsize=(6.4, 5))
+ax1.semilogx(w, mag, color=me.BLUE)
+ax2.semilogx(w, ph, color=me.BLUE)
+ax1.set_ylabel("gain (dB)")
+ax2.set_ylabel("phase (deg)")
+ax2.set_xlabel(r"frequency $\omega$ (rad/s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/bode_builder.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/bode_builder.m){.matlab-online target="_blank"}
+:::
+:::
+
+The sketch is exact far from every corner.
+Near a real pole or zero, it is off by at most 3 dB in gain and about 6° in phase.
+Near a lightly damped pole pair, it misses the resonance peak entirely, so add the peak from @eq-u8-resonance by hand.
+
+### Reading a Bode Plot {#sec-u8-reading}
+
+A Bode plot predicts the steady-state output for any sinusoidal input.
+For the input $u(t) = \sin(\omega t)$, find $\omega$ on the frequency axis, read the gain in dB and the phase, and write
+$$
+y(t) \approx 10^{\text{gain}/20}\sin(\omega t + \text{phase}).
+$$
+The factor $10^{\text{gain}/20}$ undoes the conversion to decibels.
+
+For example, take $G(s) = (s + 10^5)/(s + 1)$ from @fig-u8-ex2 with input $u(t) = \sin(10t)$.
+At $\omega = 10^1$, one decade past the pole's corner, the asymptotic gain is $100 - 20 = 80$ dB, and the asymptotic phase is $-90°$.
+So
+$$
+y(t) \approx 10^{80/20}\sin(10t - 90°) = 10^4\sin(10t - 90°).
+$$
+The exact values are $|G(10j)| \approx 9950$ and $\angle G(10j) \approx -84°$, so the sketch is close.
+
+### Example: A Guitar Pedal {#sec-u8-pedal}
+
+An electric guitar's pickup produces a voltage that a pedal filters before it reaches the amplifier, as in @fig-u8-chain.
+A plucked string vibrates at a fundamental frequency $f_0$ and at its harmonics $2f_0, 3f_0, \ldots$ all at once, so the pickup's signal is a sum of sinusoids.
+By @sec-u8-fourier, the pedal scales and shifts each harmonic by its own $G(j\omega)$, with $\omega = 2\pi k f_0$ for harmonic $k$.
+A *tone control* is a low-pass filter that weakens the high harmonics, which makes the note sound darker.
+A *wah* pedal is a lightly damped band-pass filter that boosts the harmonics near its center frequency, which the player sweeps with their foot.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-chain
+//| fig-cap: "A guitar signal chain. The pickup's signal has many harmonics (blue), and the pedal $G(s)$ filters each of them before the amplifier, which here leaves a smoother waveform (orange)."
+signalChain()
+```
+
+In Demo 8.5, the input is a sawtooth-like note whose $k$th harmonic has amplitude $1/k$.
+The gray bars show the input's harmonics, and the orange bars show them after the pedal.
+Press the play buttons to hear the input and the output at the same volume setting.
+
+The note you hear is a plucked string rather than a steady tone.
+It starts with a short click from the pick, and then each harmonic dies away with its own time constant.
+The high harmonics fade within a fraction of a second, while the fundamental rings for about two seconds, so the note grows darker as it decays.
+The output is this whole sound run through $G(s)$, so it includes the pedal's own transient response as well as the steady-state scaling of each harmonic.
+
+::: {.demo}
+[Demo 8.5: a guitar pedal as a filter]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof type85 = Inputs.radio(new Map([["tone control (low-pass)", "low"], ["wah (band-pass)", "wah"]]), { value: "low", label: "pedal" })
+```
+```{ojs}
+//| echo: false
+viewof note85 = Inputs.select(new Map([["A2, 110 Hz", 110], ["A3, 220 Hz", 220], ["E4, 330 Hz", 329.6]]), { label: "note" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof fc85 = Inputs.range([100, 5000], { value: 500, transform: Math.log, format: (x) => x.toFixed(0), label: "corner or center frequency (Hz)" })
+```
+```{ojs}
+//| echo: false
+viewof zeta85 = Inputs.range([0.05, 0.7], { value: 0.15, step: 0.01, label: "wah damping ratio ζ" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+tone85 = {
+  const wc = 2 * Math.PI * fc85, f0 = note85;
+  const G = type85 === "low" ? tf([1], [1 / wc, 1]) : tf([2 * zeta85 * wc, 0], [1, 2 * zeta85 * wc, wc * wc]);
+  const N = Math.min(40, Math.floor(8000 / f0));
+  const k = Array.from({ length: N }, (_, i) => i + 1);
+  const ampIn = k.map((n) => 1 / n);
+  const gp = k.map((n) => gainPhase(G, 2 * Math.PI * n * f0));
+  const ampOut = ampIn.map((a, i) => a * gp[i].gain);
+  const phOut = gp.map((g) => g.phase);
+  const fHz = logspace(Math.log10(30), 4, 400);
+  const curve = bode(G, fHz.map((f) => 2 * Math.PI * f));
+  const T = 1 / f0, t = Array.from({ length: 401 }, (_, i) => (2 * T * i) / 400);
+  const wave = (amps, ph) => t.map((tt) => amps.reduce((s, a, i) => s + a * Math.sin(2 * Math.PI * (i + 1) * f0 * tt + ((ph[i] || 0) * Math.PI) / 180), 0));
+  return {
+    G, f0, fc: fc85, k, ampIn, ampOut, phOut, fHz, curve, tms: t.map((tt) => 1000 * tt),
+    yIn: wave(ampIn, []), yOut: wave(ampOut, phOut),
+  };
+}
+```
+
+```{ojs}
+//| echo: false
+bodePlot({
+  series: [
+    { w: tone85.fHz, mag: tone85.curve.mag, phase: tone85.curve.phase, name: "pedal G(j2πf)", color: C.blue },
+    { w: tone85.k.map((n) => n * tone85.f0), mag: tone85.ampIn.map((a) => 20 * Math.log10(a)), name: "input harmonics", kind: "stems", color: C.gray, opacity: 0.6, offset: -2 },
+    { w: tone85.k.map((n) => n * tone85.f0), mag: tone85.ampOut.map((a) => 20 * Math.log10(a)), name: "output harmonics", kind: "stems", color: C.orange, offset: 2 },
+  ],
+  wDomain: [30, 10000], magDomain: [-60, 5], phaseDomain: [-90, 90], height: 400,
+  xlabel: "frequency f (Hz)", wUnit: "Hz", wSymbol: "f", title: "Bode plot of the pedal with the note's harmonics",
+})
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: tone85.tms, y: tone85.yIn, name: "input (pickup)", color: C.gray, width: 2 },
+    { t: tone85.tms, y: tone85.yOut, name: "output (to the amplifier)", color: C.orange },
+  ],
+  xlabel: "time t (ms)", ylabel: "signal", height: 220, directLabels: false, xTip: (v) => `t = ${fmt(v)} ms`,
+})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+ref85 = ({ current: null })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+ref85.current = tone85
+```
+
+```{ojs}
+//| echo: false
+{
+  const make = (label, which) => {
+    const b = html`<button class="btn btn-outline-primary btn-sm" style="margin-right:8px">${label}</button>`;
+    b.onclick = () => {
+      // Pluck the note, run it through the pedal, and play one of the two at the same volume setting.
+      const d = ref85.current, fs = audioRate();
+      if (!fs) return;
+      const x = pluckedNote(d.f0, d.ampIn, { fs });
+      const y = filterSignal(d.G, x, fs, 2 * Math.PI * d.fc);
+      const peak = (v) => v.reduce((m, u) => Math.max(m, Math.abs(u)), 0);
+      playSamples(which === "in" ? x : y, 0.3 / Math.max(peak(x), peak(y)));
+    };
+    return b;
+  };
+  return html`<div>${make("▶ Play input", "in")}${make("▶ Play output", "out")}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - type85
+#|   - note85
+#|   - fc85
+#|   - zeta85
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# type85, note85, fc85, and zeta85 come from the controls above.
+wc = 2 * np.pi * fc85
+if type85 == "low":
+    G = signal.TransferFunction([1], [1 / wc, 1])
+else:
+    G = signal.TransferFunction([2 * zeta85 * wc, 0], [1, 2 * zeta85 * wc, wc**2])
+
+k = np.arange(1, min(40, int(8000 // note85)) + 1)   # harmonic numbers
+a_in = 1 / k                                          # sawtooth-like note
+_, Gk = signal.freqresp(G, 2 * np.pi * k * note85)    # G(jω) at each harmonic
+a_out, ph_out = a_in * abs(Gk), np.angle(Gk)
+
+t = np.linspace(0, 2 / note85, 400)
+y_in = sum(a * np.sin(2 * np.pi * n * note85 * t) for n, a in zip(k, a_in))
+y_out = sum(a * np.sin(2 * np.pi * n * note85 * t + p) for n, a, p in zip(k, a_out, ph_out))
+plt.plot(1000 * t, y_in, color=me.GRAY, label="input")
+plt.plot(1000 * t, y_out, color=me.ORANGE, label="output")
+plt.xlabel("time $t$ (ms)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/guitar_pedal.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/guitar_pedal.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Vibration Modes {#sec-u8-vibration}
+
+Resonance can be useful, as in a wah pedal or a tuned musical instrument, or harmful, as in a shaking car or a swaying bridge.
+In this section, we use frequency response to find the frequencies at which mechanical systems resonate.
+
+### Resonance and Degrees of Freedom {#sec-u8-dof}
+
+Recall from @sec-damping that a spring-mass-damper has one natural frequency, $\omega_\text{n} = \sqrt{k/m}$.
+It has one *degree of freedom* (DOF), since one coordinate describes its motion.
+A system with several degrees of freedom has several natural frequencies, one per degree of freedom, and so it can have several resonance peaks.
+At each natural frequency, the system moves in a particular pattern called a *vibration mode*.
+
+### Example: Car Suspension {#sec-u8-suspension}
+
+A *quarter-car model* treats one corner of a car as a body of mass $m$ on a spring $k$ and a damper $b$, above a wheel that follows the road height $p$.
+The body's height $x$ is measured from static equilibrium, as in @sec-equilibrium, so gravity drops out.
+The spring and damper forces depend on the motion of the body relative to the wheel, so
+$$
+m\ddot{x} = -k(x - p) - b(\dot{x} - \dot{p}).
+$$
+Taking the Laplace transform with zero initial conditions gives $(ms^2 + bs + k)X(s) = (bs + k)P(s)$, so
+$$
+G(s) = \frac{X(s)}{P(s)} = \frac{bs + k}{ms^2 + bs + k}.
+$$
+We want to know at what frequency of road bumps the car shakes the most, so we look at the gain,
+$$
+|G(j\omega)| = \frac{|k + jb\omega|}{|(k - m\omega^2) + jb\omega|} = \frac{\sqrt{k^2 + b^2\omega^2}}{\sqrt{(k - m\omega^2)^2 + b^2\omega^2}}.
+$$
+At low frequencies, the gain is 1, since the body rides over slow hills with the wheel.
+Near $\omega_\text{n} = \sqrt{k/m}$, the gain peaks, and the body bounces more than the road.
+At high frequencies, the gain falls at −20 dB/decade, since the damper still passes some of the road's motion to the body, and the body stays nearly still.
+
+A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
+So the car's speed sets the input frequency.
+Demo 8.6 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
+The road has ripples 2 cm high and 4 m apart.
+
+::: {.demo}
+[Demo 8.6: a quarter car on a rippled road]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof v86 = Inputs.range([2, 100], { value: 30, step: 1, label: "speed v (km/h)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof zeta86 = Inputs.range([0.1, 1], { value: 0.3, step: 0.01, label: "damping ratio ζ" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+car86 = {
+  const m = 400, k = 20000, lambda = 4, amp = 0.02;
+  const b = 2 * zeta86 * Math.sqrt(k * m);
+  const G = tf([b, k], [m, b, k]);
+  return { m, k, b, lambda, amp, G, wn: Math.sqrt(k / m) };
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+w86 = (2 * Math.PI * (v86 / 3.6)) / car86.lambda
+```
+
+```{ojs}
+//| echo: false
+scene86 = quarterCarScene()
+```
+
+```{ojs}
+//| echo: false
+chart86 = liveChart({
+  series: [{ name: "road height p (cm)", color: C.gray, width: 2 }, { name: "body height x (cm)", color: C.blue }],
+  yDomain: [-12, 12], ylabel: "height (cm)", window: 6, height: 190,
+})
+```
+
+```{ojs}
+//| echo: false
+bode86 = bodePlot({
+  series: [{ ...bode(car86.G, logspace(-0.5, 2.3, 400)), name: "X/P", color: C.blue }],
+  wDomain: [10 ** -0.5, 200], magDomain: [-30, 20], phaseDomain: [-180, 45], height: 360,
+  title: "Bode plot from road height to body height",
+  onPick: (w) => setInput(viewof v86, Math.max(2, Math.min(100, Math.round((w * car86.lambda * 3.6) / (2 * Math.PI))))),
+})
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+bode86.setMarker(w86)
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">road frequency ω = 2πv/λ = ${fmt(w86)} rad/s (${fmt(w86 / (2 * Math.PI))} Hz) · natural frequency ${fmt(car86.wn)} rad/s, reached at ${fmt((car86.wn * car86.lambda * 3.6) / (2 * Math.PI))} km/h · |G(jω)| = ${fmt(gainPhase(car86.G, w86).gain)}, so the body moves ±${fmt(2 * gainPhase(car86.G, w86).gain)} cm</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const vis = visibleFlag(scene86);
+  let t = 0, s = 0, x = [0, 0], last = performance.now();
+  chart86.reset();
+  while (true) {
+    const now = performance.now(), frame = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (vis()) {
+      const v = viewof v86.value / 3.6, z = viewof zeta86.value;
+      const { m, k, lambda, amp } = car86, b = 2 * z * Math.sqrt(k * m), kw = (2 * Math.PI) / lambda;
+      const n = Math.max(1, Math.ceil(frame / 0.002)), h = frame / n;
+      for (let i = 0; i < n; i++) {
+        const s0 = s;
+        const f = (tt, xx) => {
+          const ss = s0 + v * (tt - t);
+          const p = amp * Math.sin(kw * ss), pd = amp * kw * v * Math.cos(kw * ss);
+          return [xx[1], (-k * (xx[0] - p) - b * (xx[1] - pd)) / m];
+        };
+        x = rk4Step(f, t, x, h);
+        t += h; s += v * h;
+      }
+      const p = amp * Math.sin(kw * s);
+      scene86.update({ s, p, x: x[0] });
+      chart86.push(t, [100 * p, 100 * x[0]]);
+    }
+    yield t;
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - v86
+#|   - zeta86
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# v86 (speed, km/h) and zeta86 (damping ratio) come from the sliders above.
+m, k, lam = 400.0, 20000.0, 4.0
+b = 2 * zeta86 * np.sqrt(k * m)
+G = signal.TransferFunction([b, k], [m, b, k])
+w_road = 2 * np.pi * (v86 / 3.6) / lam
+
+w = np.logspace(-0.5, 2.3, 400)
+_, mag, _ = signal.bode(G, w)
+_, gain_road = signal.freqresp(G, [w_road])
+print(f"road frequency {w_road:.2f} rad/s, gain {abs(gain_road[0]):.2f}")
+plt.semilogx(w, mag, color=me.BLUE, label="body / road")
+plt.semilogx(w_road, 20 * np.log10(abs(gain_road[0])), "o", color=me.ORANGE, label=f"{v86:.0f} km/h")
+plt.xlabel(r"frequency $\omega$ (rad/s)")
+plt.ylabel("gain (dB)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/quarter_car.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/quarter_car.m){.matlab-online target="_blank"}
+:::
+:::
+
+Driving slowly, the body rides up and down with the road.
+Near 16 km/h, the road shakes the car at its natural frequency, and the body bounces several times higher than the ripples when the damping is light.
+At highway speeds, the ripples come too fast for the body to follow, and the ride is smooth.
+More damping lowers the peak but passes more of the fast ripples to the body, which is the basic trade-off in suspension design.
+
+### Example: Two Masses and Three Springs {#sec-u8-two-dof}
+
+@fig-u8-two-dof shows two carts of mass $m_1$ and $m_2$ between two walls, joined by springs $k_1$, $k_2$, and $k_3$.
+This system has two degrees of freedom, the positions $x_1$ and $x_2$.
+Free body diagrams give
+$$
+\begin{aligned}
+m_1\ddot{x}_1 &= -k_1x_1 - k_2(x_1 - x_2), \\
+m_2\ddot{x}_2 &= -k_3x_2 - k_2(x_2 - x_1).
+\end{aligned}
+$$ {#eq-u8-two-dof}
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-two-dof
+//| fig-cap: "Two carts between two walls, joined by three springs. With equal masses and equal springs, the carts have two vibration modes."
+threeSpringCarts({ pxPerMeter: 60 })
+```
+
+To find the natural frequencies, assume that both carts oscillate at the same frequency, which is called a *harmonic* solution,
+$$
+x_1(t) = A\sin(\omega t), \qquad x_2(t) = B\sin(\omega t),
+$$
+so that $\ddot{x}_1 = -A\omega^2\sin(\omega t)$ and $\ddot{x}_2 = -B\omega^2\sin(\omega t)$.
+For simplicity, take $m_1 = m_2 = m$ and $k_1 = k_2 = k_3 = k$.
+Substituting into @eq-u8-two-dof gives
+$$
+\begin{aligned}
+(-mA\omega^2 + 2kA - kB)\sin(\omega t) &= 0, \\
+(-mB\omega^2 + 2kB - kA)\sin(\omega t) &= 0.
+\end{aligned}
+$$
+These hold for all time, and $\sin(\omega t)$ is not always zero, so the coefficients must vanish,
+$$
+\begin{bmatrix} -m\omega^2 + 2k & -k \\ -k & -m\omega^2 + 2k \end{bmatrix}
+\begin{bmatrix} A \\ B \end{bmatrix} = 0.
+$$
+This linear system has a solution other than $A = B = 0$ only if the matrix is singular, meaning its determinant is zero,
+$$
+(-m\omega^2 + 2k)^2 - k^2 = m^2\left(\omega^2 - \frac{k}{m}\right)\left(\omega^2 - \frac{3k}{m}\right) = 0.
+$$
+So the natural frequencies are
+$$
+\omega_1 = \sqrt{\frac{k}{m}}, \qquad \omega_2 = \sqrt{\frac{3k}{m}}.
+$$
+Substituting each back into the first equation gives the ratio $B/A$, which is the *mode shape*.
+At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$, and the carts move together, with the middle spring never stretched.
+At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$, and the carts move in opposite directions, stretching the middle spring.
+The second mode is stiffer, so its frequency is higher.
+
+The free motion of the system is a superposition, or sum, of the two modes, as in the modal coordinates of @sec-ss-modal.
+When a force drives the system, its frequency response has a resonance peak at each natural frequency.
+Demo 8.7 uses $m = 1$ kg and $k = 10$ N/m, so $\omega_1 \approx 3.16$ rad/s and $\omega_2 \approx 5.48$ rad/s, with a little damping $c = 0.15$ N·s/m between each cart and the ground.
+Start each cart in a mode shape to see it vibrate at one frequency, or drive cart 1 with a force $u = 0.2\sin(\omega t)$ N and look for the two peaks.
+
+::: {.demo}
+[Demo 8.7: two vibration modes]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof mode87 = Inputs.radio(new Map([
+  ["force u = 0.2 sin(ωt) on cart 1", "forced"],
+  ["free vibration in mode 1", "mode1"],
+  ["free vibration in mode 2", "mode2"],
+  ["free vibration from x₁(0) = 0.15 m", "mixed"],
+]), { value: "forced", label: "motion" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof w87 = Inputs.range([1, 10], { value: 3.16, step: 0.01, label: "drive frequency ω (rad/s)" })
+```
+```{ojs}
+//| echo: false
+viewof restart87 = Inputs.button("Restart from rest")
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+two87 = {
+  const m = 1, k = 10, c = 0.15;
+  // X1/U = (ms² + cs + 2k)/D and X2/U = k/D, with D = (ms² + cs + 2k)² − k².
+  const q = [m, c, 2 * k];
+  const D = [m * m, 2 * m * c, c * c + 4 * m * k, 4 * c * k, 3 * k * k];
+  return { m, k, c, G1: tf(q, D), G2: tf([k], D), w1: Math.sqrt(k / m), w2: Math.sqrt((3 * k) / m) };
+}
+```
+
+```{ojs}
+//| echo: false
+scene87 = threeSpringCarts({ pxPerMeter: 250 })
+```
+
+```{ojs}
+//| echo: false
+chart87 = liveChart({
+  series: [{ name: "x₁ (cm)", color: C.blue }, { name: "x₂ (cm)", color: C.orange }],
+  yDomain: [-30, 30], ylabel: "position (cm)", window: 8, height: 190,
+})
+```
+
+```{ojs}
+//| echo: false
+bode87 = {
+  const w = logspace(0, 1.3, 600);
+  const fig = bodePlot({
+    series: [
+      { ...bode(two87.G1, w), name: "X₁/U", color: C.blue },
+      { ...bode(two87.G2, w), name: "X₂/U", color: C.orange },
+    ],
+    wDomain: [1, 20], magDomain: [-80, 20], height: 380, title: "Bode plot from the force on cart 1 to each cart's position",
+    onPick: (ww) => setInput(viewof w87, Math.max(1, Math.min(10, ww))),
+  });
+  return fig;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+bode87.setMarker(mode87 === "forced" ? w87 : null)
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">ω₁ = √(k/m) = ${fmt(two87.w1)} rad/s, carts move together · ω₂ = √(3k/m) = ${fmt(two87.w2)} rad/s, carts move opposite${mode87 === "forced" ? ` · at ω = ${fmt(w87)} rad/s, steady amplitudes ${fmt(20 * gainPhase(two87.G1, w87).gain)} cm and ${fmt(20 * gainPhase(two87.G2, w87).gain)} cm` : ""}</div>`
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  restart87;
+  const vis = visibleFlag(scene87);
+  const { m, k, c } = two87;
+  const x0 = { forced: [0, 0], mode1: [0.15, 0.15], mode2: [0.15, -0.15], mixed: [0.15, 0] }[mode87];
+  let t = 0, ph = 0, x = [x0[0], 0, x0[1], 0], last = performance.now();
+  chart87.reset();
+  while (true) {
+    const now = performance.now(), frame = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    let u = 0;
+    if (vis()) {
+      const w = viewof w87.value, F = mode87 === "forced" ? 0.2 : 0;
+      const n = Math.max(1, Math.ceil(frame / 0.002)), h = frame / n;
+      for (let i = 0; i < n; i++) {
+        const ph0 = ph, t0 = t;
+        const f = (tt, s) => {
+          const uu = F * Math.sin(ph0 + w * (tt - t0));
+          return [s[1], (-2 * k * s[0] + k * s[2] - c * s[1] + uu) / m, s[3], (k * s[0] - 2 * k * s[2] - c * s[3]) / m];
+        };
+        x = rk4Step(f, t, x, h);
+        t += h; ph += w * h;
+      }
+      u = F * Math.sin(ph);
+      scene87.update({ x1: x[0], x2: x[2], u, uMax: 0.2 });
+      chart87.push(t, [100 * x[0], 100 * x[2]]);
+    }
+    yield t;
+    await new Promise((r) => requestAnimationFrame(r));
+  }
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - w87
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+m, k, c = 1.0, 10.0, 0.15
+M = np.diag([m, m])
+K = np.array([[2 * k, -k], [-k, 2 * k]])
+lam, V = np.linalg.eig(np.linalg.solve(M, K))    # lam = natural frequencies squared
+for l, v in sorted(zip(lam, V.T), key=lambda p: p[0]):
+    print(f"natural frequency {np.sqrt(l):.3f} rad/s, mode shape A/B = {v[0] / v[1]:+.2f}")
+
+# Frequency response from the force on cart 1; w87 (the drive frequency) comes from the slider above.
+q = [m, c, 2 * k]
+D = np.polysub(np.polymul(q, q), [k**2])
+w = np.logspace(0, 1.3, 600)
+for num, name in [(q, "$X_1/U$"), ([k], "$X_2/U$")]:
+    _, mag, _ = signal.bode((num, D), w)
+    plt.semilogx(w, mag, label=name)
+plt.axvline(w87, color=me.GRAY, ls="--", lw=1)
+plt.xlabel(r"frequency $\omega$ (rad/s)")
+plt.ylabel("gain (dB)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch08/two_mass_modes.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch08/two_mass_modes.m){.matlab-online target="_blank"}
+:::
+:::
+
+Notice the dip in the gain of $X_1/U$ near $\omega = \sqrt{2k/m} \approx 4.47$ rad/s.
+At that frequency, the numerator $ms^2 + cs + 2k$ is nearly zero, so cart 1 barely moves while cart 2 swings.
+Cart 2 pushes back on cart 1 through the middle spring and cancels the applied force.
+This effect is the basis of the *tuned vibration absorber*, a small mass on a spring that engineers attach to a machine or a building to cancel vibration at one frequency.
+
+::: {.callout-important title="Key idea"}
+A system with $n$ degrees of freedom has $n$ natural frequencies, each with its own mode shape.
+Its free motion is a sum of the modes, and its frequency response can peak at each natural frequency.
+:::
+
+## Summary {#sec-u8-summary}
+
+A stable linear system driven by $A\sin(\omega t)$ settles to the steady-state output $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
+The gain $|G(j\omega)|$ and the phase $\angle G(j\omega)$ make up the frequency response, and they follow from the transfer function by substituting $s = j\omega$.
+Because many signals are sums of sinusoids, and the system treats each one separately, the frequency response describes the system's response to any input.
+A Bode plot draws the gain in decibels, $20\log_{10}|G(j\omega)|$, and the phase against a logarithmic frequency axis.
+On a Bode plot, the gains and phases of factors in series add, so we sketch a transfer function's plot from the straight-line asymptotes of its basic factors.
+An integrator falls at −20 dB/decade, each real pole adds −20 dB/decade after its corner, each real zero adds +20 dB/decade, and a pole pair adds −40 dB/decade after its natural frequency.
+A lightly damped pole pair adds a resonance peak near its natural frequency, at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$.
+A mechanical system with several degrees of freedom has one natural frequency and one mode shape per degree of freedom, and its frequency response can peak at each of them.

@@ -1,0 +1,1493 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, smdSchematic, simulateSMD, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { tf, stepResponse } from "./assets/js/tf.js"
+import { figGallery, figElements, figSources, figNotation, figSeriesParallel, figKirchhoff, figTwoLoop, figCascade, figMoreExamples, figAnalogs, figTwoMass, rcSchematic, rlcLoopSchematic, motorSchematic, noisySensor, motorStep, circuitBuilder, circuitResult, netlistMATLAB } from "./assets/js/ch06.js"
+```
+
+# Electrical and Electromechanical Systems {#sec-elec}
+
+::: {.epigraph}
+“The physical world was one vast, tangled obstacle course of pointless, arbitrary restrictions.”
+
+[Greg Egan]{.epigraph-author}
+:::
+
+Almost every machine that we control has electrical parts.
+Sensors turn motion into voltages, circuits filter and amplify those voltages, and motors turn voltages back into motion.
+This chapter models circuits made of resistors, capacitors, and inductors with the same tools that we used for mechanical systems in @sec-elements and for transfer functions in @sec-tf.
+The main trick is *impedance*, which turns every circuit element into something that behaves like a resistor in the Laplace domain, so that circuit analysis becomes algebra.
+
+In @sec-u6-intro, we look at systems that mix electrical and mechanical parts, and at a filter that cleans a noisy sensor signal.
+@sec-u6-elements defines the circuit elements, sources, and notation.
+@sec-u6-impedance introduces impedance and Kirchhoff's laws, and @sec-u6-tf uses them to find the transfer functions of circuits, ending with a circuit builder that does it for any circuit you draw.
+@sec-u6-analogs shows that circuits and mechanical systems can obey identical equations, and @sec-u6-em models a DC motor, which couples a circuit to a rotor.
+
+By the end of this chapter, you should be able to:
+
+1. state the voltage-current laws of resistors, capacitors, and inductors;
+2. find the impedance of an element, and combine impedances in series and in parallel;
+3. write node and loop equations for a circuit with Kirchhoff's laws;
+4. find a transfer function from a circuit's input voltage to an output voltage or current;
+5. explain when connecting two circuits changes their transfer functions, and how an isolating amplifier prevents it;
+6. draw a circuit that is analogous to a mechanical system; and
+7. derive the transfer function of a DC motor, and simplify it when the armature inductance is small.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`) and, for the symbolic examples, the Symbolic Math Toolbox.
+:::
+
+## Introduction {#sec-u6-intro}
+
+Phones, cars, wind turbines, and robots are all electrical control systems.
+@fig-u6-gallery shows three systems in which a circuit and a mechanism act on each other.
+In a wind turbine, the wind turns a rotor, and the rotor turns a generator that pushes current into the grid.
+In a solenoid valve, a current in a coil creates a magnetic field that pulls a plunger and opens the valve.
+In a mobile robot, a battery drives current through a DC motor, and the motor turns a wheel.
+To control any of these, we need a model of the circuit as well as of the mechanism.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-gallery
+//| fig-cap: "Three electromechanical systems. A wind turbine's rotor turns a generator that sends power to the grid (left). The coil of a solenoid valve pulls a plunger off its seat so that fluid can flow (center). A battery drives a DC motor that turns a robot's wheel (right)."
+figGallery()
+```
+
+Circuits also process signals.
+A sensor's voltage usually carries fast, random noise on top of the slow signal that we care about.
+The simplest fix is a resistor and a capacitor, which together form a *low-pass filter*.
+The capacitor's voltage cannot jump, so it follows slow changes in the input and averages out fast ones.
+The demo below filters a noisy sensor signal.
+The filter's *time constant* $\tau = RC$ sets how fast its output can change, and we derive it in @sec-u6-rc.
+
+::: {.demo}
+[Demo 6.1: filtering a noisy sensor signal]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof Rkf = Inputs.range([0.5, 50], { value: 10, step: 0.5, label: "resistance R (kΩ)" })
+```
+```{ojs}
+//| echo: false
+viewof Cuf = Inputs.range([0.1, 20], { value: 5, step: 0.1, label: "capacitance C (µF)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof noiseF = Inputs.range([0, 0.6], { value: 0.3, step: 0.01, label: "noise level (V)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+sensor = noisySensor({ tau: Rkf * 1e3 * Cuf * 1e-6, noise: noiseF, tEnd: 4 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: sensor.t, y: sensor.u, name: "noisy input", color: C.gray_light },
+    { t: sensor.t, y: sensor.clean, name: "true signal", color: C.gold_dark, dash: "6,4" },
+    { t: sensor.t, y: sensor.y, name: "filter output", color: C.blue },
+  ],
+  ylabel: "voltage (V)", height: 260, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const tau = Rkf * 1e3 * Cuf * 1e-6;
+  return html`<div class="me-readout">time constant τ = RC = ${fmt(tau * 1000, 3)} ms &nbsp;·&nbsp; the filter passes changes slower than about 1/(2πτ) = ${fmt(1 / (2 * Math.PI * tau), 3)} Hz</div>`;
+}
+```
+
+Try making $\tau$ very small, and then very large.
+A small time constant lets the noise through, and a large one removes the noise but also flattens and delays the true signal.
+Choosing $\tau$ is a trade-off between the two, which we will study with frequency response in a later chapter.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - Rkf
+#|   - Cuf
+#|   - noiseF
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# Rkf (kΩ), Cuf (µF), and noiseF (V) come from the sliders above.
+tau = Rkf * 1e3 * Cuf * 1e-6            # time constant RC (s)
+dt = 1e-3
+t = np.arange(0, 4 + dt, dt)
+clean = np.sin(2 * np.pi * 0.5 * t) + 0.4 * np.sin(2 * np.pi * 1.3 * t + 1)
+rng = np.random.default_rng(7)
+noise = np.repeat(rng.uniform(-noiseF, noiseF, len(t) // 4 + 1), 4)[:len(t)]
+u = clean + noise
+
+# Exact discretization of tau*y' = u - y, holding u constant over each step.
+a = np.exp(-dt / tau)
+y = np.zeros_like(t)
+y[0] = clean[0]
+for k in range(1, len(t)):
+    y[k] = a * y[k - 1] + (1 - a) * u[k - 1]
+
+plt.plot(t, u, color=me.GRAY_LIGHT, label="noisy input")
+plt.plot(t, clean, "--", color=me.GOLD_DARK, label="true signal")
+plt.plot(t, y, label="filter output")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("voltage (V)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/noisy_filter.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/noisy_filter.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Circuit Elements {#sec-u6-elements}
+
+A circuit is a set of elements joined by wires.
+We describe it with two kinds of variables.
+The *current* $i$ through an element is the rate at which charge $q$ flows through it, $i = dq/dt$, measured in amperes (A).
+The *voltage* $e$ across an element is the energy that each unit of charge gains or loses between its two ends, measured in volts (V).
+
+### Resistors, Capacitors, and Inductors {#sec-u6-rlc}
+
+@fig-u6-elements shows the three passive elements, each with a current $i$ that enters its $+$ terminal and a voltage drop $e$ from $+$ to $-$.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-elements
+//| fig-cap: "The three passive circuit elements. In each, the current $i$ enters the $+$ terminal, and $e$ is the voltage drop across the element."
+figElements()
+```
+
+A *resistor* converts electrical energy into heat.
+Its voltage is proportional to its current, which is *Ohm's law*,
+$$
+e_R = Ri,
+$$ {#eq-u6-resistor}
+where the *resistance* $R$ is measured in ohms ($\Omega$).
+
+A *capacitor* stores charge on two plates separated by an insulator.
+The charge is proportional to the voltage, $q = Ce_C$, where the *capacitance* $C$ is measured in farads (F).
+Differentiating gives the current,
+$$
+i = \frac{dq}{dt} = C\frac{de_C}{dt},
+\qquad
+e_C(t) = e_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
+$$ {#eq-u6-capacitor}
+A capacitor's voltage is the integral of its current, so it cannot jump unless the current is infinite.
+
+An *inductor* is a coil of wire that stores energy in its magnetic field.
+Its voltage is proportional to the rate of change of its current,
+$$
+e_L = L\frac{di}{dt},
+\qquad
+i(t) = i(0) + \frac{1}{L}\int_0^t e_L(\tau)\,d\tau,
+$$ {#eq-u6-inductor}
+where the *inductance* $L$ is measured in henries (H).
+An inductor's current cannot jump unless the voltage is infinite.
+
+::: {.callout-important title="Key idea"}
+Each circuit element relates a voltage to a current, or to its derivative or integral, through a constant.
+So the equations of any circuit made of these elements are linear differential equations, and we can solve them with the Laplace transform.
+:::
+
+The demo below drives each element with the current $i(t) = \sin\omega t$ A and plots the voltage across it once any transient has died out.
+The voltage axis is fixed, so you can watch the amplitude change.
+A resistor's voltage follows the current.
+A capacitor's voltage lags the current by a quarter of a period, and its amplitude shrinks as the frequency grows.
+An inductor's voltage leads the current by a quarter of a period, and its amplitude grows with the frequency.
+
+::: {.demo}
+[Demo 6.2: an element driven by a sinusoidal current]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof elemS = Inputs.radio(["resistor", "capacitor", "inductor"], { value: "capacitor", label: "element" })
+```
+```{ojs}
+//| echo: false
+viewof valS = Inputs.range([0.2, 5], { value: 1, step: 0.1, label: "value R (Ω), C (F), or L (H)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof wS = Inputs.range([0.25, 4], { value: 1, step: 0.05, label: "frequency ω (rad/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+sine = {
+  const t = Array.from({ length: 801 }, (_, k) => (k * 15) / 800);
+  const i = t.map((tk) => Math.sin(wS * tk));
+  const mag = elemS === "resistor" ? valS : elemS === "capacitor" ? 1 / (valS * wS) : valS * wS;
+  const phase = elemS === "resistor" ? 0 : elemS === "capacitor" ? -Math.PI / 2 : Math.PI / 2;
+  const e = t.map((tk) => mag * Math.sin(wS * tk + phase));
+  return { t, i, e, mag, phase };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({ series: [{ t: sine.t, y: sine.i, name: "i(t)", color: C.blue }], ylabel: "current i (A)", height: 150, legend: false, directLabels: false, yDomain: [-1.2, 1.2] })
+```
+
+```{ojs}
+//| echo: false
+timePlot({ series: [{ t: sine.t, y: sine.e, name: "e(t)", color: C.orange }], ylabel: "voltage e (V)", height: 170, legend: false, directLabels: false, yDomain: [-5, 5] })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">voltage amplitude / current amplitude = ${elemS === "resistor" ? "R" : elemS === "capacitor" ? "1/(Cω)" : "Lω"} = ${fmt(sine.mag)} Ω &nbsp;·&nbsp; the voltage ${sine.phase === 0 ? "is in phase with the current" : sine.phase < 0 ? "lags the current by 90°" : "leads the current by 90°"}</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - elemS
+#|   - valS
+#|   - wS
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# elemS, valS, and wS come from the controls above.
+t = np.linspace(0, 15, 800)
+i = np.sin(wS * t)                     # current (A)
+if elemS == "resistor":
+    e = valS * i                       # e = R i
+elif elemS == "capacitor":
+    e = -np.cos(wS * t) / (valS * wS)  # e = (1/C) * integral of i, without the transient
+else:
+    e = valS * wS * np.cos(wS * t)     # e = L di/dt
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, i)
+ax1.set_ylabel("current $i$ (A)")
+ax2.plot(t, e, color=me.ORANGE)
+ax2.set_ylabel("voltage $e$ (V)")
+ax2.set_xlabel("time $t$ (s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/element_sine.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/element_sine.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Sources and Notation {#sec-u6-sources}
+
+A *voltage source* holds the voltage between its terminals at a given value $e(t)$, whatever current flows through it.
+We use the letter $E$ for a voltage source, for *electromotive force*, and we draw a constant voltage source as a battery.
+A *current source* pushes a given current $i(t)$ through itself, whatever voltage it takes.
+@fig-u6-sources shows the symbols.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-sources
+//| fig-cap: "A voltage source $e(t)$, a constant voltage source $E$ drawn as a battery, and a current source $i(t)$, each connected to a circuit. The long plate of the battery is its $+$ terminal, and the arrow of the current source points in the direction of its current."
+figSources()
+```
+
+@fig-u6-notation shows three more pieces of notation.
+A pair of open circles marks two points where we measure a voltage, as if we touched them with the leads of a voltmeter.
+An ideal voltmeter draws no current, so these terminals do not change the circuit.
+A *branch current* flows through one branch of the circuit, and a *loop current* circulates around one loop.
+The *ground* symbol marks the node whose voltage we call zero, and we measure every other node voltage from it.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-notation
+//| fig-cap: "Circuit notation. An output voltage $V_\\text{out}$ measured between two terminals (left), a branch current $i_\\text{b}$ and a loop current $i_\\ell$ (center), and the ground node (right)."
+figNotation()
+```
+
+## Impedance and Circuit Laws {#sec-u6-impedance}
+
+Circuits can be as hard to reason about as differential equations.
+So we use the same trick that the Laplace transform gave us in @sec-solving-odes, and turn circuit analysis into algebra.
+
+### Impedance {#sec-u6-z}
+
+Take the Laplace transform of each element law with zero initial conditions.
+Each one becomes a voltage equal to a function of $s$ times a current,
+$$
+E(s) = Z(s)I(s),
+$$ {#eq-u6-impedance}
+where $Z(s)$ is the element's *impedance*.
+@tbl-u6-impedance lists the impedance of each element.
+The differentiation rule of @sec-differentiation turns the inductor's derivative into a factor $s$, and the integration rule of @sec-lt-integration turns the capacitor's integral into a factor $1/s$.
+
+| Element | Time domain | Laplace domain | Impedance $Z(s)$ |
+|:--|:--|:--|:--|
+| resistor | $e = Ri$ | $E = RI$ | $R$ |
+| inductor | $e = L\,di/dt$ | $E = LsI$ | $Ls$ |
+| capacitor | $e = \frac{1}{C}\int i\,dt$ | $E = \frac{1}{Cs}I$ | $\dfrac{1}{Cs}$ |
+
+: Impedances of the circuit elements, with zero initial conditions. {#tbl-u6-impedance}
+
+Impedance generalizes resistance, so impedances combine like resistances.
+Elements in *series* carry the same current, so their voltages add, and elements in *parallel* share the same voltage, so their currents add.
+@fig-u6-series-parallel shows both connections, and their total impedances are
+$$
+Z_\text{series} = Z_1 + Z_2,
+\qquad
+Z_\text{parallel} = \frac{Z_1Z_2}{Z_1 + Z_2}.
+$$ {#eq-u6-series-parallel}
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-series-parallel
+//| fig-cap: "Two impedances in series carry the same current $I$ (left). Two impedances in parallel share the same voltage (right)."
+figSeriesParallel()
+```
+
+Two impedances in series also form a *voltage divider*.
+The same current $I = E_\text{in}/(Z_1 + Z_2)$ flows through both, so the voltage across $Z_2$ is
+$$
+\frac{E_2(s)}{E_\text{in}(s)} = \frac{Z_2}{Z_1 + Z_2}.
+$$ {#eq-u6-divider}
+In the same way, two impedances in parallel form a *current divider*, and the current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
+Notice that each branch's share of the current is set by the *other* branch's impedance.
+
+::: {.callout-important title="Key idea"}
+Impedance makes every element look like a resistor.
+In the Laplace domain, we can combine resistors, capacitors, and inductors with the series, parallel, and divider rules that we know for resistors.
+:::
+
+### Kirchhoff's Laws {#sec-u6-kirchhoff}
+
+Ohm's law, $e(t) = Ri(t)$ in time or $E(s) = RI(s)$ in the Laplace domain, describes one element.
+Two laws describe how the elements connect, and both hold in the time and Laplace domains.
+
+- **Node law (Kirchhoff's current law).** At every junction, the currents entering sum to the currents leaving, because charge does not pile up in a wire.
+- **Loop law (Kirchhoff's voltage law).** Around any closed loop, the voltage rises sum to the voltage drops, because a charge that goes around the loop returns to the same energy.
+
+@fig-u6-kirchhoff shows an example of each law.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-kirchhoff
+//| fig-cap: "The node law at a junction, $i_1 + i_2 - i_3 - i_4 = 0$ (left), and the loop law around a source and two resistors, $E - iR_1 - iR_2 = 0$ (right)."
+figKirchhoff()
+```
+
+As a larger example, consider the circuit in @fig-u6-twoloop.
+The voltage source $V_\text{in}$ drives current through the inductor $L$ in the bottom wire, and the output $V_\text{out}$ is the voltage across $C_2$.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-twoloop
+//| fig-cap: "A circuit with two loops. The branch currents $i_\\text{a}$, $i_\\text{b}$, and $i_\\text{c}$ flow through the source, $C_1$, and $R$, and the loop currents $i_1$ and $i_2$ circulate around the left and right loops. The bottom node between $L$ and the capacitors has voltage $v_\\text{a}$."
+figTwoLoop()
+```
+
+How many equations do we need?
+Label a current in every branch, as in the figure.
+The three branch currents are related by one node equation, and the circuit has two independent loops, which give two loop equations.
+With branch currents, the node law at node a and the loop laws read
+$$
+\begin{aligned}
+\text{node a:}\quad & I_\text{a} = I_\text{b} + I_\text{c}, \\
+\text{left loop:}\quad & V_\text{in} - \frac{1}{C_1s}I_\text{b} - LsI_\text{a} = 0, \\
+\text{right loop:}\quad & \frac{1}{C_1s}I_\text{b} - RI_\text{c} - \frac{1}{C_2s}I_\text{c} = 0.
+\end{aligned}
+$$ {#eq-u6-branch}
+With loop currents instead, the node law holds automatically, since $C_1$ carries $I_1 - I_2$, and the loop laws read
+$$
+\begin{aligned}
+\text{left loop:}\quad & V_\text{in} - \frac{1}{C_1s}(I_1 - I_2) - LsI_1 = 0, \\
+\text{right loop:}\quad & -RI_2 - \frac{1}{C_2s}I_2 - \frac{1}{C_1s}(I_2 - I_1) = 0.
+\end{aligned}
+$$ {#eq-u6-loop}
+Both sets describe the same circuit, with $I_\text{a} = I_1$, $I_\text{c} = I_2$, and $I_\text{b} = I_1 - I_2$.
+
+::: {.callout-important title="Key idea"}
+Kirchhoff's laws give linear equations in the Laplace-domain currents and voltages, just like the linear ODEs of mechanical systems.
+Solving them for the output in terms of the input gives a transfer function.
+:::
+
+## Transfer Functions of Circuits {#sec-u6-tf}
+
+We usually care about how a circuit's output responds to its input, for example the voltage across one element when we apply an input voltage.
+This is a transfer function, $G(s) = V_\text{out}(s)/V_\text{in}(s)$, as in @sec-tf.
+To find it, we write the circuit's equations with impedances, and then eliminate every variable except the input and the output.
+The output can also be a current, or the input a current source.
+
+### Example: RC Low-Pass Filter {#sec-u6-rc}
+
+The filter of Demo 6.1 is a resistor in series with a capacitor, with the output measured across the capacitor, as in Demo 6.3 below.
+The loop law and the capacitor law give
+$$
+V_\text{i} - RI - V_\text{o} = 0,
+\qquad
+V_\text{o} = \frac{1}{Cs}I.
+$$
+Substituting $I = CsV_\text{o}$ into the loop law gives $V_\text{o}(RCs + 1) = V_\text{i}$, so
+$$
+\frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{1}{RCs + 1}.
+$$ {#eq-u6-rc}
+The voltage divider of @eq-u6-divider gives the same answer in one step, $(1/Cs)/(R + 1/Cs)$.
+
+For a unit step input, $V_\text{i}(s) = 1/s$, and partial fractions (@sec-pfe) give
+$$
+V_\text{o}(s) = \frac{1}{RCs + 1}\cdot\frac{1}{s} = \frac{1}{s} - \frac{1}{s + \frac{1}{RC}}
+\quad\Longrightarrow\quad
+v_\text{o}(t) = 1 - e^{-t/(RC)} \quad (t \ge 0).
+$$ {#eq-u6-rc-step}
+At first the capacitor is empty, so its voltage is zero and the whole input appears across the resistor, which drives the largest current.
+As the capacitor charges, its voltage rises toward the input, the voltage across the resistor falls, and the current dies away.
+After about $5RC$, the capacitor blocks any further current.
+
+::: {.demo}
+[Demo 6.3: charging a capacitor]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof RkC = Inputs.range([1, 20], { value: 10, step: 0.5, label: "resistance R (kΩ)" })
+```
+```{ojs}
+//| echo: false
+viewof CuC = Inputs.range([10, 200], { value: 100, step: 5, label: "capacitance C (µF)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof EC = Inputs.range([1, 10], { value: 5, step: 0.5, label: "step input voltage (V)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+charge = {
+  const R = RkC * 1e3, Cap = CuC * 1e-6, tau = R * Cap, tEnd = 6;
+  const t = Array.from({ length: 1201 }, (_, k) => (k * tEnd) / 1200);
+  const v = t.map((tk) => EC * (1 - Math.exp(-tk / tau)));
+  const i = t.map((tk) => (EC / R) * Math.exp(-tk / tau) * 1000);   // mA
+  return { t, v, i, tau, tEnd, iMax: (EC / R) * 1000 };
+}
+```
+
+```{ojs}
+//| echo: false
+rcFig = rcSchematic({ vMax: 10, iMax: charge.iMax })
+```
+
+```{ojs}
+//| echo: false
+vPlot = timePlot({ series: [{ t: charge.t, y: charge.v, name: "v_o(t)", color: C.blue }], ylabel: "capacitor voltage v_o (V)", height: 170, legend: false, directLabels: false, yDomain: [0, 10.5] })
+```
+
+```{ojs}
+//| echo: false
+iPlot = timePlot({ series: [{ t: charge.t, y: charge.i, name: "i(t)", color: C.orange }], ylabel: "current i (mA)", height: 150, legend: false, directLabels: false, yDomain: [0, 1.05 * charge.iMax] })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">time constant RC = ${fmt(charge.tau)} s &nbsp;·&nbsp; initial current E/R = ${fmt(charge.iMax)} mA &nbsp;·&nbsp; after one time constant, v_o = ${fmt(EC * (1 - Math.exp(-1)))} V (63% of the input)</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayC = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowC = (replayC, charge, clock(charge.tEnd, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  rcFig.update({ v: at(charge.t, charge.v, tnowC), i: at(charge.t, charge.i, tnowC) });
+  vPlot.setCursor(tnowC);
+  iPlot.setCursor(tnowC);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - RkC
+#|   - CuC
+#|   - EC
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# RkC (kΩ), CuC (µF), and EC (V) come from the sliders above.
+R, C = RkC * 1e3, CuC * 1e-6
+G = signal.TransferFunction([1], [R * C, 1])     # V_o / V_i = 1 / (RCs + 1)
+t = np.linspace(0, 6, 1200)
+t, vo = signal.step(G, T=t)
+vo = EC * vo
+i = (EC - vo) / R * 1000                          # loop law: i = (v_i - v_o) / R, in mA
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, vo)
+ax1.set_ylabel("$v_o$ (V)")
+ax2.plot(t, i, color=me.ORANGE)
+ax2.set_ylabel("$i$ (mA)")
+ax2.set_xlabel("time $t$ (s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/rc_step.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/rc_step.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Example: The Two-Loop Circuit {#sec-u6-twoloop-tf}
+
+Let us find $G(s) = V_\text{out}(s)/V_\text{in}(s)$ for the circuit of @fig-u6-twoloop, starting from the branch-current equations @eq-u6-branch.
+The output is the voltage across $C_2$, which carries $I_\text{c}$, so
+$$
+V_\text{out} = \frac{1}{C_2s}I_\text{c}
+\quad\Longrightarrow\quad
+I_\text{c} = C_2sV_\text{out}.
+$$
+Substituting this into the right loop equation and solving for $I_\text{b}$ gives
+$$
+\frac{1}{C_1s}I_\text{b} = \left(R + \frac{1}{C_2s}\right)C_2sV_\text{out} = (C_2Rs + 1)V_\text{out}
+\quad\Longrightarrow\quad
+I_\text{b} = C_1s(C_2Rs + 1)V_\text{out}.
+$$
+The node equation then gives $I_\text{a} = I_\text{b} + I_\text{c} = \big(C_1s(C_2Rs + 1) + C_2s\big)V_\text{out}$.
+Finally, the left loop equation contains only $V_\text{in}$ and $V_\text{out}$,
+$$
+V_\text{in} = (C_2Rs + 1)V_\text{out} + \big(C_1s(C_2Rs + 1) + C_2s\big)Ls\,V_\text{out}.
+$$
+Expanding and dividing gives the transfer function,
+$$
+\frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{C_1C_2LRs^3 + (C_1 + C_2)Ls^2 + C_2Rs + 1}.
+$$ {#eq-u6-twoloop}
+
+Three quick checks catch most algebra mistakes.
+First, each capacitor and inductor stores energy and adds one state, so a circuit with three of them, like this one, usually has a third-order transfer function.
+Second, at $s = 0$ the capacitors act as open circuits and the inductor as a wire, so no current flows and $V_\text{out} = V_\text{in}$, which matches $G(0) = 1$.
+Third, for a circuit built only from resistors, capacitors, and inductors, no coefficient of the denominator is negative, so a negative coefficient signals an algebra mistake.
+All coefficients must be positive for a system to be stable, but for third- and higher-order systems that test alone does not guarantee stability.
+
+The code below solves the branch-current equations with symbolic software, and then simulates the circuit with a sinusoidal input.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import numpy as np
+import sympy as sp
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+s, R, C1, C2, L = sp.symbols("s R C_1 C_2 L", positive=True)
+Vin, Vout, Ia, Ib, Ic = sp.symbols("V_in V_out I_a I_b I_c")
+eqs = [sp.Eq(Ia, Ib + Ic),                              # node a
+       sp.Eq(Vin - Ib / (C1 * s) - Ia * L * s, 0),      # left loop
+       sp.Eq(Ib / (C1 * s) - Ic * R - Ic / (C2 * s), 0),  # right loop
+       sp.Eq(Vout, Ic / (C2 * s))]                      # output
+sol = sp.solve(eqs, [Vout, Ia, Ib, Ic], dict=True)[0]
+G = sp.simplify(sol[Vout] / Vin)
+print("G(s) =", G)
+
+# Simulate with R = 10 ohms, C1 = C2 = 0.1 F, L = 1 H, and v_in = sin(t).
+num, den = sp.fraction(sp.cancel(G.subs({R: 10, C1: 0.1, C2: 0.1, L: 1})))
+num = [float(c) for c in sp.Poly(num, s).all_coeffs()]
+den = [float(c) for c in sp.Poly(den, s).all_coeffs()]
+t = np.linspace(0, 20, 2000)
+_, y, _ = signal.lsim((num, den), np.sin(t), t)
+plt.plot(t, np.sin(t), color=me.GRAY, label="$v_\\mathrm{in}(t)$")
+plt.plot(t, y, label="$v_\\mathrm{out}(t)$")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("voltage (V)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/two_loop_tf.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/two_loop_tf.m){.matlab-online target="_blank"}
+:::
+
+### Loading and Isolating Amplifiers {#sec-u6-loading}
+
+It is tempting to build a sharper filter by connecting two RC filters in a row and multiplying their transfer functions.
+@fig-u6-cascade shows two ways to make the connection.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-cascade
+//| fig-cap: "Two RC stages connected directly, so that the second stage draws current from the first (left), and the same stages separated by an isolating amplifier of gain $K$, which draws no current (right)."
+figCascade()
+```
+
+When the stages are connected directly, the second stage draws current from the first, which *loads* it.
+To find the transfer function, label the current $I_1$ through $R_1$, the current $I_2$ through $C_1$, and the current $I_3$ through the second stage, so the node law at the top of $C_1$ gives $I_1 = I_2 + I_3$.
+The second stage is in parallel with $C_1$, so the current divider splits $I_1$ in proportion to the *other* branch's impedance,
+$$
+I_2 = \frac{\frac{1}{C_2s} + R_2}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1,
+\qquad
+I_3 = \frac{\frac{1}{C_1s}}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1.
+$$
+The loop law around the left loop gives $E_\text{in} = R_1I_1 + \frac{1}{C_1s}I_2$, and the output is $E_\text{out} = \frac{1}{C_2s}I_3$.
+Both are multiples of $I_1$, which we introduced ourselves, so it must cancel from their ratio,
+$$
+\frac{E_\text{out}(s)}{E_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
+$$ {#eq-u6-loaded}
+
+Multiplying the two stages' transfer functions would instead give
+$$
+\frac{1}{R_1C_1s + 1}\cdot\frac{1}{R_2C_2s + 1} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2)s + 1},
+$$
+which misses the term $R_1C_2s$.
+That term is the loading, and it makes the directly connected filter slower.
+
+An *isolating amplifier* removes the loading.
+Its input draws no current, and its output holds the voltage $E_2 = KE_1$ whatever current the next stage draws.
+With the amplifier between the stages, we can analyze each side on its own, and the transfer function is the product,
+$$
+\frac{E_\text{out}(s)}{E_\text{in}(s)} = \frac{1}{R_1C_1s + 1}\cdot K\cdot\frac{1}{R_2C_2s + 1}.
+$$ {#eq-u6-isolated}
+
+::: {.demo}
+[Demo 6.4: loading between two RC stages]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof R1L = Inputs.range([1, 20], { value: 10, step: 0.5, label: "R₁ (kΩ)" })
+```
+```{ojs}
+//| echo: false
+viewof C1L = Inputs.range([10, 200], { value: 100, step: 5, label: "C₁ (µF)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof R2L = Inputs.range([1, 200], { value: 10, step: 1, label: "R₂ (kΩ)" })
+```
+```{ojs}
+//| echo: false
+viewof C2L = Inputs.range([1, 200], { value: 100, step: 1, label: "C₂ (µF)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+loading = {
+  const a = R1L * C1L * 1e-3, b = R2L * C2L * 1e-3, c = R1L * C2L * 1e-3;   // time constants in s
+  const gLoad = tf([1], [a * b, a + b + c, 1]), gIso = tf([1], [a * b, a + b, 1]);
+  const tEnd = 6 * (a + b + c);
+  const l = stepResponse(gLoad, { tEnd, dt: tEnd / 1200 }), s = stepResponse(gIso, { tEnd, dt: tEnd / 1200 });
+  return { a, b, c, l, s };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: loading.s.t, y: loading.s.y, name: "with isolating amplifier (K = 1)", color: C.blue },
+    { t: loading.l.t, y: loading.l.y, name: "connected directly", color: C.orange },
+  ],
+  ylabel: "output voltage (V), 1 V step", height: 250, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">R₁C₁ = ${fmt(loading.a)} s, &nbsp; R₂C₂ = ${fmt(loading.b)} s, &nbsp; loading term R₁C₂ = ${fmt(loading.c)} s &nbsp;·&nbsp; the loading adds ${fmt(100 * loading.c / (loading.a + loading.b))}% to the s coefficient</div>`
+```
+
+Make $R_2$ large and $C_2$ small while keeping $R_2C_2$ fixed.
+The second stage then draws little current, the loading term shrinks, and the two responses merge.
+This is why a measuring instrument should have a high input impedance.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - R1L
+#|   - C1L
+#|   - R2L
+#|   - C2L
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# R1L, R2L (kΩ) and C1L, C2L (µF) come from the sliders above.
+R1, R2, C1, C2 = R1L * 1e3, R2L * 1e3, C1L * 1e-6, C2L * 1e-6
+loaded = ([1], [R1 * R2 * C1 * C2, R1 * C1 + R2 * C2 + R1 * C2, 1])
+isolated = ([1], [R1 * R2 * C1 * C2, R1 * C1 + R2 * C2, 1])    # K = 1
+t = np.linspace(0, 6 * (R1 * C1 + R2 * C2 + R1 * C2), 1200)
+for G, name in [(isolated, "with isolating amplifier"), (loaded, "connected directly")]:
+    t, y = signal.step(G, T=t)
+    plt.plot(t, y, label=name)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("$E_\\mathrm{out}$ (V) for a 1 V step")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/loading.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/loading.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+The transfer function of two circuits in a row is the product of their transfer functions only if the second draws no current from the first.
+An isolating amplifier, or any stage with a high input impedance, makes this true.
+:::
+
+### More Examples {#sec-u6-more}
+
+@fig-u6-more shows three more circuits that impedance makes quick to analyze.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-more
+//| fig-cap: "An RC high-pass filter (a), a filter with a resistor $R_1$ in series with a capacitor-resistor branch (b), and an RL circuit that a switch connects to a battery at $t = 0$ (c)."
+figMoreExamples()
+```
+
+**High-pass filter.**
+Swapping the resistor and the capacitor of the low-pass filter, and measuring across the resistor, gives the voltage divider
+$$
+\frac{E_\text{o}(s)}{E_\text{i}(s)} = \frac{R}{R + \frac{1}{Cs}} = \frac{RCs}{RCs + 1}.
+$$ {#eq-u6-highpass}
+A constant input gives zero output once the capacitor has charged, so this filter blocks slow signals and passes fast ones.
+
+**Filter with two resistors.**
+The capacitor and $R_2$ in series form one impedance, $Z(s) = R_2 + \frac{1}{Cs}$, and the voltage divider gives
+$$
+\frac{E_\text{o}(s)}{E_\text{i}(s)} = \frac{Z}{R_1 + Z} = \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} = \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
+$$ {#eq-u6-twores}
+This circuit has a zero as well as a pole.
+At low frequencies it passes the input unchanged, and at high frequencies it passes the fraction $R_2/(R_1 + R_2)$.
+
+**RL circuit with a switch.**
+When the switch closes at $t = 0$, the battery applies a step of size $E$ to the resistor and inductor in series, whose impedance is $Z(s) = R + Ls$.
+The current is
+$$
+I(s) = \frac{1}{R + Ls}\cdot\frac{E}{s} = \frac{E}{L}\cdot\frac{1}{s\left(s + \frac{R}{L}\right)}
+\quad\Longrightarrow\quad
+i(t) = \frac{E}{R}\left(1 - e^{-(R/L)t}\right).
+$$ {#eq-u6-rl}
+Without the inductor, the current would jump to $E/R$ at once.
+The inductor resists the change, so the current rises with the time constant $L/R$.
+
+### Build Your Own Circuit {#sec-u6-builder}
+
+Every example so far followed the same recipe of writing equations with impedances and eliminating the variables that we do not want.
+The builder below follows that recipe for any circuit you draw.
+It writes one node equation for every node and one element equation for every inductor and amplifier (*modified nodal analysis*), solves them exactly with polynomial arithmetic in $s$, and cancels any common factors.
+It shows the transfer function with your values, and also in the part names when it can, followed by the poles and zeros and the step response.
+
+To build a circuit, pick a part in the toolbar and click the space between two neighboring dots, or click one dot and then a neighbor.
+Values accept the prefixes m (milli), u (micro), k (kilo), and M (mega), so `4.7k` is 4700 Ω.
+With *Select*, click a part to change its value or to choose it as the output, or click a dot to measure that node's voltage from ground.
+The source on the left drives the circuit, and its bottom terminal is ground.
+
+::: {.demo}
+[Demo 6.5: a circuit builder]{.demo-title}
+
+```{ojs}
+//| echo: false
+viewof circuit = circuitBuilder()
+```
+
+```{ojs}
+//| echo: false
+circuitResult(circuit)
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+circuitJSON = JSON.stringify({ ...circuit.netlist, ok: circuit.result.ok, message: circuit.result.message ?? "", active: circuit.result.active ?? [] })
+```
+
+<details><summary>Netlist for MATLAB</summary>
+
+```{ojs}
+//| echo: false
+html`<pre style="font-size:13px">${netlistMATLAB(circuit.netlist)}</pre>`
+```
+
+</details>
+
+Try these:
+
+- Load "Two-loop circuit" and compare the result with @eq-u6-twoloop.
+- Load "Two-stage RC ladder", and then "Ladder with isolating amplifier". The term $R_1C_2$ appears only in the first.
+- Load "RC low-pass filter" and select the capacitor. Choose *Measure current* to see the transfer function from the input voltage to the capacitor's current, which has a zero at $s = 0$.
+- Load "Series RLC" and change $R$ to `1`, then to `0.1`. The poles move toward the imaginary axis, and the step response rings longer.
+- In "RC low-pass filter", measure the capacitor's current as above, then pick *Wire* and click the resistor to replace it. The transfer function becomes $Cs$, and the builder explains why it has no step response.
+
+The Python code builds the same equations symbolically in the part names, solves them with SymPy, and then substitutes your values.
+It reruns whenever you change the circuit.
+The MATLAB function `circuit_tf.m` does the same from the netlist that is shown under the builder.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - circuitJSON
+import json
+import sympy as sp
+from scipy import signal
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+d = json.loads(circuitJSON)            # the circuit above, as a netlist
+s = sp.symbols("s")
+PREFIX = {"p": -12, "n": -9, "u": -6, "µ": -6, "m": -3, "k": 3, "K": 3, "M": 6, "G": 9}
+
+def value(text):
+    """Exact value of a part from text such as 4.7k or 100u."""
+    if text and text[-1] in PREFIX:
+        return sp.Rational(text[:-1]) * sp.Rational(10) ** PREFIX[text[-1]]
+    return sp.Rational(text)
+
+if not d["ok"]:
+    print(d["message"])
+else:
+    # Merge the nodes that wires join, and keep the parts connected to the source.
+    root = {}
+    def find(x):
+        while root.get(x, x) != x:
+            x = root[x]
+        return x
+    for p in d["parts"]:
+        if p["type"] == "W":
+            root[find(p["n1"])] = find(p["n2"])
+    parts = [p for p in d["parts"] if p["name"] in d["active"]]
+    gnd, top = find(d["source"]["neg"]), find(d["source"]["pos"])
+    nets = sorted(({find(p[k]) for p in parts for k in ("n1", "n2")} | {top}) - {gnd})
+    v = {n: sp.Symbol("v_" + n) for n in nets}
+    v[gnd] = 0
+    x = {p["name"]: sp.Symbol(p["name"], positive=True) for p in parts}
+    i = {p["name"]: sp.Symbol("i_" + p["name"]) for p in parts}   # current from n1 to n2
+    a = lambda p: v[find(p["n1"])]
+    b = lambda p: v[find(p["n2"])]
+
+    # Element laws in the Laplace domain.
+    eqs = []
+    for p in parts:
+        n = p["name"]
+        if p["type"] == "R": eqs.append(sp.Eq(a(p) - b(p), x[n] * i[n]))
+        if p["type"] == "L": eqs.append(sp.Eq(a(p) - b(p), x[n] * s * i[n]))
+        if p["type"] == "C": eqs.append(sp.Eq(i[n], x[n] * s * (a(p) - b(p))))
+        if p["type"] == "A": eqs.append(sp.Eq(b(p), x[n] * a(p)))   # output = K * input
+    # Node law at every node; an amplifier's input draws no current.
+    Isrc = sp.Symbol("I_src")
+    for net in nets:
+        out = sum(i[p["name"]] for p in parts if find(p["n1"]) == net and p["type"] != "A")
+        into = sum(i[p["name"]] for p in parts if find(p["n2"]) == net)
+        source = (Isrc if d["source"]["kind"] == "V" else 1) if net == top else 0
+        eqs.append(sp.Eq(out, into + source))
+    unknowns = [v[n] for n in nets] + list(i.values())
+    if d["source"]["kind"] == "V":
+        eqs.append(sp.Eq(v[top], 1))      # a unit input voltage
+        unknowns.append(Isrc)
+    sol = sp.solve(eqs, unknowns, dict=True)[0]
+
+    o = d["output"]
+    if o["kind"] == "N":
+        y = v[find(o["node"])]
+    else:
+        p = next(q for q in parts if q["name"] == o["part"])
+        y = (b(p) if p["type"] == "A" else a(p) - b(p)) if o["kind"] == "V" else i[p["name"]]
+    G = sp.factor(sp.cancel(sp.sympify(y).subs(sol)))
+    print("G(s) =", G)
+    Gn = sp.cancel(G.subs({x[p["name"]]: value(p["value"]) for p in parts}))
+    print("with your values:", Gn)
+
+    num, den = sp.fraction(Gn)
+    num = [float(c) for c in sp.Poly(num, s).all_coeffs()]
+    den = [float(c) for c in sp.Poly(den, s).all_coeffs()]
+    if len(num) > len(den) or len(den) == 1:
+        print("No step response to plot (improper or static).")
+    else:
+        t, yt = signal.step((num, den), N=1500)
+        plt.plot(t, yt)
+        plt.xlabel("time $t$ (s)")
+        plt.ylabel("output for a unit step input")
+        plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/circuit_builder.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/circuit_builder.m){.matlab-online target="_blank"}
+
+The function that it calls:
+
+```matlab
+{{< include matlab/ch06/circuit_tf.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/circuit_tf.m){.matlab-online target="_blank"}
+:::
+:::
+
+## Analogous Systems {#sec-u6-analogs}
+
+Sometimes we want to study a system before we build it, and a mechanical prototype can be expensive or slow to change.
+If a circuit obeys the same differential equation, we can build the circuit instead and measure its voltages.
+Before digital computers, engineers solved differential equations this way with *analog computers*, which were circuits built to match an equation.
+Today, the analogy is still useful in reverse, because it lets us read a circuit with our intuition about masses and springs.
+
+### Force-Voltage Analogy {#sec-u6-fv}
+
+Consider a series RLC circuit driven by a voltage source $e(t)$, with loop current $i$.
+The loop law gives
+$$
+L\frac{di}{dt} + Ri + \frac{1}{C}\int i\,dt = e.
+$$
+Writing the current as the rate of change of the capacitor's charge, $i = \dot{q}$, gives
+$$
+L\ddot{q} + R\dot{q} + \frac{1}{C}q = e,
+$$ {#eq-u6-rlc-q}
+which has the same form as the spring-mass-damper equation of @sec-smd, $m\ddot{x} + b\dot{x} + kx = u$.
+The transfer function from the source voltage to the capacitor voltage, $\frac{1/C}{Ls^2 + Rs + 1/C}$, also matches $G(s) = \frac{1}{ms^2 + bs + k}$ up to the constant factor $k$.
+So an inductor acts like a mass, a resistor like a damper, and a capacitor like a spring with stiffness $1/C$.
+@tbl-u6-analogs lists the full correspondence, and @fig-u6-analogs draws both analogous circuits.
+
+| Mechanical | Force-voltage analogy | Force-current analogy |
+|:--|:--|:--|
+| force $u$ | voltage $e$ | current $i$ |
+| mass $m$ | inductance $L$ | capacitance $C$ |
+| damping $b$ | resistance $R$ | conductance $1/R$ |
+| stiffness $k$ | inverse capacitance $1/C$ | inverse inductance $1/L$ |
+| position $x$ | charge $q$ | flux linkage $\phi$ |
+| velocity $\dot{x}$ | current $i$ | voltage $e$ |
+
+: Analogous quantities in mechanical and electrical systems. {#tbl-u6-analogs}
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-analogs
+//| fig-cap: "A spring-mass-damper (top) and its two analogous circuits. In the force-voltage analogy, a voltage source drives a series RLC loop (bottom left). In the force-current analogy, a current source drives a parallel RLC network (bottom right)."
+figAnalogs()
+```
+
+The demo below simulates a cart and its analogous circuit side by side, with $L = m$, $R = b$, and $C = 1/k$.
+The charge on the capacitor and the cart's position follow the same curve, because they solve the same equation.
+
+::: {.demo}
+[Demo 6.6: a cart and its analogous circuit]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof mA = Inputs.range([0.2, 3], { value: 1, step: 0.05, label: "mass m (kg) = L (H)" })
+```
+```{ojs}
+//| echo: false
+viewof bA = Inputs.range([0, 4], { value: 0.6, step: 0.05, label: "damping b (N·s/m) = R (Ω)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof kA = Inputs.range([1, 20], { value: 4, step: 0.5, label: "stiffness k (N/m) = 1/C (1/F)" })
+```
+```{ojs}
+//| echo: false
+viewof uA = Inputs.range([0.5, 4], { value: 2, step: 0.1, label: "step force u (N) = e (V)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+analog = {
+  const tEnd = 12;
+  const cart = simulateSMD({ m: mA, b: bA, k: kA, u: () => uA, tEnd, dt: 0.002 });
+  // The circuit, simulated separately: L q'' + R q' + q / C = e with L = m, R = b, C = 1/k.
+  const L = mA, R = bA, Cap = 1 / kA;
+  const circ = simulateODE((t, [q, i]) => [i, (uA - R * i - q / Cap) / L], [0, 0], { tEnd, dt: 0.002 });
+  return { tEnd, cart, circ, q: circ.X[0], i: circ.X[1] };
+}
+```
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+cartA = smdSchematic({ width: 520, pxPerMeter: 60, uMax: 4 })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+loopA = rlcLoopSchematic({ qMax: 1.6, iMax: 1.5 })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+analogPlot = timePlot({
+  series: [
+    { t: analog.cart.t, y: analog.cart.x, name: "cart position x(t) (m)", color: C.blue },
+    { t: analog.circ.t, y: analog.q, name: "capacitor charge q(t) (C)", color: C.orange, dash: "7,5" },
+  ],
+  ylabel: "x (m) and q (C)", height: 240, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+viewof replayA = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowA = (replayA, analog, clock(analog.tEnd, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  cartA.update({ x: at(analog.cart.t, analog.cart.x, tnowA), u: uA });
+  loopA.update({ q: at(analog.circ.t, analog.q, tnowA), i: at(analog.circ.t, analog.i, tnowA) });
+  analogPlot.setCursor(tnowA);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - mA
+#|   - bA
+#|   - kA
+#|   - uA
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# mA, bA, kA, and uA come from the sliders above.
+t = np.linspace(0, 12, 1200)
+cart = solve_ivp(lambda t, z: [z[1], (uA - bA * z[1] - kA * z[0]) / mA], (0, 12), [0, 0], t_eval=t, rtol=1e-8)
+L, R, C = mA, bA, 1 / kA                     # the analogous circuit
+circ = solve_ivp(lambda t, z: [z[1], (uA - R * z[1] - z[0] / C) / L], (0, 12), [0, 0], t_eval=t, rtol=1e-8)
+
+plt.plot(t, cart.y[0], label="cart position $x$ (m)")
+plt.plot(t, circ.y[0], "--", label="capacitor charge $q$ (C)")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("$x$ (m) and $q$ (C)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/analog_smd_rlc.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/analog_smd_rlc.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Force-Current Analogy {#sec-u6-fc}
+
+A second analogy uses a current source and elements in parallel, as in the right of @fig-u6-analogs.
+All three elements share the voltage $e$, and the node law says that their currents add up to the source current,
+$$
+i_R + i_L + i_C = i
+\quad\Longrightarrow\quad
+\frac{1}{R}e + \frac{1}{L}\int e\,dt + C\frac{de}{dt} = i.
+$$
+Writing the voltage as the rate of change of the *flux linkage*, $e = \dot{\phi}$, gives
+$$
+C\ddot{\phi} + \frac{1}{R}\dot{\phi} + \frac{1}{L}\phi = i,
+$$ {#eq-u6-rlc-phi}
+which again matches $m\ddot{x} + b\dot{x} + kx = u$.
+Now a capacitor acts like a mass, and the voltage plays the role of velocity.
+This analogy is less common, because current sources are less common than voltage sources.
+The builder's "Parallel RLC (current source)" example is this circuit.
+
+### Example: Two Masses {#sec-u6-twomass}
+
+Let us draw a circuit analogous to the two carts in @fig-u6-twomass, with equal masses $m$ and equal springs $k$, and with the position $x_1$ as the output.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-twomass
+//| fig-cap: "Two carts of equal mass $m$ joined by springs of equal stiffness $k$, with a force $u$ on the right cart (left), and the analogous circuit, in which loop current $i_1$ plays the role of $\\dot{x}_1$ and $i_2$ of $\\dot{x}_2$ (right)."
+figTwoMass()
+```
+
+The free body diagrams give
+$$
+\begin{aligned}
+m\ddot{x}_1 &= -kx_1 + k(x_2 - x_1), \\
+m\ddot{x}_2 &= -k(x_2 - x_1) + u.
+\end{aligned}
+$$
+Replacing $m$ with $L$, $k$ with $1/C$, $x$ with $q$, and $u$ with $V$ gives
+$$
+\begin{aligned}
+L\ddot{q}_1 &= -\frac{1}{C}q_1 + \frac{1}{C}(q_2 - q_1), \\
+L\ddot{q}_2 &= -\frac{1}{C}(q_2 - q_1) + V.
+\end{aligned}
+$$ {#eq-u6-twomass}
+Each line is a loop law.
+The second line says that around one loop, the source voltage $V$ equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
+The first line says that around a second loop, the drop across that capacitor equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
+The shared capacitor plays the role of the spring between the carts, and the output $e_\text{o} = q_1/C$ is proportional to $x_1$.
+Eliminating $Q_2$ gives
+$$
+\frac{E_\text{o}(s)}{V(s)} = \frac{1}{L^2C^2s^4 + 3LCs^2 + 1}.
+$$
+The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H and $C = 1$ F.
+
+::: {.callout-note}
+## Circuits in your body
+Lumped circuit models also describe the flow of blood.
+Blood pressure plays the role of voltage and blood flow the role of current.
+The walls of narrow vessels resist the flow like resistors, elastic vessels stretch and store blood like capacitors, and the blood's inertia acts like an inductor.
+Circuits of this kind simulate large parts of the cardiovascular system in surprising detail.
+:::
+
+## Electromechanical Systems {#sec-u6-em}
+
+An electromechanical system exchanges energy between a circuit and a mechanism.
+Generators, solenoids, loudspeakers, and motors all do this through magnetic fields.
+We model the most common one, the DC motor.
+
+### Example: DC Motor {#sec-u6-motor}
+
+@fig-u6-motor shows a DC motor driven by an armature voltage $e_\text{a}(t)$.
+The current $i_\text{a}$ flows through the armature's resistance $R_\text{a}$ and inductance $L_\text{a}$, and through the rotating coil, which develops a voltage $e_\text{b}$.
+The rotor and its load have moment of inertia $J$ and turn in bearings with viscous friction $b$, as in @sec-rotor.
+Our goal is the transfer function from the input voltage $E_\text{a}(s)$ to the shaft angle $\Theta(s)$.
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-motor
+//| fig-cap: "A DC motor. The armature voltage $e_\\text{a}$ drives the current $i_\\text{a}$ through the armature resistance $R_\\text{a}$ and inductance $L_\\text{a}$. The spinning coil develops the back EMF $e_\\text{b}$ and applies the torque $\\tau$ to a rotor of inertia $J$ with bearing friction $b$. The end view on the right shows the shaft angle $\\theta$."
+motorSchematic()
+```
+
+Two laws couple the circuit and the rotor.
+The magnetic field pushes on the current in the coil, so the motor's torque is proportional to the current,
+$$
+\tau = Ki_\text{a}
+\quad\Longrightarrow\quad
+T(s) = KI_\text{a}(s).
+$$
+The coil turning in the field generates a voltage, the *back electromotive force* (back EMF), which is proportional to the angular velocity and opposes the applied voltage,
+$$
+e_\text{b} = K_\text{b}\frac{d\theta}{dt}
+\quad\Longrightarrow\quad
+E_\text{b}(s) = K_\text{b}s\Theta(s).
+$$
+In SI units, the torque constant and the back-EMF constant are equal, $K = K_\text{b}$, because the electrical power $e_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
+
+The loop law around the armature circuit gives
+$$
+E_\text{a} = (L_\text{a}s + R_\text{a})I_\text{a} + E_\text{b} = (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
+$$ {#eq-u6-armature}
+Newton's law for the rotor, $J\ddot{\theta} = \tau - b\dot{\theta}$, gives $(Js^2 + bs)\Theta = KI_\text{a}$, so
+$$
+I_\text{a} = \frac{1}{K}(Js^2 + bs)\Theta.
+$$ {#eq-u6-rotor}
+Substituting @eq-u6-rotor into @eq-u6-armature eliminates the current,
+$$
+E_\text{a} = \frac{1}{K}\Big(s(L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}s\Big)\Theta,
+$$
+and the transfer function is
+$$
+\frac{\Theta(s)}{E_\text{a}(s)} = \frac{K}{s\big((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}\big)}.
+$$ {#eq-u6-motor}
+
+The motor has three poles.
+One is at $s = 0$, since the angle is the integral of the angular velocity.
+The other two come from two time constants, an electrical one, $L_\text{a}/R_\text{a}$, with which the current responds, and a mechanical one, with which the rotor spins up.
+
+**A simpler model.**
+In most motors, the electrical time constant is much shorter than the mechanical one.
+Then the current settles almost at once, and we can set $L_\text{a} = 0$, which gives
+$$
+\frac{\Theta(s)}{E_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
+$$ {#eq-u6-motor-simple}
+with the *motor gain* and the *motor time constant*
+$$
+K_\text{m} = \frac{K}{R_\text{a}b + KK_\text{b}},
+\qquad
+T_\text{m} = \frac{R_\text{a}J}{R_\text{a}b + KK_\text{b}}.
+$$
+The simplification is accurate when $L_\text{a}/R_\text{a} \ll T_\text{m}$.
+
+We can check the model with intuition.
+A constant voltage should spin the motor at a constant speed.
+The angular velocity $\omega = \dot{\theta}$ has the transform $\Omega(s) = s\Theta(s)$, so
+$$
+\frac{\Omega(s)}{E_\text{a}(s)} = \frac{K_\text{m}}{T_\text{m}s + 1}.
+$$
+For a step input $E_\text{a}(s) = E/s$, partial fractions give
+$$
+\Omega(s) = \frac{K_\text{m}E}{s(T_\text{m}s + 1)}
+\quad\Longrightarrow\quad
+\omega(t) = K_\text{m}E\left(1 - e^{-t/T_\text{m}}\right),
+$$ {#eq-u6-motor-step}
+so the speed rises to the constant $K_\text{m}E$ with the time constant $T_\text{m}$, as expected.
+
+::: {.demo}
+[Demo 6.7: spinning up a DC motor]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof RaM = Inputs.range([0.2, 5], { value: 1, step: 0.1, label: "armature resistance Rₐ (Ω)" })
+```
+```{ojs}
+//| echo: false
+viewof LaM = Inputs.range([0.5, 100], { value: 5, step: 0.5, label: "armature inductance Lₐ (mH)" })
+```
+```{ojs}
+//| echo: false
+viewof EM = Inputs.range([1, 12], { value: 6, step: 0.5, label: "step voltage E (V)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof JM = Inputs.range([1, 50], { value: 20, step: 1, label: "inertia J (g·m²)" })
+```
+```{ojs}
+//| echo: false
+viewof bM = Inputs.range([0, 0.5], { value: 0.1, step: 0.01, label: "friction b (N·m·s/rad)" })
+```
+```{ojs}
+//| echo: false
+viewof KM = Inputs.range([0.1, 1], { value: 0.5, step: 0.01, label: "motor constant K (N·m/A)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+motor = {
+  const Ra = RaM, La = LaM * 1e-3, J = JM * 1e-3, b = bM, K = KM;
+  const Tm = (Ra * J) / (Ra * b + K * K), Te = La / Ra;
+  const tEnd = Math.min(3, 6 * Math.max(Tm, Te) + 0.02);
+  const dt = Math.max(Math.min(Te / 8, tEnd / 3000), tEnd / 200000);
+  const r = motorStep({ Ra, La, J, b, K, E: EM, tEnd, dt });
+  return { ...r, tEnd };
+}
+```
+
+```{ojs}
+//| echo: false
+motorFig = motorSchematic({ iMax: 20 })
+```
+
+```{ojs}
+//| echo: false
+wPlot = timePlot({
+  series: [
+    { t: motor.t, y: motor.w, name: "full model", color: C.blue },
+    { t: motor.t, y: motor.wApprox, name: "simplified model (Lₐ = 0)", color: C.orange, dash: "7,5" },
+  ],
+  ylabel: "speed ω (rad/s)", height: 220, directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+iaPlot = timePlot({ series: [{ t: motor.t, y: motor.i, name: "iₐ(t)", color: C.blue }], ylabel: "current iₐ (A)", height: 160, legend: false, directLabels: false })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">electrical time constant Lₐ/Rₐ = ${fmt(motor.Te * 1000)} ms &nbsp;·&nbsp; motor time constant T<sub>m</sub> = ${fmt(motor.Tm * 1000)} ms &nbsp;·&nbsp; motor gain K<sub>m</sub> = ${fmt(motor.Km)} rad/(V·s) &nbsp;·&nbsp; final speed K<sub>m</sub>E = ${fmt(motor.Km * EM)} rad/s</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayM = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowM = (replayM, motor, clock(motor.tEnd, motor.tEnd / 5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  motorFig.update({ theta: at(motor.t, motor.th, tnowM), i: at(motor.t, motor.i, tnowM) });
+  wPlot.setCursor(tnowM);
+  iaPlot.setCursor(tnowM);
+}
+```
+
+The animation plays in slow motion, so that five seconds of animation show the whole response.
+Raise $L_\text{a}$ until the electrical time constant approaches $T_\text{m}$.
+The full model then rises more slowly at first and can overshoot, and the simplified model no longer matches it.
+Notice also the large current at the start, when the motor is not yet turning and no back EMF opposes the source.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - RaM
+#|   - LaM
+#|   - JM
+#|   - bM
+#|   - KM
+#|   - EM
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# RaM (ohm), LaM (mH), JM (g m^2), bM, KM, and EM (V) come from the sliders above.
+Ra, La, J, b, K, E = RaM, LaM * 1e-3, JM * 1e-3, bM, KM, EM
+# Speed transfer function Omega/E_a = K / ((La s + Ra)(J s + b) + K^2).
+full = ([K], np.polyadd(np.polymul([La, Ra], [J, b]), [K * K]))
+Km, Tm = K / (Ra * b + K * K), Ra * J / (Ra * b + K * K)
+simple = ([Km], [Tm, 1])
+print(f"Km = {Km:.3g} rad/(V s), Tm = {Tm * 1000:.3g} ms, La/Ra = {La / Ra * 1000:.3g} ms")
+
+t = np.linspace(0, min(3, 6 * max(Tm, La / Ra) + 0.02), 1500)
+for G, style, name in [(full, "-", "full model"), (simple, "--", "simplified model ($L_a = 0$)")]:
+    t, w = signal.step(G, T=t)
+    plt.plot(t, E * w, style, label=name)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("speed $\\omega$ (rad/s)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch06/dc_motor.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch06/dc_motor.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {.callout-important title="Key idea"}
+A DC motor couples a circuit and a rotor through two linear laws, torque proportional to current and back EMF proportional to speed.
+Writing the loop law for the circuit and Newton's law for the rotor, and eliminating the current, gives its transfer function.
+:::
+
+## Summary {#sec-u6-summary}
+
+Resistors, capacitors, and inductors relate voltage and current through $e = Ri$, $i = C\,de/dt$, and $e = L\,di/dt$, so circuit equations are linear differential equations.
+In the Laplace domain, each element becomes an impedance, $R$, $1/(Cs)$, or $Ls$, and impedances combine in series, in parallel, and in dividers just like resistances.
+Kirchhoff's node and loop laws give one linear equation per node and per loop, and eliminating every variable except the input and output gives the circuit's transfer function.
+Connecting two circuits multiplies their transfer functions only when the second draws no current from the first, which an isolating amplifier ensures.
+A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness, so circuits can simulate mechanical systems.
+A DC motor couples its armature circuit to its rotor through a torque proportional to current and a back EMF proportional to speed, which gives the transfer function $\Theta/E_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.

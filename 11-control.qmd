@@ -1,0 +1,1769 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+    - sympy
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { drawDiagram } from "./assets/js/ch04.js"
+import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCartScene, spacecraftScene, droneScene, scooterScene, craneScene, cartPendulumScene, fitPlot, simOpenClosed, simBangBang, simDrone, stepMetrics, simProcess, oscillation, zieglerNichols, scooterGains, simScooter, simCrane, simCartPendulum, lqrDoubleIntegrator, simMRAC, trainNeuron } from "./assets/js/ch11.js"
+```
+
+# Feedback Control {#sec-control}
+
+::: {.epigraph}
+“All models are wrong, but some are useful.”
+
+[George E. P. Box]{.epigraph-author}
+:::
+
+So far, we have modeled systems and predicted how they respond to a given input.
+This chapter asks the reverse question, which is how to choose the input so that a system does what we want.
+A rule that computes the input from what we know is called a *controller*, and designing one is the goal of control engineering.
+
+@sec-u11-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.
+@sec-u11-prelim writes open-loop and closed-loop control with transfer functions.
+The rest of the chapter surveys control methods in three levels of increasing model knowledge and computation.
+@sec-u11-level1 covers on-off control, PID control and its tuning, gain scheduling, and pole placement.
+@sec-u11-level2 covers input shaping, feedback linearization, and optimal control.
+@sec-u11-level3 covers adaptive control, neural networks, and reinforcement learning.
+This chapter is a survey, so each section introduces a method through one interactive example, and later courses develop each method in depth.
+
+By the end of this chapter, you should be able to:
+
+1. state the three objectives of a controller (stability, performance, and robustness);
+2. explain why closed-loop control can reject disturbances and model errors that open-loop control cannot;
+3. find the closed-loop transfer functions of a unity-feedback loop from the reference and from a disturbance;
+4. describe what the proportional, integral, and derivative terms of a PID controller each do, and tune one with the Ziegler–Nichols method;
+5. place the poles of a state-space model with state feedback;
+6. explain the ideas behind input shaping, feedback linearization, LQR, and model reference adaptive control; and
+7. describe how a neural network is trained, and how a reinforcement-learning problem is set up.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+Some of the MATLAB code in this chapter uses the Control System Toolbox (`tf`, `pid`, `place`, `lqr`).
+:::
+
+## Introduction {#sec-u11-intro}
+
+### Motivation {#sec-u11-motivation}
+
+We have studied how a system's output depends on its input, but not how to choose the input.
+Choosing the input is how we make a system do what we want.
+For example, what thrust should a rocket's engine give so that the rocket lands upright on a pad?
+What pedal and steering inputs keep a bicycle from falling over?
+A humanoid robot can have dozens of motors, so what command should each motor receive at every instant for the robot to walk?
+In each case, the system falls over or drifts away unless a controller keeps adjusting the input (@fig-u11-motivation).
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-motivation
+//| fig-cap: "Three systems that need a controller. A landing rocket tilts its engine to stay upright, a bicycle rider steers into a fall, and a humanoid robot shifts its weight to keep its center of mass over its foot."
+motivationGallery()
+```
+
+Control is a large field, and this chapter visits many of its methods.
+@fig-u11-map sorts them into three levels.
+Methods on the left need little knowledge of the system and little computation, and methods further right use more of both to do more.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-map
+//| fig-cap: "The control methods in this chapter, sorted by how much they rely on a model of the system and on computation."
+controlMap()
+```
+
+::: {.callout-note}
+## Resources for learning more about control
+- The University of Michigan's [Control Tutorials for MATLAB and Simulink](https://ctms.engin.umich.edu/CTMS/index.php?aux=Home) work through every topic in this chapter with MATLAB and Simulink examples.
+- Brian Douglas's [video lectures](https://www.youtube.com/@BrianBDouglas/playlists) explain control concepts clearly and visually, and his [map of control](https://engineeringmedia.com/map-of-control) shows how the field's methods fit together.
+- MATLAB's [Control System Toolbox](https://www.mathworks.com/products/control.html) is the standard library for designing and simulating controllers.
+:::
+
+### Objectives {#sec-u11-objectives}
+
+A controller has three objectives.
+
+1. **Stability.** The system's states must not grow without bound.
+   A longboard's speed wobble is an instability, since the board's heading oscillates with growing amplitude until the rider crashes or slows down.
+2. **Performance.** The system must respond as we want.
+   A cruise controller should reach a new speed quickly without jerking the passengers around.
+3. **Robustness.** The system must still work despite disturbances, modeling errors, and sensor noise.
+   If you trip while walking, your brain sends commands to your muscles that catch you and return you to walking.
+
+Robustness matters because every model is wrong in some way, which is the point of this chapter's epigraph.
+The mass we use in a model is never exactly the real mass, and no model includes every force.
+A useful controller must work for the real system, not only for its model.
+
+::: {.callout-important title="Key idea"}
+A controller must keep the system stable, make it respond as we want, and keep doing both when the real system differs from its model.
+:::
+
+### A Simple Example {#sec-u11-simple}
+
+Consider a spring-mass-damper with transfer function
+$$
+G(s) = \frac{X(s)}{U(s)} = \frac{1}{ms^2 + bs + k} .
+$$
+Suppose we apply a step force $u(t) = a\cdot 1(t)$.
+Then $X(s) = G(s)U(s) = \frac{1}{ms^2 + bs + k}\cdot\frac{a}{s}$, and the final value theorem (@sec-tf-use) gives
+$$
+\lim_{t\to\infty} x(t) = \lim_{s\to 0} sX(s) = \frac{a}{k} .
+$$
+The mass settles at $a/k$, not at $a$.
+
+What if we want the mass to settle at position $a$?
+The simplest answer is to scale the input to $u(t) = ka\cdot 1(t)$, so that the final position is $ka/k = a$.
+This is an open-loop controller, since it computes the whole input ahead of time from the model.
+It works only if two things are true.
+First, the spring constant we use must equal the real one.
+Second, no other force can act on the mass.
+Demo 11.1 in @sec-u11-loops tests both assumptions.
+
+## Preliminaries {#sec-u11-prelim}
+
+### Regulation and Tracking {#sec-u11-regtrack}
+
+Control problems come in two kinds.
+In a *regulation* problem, the goal is to bring the state to a constant value and hold it there, such as holding a room at 21 °C or holding a drone at a fixed altitude.
+In a *tracking* problem, the goal is to make the output follow a reference that changes with time, such as a robot arm following a welding path.
+A regulation problem is a tracking problem whose reference is constant, so the methods in this chapter apply to both.
+
+### Open-Loop and Closed-Loop Control {#sec-u11-loops}
+
+@sec-intro introduced open-loop and closed-loop control.
+An *open-loop* controller computes the plant's input from a reference and what it knows about the plant ahead of time, without measuring the output.
+A toaster is open loop, since it measures neither the bread's temperature nor its color.
+A *closed-loop* controller, also called a feedback controller, measures the output and compares it with the reference.
+A cruise controller measures the car's speed, and an air conditioner measures the room's temperature.
+We now write both loops with transfer functions.
+
+@fig-u11-open-loop shows an open-loop controller $K(s)$ driving a plant $P(s)$.
+A disturbance $D(s)$, such as friction or a gust of wind, adds to the plant's input.
+The output is $Y(s) = P(s)K(s)R(s) + P(s)D(s)$, so the disturbance reaches the output unchecked.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-open-loop
+//| fig-cap: "Open-loop control. The controller K(s) turns the reference R(s) into the plant's input, and the disturbance D(s) adds to that input."
+drawDiagram({
+  width: 640, height: 120, title: "Open-loop control: R(s) enters K(s); its output plus the disturbance D(s) enters P(s), which outputs Y(s)",
+  blocks: [{ x: 200, y: 70, w: 80, h: 44, text: "K(s)" }, { x: 460, y: 70, w: 80, h: 44, text: "P(s)" }],
+  sums: [{ x: 350, y: 70, signs: { left: "+", top: "+" } }],
+  wires: [{ pts: [[100, 70], [158, 70]] }, { pts: [[240, 70], [338, 70]] }, { pts: [[350, 22], [350, 58]] }, { pts: [[362, 70], [418, 70]] }, { pts: [[500, 70], [570, 70]] }],
+  labels: [{ x: 90, y: 70, text: "R(s)", anchor: "end" }, { x: 350, y: 14, text: "D(s)" }, { x: 286, y: 56, text: "U(s)" }, { x: 580, y: 70, text: "Y(s)", anchor: "start" },
+    { x: 200, y: 106, text: "controller", math: false }, { x: 460, y: 106, text: "plant", math: false }],
+})
+```
+
+@fig-u11-closed-loop shows the closed loop.
+The controller now acts on the *error* $E(s) = R(s) - Y(s)$ between the reference and the measured output.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-closed-loop
+//| fig-cap: "Closed-loop control with unity feedback. The output is measured and subtracted from the reference, and the controller K(s) acts on the error E(s)."
+drawDiagram({
+  width: 640, height: 164, title: "Closed-loop control: the error R(s) minus Y(s) enters K(s); its output plus D(s) enters P(s), whose output Y(s) is fed back to the first summing junction",
+  blocks: [{ x: 240, y: 64, w: 80, h: 44, text: "K(s)" }, { x: 480, y: 64, w: 80, h: 44, text: "P(s)" }],
+  sums: [{ x: 130, y: 64, signs: { left: "+", bottom: "−" } }, { x: 380, y: 64, signs: { left: "+", top: "+" } }],
+  wires: [{ pts: [[60, 64], [118, 64]] }, { pts: [[142, 64], [198, 64]] }, { pts: [[280, 64], [368, 64]] }, { pts: [[380, 20], [380, 52]] }, { pts: [[392, 64], [438, 64]] },
+    { pts: [[520, 64], [600, 64]] }, { pts: [[566, 64], [566, 130], [130, 130], [130, 76]] }],
+  dots: [[566, 64]],
+  labels: [{ x: 50, y: 64, text: "R(s)", anchor: "end" }, { x: 170, y: 50, text: "E(s)" }, { x: 322, y: 50, text: "U(s)" }, { x: 380, y: 12, text: "D(s)" },
+    { x: 608, y: 64, text: "Y(s)", anchor: "start" }, { x: 348, y: 148, text: "measured output (sensor gain 1)", math: false }],
+})
+```
+
+From the diagram, $Y = P(U + D)$ and $U = K(R - Y)$.
+Substituting the second equation into the first and solving for $Y$ gives
+$$
+Y(s) = \underbrace{\frac{K(s)P(s)}{1 + K(s)P(s)}}_{\text{from the reference}}\,R(s) + \underbrace{\frac{P(s)}{1 + K(s)P(s)}}_{\text{from the disturbance}}\,D(s) .
+$$ {#eq-u11-closed-loop}
+Both transfer functions share the denominator $1 + K(s)P(s)$, so the controller sets the poles of the closed loop.
+A large loop gain $K(s)P(s)$ makes the first transfer function close to 1 and the second close to 0, so the output follows the reference and ignores the disturbance.
+The error is
+$$
+E(s) = \frac{1}{1 + K(s)P(s)}\,R(s) - \frac{P(s)}{1 + K(s)P(s)}\,D(s) .
+$$ {#eq-u11-error}
+
+The loop in @fig-u11-closed-loop has *unity feedback*, which means the sensor's transfer function is 1 and the controller sees the output itself.
+A real sensor has its own dynamics $H(s)$, which replace the 1 in the feedback path and change the denominator to $1 + K(s)P(s)H(s)$.
+In this chapter we assume a perfect sensor.
+
+The demo below returns to the spring-mass-damper of @sec-u11-simple, with $m = 1$ kg, $b = 1.5$ N·s/m, and a target position $a = 1$ m.
+The open-loop controller applies $u = \hat{k}a$, where $\hat{k} = 2$ N/m is the spring constant in our model.
+The closed-loop controller is a PI controller, $u = 6e + 4\int_0^t e\,d\tau$ with $e = a - x$, which we explain in @sec-u11-pid.
+At $t = 10$ s, a constant disturbance force $d_0$ starts to push on each cart.
+Demo 1.3 in @sec-intro made the same comparison for a car's cruise control on a hill.
+
+::: {.demo}
+[Demo 11.1: open-loop and closed-loop position control]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kTrueOC = Inputs.range([1, 4], { value: 2, step: 0.1, label: html`true spring constant <i>k</i> (N/m)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof d0OC = Inputs.range([-1, 1], { value: 0.5, step: 0.1, label: html`disturbance <i>d</i><sub>0</sub> after 10 s (N)` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+oc = simOpenClosed({ k: kTrueOC, khat: 2, d0: d0OC })
+```
+
+```{ojs}
+//| echo: false
+ocFig = twoCartScene()
+```
+
+```{ojs}
+//| echo: false
+ocPlot = timePlot({
+  series: [
+    { t: oc.t, y: oc.xOL, name: "open loop", color: C.blue },
+    { t: oc.t, y: oc.xCL, name: "closed loop (PI)", color: C.orange },
+    { t: [0, 20], y: [1, 1], name: "target", color: C.gray, dash: "6,5" },
+  ],
+  ylabel: "position x (m)", height: 240, directLabels: false, yDomain: [0, 2],
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const i = oc.t.length - 1, j = Math.round(9.99 / (oc.t[1] - oc.t[0]));
+  return html`<div class="me-readout">before the disturbance (t = 10 s): open loop x = ${fmt(oc.xOL[j])} m, closed loop x = ${fmt(oc.xCL[j])} m · at t = 20 s: open loop x = ${fmt(oc.xOL[i])} m, closed loop x = ${fmt(oc.xCL[i])} m</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayOC = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowOC = (replayOC, oc, clock(20, 2))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  ocFig.update({ xs: [at(oc.t, oc.xOL, tnowOC), at(oc.t, oc.xCL, tnowOC)], d: tnowOC >= 10 ? d0OC : 0 });
+  ocPlot.setCursor(tnowOC);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kTrueOC
+#|   - d0OC
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kTrueOC (true k) and d0OC (disturbance) come from the sliders above.
+m, b, khat, a = 1.0, 1.5, 2.0, 1.0
+kp, ki = 6.0, 4.0
+d = lambda t: d0OC if t >= 10 else 0.0
+
+# Open loop: u = khat * a.  State (x, v).
+ol = solve_ivp(lambda t, z: [z[1], (khat * a + d(t) - b * z[1] - kTrueOC * z[0]) / m],
+               [0, 20], [0, 0], max_step=0.01)
+# Closed loop: PI on e = a - x.  State (x, v, integral of e).
+def closed(t, z):
+    e = a - z[0]
+    u = kp * e + ki * z[2]
+    return [z[1], (u + d(t) - b * z[1] - kTrueOC * z[0]) / m, e]
+cl = solve_ivp(closed, [0, 20], [0, 0, 0], max_step=0.01)
+
+plt.plot(ol.t, ol.y[0], color=me.BLUE, label="open loop")
+plt.plot(cl.t, cl.y[0], color=me.ORANGE, label="closed loop (PI)")
+plt.axhline(a, color=me.GRAY, ls="--", lw=1, label="target")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("position $x$ (m)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/open_closed.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/open_closed.m){.matlab-online target="_blank"}
+:::
+:::
+
+When the true spring constant equals the model's, both carts reach the target before the disturbance starts.
+Change the true spring constant, and the open-loop cart settles at $\hat{k}a/k$ instead of $a$, while the closed-loop cart still reaches the target.
+After $t = 10$ s, the disturbance moves the open-loop cart by $d_0/k$ for good, while the closed-loop cart returns to the target within a few seconds.
+The feedback controller never measures the disturbance or the spring constant, and it corrects both because it measures their effect on the output.
+
+::: {.callout-important title="Key idea"}
+Open-loop control works only as well as the model and fails under unmeasured disturbances.
+Closed-loop control measures the output and acts on the error, so it corrects for model errors and disturbances it never measures.
+The price is a sensor, and the risk that feedback makes the system unstable.
+:::
+
+## Level 1: Classical Control {#sec-u11-level1}
+
+The methods in this level need little or no model of the system, and they are the most widely used controllers in industry.
+
+### On-Off Control {#sec-u11-bangbang}
+
+The simplest controller is fully on or fully off.
+An *on-off* controller, also called a *bang-bang* controller, applies the largest input $u_\text{max}$ in one direction or the other, depending on the sign of the error $e = r - y$:
+$$
+u = \begin{cases} u_\text{max}, & e > 0 , \\ -u_\text{max}, & e < 0 . \end{cases}
+$$ {#eq-u11-bang-bang}
+On-off control is simple and needs only an actuator that switches.
+A home furnace is either on or off, and a spacecraft's attitude thrusters either fire or do not.
+On-off control also has drawbacks.
+It is like driving with the accelerator or the brake pressed fully and nothing in between, so the system can overshoot, oscillate forever, or even become unstable.
+It also wastes energy, since it pushes at full strength even when the error is small.
+
+The demo below turns a spacecraft about one axis with a pair of thrusters, so $J\ddot{\theta} = u$ with $J = 1$ kg·m², and the goal is $\theta = 0$.
+Thrusters near the target turn off inside a deadband of 0.01 rad.
+The *error only* law is @eq-u11-bang-bang.
+The *error and rate* law switches on the sign of $e + \tau\dot{e}$ instead, which is an estimate of the error $\tau$ seconds in the future.
+
+::: {.demo}
+[Demo 11.2: on-off attitude control of a spacecraft]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof modeBB = Inputs.radio(["error only", "error and rate"], { value: "error only", label: "switching law" })
+```
+```{ojs}
+//| echo: false
+viewof tauBB = Inputs.range([0.2, 4], { value: 1, step: 0.1, label: html`look-ahead time <i>τ</i> (s)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof umaxBB = Inputs.range([0.05, 0.5], { value: 0.2, step: 0.05, label: html`thruster torque <i>u</i><sub>max</sub> (N·m)` })
+```
+```{ojs}
+//| echo: false
+viewof th0BB = Inputs.range([10, 90], { value: 60, step: 5, label: html`initial angle <i>θ</i>(0) (deg)` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+bb = simBangBang({ mode: modeBB === "error only" ? "error" : "rate", tau: tauBB, umax: umaxBB, theta0: (th0BB * Math.PI) / 180 })
+```
+
+```{ojs}
+//| echo: false
+bbFig = spacecraftScene()
+```
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+bbPlot = timePlot({
+  series: [{ t: bb.t, y: bb.theta.map((v) => (v * 180) / Math.PI), name: "angle", color: C.blue }],
+  ylabel: "angle θ (deg)", height: 220, width: 330, directLabels: false, yDomain: [-95, 95],
+})
+```
+
+```{ojs}
+//| echo: false
+bbUPlot = timePlot({
+  series: [{ t: bb.t, y: bb.u, name: "torque", color: C.orange }],
+  ylabel: "thruster torque u (N·m)", height: 220, width: 330, directLabels: false, yDomain: [-0.55, 0.55],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const n = bb.theta.length, late = bb.theta.slice(Math.floor(n * 0.75));
+  const amp = Math.max(...late.map(Math.abs)) * 180 / Math.PI;
+  return html`<div class="me-readout">thruster switches: ${bb.switches} · fuel used ∫|u| dt = ${fmt(bb.fuel)} N·m·s · largest angle in the last 10 s: ${fmt(amp)}°</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayBB = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowBB = (replayBB, bb, clock(40, 4))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  bbFig.update({ theta: at(bb.t, bb.theta, tnowBB), u: at(bb.t, bb.u, tnowBB) });
+  bbPlot.setCursor(tnowBB);
+  bbUPlot.setCursor(tnowBB);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - modeBB
+#|   - tauBB
+#|   - umaxBB
+#|   - th0BB
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# modeBB, tauBB, umaxBB, and th0BB come from the controls above; J = 1 kg m^2.
+dt, dead = 0.002, 0.01
+t = np.arange(0, 40, dt)
+theta, omega = np.radians(th0BB), 0.0
+th, u = np.zeros_like(t), np.zeros_like(t)
+for i in range(len(t)):
+    e, edot = -theta, -omega                  # the target is theta = 0
+    s = e if modeBB == "error only" else e + tauBB * edot
+    u[i] = 0.0 if abs(s) < dead else umaxBB * np.sign(s)
+    th[i] = theta
+    theta += omega * dt + 0.5 * u[i] * dt**2  # exact for a constant torque
+    omega += u[i] * dt
+
+plt.plot(t, np.degrees(th), color=me.BLUE)
+plt.xlabel("time $t$ (s)")
+plt.ylabel(r"angle $\theta$ (deg)")
+plt.show()
+print("fuel used:", round(np.sum(np.abs(u)) * dt, 2), "N m s")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/bang_bang.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/bang_bang.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the error-only law, the spacecraft swings back and forth through the target forever.
+The thrusters push toward the target the whole way there, so the spacecraft arrives at full speed and overshoots by as much as it started.
+The error-and-rate law starts braking before the target, so the angle settles.
+Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called *chattering*.
+The switch count is much higher, but the fuel used is much lower.
+Make $\tau$ small, and the law brakes too late; make it large, and the approach is slow.
+Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u11-other.
+
+### PID Control {#sec-u11-pid}
+
+A *PID controller* computes the input from the error, its integral, and its derivative:
+$$
+u(t) = k_p\,e(t) + k_i\int_0^t e(\tau)\,d\tau + k_d\,\dot{e}(t) .
+$$ {#eq-u11-pid}
+Its transfer function from the error to the input is
+$$
+K(s) = \frac{U(s)}{E(s)} = k_p + \frac{k_i}{s} + k_d s .
+$$ {#eq-u11-pid-tf}
+The three gains $k_p$, $k_i$, and $k_d$ are the proportional, integral, and derivative gains.
+Each term looks at the error at a different time, as @tbl-u11-pid-terms summarizes.
+
+| Term | Acts on | Effect |
+|:-----|:--------|:-------|
+| proportional, $k_p e$ | the present error | pushes toward the reference, like a spring |
+| integral, $k_i\int e\,d\tau$ | the error accumulated in the past | keeps pushing until the error is zero, which removes steady-state error |
+| derivative, $k_d\dot{e}$ | the error's rate, a prediction of the future error | resists fast changes, like a damper |
+
+: What each term of a PID controller does. {#tbl-u11-pid-terms}
+
+PID control is simple, can reject constant disturbances, and covers most practical control needs, which is why it is the most common controller in industry.
+Its gains are fixed, so it does not adapt when the system changes.
+Its gains are usually tuned by trial and error, and it is designed for systems with a single input and a single output.
+
+#### Example: A Drone's Altitude {#sec-u11-ex-drone}
+
+A drone of mass $m$ hovers with thrust $u$, so $m\ddot{x} = u - mg$, where $x$ is its altitude.
+Gravity is a constant disturbance $d = -mg$, and the plant is $P(s) = 1/(ms^2)$.
+With the PID controller of @eq-u11-pid-tf, @eq-u11-closed-loop gives the closed-loop transfer functions
+$$
+\frac{X(s)}{R(s)} = \frac{k_d s^2 + k_p s + k_i}{ms^3 + k_d s^2 + k_p s + k_i}, \qquad
+\frac{X(s)}{D(s)} = \frac{s}{ms^3 + k_d s^2 + k_p s + k_i} .
+$$ {#eq-u11-drone-cl}
+With a step disturbance $D(s) = -mg/s$, the final value theorem gives $x \to 0$ from the disturbance, because of the $s$ in the numerator.
+That $s$ comes from the integral term.
+Without it ($k_i = 0$), the disturbance transfer function is $1/(ms^2 + k_d s + k_p)$, and the drone settles $mg/k_p$ below its target.
+The closed-loop poles are the roots of $ms^3 + k_d s^2 + k_p s + k_i$.
+By the Routh–Hurwitz criterion (@sec-stab), they are all in the left half-plane exactly when every coefficient is positive and $k_d k_p > m k_i$.
+Too much integral gain, or too little derivative gain, makes the drone unstable.
+
+In the demo below, a person releases the drone at 1 m with its motors idle, and the controller climbs to a target altitude of 2 m.
+The motors give between 0 and 40 N of thrust.
+Two details make the controller practical.
+The derivative term acts on the measured climb rate, $-k_d\dot{x}$, instead of on $\dot{e}$, which avoids a huge spike in thrust when the reference jumps.
+The integral stops growing while the thrust is at a limit, which prevents *integrator windup*.
+The payload slider changes the drone's true mass, and the gains were designed for $\hat{m} = 1$ kg.
+
+::: {.demo}
+[Demo 11.3: PID altitude control of a drone]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kpD = Inputs.range([0, 40], { value: 20, step: 0.5, label: html`proportional gain <i>k</i><sub>p</sub> (N/m)` })
+```
+```{ojs}
+//| echo: false
+viewof kiD = Inputs.range([0, 40], { value: 10, step: 0.5, label: html`integral gain <i>k</i><sub>i</sub> (N/(m·s))` })
+```
+```{ojs}
+//| echo: false
+viewof kdD = Inputs.range([0, 15], { value: 6, step: 0.25, label: html`derivative gain <i>k</i><sub>d</sub> (N·s/m)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof massD = Inputs.range([0.5, 2], { value: 1, step: 0.05, label: html`true mass <i>m</i> with payload (kg)` })
+```
+```{ojs}
+//| echo: false
+viewof schedD = Inputs.toggle({ label: "gain scheduling (scale gains by m / m̂)", value: false })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+dr = {
+  const r = simDrone({ kp: kpD, ki: kiD, kd: kdD, m: massD, schedule: schedD });
+  return { ...r, xPlot: Array.from(r.x, (v) => Math.min(v, 4.5)), metrics: stepMetrics(r.t, r.x, r.r, r.x0) };
+}
+```
+
+:::: {layout="[38,62]"}
+```{ojs}
+//| echo: false
+drFig = droneScene()
+```
+
+```{ojs}
+//| echo: false
+drPlot = timePlot({
+  series: [
+    { t: dr.t, y: dr.xPlot, name: "altitude", color: C.blue },
+    { t: [0, 15], y: [2, 2], name: "target", color: C.gray, dash: "6,5" },
+  ],
+  ylabel: "altitude x (m)", height: 300, width: 400, directLabels: false, yDomain: [0, 4.5],
+})
+```
+::::
+
+:::: {layout="[60,40]"}
+```{ojs}
+//| echo: false
+drUPlot = timePlot({
+  series: [
+    { t: dr.t, y: dr.u, name: "thrust", color: C.orange },
+    { t: [0, 15], y: [dr.m * dr.g, dr.m * dr.g], name: "weight mg", color: C.gray, dash: "6,5" },
+  ],
+  ylabel: "thrust u (N)", height: 220, width: 380, directLabels: false, yDomain: [0, 42],
+})
+```
+
+```{ojs}
+//| echo: false
+drPoles = polePlot({ width: 260, height: 240, xDomain: [-8, 2], yDomain: [-7, 7] })
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+drPoles.update(dr.poles)
+```
+
+```{ojs}
+//| echo: false
+{
+  const { kp, ki, kd } = dr.gains, m = dr.m;
+  const stable = kp > 0 && kd > 0 && (ki === 0 || (ki > 0 && kd * kp > m * ki));
+  const mt = dr.metrics;
+  const tag = stable ? `<span style="color:${C.correct}">✓ stable</span>` : `<span style="color:${C.emphasis}">✕ unstable</span>`;
+  const settle = isFinite(mt.settling) ? `${fmt(mt.settling)} s` : "does not settle";
+  return html`<div class="me-readout">${tag} (k<sub>d</sub>k<sub>p</sub> = ${fmt(kd * kp)}, mk<sub>i</sub> = ${fmt(m * ki)}) · overshoot ${fmt(mt.overshoot)}% · 2% settling time ${settle} · final error ${fmt(mt.error)} m · peak thrust ${fmt(Math.max(...dr.u))} N</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayD = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowD = (replayD, dr, clock(15, 1.5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  drFig.update({ x: at(dr.t, dr.x, tnowD), u: at(dr.t, dr.u, tnowD), r: 2, m: massD });
+  drPlot.setCursor(tnowD);
+  drUPlot.setCursor(tnowD);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kpD
+#|   - kiD
+#|   - kdD
+#|   - massD
+#|   - schedD
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kpD, kiD, kdD, massD, and schedD come from the controls above.
+g, r, x0, u_max, m_hat = 9.81, 2.0, 1.0, 40.0, 1.0
+s = massD / m_hat if schedD else 1.0
+kp, ki, kd = s * kpD, s * kiD, s * kdD
+
+def drone(t, z):
+    x, v, ie = z
+    raw = kp * (r - x) + ki * ie - kd * v
+    u = min(max(raw, 0.0), u_max)
+    grow = 0.0 if u != raw else r - x        # pause the integral while saturated
+    a = u / massD - g
+    if x <= 0 and a < 0:                     # resting on the ground
+        a, v = 0.0, max(v, 0.0)
+    return [v, a, grow]
+
+sol = solve_ivp(drone, [0, 15], [x0, 0, 0], max_step=0.005)
+plt.plot(sol.t, sol.y[0], color=me.BLUE, label="altitude")
+plt.axhline(r, color=me.GRAY, ls="--", lw=1, label="target")
+plt.xlabel("time $t$ (s)")
+plt.ylabel("altitude $x$ (m)")
+plt.legend()
+plt.show()
+print("closed-loop poles:", np.round(np.roots([massD, kd, kp, ki]), 2))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/drone_pid.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/drone_pid.m){.matlab-online target="_blank"}
+:::
+:::
+
+Set $k_i = 0$ to use PD control, and the drone settles below the target by $mg/k_p$, which is about 0.49 m for the default $k_p$.
+Raise $k_p$, and the offset shrinks but never vanishes.
+Turn the integral back on, and the error goes to zero, at the cost of some overshoot.
+Set $k_d = 0$, and the drone oscillates with growing amplitude, since the poles cross into the right half-plane exactly as the Routh–Hurwitz condition predicts.
+@tbl-u11-pid-effects summarizes these trends.
+
+| Increase | Rise time | Overshoot | Settling time | Steady-state error | Stability |
+|:---------|:----------|:----------|:--------------|:-------------------|:----------|
+| $k_p$ | decreases | increases | small change | decreases | degrades |
+| $k_i$ | decreases | increases | increases | goes to zero | degrades |
+| $k_d$ | small change | decreases | decreases | no effect | improves, if $k_d$ is not too large |
+
+: Typical effects of raising one PID gain at a time. These are rules of thumb, and a particular system can behave differently. {#tbl-u11-pid-effects}
+
+::: {.callout-important title="Key idea"}
+The proportional term corrects the present error, the integral term removes the error that remains in steady state, and the derivative term damps the response.
+Every PID design must be checked for stability, since too much integral gain or too little damping makes the closed loop unstable.
+:::
+
+### Tuning a PID Controller {#sec-u11-tuning}
+
+In practice, engineers rarely model a system well enough to compute the best gains.
+Instead, they tune the gains on the real system until it responds as desired, guided by @tbl-u11-pid-effects.
+A common recipe is to raise $k_p$ until the response is fast, add $k_d$ to reduce the overshoot, and then add a small $k_i$ to remove the steady-state error.
+
+The *Ziegler–Nichols* method gives a systematic starting point.
+
+1. Set $k_i = k_d = 0$.
+2. Raise $k_p$ until the output oscillates with a constant amplitude, which means the closed loop is marginally stable.
+3. Record this gain, the *ultimate gain* $K_u$, and the period of the oscillation, the *ultimate period* $T_u$.
+4. Set the gains from @tbl-u11-zn.
+
+| Controller | $k_p$ | $k_i$ | $k_d$ |
+|:-----------|:------|:------|:------|
+| P | $0.5K_u$ | 0 | 0 |
+| PI | $0.45K_u$ | $k_p/T_i$, with $T_i = T_u/1.2$ | 0 |
+| PID | $0.6K_u$ | $k_p/T_i$, with $T_i = T_u/2$ | $k_pT_d$, with $T_d = T_u/8$ |
+
+: Ziegler–Nichols gains from the ultimate gain $K_u$ and the ultimate period $T_u$. {#tbl-u11-zn}
+
+The demo below tunes a controller for the process $P(s) = 1/(s + 1)^3$, such as three tanks in a row or three thermal masses, with a unit step reference.
+Move the gain slider until the left plot oscillates steadily.
+The right plot then shows the Ziegler–Nichols controller built from that gain and the measured period.
+
+::: {.demo}
+[Demo 11.4: Ziegler–Nichols tuning]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kuZN = Inputs.range([1, 12], { value: 5, step: 0.1, label: html`proportional gain <i>k</i><sub>p</sub> (step 2)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof ruleZN = Inputs.radio(["P", "PI", "PID"], { value: "PID", label: "Ziegler–Nichols rule" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+zn = {
+  const p = simProcess({ kp: kuZN, tEnd: 40 });
+  const osc = oscillation(p.t, p.y);
+  const Tu = isFinite(osc.period) ? osc.period : 2 * Math.PI / Math.sqrt(3);
+  const gains = zieglerNichols(ruleZN, kuZN, Tu);
+  const tuned = simProcess({ ...gains, tEnd: 40 });
+  return { p, osc, Tu, gains, tuned, metrics: stepMetrics(tuned.t, tuned.y, 1) };
+}
+```
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: zn.p.t, y: zn.p.y.map((v) => Math.max(-1, Math.min(3, v))), name: "P control", color: C.blue }],
+  ylabel: "output y (P only)", height: 240, width: 330, directLabels: false, yDomain: [-1, 3],
+})
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [
+    { t: zn.tuned.t, y: zn.tuned.y.map((v) => Math.max(-1, Math.min(3, v))), name: `Z–N ${ruleZN}`, color: C.orange },
+    { t: [0, 40], y: [1, 1], name: "reference", color: C.gray, dash: "6,5" },
+  ],
+  ylabel: `output y (Z–N ${ruleZN})`, height: 240, width: 330, directLabels: false, yDomain: [-1, 3],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const g = zn.osc.growth;
+  const trend = !isFinite(g) || zn.osc.amplitude < 1e-3 ? "the oscillation dies out"
+    : g < 0.9 ? "the oscillation decays" : g > 1.1 ? "the oscillation grows" : "the oscillation is steady, so this is the ultimate gain";
+  const { kp, ki, kd } = zn.gains, mt = zn.metrics;
+  return html`<div class="me-readout">P only: ${trend} · measured period ${isFinite(zn.osc.period) ? fmt(zn.osc.period) + " s" : "none"} <br>Z–N ${ruleZN} with K<sub>u</sub> = ${fmt(kuZN)}, T<sub>u</sub> = ${fmt(zn.Tu)} s: k<sub>p</sub> = ${fmt(kp)}, k<sub>i</sub> = ${fmt(ki)}, k<sub>d</sub> = ${fmt(kd)} · overshoot ${fmt(mt.overshoot)}% · final error ${fmt(mt.error)}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kuZN
+#|   - ruleZN
+import numpy as np
+from scipy import signal
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kuZN (the gain you found) and ruleZN come from the controls above.
+P = (np.array([1.0]), np.poly([-1, -1, -1]))      # 1/(s+1)^3
+Tu = 2 * np.pi / np.sqrt(3)                        # ultimate period at Ku = 8
+rules = {"P": (0.5, None, None), "PI": (0.45, 1.2, None), "PID": (0.6, 2, 8)}
+a, ti, td = rules[ruleZN]
+kp = a * kuZN
+ki = kp / (Tu / ti) if ti else 0.0
+kd = kp * Tu / td if td else 0.0
+print(f"kp = {kp:.2f}, ki = {ki:.2f}, kd = {kd:.2f}")
+
+# Closed loop with unity feedback: K P / (1 + K P), K = (kd s^2 + kp s + ki)/s.
+Kn, Kd_ = np.array([kd, kp, ki]), np.array([1.0, 0.0])
+num = np.polymul(Kn, P[0])
+den = np.polyadd(np.polymul(Kd_, P[1]), num)
+t, y = signal.step((num, den), T=np.linspace(0, 40, 2000))
+plt.plot(t, y, color=me.ORANGE)
+plt.axhline(1, color=me.GRAY, ls="--", lw=1)
+plt.xlabel("time $t$ (s)")
+plt.ylabel("output $y$")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/ziegler_nichols.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/ziegler_nichols.m){.matlab-online target="_blank"}
+:::
+:::
+
+The oscillation becomes steady at $k_p = 8$ with a period of about 3.63 s.
+We can check this with the Routh–Hurwitz criterion, since the closed-loop characteristic polynomial $s^3 + 3s^2 + 3s + 1 + k_p$ is marginally stable when $3\cdot 3 = 1 + k_p$, at $s = \pm j\sqrt{3}$.
+The Ziegler–Nichols gains give a fast response with large overshoot, so engineers treat them as a starting point and then refine them by hand.
+The Python cell computes the closed loop with the error derivative $k_d\dot{e}$, as in @eq-u11-pid, while the demo differentiates the measured output, so the two overshoots differ.
+
+### Gain Scheduling {#sec-u11-gain-scheduling}
+
+A fixed set of gains works well only near the conditions it was tuned for.
+*Gain scheduling* stores several sets of gains and switches between them as the system's parameters or operating point change.
+For example, an airplane's autopilot uses different gains at different speeds and altitudes, and a drone could change its gains when it picks up a payload.
+
+Return to Demo 11.3 and raise the payload mass to 2 kg.
+With fixed gains, the heavier drone responds more slowly and with less damping.
+Turn on gain scheduling, which multiplies every gain by $m/\hat{m}$.
+Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response looks the same for every payload.
+
+Gain scheduling is a simple extension of fixed-gain controllers such as PID, and it is a simple form of the adaptive control in @sec-u11-mrac.
+Its drawback is that we must know when to change the gains, which here means measuring or estimating the payload's mass.
+
+### Pole Placement {#sec-u11-pole-placement}
+
+For a state-space model $\dot{x} = Ax + Bu$ (@sec-ss), we can feed back every state instead of one error.
+The *state feedback* law $u = -kx$, with a row of gains $k$, gives the closed loop
+$$
+\dot{x} = (A - Bk)x ,
+$$
+whose poles are the eigenvalues of $A - Bk$.
+*Pole placement* chooses the gains so that these eigenvalues land where we want them.
+
+#### Example: A Self-Balancing Scooter {#sec-u11-ex-scooter}
+
+A rider stands on a two-wheeled self-balancing scooter.
+Let $\theta$ be the rider's lean, positive backward, let $v$ be the scooter's speed, and let the input $u$ be the wheels' acceleration.
+In scaled units, a linearized model is
+$$
+\ddot{\theta} = \theta + u, \qquad \dot{v} = u .
+$$ {#eq-u11-scooter}
+Gravity tips the rider further in whatever direction they lean, and accelerating the wheels forward tips the rider backward.
+There is no desired lean, so the controller should drive $\theta$ and $\dot{\theta}$ to zero and drive $v$ to a desired speed $v_d$.
+
+We follow these steps.
+
+1. Choose the states $x = (\theta, \dot{\theta}, v)$.
+2. Write the state-space model,
+$$
+\dot{x} = \underbrace{\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}}_{A} x + \underbrace{\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}}_{B} u .
+$$
+3. Find the open-loop poles.
+   The characteristic polynomial is $\det(\lambda I - A) = \lambda(\lambda^2 - 1)$, so the poles are $0$ and $\pm 1$.
+   The scooter is unstable because of the positive pole at $+1$.
+4. Define the controller $u = -k_1\theta - k_2\dot{\theta} - k_3(v - v_d)$.
+5. Write the closed loop, $\dot{x} = (A - Bk)x + Bk_3v_d$, with $k = [k_1, k_2, k_3]$.
+6. Find the closed-loop characteristic polynomial,
+$$
+\det\big(\lambda I - (A - Bk)\big) = \lambda^3 + (k_2 + k_3)\lambda^2 + (k_1 - 1)\lambda - k_3 .
+$$
+7. Choose the desired poles, for example $-2$ and $-2 \pm 2j$, which give the desired polynomial $(\lambda + 2)(\lambda^2 + 4\lambda + 8) = \lambda^3 + 6\lambda^2 + 16\lambda + 16$.
+8. Match the coefficients, $k_2 + k_3 = 6$, $k_1 - 1 = 16$, and $-k_3 = 16$, which give $k_1 = 17$, $k_2 = 22$, and $k_3 = -16$.
+9. Simulate the closed loop to check the response.
+
+For a large system, MATLAB's `place` or `acker` and SciPy's `place_poles` do steps 6 to 8 numerically.
+In the demo below, choose the poles and watch the scooter start from rest and reach the speed $v_d = 1$.
+
+::: {.demo}
+[Demo 11.5: pole placement for a self-balancing scooter]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof pS = Inputs.range([-5, -0.5], { value: -2, step: 0.1, label: html`real pole <i>p</i>` })
+```
+```{ojs}
+//| echo: false
+viewof sigS = Inputs.range([-5, -0.5], { value: -2, step: 0.1, label: html`complex pair, real part <i>σ</i>` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof omS = Inputs.range([0, 4], { value: 2, step: 0.1, label: html`complex pair, imaginary part <i>ω</i>` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+sc = {
+  const k = scooterGains({ p: pS, sigma: sigS, omega: omS });
+  return { k, ...simScooter(k) };
+}
+```
+
+```{ojs}
+//| echo: false
+scFig = scooterScene()
+```
+
+:::: {layout="[64,36]"}
+```{ojs}
+//| echo: false
+scPlot = timePlot({
+  series: [
+    { t: sc.t, y: sc.theta, name: "lean θ (rad)", color: C.blue },
+    { t: sc.t, y: sc.v, name: "speed v", color: C.orange },
+    { t: [0, 8], y: [1, 1], name: "desired speed", color: C.gray, dash: "6,5" },
+  ],
+  ylabel: "lean and speed", height: 250, width: 420, directLabels: false, yDomain: [-1.5, 2],
+})
+```
+
+```{ojs}
+//| echo: false
+scPoles = polePlot({ width: 240, height: 250, xDomain: [-6, 2], yDomain: [-5, 5] })
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+scPoles.update([[pS, 0], [sigS, omS], [sigS, -omS]])
+```
+
+```{ojs}
+//| echo: false
+{
+  const { k1, k2, k3 } = sc.k;
+  const back = Math.min(...sc.x);
+  return html`<div class="me-readout">gains k<sub>1</sub> = ${fmt(k1)}, k<sub>2</sub> = ${fmt(k2)}, k<sub>3</sub> = ${fmt(k3)} · largest lean ${fmt(Math.max(...Array.from(sc.theta, Math.abs)))} rad · the wheels first roll back ${fmt(-back)} before moving forward · peak wheel acceleration ${fmt(Math.max(...Array.from(sc.u, Math.abs)))}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayS = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowS = (replayS, sc, clock(8, 1))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  scFig.update({ x: at(sc.t, sc.x, tnowS), theta: at(sc.t, sc.theta, tnowS), v: at(sc.t, sc.v, tnowS) });
+  scPlot.setCursor(tnowS);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - pS
+#|   - sigS
+#|   - omS
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# pS, sigS, and omS (the desired poles) come from the sliders above.
+A = np.array([[0, 1, 0], [1, 0, 0], [0, 0, 0]], dtype=float)
+B = np.array([[0], [1], [1]], dtype=float)
+poles = [pS, sigS + 1j * omS, sigS - 1j * omS]
+# Match lambda^3 + (k2 + k3) lambda^2 + (k1 - 1) lambda - k3 to the desired polynomial.
+# (scipy.signal.place_poles does this numerically for larger systems.)
+_, a2, a1, a0 = np.real(np.poly(poles))
+k3 = -a0
+k = np.array([a1 + 1, a2 - k3, k3])
+print("gains k =", np.round(k, 3))
+print("closed-loop poles:", np.round(np.linalg.eigvals(A - B @ k[None, :]), 3))
+
+vd = 1.0
+f = lambda t, x: (A - B @ k[None, :]) @ x + B.ravel() * k[2] * vd
+sol = solve_ivp(f, [0, 8], [0, 0, 0], max_step=0.01)
+plt.plot(sol.t, sol.y[0], color=me.BLUE, label=r"lean $\theta$")
+plt.plot(sol.t, sol.y[2], color=me.ORANGE, label="speed $v$")
+plt.axhline(vd, color=me.GRAY, ls="--", lw=1)
+plt.xlabel("time $t$")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/scooter_poles.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/scooter_poles.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the default poles, the demo reproduces $k = [17, 22, -16]$.
+To speed up, the rider must first lean forward, so the wheels first roll backward to tip the rider forward, and only then accelerate forward.
+Every controller for this system has this initial backward roll, because of the unstable pole that the model's physics puts there.
+Move the poles further left, and the scooter responds faster, but the lean and the wheel acceleration grow.
+Real motors cannot deliver unlimited acceleration, so pole placement trades speed against the size of the input.
+
+::: {.callout-important title="Key idea"}
+With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$, and we can choose the gains to place them anywhere.
+Faster poles need larger inputs.
+:::
+
+## Level 2: Model-Based Control {#sec-u11-level2}
+
+The methods in this level use a model of the system directly in the control law.
+They can do more than Level 1 methods, but they work only as well as the model.
+
+### Input Shaping {#sec-u11-shaping}
+
+An overhead crane carries a load on a rope.
+If the trolley starts and stops abruptly, the load swings, and the operator must wait for the swing to die out before setting the load down.
+*Input shaping* changes the command ahead of time so that the command itself cancels the oscillation it would cause.
+It needs no feedback and no sensors on the load, but it does need an accurate model of the oscillation.
+
+The idea is to split each acceleration command into two copies, each half as large, with the second delayed by half of the oscillation's period $T$.
+The first copy starts a swing, and the second copy starts an equal swing exactly half a period later.
+The two swings are opposite, so they cancel, and the load stops swinging as soon as the second copy ends.
+This is a *zero-vibration* (ZV) shaper.
+For a load on a rope of length $L$, the period is $T = 2\pi\sqrt{L/g}$, so the delay is $T/2 = \pi\sqrt{L/g}$.
+The shaped move takes $T/2$ longer than the original, which is the price of removing the swing.
+A system with several modes needs a shaper with more copies, one set for each mode.
+
+In the demo below, both cranes move the load 4 m, accelerating at 1 m/s² for 1 s, coasting at 1 m/s, and braking for 1 s.
+The shaper is designed for the rope length $L_\text{design}$, which can differ from the true rope length $L$.
+
+::: {.demo}
+[Demo 11.6: input shaping for an overhead crane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof Lcr = Inputs.range([1, 6], { value: 2, step: 0.1, label: html`true rope length <i>L</i> (m)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof LdCr = Inputs.range([1, 6], { value: 2, step: 0.1, label: html`design rope length <i>L</i><sub>design</sub> (m)` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cr = ({ raw: simCrane({ L: Lcr, Ldesign: LdCr, shaped: false }), sh: simCrane({ L: Lcr, Ldesign: LdCr, shaped: true }) })
+```
+
+```{ojs}
+//| echo: false
+crFig = craneScene()
+```
+
+```{ojs}
+//| echo: false
+crPlot = timePlot({
+  series: [
+    { t: cr.raw.t, y: cr.raw.phi.map((v) => (v * 180) / Math.PI), name: "unshaped", color: C.blue },
+    { t: cr.sh.t, y: cr.sh.phi.map((v) => (v * 180) / Math.PI), name: "shaped", color: C.orange },
+  ],
+  ylabel: "swing angle φ (deg)", height: 230, directLabels: false, yDomain: [-25, 25],
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">swing left after the move: unshaped ${fmt((cr.raw.residual * 180) / Math.PI)}° (move ends at ${fmt(cr.raw.moveEnd)} s) · shaped ${fmt((cr.sh.residual * 180) / Math.PI)}° (move ends at ${fmt(cr.sh.moveEnd)} s)</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayCr = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCr = (replayCr, cr, clock(20, 1.5))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  crFig.update({ xs: [at(cr.raw.t, cr.raw.x, tnowCr), at(cr.sh.t, cr.sh.x, tnowCr)], phis: [at(cr.raw.t, cr.raw.phi, tnowCr), at(cr.sh.t, cr.sh.phi, tnowCr)], L: Lcr });
+  crPlot.setCursor(tnowCr);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - Lcr
+#|   - LdCr
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# Lcr (true rope length) and LdCr (design length) come from the sliders above.
+g = 9.81
+def base(t):                      # accelerate 1 s, coast 3 s, brake 1 s
+    return 1.0 if 0 <= t < 1 else (-1.0 if 4 <= t < 5 else 0.0)
+half = np.pi * np.sqrt(LdCr / g)  # half the period of the design pendulum
+commands = {"unshaped": base, "shaped": lambda t: 0.5 * base(t) + 0.5 * base(t - half)}
+
+for (name, a), color in zip(commands.items(), [me.BLUE, me.ORANGE]):
+    # State (x, v, phi, phidot); phi is the swing angle.
+    f = lambda t, z, a=a: [z[1], a(t), z[3], -(g / Lcr) * np.sin(z[2]) - a(t) / Lcr * np.cos(z[2])]
+    sol = solve_ivp(f, [0, 20], [0, 0, 0, 0], max_step=0.004)
+    plt.plot(sol.t, np.degrees(sol.y[2]), color=color, label=name)
+plt.xlabel("time $t$ (s)")
+plt.ylabel(r"swing angle $\varphi$ (deg)")
+plt.legend()
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/input_shaping.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/input_shaping.m){.matlab-online target="_blank"}
+:::
+:::
+
+With the true and design lengths equal, the shaped load arrives with no swing at all, while the unshaped load swings by about 20° for the default 2 m rope.
+Now change only the true rope length, and some swing returns, since the second half of the command no longer arrives exactly half a period after the first.
+The shaped move is still much better than the unshaped one for small errors in $L$, but it depends on knowing the model.
+For some rope lengths, such as 4 m, the unshaped move also ends with almost no swing.
+There, the braking happens to start about one full period after the acceleration, so braking cancels the swing that accelerating started, which is the same idea that input shaping uses on purpose.
+
+### Feedback Linearization {#sec-u11-fl}
+
+Many systems are nonlinear, but most of our design tools, such as pole placement, are for linear systems.
+*Feedback linearization* uses the input to cancel a system's nonlinear terms, so that the remaining system is linear and easy to control.
+It is simple when it applies, but it needs an accurate model, since any nonlinear term it gets wrong is not cancelled.
+
+#### Example: An Inverted Pendulum on a Cart {#sec-u11-ex-pendulum}
+
+A pendulum of length $L$ is balanced upright on a cart, with $\theta$ its angle from vertical.
+Take the input $u$ to be the cart's acceleration, which a motor with its own fast speed controller can set.
+The pendulum's equation of motion is then
+$$
+\ddot{\theta} = \frac{g}{L}\sin\theta - c\,\dot{\theta} + \frac{\cos\theta}{L}\,u ,
+$$ {#eq-u11-cart-pendulum}
+where $c = b/(m_pL)$ comes from friction at the pivot.
+If we choose
+$$
+u = \frac{L}{\cos\theta}\left(v - \frac{g}{L}\sin\theta + c\,\dot{\theta}\right) ,
+$$ {#eq-u11-fl}
+the nonlinear terms cancel, and the pendulum obeys $\ddot{\theta} = v$, a double integrator.
+The new input $v$ can come from any linear design, such as $v = -k_1\theta - k_2\dot{\theta}$.
+The law requires $\cos\theta \neq 0$, so it works only while the pendulum is above horizontal.
+
+### Optimal Control and LQR {#sec-u11-lqr}
+
+Pole placement lets us put the poles anywhere, but it does not say where they should go.
+*Optimal control* chooses the input that minimizes a cost, which states what we want in numbers.
+The optimal input is the best one for that cost, and the cost can include limits on the states and inputs.
+The drawbacks are that the optimization can be expensive to solve, and that it needs an accurate model.
+
+The *linear-quadratic regulator* (LQR) is the most common optimal controller.
+For a linear model $\dot{x} = Ax + Bu$, it minimizes
+$$
+J = \int_0^\infty \left( x^\top Q x + u^\top R u \right) dt ,
+$$ {#eq-u11-lqr-cost}
+where the weights $Q$ and $R$ are matrices that we choose, with $Q$ positive semidefinite and $R$ positive definite.
+A large $Q$ penalizes the state's error, and a large $R$ penalizes the input's size.
+The optimal input is the state feedback $u = -Kx$ with $K = R^{-1}B^\top P$, where $P$ is the positive definite solution of the *algebraic Riccati equation*
+$$
+A^\top P + PA - PBR^{-1}B^\top P + Q = 0 .
+$$ {#eq-u11-riccati}
+MATLAB's `lqr` and SciPy's `solve_continuous_are` solve @eq-u11-riccati numerically.
+For the double integrator $\ddot{\theta} = v$ with $Q = \text{diag}(q, 0)$ and $R = r$, the solution has the closed form
+$$
+k_1 = \sqrt{q/r}, \qquad k_2 = \sqrt{2k_1} .
+$$ {#eq-u11-lqr-di}
+Raising $q/r$ makes the controller faster and more aggressive.
+
+### Combining Feedback Linearization and LQR {#sec-u11-combined}
+
+The demo below balances the cart-pendulum with $L = 0.5$ m and $c = 0.2$ 1/s.
+The outer law $v = -k_1\theta - k_2\dot{\theta}$ uses the LQR gains of @eq-u11-lqr-di.
+The *feedback linearization* option uses the exact law of @eq-u11-fl.
+The *linearized model* option builds the same law from the small-angle model, $u = L\left(v - (g/L)\theta + c\dot{\theta}\right)$, which is what we would get from linear design alone.
+The motor limits the cart's acceleration to $\pm u_\text{max}$.
+
+::: {.demo}
+[Demo 11.7: balancing an inverted pendulum]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof modeCP = Inputs.radio(["feedback linearization", "linearized model"], { value: "feedback linearization", label: "inner law" })
+```
+```{ojs}
+//| echo: false
+viewof th0CP = Inputs.range([5, 85], { value: 50, step: 1, label: html`initial angle <i>θ</i>(0) (deg)` })
+```
+```{ojs}
+//| echo: false
+viewof umaxCP = Inputs.range([10, 60], { value: 30, step: 1, label: html`acceleration limit <i>u</i><sub>max</sub> (m/s²)` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof qCP = Inputs.range([0.5, 50], { value: 9, step: 0.5, label: html`angle weight <i>q</i>` })
+```
+```{ojs}
+//| echo: false
+viewof rCP = Inputs.range([0.1, 5], { value: 1, step: 0.1, label: html`input weight <i>r</i>` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cp = {
+  const K = lqrDoubleIntegrator(qCP, rCP);
+  const r = simCartPendulum({ mode: modeCP === "feedback linearization" ? "exact" : "linear", ...K, theta0: (th0CP * Math.PI) / 180, uMax: umaxCP });
+  return { ...r, K, deg: Array.from(r.theta, (v) => (v * 180) / Math.PI) };
+}
+```
+
+```{ojs}
+//| echo: false
+cpFig = cartPendulumScene()
+```
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+cpPlot = timePlot({
+  series: [{ t: cp.t, y: cp.deg, name: "angle", color: C.blue }],
+  ylabel: "angle θ (deg)", height: 230, width: 330, directLabels: false, yDomain: [-95, 95],
+})
+```
+
+```{ojs}
+//| echo: false
+cpUPlot = timePlot({
+  series: [{ t: cp.t, y: cp.u, name: "cart acceleration", color: C.orange }],
+  ylabel: "cart acceleration u (m/s²)", height: 230, width: 330, directLabels: false, yDomain: [-62, 62],
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+{
+  const tag = cp.fell !== null
+    ? `<span style="color:${C.emphasis}">✕ falls at t = ${fmt(cp.fell)} s</span>`
+    : `<span style="color:${C.correct}">✓ balanced</span>`;
+  const sat = Math.max(...Array.from(cp.u, Math.abs)) >= umaxCP - 1e-6 ? " · the motor reaches its limit" : "";
+  return html`<div class="me-readout">${tag} · LQR gains k<sub>1</sub> = ${fmt(cp.K.k1)}, k<sub>2</sub> = ${fmt(cp.K.k2)}${sat} ${cp.fell === null ? ` · the cart is still rolling at ${fmt(Math.abs(cp.xc[cp.xc.length - 1] - cp.xc[cp.xc.length - 2]) / (cp.t[1] - cp.t[0]))} m/s` : ""}</div>`;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof replayCP = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowCP = (replayCP, cp, clock(6, 0.75))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  cpFig.update({ x: at(cp.t, cp.xc, tnowCP), theta: at(cp.t, cp.theta, tnowCP), u: at(cp.t, cp.u, tnowCP), uMax: umaxCP, fell: cp.fell !== null && tnowCP >= cp.fell });
+  cpPlot.setCursor(tnowCP);
+  cpUPlot.setCursor(tnowCP);
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - modeCP
+#|   - th0CP
+#|   - umaxCP
+#|   - qCP
+#|   - rCP
+import numpy as np
+from scipy.linalg import solve_continuous_are
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# modeCP, th0CP, umaxCP, qCP, and rCP come from the controls above.
+g, L, c = 9.81, 0.5, 0.2
+A = np.array([[0.0, 1.0], [0.0, 0.0]])   # theta'' = v after feedback linearization
+B = np.array([[0.0], [1.0]])
+Q, R = np.diag([qCP, 0.0]), np.array([[rCP]])
+P = solve_continuous_are(A, B, Q, R)
+K = np.linalg.solve(R, B.T @ P).ravel()
+print("LQR gains:", np.round(K, 3))
+
+def law(th, w):
+    v = -K[0] * th - K[1] * w
+    if modeCP == "feedback linearization":
+        u = L / np.cos(th) * (v - g / L * np.sin(th) + c * w)
+    else:
+        u = L * (v - g / L * th + c * w)
+    return np.clip(u, -umaxCP, umaxCP)
+
+def pend(t, z):
+    th, w = z
+    return [w, g / L * np.sin(th) - c * w + np.cos(th) / L * law(th, w)]
+fell = lambda t, z: abs(z[0]) - np.pi / 2
+fell.terminal = True
+sol = solve_ivp(pend, [0, 6], [np.radians(th0CP), 0], max_step=0.002, events=fell)
+plt.plot(sol.t, np.degrees(sol.y[0]), color=me.BLUE)
+plt.xlabel("time $t$ (s)")
+plt.ylabel(r"angle $\theta$ (deg)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/pendulum_lqr.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/pendulum_lqr.m){.matlab-online target="_blank"}
+:::
+:::
+
+For small initial angles, both inner laws balance the pendulum, since $\sin\theta \approx \theta$ and $\cos\theta \approx 1$.
+At the default 50°, the law built from the linearized model lets the pendulum fall, while feedback linearization still catches it.
+Feedback linearization fails too once the cart cannot accelerate hard enough, so lower the acceleration limit to find where.
+Raising $q$ or lowering $r$ catches the pendulum faster, with larger cart accelerations.
+The cart keeps rolling after the pendulum is upright, because this controller ignores the cart's position.
+A complete design adds the cart's position and velocity to the state, as the scooter in @sec-u11-pole-placement does with its speed.
+
+::: {.callout-important title="Key idea"}
+Feedback linearization cancels a system's nonlinear terms with the input, so a linear design method can do the rest.
+LQR chooses state feedback gains by minimizing a cost that trades state error against input size.
+Both need an accurate model, and neither can exceed what the actuator can deliver.
+:::
+
+## Level 3: Adaptive and Learning Control {#sec-u11-level3}
+
+The methods in this level change themselves while the system runs, to handle systems that are uncertain, change over time, or are too complex to model by hand.
+
+### Adaptive Control {#sec-u11-mrac}
+
+An *adaptive* controller adjusts its own gains to compensate for modeling errors and disturbances.
+It is robust to changes in the system, but it needs to know the model's structure, such as its order and the sign of its input gain, even when it does not know the parameters.
+*Model reference adaptive control* (MRAC) makes the plant's state track a *reference model*, an ideal system that responds the way we want, whatever the plant's actual parameters are.
+
+#### Example: A First-Order Plant {#sec-u11-ex-mrac}
+
+Consider the plant $\dot{x} = ax + bu$, where $a$ is unknown and $b$ is unknown except for its sign.
+We want $x$ to behave like the reference model
+$$
+\dot{x}_r = -a_r x_r + a_r r ,
+$$
+a stable first-order system with time constant $1/a_r$ that follows the reference $r$.
+The controller is $u = \hat{k}_x x + \hat{k}_r r$.
+If we knew $a$ and $b$, the gains $k_x^* = (-a_r - a)/b$ and $k_r^* = a_r/b$ would make the plant identical to the reference model.
+Since we do not, the controller updates its estimates with
+$$
+\dot{\hat{k}}_x = -\gamma\, x\, e\, \operatorname{sgn}(b), \qquad
+\dot{\hat{k}}_r = -\gamma\, r\, e\, \operatorname{sgn}(b) ,
+$$ {#eq-u11-mrac}
+where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the *adaptation gain*.
+These update laws come from the Lyapunov function $V = \tfrac{1}{2}e^2 + \tfrac{|b|}{2\gamma}\big((\hat{k}_x - k_x^*)^2 + (\hat{k}_r - k_r^*)^2\big)$, whose derivative along the closed loop is $\dot{V} = -a_r e^2 \le 0$.
+So the tracking error cannot grow, and it goes to zero over time.
+
+In the demo below, $a_r = 2$, $b = 1$, and the reference is a square wave of amplitude 1 and period 10 s.
+The controller starts with $\hat{k}_x = \hat{k}_r = 0$.
+With the plant-change option on, $a$ increases by 2 at $t = 30$ s, as if the plant had been damaged.
+
+::: {.demo}
+[Demo 11.8: model reference adaptive control]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof gamM = Inputs.range([0, 10], { value: 2, step: 0.1, label: html`adaptation gain <i>γ</i>` })
+```
+```{ojs}
+//| echo: false
+viewof jumpM = Inputs.toggle({ label: "plant changes at t = 30 s", value: true })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof aM = Inputs.range([-1, 3], { value: 1, step: 0.1, label: html`true plant parameter <i>a</i>` })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+mr = simMRAC({ a: aM, gamma: gamM, jump: jumpM })
+```
+
+```{ojs}
+//| echo: false
+mrPlot = timePlot({
+  series: [
+    { t: mr.t, y: mr.xr, name: "reference model xᵣ", color: C.gray, dash: "6,5" },
+    { t: mr.t, y: Array.from(mr.x, (v) => Math.max(-3, Math.min(3, v))), name: "plant x", color: C.blue },
+  ],
+  ylabel: "state", height: 230, directLabels: false, yDomain: [-3, 3],
+})
+```
+
+```{ojs}
+//| echo: false
+mrGainPlot = timePlot({
+  series: [
+    { t: mr.t, y: mr.kx, name: "estimate k̂ₓ", color: C.orange },
+    { t: mr.t, y: mr.kxStar, name: "ideal kₓ*", color: C.orange, dash: "2,4" },
+    { t: mr.t, y: mr.kr, name: "estimate k̂ᵣ", color: C.purple },
+    { t: mr.t, y: mr.krStar, name: "ideal kᵣ*", color: C.purple, dash: "2,4" },
+  ],
+  ylabel: "controller gains", height: 230, directLabels: false, yDomain: [-8, 4],
+})
+```
+
+```{ojs}
+//| echo: false
+{
+  const n = mr.t.length, i0 = Math.floor(n * (25 / 60)), i1 = n - Math.floor(n * (5 / 60));
+  let e1 = 0, e2 = 0;
+  for (let i = i0; i < Math.floor(n / 2); i++) e1 = Math.max(e1, Math.abs(mr.x[i] - mr.xr[i]));
+  for (let i = i1; i < n; i++) e2 = Math.max(e2, Math.abs(mr.x[i] - mr.xr[i]));
+  return html`<div class="me-readout">largest tracking error from 25 to 30 s: ${fmt(e1)} · in the last 5 s: ${fmt(e2)} · final gains k̂<sub>x</sub> = ${fmt(mr.kx[n - 1])} (ideal ${fmt(mr.kxStar[n - 1])}), k̂<sub>r</sub> = ${fmt(mr.kr[n - 1])} (ideal ${fmt(mr.krStar[n - 1])})</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - gamM
+#|   - aM
+#|   - jumpM
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# gamM, aM, and jumpM come from the controls above.
+b, ar = 1.0, 2.0
+r = lambda t: 1.0 if np.floor(t / 5) % 2 == 0 else -1.0
+a = lambda t: aM + 2.0 if (jumpM and t >= 30) else aM
+
+def mrac(t, z):
+    x, xr, kx, kr = z
+    e = x - xr
+    u = kx * x + kr * r(t)
+    return [a(t) * x + b * u, -ar * xr + ar * r(t),
+            -gamM * x * e * np.sign(b), -gamM * r(t) * e * np.sign(b)]
+
+sol = solve_ivp(mrac, [0, 60], [0, 0, 0, 0], max_step=0.01)
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(sol.t, sol.y[1], color=me.GRAY, ls="--", label="reference model")
+ax1.plot(sol.t, np.clip(sol.y[0], -3, 3), color=me.BLUE, label="plant")
+ax1.legend()
+ax2.plot(sol.t, sol.y[2], color=me.ORANGE, label=r"$\hat{k}_x$")
+ax2.plot(sol.t, sol.y[3], color=me.PURPLE, label=r"$\hat{k}_r$")
+ax2.legend()
+ax2.set_xlabel("time $t$ (s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/mrac.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/mrac.m){.matlab-online target="_blank"}
+:::
+:::
+
+With $\gamma = 0$, the controller never adapts, and for $a > 0$ the plant is unstable and drifts away from the reference model.
+With adaptation on, the plant's state quickly matches the reference model, and the gains move toward their ideal values without the controller ever knowing $a$.
+When the plant changes at $t = 30$ s, the error jumps, and the gains adapt to the new plant within a few cycles.
+A larger $\gamma$ adapts faster, but in practice a very large $\gamma$ makes the controller sensitive to sensor noise and unmodeled dynamics.
+The gains converge to their ideal values here because the square wave keeps exciting the plant.
+With a constant reference, the error still goes to zero, but the gains can settle at other values.
+
+### Other Level 3 Methods {#sec-u11-other}
+
+Two other methods in @fig-u11-map deserve a brief mention.
+*Sliding mode control* drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
+The error-and-rate law in Demo 11.2 is a sliding mode controller, and its chattering is the method's main drawback.
+Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
+*Fuzzy logic control* writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
+It is useful when an expert operator can describe what to do but no one has a good model.
+
+### Neural Networks and Reinforcement Learning {#sec-u11-rl}
+
+The methods so far all start from a model or a structure that a person chose.
+A *learning-based* controller instead learns a *policy*, a map from the state to the input, from data.
+One learned policy can control a very large and complex system, and it can generalize to tasks and environments it has not seen.
+This is how many groups hope to build general-purpose robots.
+The drawbacks are that the policy is a black box, so it is hard to tell why it acts as it does, and that it is hard to guarantee that it is safe.
+
+*Reinforcement learning* poses control as a *Markov decision process* (@fig-u11-mdp).
+An *agent* (the controller) chooses an action $a_t$ (the input), and the *environment* (the system) returns its next state $s_{t+1}$ and a *reward* $r_{t+1}$ that scores the result.
+The process is *Markov* because the next state depends only on the current state and action, not on the earlier history, just as a state-space model's future depends only on its present state (@sec-ss).
+The agent learns a policy $\pi(a\mid s)$ that maximizes the total reward over time, which is an optimal control problem with a reward in place of a cost.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-mdp
+//| fig-cap: "Reinforcement learning as a feedback loop. The agent plays the role of the controller, and the environment plays the role of the system."
+mdpFigure()
+```
+
+The policy is usually a *neural network*, built from many copies of one simple unit, the *neuron* (@fig-u11-nn).
+A neuron multiplies each input by a *weight*, adds a *bias*, and passes the sum through an *activation function* $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
+The activation function's nonlinearity is what lets a network represent nonlinear functions.
+A network arranges neurons in layers, and each layer's outputs are the next layer's inputs, so deeper layers can represent more complex features.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-nn
+//| fig-cap: "Left: one neuron computes a weighted sum of its inputs plus a bias and passes it through an activation function. Right: a network with two hidden layers."
+neuronFigure()
+```
+
+Training a network means choosing its weights to make a *loss* $\mathcal{L}$ small, such as the mean squared error between the network's outputs and the desired outputs.
+*Gradient descent* updates every weight by a step against the loss's gradient,
+$$
+w^+ = w - \alpha\,\frac{\partial \mathcal{L}}{\partial w} ,
+$$ {#eq-u11-gd}
+where $\alpha$ is the *learning rate*.
+The minus sign moves each weight downhill on the loss.
+For a network with many layers, *backpropagation* computes all the derivatives $\partial\mathcal{L}/\partial w$ at once with the chain rule.
+
+The demo below trains a single neuron, $o = \sigma(wx + b)$, on 20 data points.
+For the *line* data, the activation is the identity, $\sigma(z) = z$, so the neuron fits a straight line.
+For the *S-curve* data, the activation is the sigmoid.
+
+::: {.demo}
+[Demo 11.9: training a neuron with gradient descent]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof kindN = Inputs.radio(["line", "S-curve"], { value: "line", label: "data" })
+```
+```{ojs}
+//| echo: false
+viewof alphaN = Inputs.range([0.05, 3], { value: 0.3, step: 0.05, label: html`learning rate <i>α</i>` })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof itersN = Inputs.range([0, 200], { value: 30, step: 1, label: "iterations" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+nn = trainNeuron({ kind: kindN === "line" ? "line" : "s", alpha: alphaN, iters: itersN })
+```
+
+:::: {layout-ncol=2}
+```{ojs}
+//| echo: false
+nnFit = fitPlot()
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: nn.L.map((_, i) => i), y: nn.L.map((v) => Math.log10(Math.max(1e-4, Math.min(1e4, isFinite(v) ? v : 1e4)))), name: "loss", color: C.blue }],
+  xlabel: "iteration", ylabel: "log₁₀ of the loss", height: 260, width: 330, directLabels: false, yDomain: [-4, 4], xTip: (v) => `iteration ${Math.round(v)}`,
+})
+```
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+nnFit.update({ xs: nn.xs, ys: nn.ys, f: (x) => nn.act(nn.w * x + nn.b0) })
+```
+
+```{ojs}
+//| echo: false
+{
+  const L = nn.L[nn.L.length - 1];
+  const tag = !isFinite(L) || L > nn.L[0] ? `<span style="color:${C.emphasis}">✕ diverging</span>` : `<span style="color:${C.correct}">✓ converging</span>`;
+  return html`<div class="me-readout">${tag} · weight w = ${fmt(nn.w)}, bias b = ${fmt(nn.b0)} · loss ${isFinite(L) ? fmt(L) : "∞"}</div>`;
+}
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - kindN
+#|   - alphaN
+#|   - itersN
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# kindN, alphaN, and itersN come from the controls above.
+rng = np.random.default_rng(7)
+x = np.linspace(-1, 1, 20)
+if kindN == "line":
+    y = 0.8 * x + 0.3 + 0.25 * (rng.random(20) - 0.5)
+    act, dact = (lambda z: z), (lambda z: np.ones_like(z))
+else:
+    y = 1 / (1 + np.exp(-5 * x)) + 0.12 * (rng.random(20) - 0.5)
+    act = lambda z: 1 / (1 + np.exp(-z))
+    dact = lambda z: act(z) * (1 - act(z))
+
+w, b, loss = 0.0, 0.0, []
+for k in range(int(itersN) + 1):
+    z = w * x + b
+    err = act(z) - y
+    loss.append(np.mean(err**2))
+    g = 2 * err * dact(z) / len(x)        # dL/dz for each point
+    w, b = w - alphaN * np.sum(g * x), b - alphaN * np.sum(g)
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9, 3.5))
+ax1.scatter(x, y, color=me.BLUE, s=16)
+xs = np.linspace(-1.2, 1.2, 100)
+ax1.plot(xs, act(w * xs + b), color=me.ORANGE)
+ax2.semilogy(loss, color=me.BLUE)
+ax2.set_xlabel("iteration")
+ax2.set_ylabel("loss")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/neuron.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/neuron.m){.matlab-online target="_blank"}
+:::
+:::
+
+With a small learning rate, the loss falls steadily and the line settles onto the data.
+Raise the learning rate, and the loss falls faster, until for the line data it suddenly grows without bound above $\alpha = 1$.
+Gradient descent is itself a discrete-time dynamical system, $w^+ = w - \alpha\,\partial\mathcal{L}/\partial w$, and too large a step makes it unstable.
+For the line data, each step multiplies the bias's distance from its best value by $1 - 2\alpha$, so the iteration diverges when $|1 - 2\alpha| > 1$, which is when $\alpha > 1$.
+The S-curve data, whose sigmoid flattens the loss, tolerates much larger learning rates.
+
+::: {.callout-important title="Key idea"}
+Adaptive controllers update their own gains while the system runs, so they tolerate unknown or changing parameters if the model's structure is right.
+Learning-based controllers learn a whole policy from data by gradient descent, which handles very complex systems but makes the result hard to verify.
+:::
+
+## Summary {#sec-u11-summary}
+
+A controller chooses a system's input so that it is stable, responds as we want, and keeps doing so despite disturbances and model errors.
+Open-loop control computes the input from a model alone, so model errors and disturbances pass straight to the output.
+Closed-loop control acts on the measured error, and with unity feedback the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and ignore the disturbance.
+
+Level 1 methods need little model.
+On-off control switches between full inputs and tends to oscillate unless it also uses the error's rate.
+PID control combines the present error, its integral, and its rate, where the integral removes steady-state error and the derivative adds damping, and its gains are tuned by hand or with the Ziegler–Nichols rules.
+Gain scheduling switches gains as the system changes, and pole placement uses full state feedback to put the closed-loop poles anywhere.
+
+Level 2 methods use a model in the control law.
+Input shaping splits a command into delayed copies that cancel an oscillation, feedback linearization cancels a system's nonlinear terms, and LQR chooses state feedback gains that minimize a quadratic cost through the Riccati equation.
+
+Level 3 methods change while the system runs.
+Model reference adaptive control updates its gains so that the plant tracks a reference model, with update laws that come from a Lyapunov function.
+Reinforcement learning trains a policy, usually a neural network, by gradient descent, which is itself a dynamical system that is unstable if its learning rate is too large.

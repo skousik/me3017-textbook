@@ -11,6 +11,14 @@ project:
     - 01-introduction.qmd
     - 02-solving-differential-equations.qmd
     - 03-mechanical-systems.qmd
+    - 04-transfer-functions.qmd
+    - 05-state-space.qmd
+    - 06-electrical-systems.qmd
+    - 07-transient-response.qmd
+    - 08-frequency-response.qmd
+    - 09-linearization.qmd
+    - 10-stability.qmd
+    - 11-control.qmd
     - style-guide.qmd
 
 book:
@@ -24,6 +32,14 @@ book:
     - 01-introduction.qmd
     - 02-solving-differential-equations.qmd
     - 03-mechanical-systems.qmd
+    - 04-transfer-functions.qmd
+    - 05-state-space.qmd
+    - 06-electrical-systems.qmd
+    - 07-transient-response.qmd
+    - 08-frequency-response.qmd
+    - 09-linearization.qmd
+    - 10-stability.qmd
+    - 11-control.qmd
   appendices:
     - style-guide.qmd
   page-navigation: true
@@ -42,6 +58,7 @@ format:
       chapters: true
       appendix-delim: ":"
     fig-cap-location: bottom
+    include-after-body: assets/code-fold.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

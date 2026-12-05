@@ -5,7 +5,7 @@ Each chapter follows one unit of the course and is one web page.
 Demos use sliders, animations, and plots that redraw as students change a system's parameters.
 Each demo also has editable code in Python, which runs in the browser, and in MATLAB, which opens in MATLAB Online.
 
-The prototype contains Unit 3, Modeling Mechanical Systems.
+The draft contains all eleven units: the introduction, solving linear differential equations, modeling mechanical systems, transfer functions and block diagrams, state-space models, electrical and electromechanical systems, transient response, frequency response, linearization, stability, and feedback control.
 
 ## Building the book
 
@@ -43,6 +43,9 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | `_quarto.yml` | Book structure, theme, and Pyodide packages |
 | `_variables.yml` | The repository name and the MATLAB Online link prefix |
 | `assets/js/me3017.js` | The demo library for simulation, plots, and schematics |
+| `assets/js/chNN.js` | Drawings and models used by one chapter's demos |
+| `assets/js/tf.js` | Polynomial roots, transfer-function text, and step responses |
+| `assets/js/bdbuilder.js` | The block-diagram builder in Chapter 4 |
 | `assets/img/` | Figures cropped from the lecture slides |
 | `matlab/chNN/` | The MATLAB version of each demo's code |
 | `me3017style.py`, `me3017_style.m` | Plot style files for students, in Python and MATLAB |
@@ -73,4 +76,5 @@ Copy the structure of `03-mechanical-systems.qmd`.
 Keep `engine: markdown` in the chapter's front matter, so that Quarto does not try to run the Python cells with Jupyter; quarto-live runs them in the browser instead.
 A demo is a `::: {.demo}` block that holds the slider cells (`{ojs}`), the plot cell, and a tabset with `group="language"` that holds the `{pyodide}` cell and the MATLAB include.
 Bind a Python cell to sliders with `#| input: [m, b, k]`.
+All Python cells on a page share one namespace, so a cell must not assign to a name that another cell on the page takes as an input.
 Put the MATLAB version in `matlab/chNN/` and include it with `{{< include matlab/chNN/name.m >}}`, so that the same file is shown on the page and opened in MATLAB Online.
