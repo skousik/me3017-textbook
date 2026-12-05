@@ -1,0 +1,113 @@
+<script>
+// Worked examples as exercises.
+// A ::: {.goal} box states what to find.
+// Each ::: {.hint} and ::: {.answer} after it starts hidden behind a "Show hint" or "Show answer" button.
+// Consecutive hints and answers share one row of buttons, and the goal box gets a "Show all steps" button.
+// A link or URL hash that points inside a hidden step opens that step first.
+(function () {
+  const chevron = '<svg class="me-fold-chevron" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 2.5 10.5 8 5 13.5 3.9 12.4 8.3 8 3.9 3.6z"/></svg>';
+  const isStep = (el) => el && el.nodeType === 1 && (el.classList.contains("hint") || el.classList.contains("answer"));
+
+  function setShown(box, shown) {
+    box.classList.toggle("me-hidden", !shown);
+    const btn = box._meButton;
+    if (btn) {
+      const kind = box.classList.contains("hint") ? "hint" : "answer";
+      btn.innerHTML = `${chevron}<span>${shown ? "Hide" : "Show"} ${kind}</span>`;
+      btn.setAttribute("aria-expanded", String(shown));
+    }
+    if (shown) window.dispatchEvent(new Event("resize"));
+  }
+
+  function setupSteps() {
+    document.querySelectorAll(".hint, .answer").forEach((box) => {
+      if (box._meButton) return;
+      const prev = box.previousElementSibling;
+      let row = isStep(prev) && prev._meRow ? prev._meRow : null;
+      if (!row) {
+        row = document.createElement("div");
+        row.className = "me-step-row";
+        box.parentNode.insertBefore(row, box);
+      }
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "me-fold-toggle me-step-toggle" + (box.classList.contains("answer") ? " me-answer-toggle" : "");
+      btn.addEventListener("click", () => setShown(box, box.classList.contains("me-hidden")));
+      row.appendChild(btn);
+      box._meRow = row;
+      box._meButton = btn;
+      setShown(box, false);
+    });
+  }
+
+  // The steps that belong to a goal box: everything after it, up to the next goal box.
+  function stepsOf(goal) {
+    const out = [];
+    for (let el = goal.nextElementSibling; el && !el.classList.contains("goal"); el = el.nextElementSibling) {
+      if (isStep(el)) out.push(el);
+      el.querySelectorAll?.(".hint, .answer").forEach((b) => out.push(b));
+    }
+    return out;
+  }
+
+  function setupGoals() {
+    document.querySelectorAll(".goal").forEach((goal) => {
+      if (goal._meDone) return;
+      goal._meDone = true;
+      const head = document.createElement("div");
+      head.className = "me-goal-head";
+      const label = document.createElement("span");
+      label.className = "me-goal-label";
+      label.textContent = "Goal";
+      head.appendChild(label);
+      const steps = stepsOf(goal);
+      if (steps.length) {
+        const all = document.createElement("button");
+        all.type = "button";
+        all.className = "me-fold-toggle me-goal-all";
+        const sync = () => {
+          const open = steps.every((b) => !b.classList.contains("me-hidden"));
+          all.innerHTML = `<span>${open ? "Hide all steps" : "Show all steps"}</span>`;
+        };
+        all.addEventListener("click", () => {
+          const open = steps.every((b) => !b.classList.contains("me-hidden"));
+          steps.forEach((b) => setShown(b, !open));
+          sync();
+        });
+        steps.forEach((b) => b._meButton?.addEventListener("click", () => setTimeout(sync)));
+        sync();
+        head.appendChild(all);
+      }
+      goal.insertBefore(head, goal.firstChild);
+    });
+  }
+
+  // Open every hidden step that contains the element with this id, then scroll to it.
+  function reveal(id, scroll) {
+    if (!id) return;
+    let target;
+    try { target = document.getElementById(decodeURIComponent(id)); } catch (e) { return; }
+    if (!target) return;
+    let opened = false;
+    for (let el = target; el; el = el.parentElement) {
+      if (el.classList && el.classList.contains("me-hidden")) { setShown(el, true); opened = true; }
+    }
+    if (opened && scroll) setTimeout(() => target.scrollIntoView({ block: "center" }), 50);
+  }
+
+  const start = () => {
+    setupSteps();
+    setupGoals();
+    reveal(location.hash.slice(1), true);
+    window.addEventListener("hashchange", () => reveal(location.hash.slice(1), true));
+    document.addEventListener("click", (e) => {
+      const a = e.target.closest && e.target.closest("a[href*='#']");
+      if (!a) return;
+      const url = new URL(a.href, location.href);
+      if (url.pathname === location.pathname) reveal(url.hash.slice(1), false);
+    }, true);
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
+</script>

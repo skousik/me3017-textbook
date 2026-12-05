@@ -56,7 +56,9 @@ format:
     crossref:
       chapters: true
     fig-cap-location: bottom
-    include-after-body: assets/code-fold.html
+    include-after-body:
+      - assets/code-fold.html
+      - assets/exercises.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

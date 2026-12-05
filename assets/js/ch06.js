@@ -1519,8 +1519,14 @@ export function figAnalogs() {
 }
 
 /** Two carts with springs (slide 41) and the analogous circuit (slide 42). */
-export function figTwoMass() {
-  const svg = svgCanvas(720, 230, "Left: two carts of mass m linked by springs k, with force u on the right cart. Right: the analogous circuit with two inductors L and two capacitors C");
+/**
+ * Two carts and their analogous circuit. part = "both", "carts" (left half only), or "circuit" (right half only).
+ */
+export function figTwoMass({ part = "both" } = {}) {
+  const title = part === "carts" ? "Two carts of mass m linked by springs k, with force u on the right cart"
+    : part === "circuit" ? "The circuit analogous to the two carts, with two inductors L and two capacitors C"
+    : "Left: two carts of mass m linked by springs k, with force u on the right cart. Right: the analogous circuit with two inductors L and two capacitors C";
+  const svg = svgCanvas(720, 230, title);
   const ground = 140, wr = 9, cw = 64, ch = 46, top = ground - 2 * wr - ch;
   hatch(svg, 20, top - 16, 20, ground, "left");
   hatch(svg, 14, ground, 330, ground, "below");
@@ -1546,9 +1552,15 @@ export function figTwoMass() {
     ["C", x0 + 100, y1, x0 + 100, y2, "C", "right"], ["C", x0 + 200, y1, x0 + 200, y2, "C", "right"], ["W", x0 + 200, y1, x0 + 250, y1], ["W", x0 + 200, y2, x0 + 250, y2],
     ["term", x0 + 250, y1], ["term", x0 + 250, y2], ["dot", x0 + 100, y1], ["dot", x0 + 100, y2], ["dot", x0 + 200, y1], ["dot", x0 + 200, y2],
     ["loop", x0 + 52, 108, "i_2"], ["loop", x0 + 152, 108, "i_1"], ["varrow", x0 + 264, y1 + 16, y2 - 16, "v_{o}", "right"],
-    ["sans", x0 + 125, 210, "output: eₒ = q₁ / C", "middle", 12.5],
+    ["sans", x0 + 125, 210, "output: vₒ = q₁ / C", "middle", 12.5],
   ]);
   plusMinus(svg, x0 - 12, y1 + 18, x0 - 12, y2 - 14);
+  if (part !== "both") {
+    // Crop to one half by changing the view box.
+    const [vx, vw] = part === "carts" ? [0, 360] : [370, 350];
+    svg.setAttribute("viewBox", `${vx} 0 ${vw} 230`);
+    svg.style.maxWidth = `${vw}px`;
+  }
   return svg;
 }
 

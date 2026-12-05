@@ -115,19 +115,41 @@ Consider a spring-mass-damper with transfer function
 $$
 G(s) = \frac{X(s)}{U(s)} = \frac{1}{ms^2 + bs + k} .
 $$
-Suppose we apply a step force $u(t) = a\cdot 1(t)$.
-Then $X(s) = G(s)U(s) = \frac{1}{ms^2 + bs + k}\cdot\frac{a}{s}$, and the final value theorem (@sec-tf-use) gives
+
+::: {.goal}
+Find where the mass settles under a step force $u(t) = a\cdot 1(t)$, and then choose a step force that makes it settle at the position $a$.
+:::
+
+**Step 1.** Find the final position of the mass for the step force $u(t) = a\cdot 1(t)$.
+
+::: {.hint}
+Write $X(s) = G(s)U(s)$, and apply the final value theorem (@sec-tf-use).
+:::
+
+::: {.answer}
+$X(s) = G(s)U(s) = \frac{1}{ms^2 + bs + k}\cdot\frac{a}{s}$, and the final value theorem gives
 $$
 \lim_{t\to\infty} x(t) = \lim_{s\to 0} sX(s) = \frac{a}{k} .
 $$
 The mass settles at $a/k$, not at $a$.
+:::
 
-What if we want the mass to settle at position $a$?
+**Step 2.** Choose a step force that makes the mass settle at position $a$.
+Before you look, list what must be true about the real system for your choice to work.
+
+::: {.hint}
+The final position is proportional to the size of the step.
+What could make the real final position differ from your model's?
+:::
+
+::: {.answer}
 The simplest answer is to scale the input to $u(t) = ka\cdot 1(t)$, so that the final position is $ka/k = a$.
 This is an open-loop controller, since it computes the whole input ahead of time from the model.
 It works only if two things are true.
 First, the spring constant we use must equal the real one.
 Second, no other force can act on the mass.
+:::
+
 Demo 11.1 in @sec-u11-loops tests both assumptions.
 
 ## Preliminaries {#sec-u11-prelim}
@@ -522,17 +544,51 @@ Its gains are usually tuned by trial and error, and it is designed for systems w
 
 A drone of mass $m$ hovers with thrust $u$, so $m\ddot{x} = u - mg$, where $x$ is its altitude.
 Gravity is a constant disturbance $d = -mg$, and the plant is $P(s) = 1/(ms^2)$.
+
+::: {.goal}
+Close a PID loop around the drone, show that it holds the target altitude despite gravity, and find which gains keep it stable.
+:::
+
+**Step 1.** Find the closed-loop transfer functions from the reference $R$ and from the disturbance $D$ to the altitude $X$.
+
+::: {.hint}
+Substitute $P(s) = 1/(ms^2)$ and the PID controller of @eq-u11-pid-tf into @eq-u11-closed-loop.
+Multiply the numerator and the denominator by $ms^3$ to clear the fractions.
+:::
+
+::: {.answer}
 With the PID controller of @eq-u11-pid-tf, @eq-u11-closed-loop gives the closed-loop transfer functions
 $$
 \frac{X(s)}{R(s)} = \frac{k_d s^2 + k_p s + k_i}{ms^3 + k_d s^2 + k_p s + k_i}, \qquad
 \frac{X(s)}{D(s)} = \frac{s}{ms^3 + k_d s^2 + k_p s + k_i} .
 $$ {#eq-u11-drone-cl}
+:::
+
+**Step 2.** Gravity is a step disturbance $D(s) = -mg/s$.
+How far does it pull the drone from its target in steady state, with and without the integral term?
+
+::: {.hint}
+Apply the final value theorem to $X(s)/D(s)$ times $-mg/s$.
+For the case without the integral term, set $k_i = 0$ and cancel the common factor of $s$ first.
+:::
+
+::: {.answer}
 With a step disturbance $D(s) = -mg/s$, the final value theorem gives $x \to 0$ from the disturbance, because of the $s$ in the numerator.
 That $s$ comes from the integral term.
 Without it ($k_i = 0$), the disturbance transfer function is $1/(ms^2 + k_d s + k_p)$, and the drone settles $mg/k_p$ below its target.
+:::
+
+**Step 3.** Find the conditions on the gains for the closed loop to be stable.
+
+::: {.hint}
+The characteristic polynomial is cubic, so use the Routh–Hurwitz criterion (@sec-stab) as in @sec-u10-hurwitz.
+:::
+
+::: {.answer}
 The closed-loop poles are the roots of $ms^3 + k_d s^2 + k_p s + k_i$.
 By the Routh–Hurwitz criterion (@sec-stab), they are all in the left half-plane exactly when every coefficient is positive and $k_d k_p > m k_i$.
 Too much integral gain, or too little derivative gain, makes the drone unstable.
+:::
 
 In the demo below, a person releases the drone at 1 m with its motors idle, and the controller climbs to a target altitude of 2 m.
 The motors give between 0 and 40 N of thrust.
@@ -907,27 +963,57 @@ $$ {#eq-u11-scooter}
 Gravity tips the rider further in whatever direction they lean, and accelerating the wheels forward tips the rider backward.
 There is no desired lean, so the controller should drive $\theta$ and $\dot{\theta}$ to zero and drive $v$ to a desired speed $v_d$.
 
-We follow these steps.
+::: {.goal}
+Design a state-feedback controller $u = -k_1\theta - k_2\dot{\theta} - k_3(v - v_d)$ that places the closed-loop poles at $-2$ and $-2 \pm 2j$.
+:::
 
-1. Choose the states $x = (\theta, \dot{\theta}, v)$.
-2. Write the state-space model,
+**Step 1.** Choose the states $x = (\theta, \dot{\theta}, v)$, and write the state-space model.
+
+::: {.hint}
+Two of the state equations come from @eq-u11-scooter, and the third says that the derivative of $\theta$ is $\dot{\theta}$.
+:::
+
+::: {.answer}
 $$
 \dot{x} = \underbrace{\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 0 \end{bmatrix}}_{A} x + \underbrace{\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}}_{B} u .
 $$
-3. Find the open-loop poles.
-   The characteristic polynomial is $\det(\lambda I - A) = \lambda(\lambda^2 - 1)$, so the poles are $0$ and $\pm 1$.
-   The scooter is unstable because of the positive pole at $+1$.
-4. Define the controller $u = -k_1\theta - k_2\dot{\theta} - k_3(v - v_d)$.
-5. Write the closed loop, $\dot{x} = (A - Bk)x + Bk_3v_d$, with $k = [k_1, k_2, k_3]$.
-6. Find the closed-loop characteristic polynomial,
+:::
+
+**Step 2.** Find the open-loop poles.
+Is the scooter stable without control?
+
+::: {.answer}
+The characteristic polynomial is $\det(\lambda I - A) = \lambda(\lambda^2 - 1)$, so the poles are $0$ and $\pm 1$.
+The scooter is unstable because of the positive pole at $+1$.
+:::
+
+**Step 3.** Write the closed loop with the controller, and find its characteristic polynomial.
+
+::: {.hint}
+Substituting $u = -kx + k_3v_d$ with $k = [k_1, k_2, k_3]$ gives $\dot{x} = (A - Bk)x + Bk_3v_d$.
+Expand $\det\big(\lambda I - (A - Bk)\big)$ along its first row.
+:::
+
+::: {.answer}
+The closed loop is $\dot{x} = (A - Bk)x + Bk_3v_d$, with $k = [k_1, k_2, k_3]$, and its characteristic polynomial is
 $$
 \det\big(\lambda I - (A - Bk)\big) = \lambda^3 + (k_2 + k_3)\lambda^2 + (k_1 - 1)\lambda - k_3 .
 $$
-7. Choose the desired poles, for example $-2$ and $-2 \pm 2j$, which give the desired polynomial $(\lambda + 2)(\lambda^2 + 4\lambda + 8) = \lambda^3 + 6\lambda^2 + 16\lambda + 16$.
-8. Match the coefficients, $k_2 + k_3 = 6$, $k_1 - 1 = 16$, and $-k_3 = 16$, which give $k_1 = 17$, $k_2 = 22$, and $k_3 = -16$.
-9. Simulate the closed loop to check the response.
+:::
 
-For a large system, MATLAB's `place` or `acker` and SciPy's `place_poles` do steps 6 to 8 numerically.
+**Step 4.** Choose the gains that place the poles at $-2$ and $-2 \pm 2j$.
+
+::: {.hint}
+Multiply out the desired polynomial $(\lambda + 2)\big((\lambda + 2)^2 + 4\big)$, and match its coefficients with those of Step 3.
+:::
+
+::: {.answer}
+The desired polynomial is $(\lambda + 2)(\lambda^2 + 4\lambda + 8) = \lambda^3 + 6\lambda^2 + 16\lambda + 16$.
+Matching the coefficients, $k_2 + k_3 = 6$, $k_1 - 1 = 16$, and $-k_3 = 16$, gives $k_1 = 17$, $k_2 = 22$, and $k_3 = -16$.
+The last step is to simulate the closed loop to check the response.
+:::
+
+For a large system, MATLAB's `place` or `acker` and SciPy's `place_poles` do Steps 3 and 4 numerically.
 In the demo below, choose the poles and watch the scooter start from rest and reach the speed $v_d = 1$.
 
 ::: {.demo}
@@ -1228,13 +1314,36 @@ $$
 \ddot{\theta} = \frac{g}{L}\sin\theta - c\,\dot{\theta} + \frac{\cos\theta}{L}\,u ,
 $$ {#eq-u11-cart-pendulum}
 where $c = b/(m_pL)$ comes from friction at the pivot.
+
+::: {.goal}
+Choose the cart's acceleration $u$ as a function of $\theta$, $\dot{\theta}$, and a new input $v$, so that the pendulum obeys the linear model $\ddot{\theta} = v$.
+:::
+
+**Step 1.** Find the feedback linearizing law for $u$.
+
+::: {.hint}
+Set the right side of @eq-u11-cart-pendulum equal to $v$, and solve for $u$.
+:::
+
+::: {.answer}
 If we choose
 $$
 u = \frac{L}{\cos\theta}\left(v - \frac{g}{L}\sin\theta + c\,\dot{\theta}\right) ,
 $$ {#eq-u11-fl}
 the nonlinear terms cancel, and the pendulum obeys $\ddot{\theta} = v$, a double integrator.
 The new input $v$ can come from any linear design, such as $v = -k_1\theta - k_2\dot{\theta}$.
+:::
+
+**Step 2.** For which angles does your law fail, and what does that mean physically?
+
+::: {.hint}
+Look for a division in your law.
+:::
+
+::: {.answer}
 The law requires $\cos\theta \neq 0$, so it works only while the pendulum is above horizontal.
+At $\theta = \pm 90°$, the pendulum lies flat, and accelerating the cart no longer turns it.
+:::
 
 ### Optimal Control and LQR {#sec-u11-lqr}
 
@@ -1461,7 +1570,24 @@ $$
 $$
 a stable first-order system with time constant $1/a_r$ that follows the reference $r$.
 The controller is $u = \hat{k}_x x + \hat{k}_r r$.
-If we knew $a$ and $b$, the gains $k_x^* = (-a_r - a)/b$ and $k_r^* = a_r/b$ would make the plant identical to the reference model.
+
+::: {.realworld}
+A first-order plant like this one models the speed of a conveyor belt whose friction and motor strength change as it wears, so the controller cannot know $a$ and $b$ in advance.
+:::
+
+::: {.goal}
+Suppose for a moment that we knew $a$ and $b$.
+Find the gains $k_x^*$ and $k_r^*$ that make the plant with $u = k_x^* x + k_r^* r$ identical to the reference model.
+:::
+
+::: {.hint}
+Substitute the controller into the plant, and match the coefficients of $x$ and $r$ with those of the reference model.
+:::
+
+::: {.answer}
+The closed loop is $\dot{x} = (a + bk_x^*)x + bk_r^*r$, so matching $a + bk_x^* = -a_r$ and $bk_r^* = a_r$ gives the gains $k_x^* = (-a_r - a)/b$ and $k_r^* = a_r/b$, which make the plant identical to the reference model.
+:::
+
 Since we do not, the controller updates its estimates with
 $$
 \dot{\hat{k}}_x = -\gamma\, x\, e\, \operatorname{sgn}(b), \qquad

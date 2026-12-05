@@ -387,6 +387,22 @@ $$
 s^3 + 4s^2 + 16s + 32(1 + K) = 0 .
 $$
 
+::: {.realworld}
+A third-order loop like this one arises when a proportional controller with gain $K$ sets the speed of a DC motor through a power amplifier, since the amplifier adds one pole and the motor's armature circuit and rotor add two more.
+:::
+
+::: {.goal}
+Find the range of gains $K$ for which the closed loop is stable.
+:::
+
+**Step 1.** Build Routh's table for the characteristic equation.
+
+::: {.hint}
+Fill the first two rows from the coefficients, alternating between them.
+Only the $s^1$ row needs @eq-u10-routh-entry, and the $s^0$ row repeats the last coefficient.
+:::
+
+::: {.answer}
 The table is
 
 | row | column 1 | column 2 |
@@ -397,9 +413,20 @@ The table is
 | $s^0$ | $32(1 + K)$ | 0 |
 
 : Routh's table for $s^3 + 4s^2 + 16s + 32(1 + K)$. {#tbl-u10-routh-example}
+:::
 
+**Step 2.** Read off the range of $K$ from the first column.
+Before you look, say what you expect to happen at the edge of the range.
+
+::: {.hint}
+Every entry in the first column must be positive.
+Write one inequality in $K$ for each entry that contains $K$.
+:::
+
+::: {.answer}
 The first column is positive exactly when $1 - K > 0$ and $1 + K > 0$, so the closed loop is stable for $-1 < K < 1$.
 At $K = 1$, the $s^1$ row is all zeros, which signals roots on the imaginary axis.
+:::
 
 **Two special cases.** Building the table can fail in two ways, and each has a standard fix.
 
@@ -577,7 +604,19 @@ $$
 
 The system is stable if and only if every coefficient $a_i$ is positive and $H_i > 0$ for $i = 2, \ldots, n - 1$.
 The two tests are the same test in different clothes, since the first column of Routh's table is $R_{11} = 1$, $R_{21} = H_1$, and $R_{i1} = H_{i-1}/H_{i-2}$ for $i \ge 3$.
+
+::: {.goal}
+Check the stability range of the motor loop in the Routh example above with Hurwitz's determinants.
+:::
+
+::: {.hint}
+The polynomial is cubic, so $n - 1 = 2$, and only $H_2$ needs checking along with the coefficients.
+:::
+
+::: {.answer}
 For the example above, $H_2 = 4 \cdot 16 - 32(1 + K) = 32(1 - K)$, which again requires $K < 1$.
+Positive coefficients require $K > -1$, so the range is again $-1 < K < 1$.
+:::
 
 ## Stability in State Space {#sec-u10-ss}
 
@@ -621,14 +660,35 @@ where $J$ is the *Jacobian matrix* of $f$, the matrix of partial derivatives $J_
 **Example: the pendulum.** The damped pendulum of @sec-pendulum, with $g/L = 4$ s^−2^ and a damping coefficient $c$, has the state $x = (\theta, \dot{\theta})$ and
 
 $$
-f(x) = \begin{bmatrix} \dot{\theta} \\ -4\sin\theta - c\,\dot{\theta} \end{bmatrix}, \qquad
-J = \begin{bmatrix} 0 & 1 \\ -4\cos\theta^\star & -c \end{bmatrix} .
+f(x) = \begin{bmatrix} \dot{\theta} \\ -4\sin\theta - c\,\dot{\theta} \end{bmatrix} .
 $$
 
 Its equilibria are $\theta^\star = 0$, hanging down, and $\theta^\star = \pi$, balanced upright, both with $\dot{\theta} = 0$.
+
+::: {.goal}
+Use Lyapunov's first method to decide whether each equilibrium is stable, for any damping $c > 0$.
+:::
+
+**Step 1.** Compute the Jacobian $J$ at an equilibrium $\theta^\star$.
+
+::: {.answer}
+$$
+J = \begin{bmatrix} 0 & 1 \\ -4\cos\theta^\star & -c \end{bmatrix} .
+$$
+:::
+
+**Step 2.** Find the characteristic equation of $J$ at each equilibrium, and decide stability without solving for the eigenvalues.
+
+::: {.hint}
+For a $2 \times 2$ matrix, the eigenvalues solve $\lambda^2 - (\text{trace})\lambda + \det = 0$.
+The product of the two roots equals the constant term.
+:::
+
+::: {.answer}
 At $\theta^\star = 0$, the eigenvalues solve $\lambda^2 + c\lambda + 4 = 0$, so both have negative real parts whenever $c > 0$, and the hanging pendulum is stable.
 At $\theta^\star = \pi$, they solve $\lambda^2 + c\lambda - 4 = 0$, whose roots have a negative product, so one is positive, and the upright pendulum is unstable for every $c$.
 This is @fig-u10-motivation in equations.
+:::
 
 In the demo below, the arrows show $f(x)$ in the state plane.
 Click anywhere to release the pendulum from that state.
@@ -963,14 +1023,59 @@ The phase margin should be positive for the closed loop to be stable, and the la
 A phase margin of zero means $L(j\omega_c) = -1$, so the closed loop has poles at $s = \pm j\omega_c$ and oscillates forever at $\omega_c$.
 
 **Example 1.** Take $L(s) = 32/(s^2 + 4s + 32)$.
+
+::: {.realworld}
+A proportional position controller with gain 32 N/m closes this loop around a 1 kg cart.
+A 32 N/m spring and a 4 N·s/m damper hold the cart to a wall, so $L(s) = 32/(ms^2 + bs + k)$.
+:::
+
+::: {.goal}
+Find the gain crossover frequency and the phase margin of this loop.
+:::
+
+::: {.hint}
+Set $|L(j\omega)|^2 = 1$, which gives a quadratic equation in $\omega^2$.
+Then find the angle of the denominator $32 - \omega_c^2 + 4j\omega_c$, keeping track of which quadrant it lies in.
+:::
+
+::: {.answer}
 Setting $|L(j\omega)|^2 = 32^2/\big((32 - \omega^2)^2 + 16\omega^2\big) = 1$ gives $\omega^4 - 48\omega^2 = 0$, so $\omega_c = \sqrt{48} \approx 6.93$ rad/s.
 There, $\angle L(j\omega_c) = -\operatorname{atan2}(4\omega_c,\ 32 - \omega_c^2) = -120°$, so the phase margin is 60°.
 This loop is far from positive feedback.
+:::
 
 **Example 2.** Take $L(s) = 32/(s^3 + 4s^2 + 16s + 32)$.
+
+::: {.realworld}
+This is the motor speed loop of the Routh example in @sec-u10-routh with $K = 1$.
+That example found $K = 1$ to be the edge of stability.
+:::
+
+::: {.goal}
+Find the phase margin of this loop, and confirm it with the closed-loop poles.
+:::
+
+**Step 1.** Evaluate $L(j\omega)$ at $\omega = 4$ rad/s.
+
+::: {.hint}
+Use $j^2 = -1$ and $j^3 = -j$, and collect the real and imaginary parts of the denominator.
+:::
+
+::: {.answer}
 At $\omega = 4$ rad/s, the denominator is $(4j)^3 + 4(4j)^2 + 16(4j) + 32 = -64j - 64 + 64j + 32 = -32$, so $L(4j) = -1$ exactly.
+:::
+
+**Step 2.** What are the gain crossover frequency and the phase margin?
+Check your answer by factoring the closed-loop characteristic polynomial $s^3 + 4s^2 + 16s + 64$.
+
+::: {.hint}
+Try to factor the polynomial by grouping its first two terms and its last two terms.
+:::
+
+::: {.answer}
 The gain crossover is at $\omega_c = 4$ rad/s, the phase there is −180°, and the phase margin is 0°.
 The closed-loop characteristic polynomial is $s^3 + 4s^2 + 16s + 64 = (s + 4)(s^2 + 16)$, which has poles at $\pm 4j$.
+:::
 
 ### Gain Margin {#sec-u10-gm}
 
@@ -1125,14 +1230,37 @@ Its natural response neither decays nor grows, so it is not asymptotically stabl
 It is also not BIBO stable, because an input at the frequency of the imaginary-axis poles produces resonance, an output that grows without bound, as @sec-tf-stability showed for an undamped spring and mass.
 If an imaginary-axis pole is repeated, even the natural response grows, as $t\cos(\omega t)$, and the system is unstable.
 
-For example,
+For example, take
 
 $$
-G(s) = \frac{1}{(s + 1)(s^2 + 2)}
+G(s) = \frac{1}{(s + 1)(s^2 + 2)} .
 $$
 
-has a pole at $-1$ and a pair at $\pm j\sqrt{2}$.
-Its step response settles toward $1/2$ but keeps oscillating between about 0.21 and 0.79 at $\sqrt{2}$ rad/s forever.
+::: {.realworld}
+This $G$ describes an undamped 1 kg cart on a 2 N/m spring.
+An actuator pushes the cart, and its force lags its command with a 1 s time constant.
+:::
+
+::: {.goal}
+Find the poles of $G$, classify its stability, and describe its step response after a long time.
+:::
+
+::: {.hint}
+Expand $G(s)/s$ in partial fractions.
+The decaying term dies out, so what remains is a constant plus a sinusoid, whose amplitude is $\sqrt{B^2 + D^2}$ for $B\cos\omega t + D\sin\omega t$.
+:::
+
+::: {.answer}
+$G$ has a pole at $-1$ and a pair at $\pm j\sqrt{2}$, so it is marginally stable.
+Partial fractions give the step response
+
+$$
+y(t) = \frac{1}{2} - \frac{1}{3}e^{-t} - \frac{1}{6}\cos\sqrt{2}t - \frac{\sqrt{2}}{6}\sin\sqrt{2}t ,
+$$
+
+and the sinusoid has amplitude $\sqrt{1/36 + 2/36} = \sqrt{3}/6 \approx 0.29$.
+So the step response settles toward $1/2$ but keeps oscillating between about 0.21 and 0.79 at $\sqrt{2}$ rad/s forever.
+:::
 
 In the demo below, the complex pair is $s^2 + 2\sqrt{2}\,\zeta s + 2$, so the damping ratio $\zeta$ moves the pair across the imaginary axis.
 Choose a sine input and set its frequency to $\sqrt{2} \approx 1.41$ rad/s.
@@ -1241,15 +1369,30 @@ $$
 P(s) = \frac{X(s)}{U(s)} = \frac{1}{(s - 1)(s + 2)} .
 $$
 
+::: {.realworld}
+Unstable plants like this one include a magnetically levitated steel ball and a balancing robot, which drift away from their equilibrium exponentially without feedback.
+:::
+
 A tempting idea is to filter the command through $C(s) = (s - 1)/(s + 5)$, whose zero at $s = 1$ cancels the unstable pole.
 On paper, the combination is $C(s)P(s) = 1/\big((s + 5)(s + 2)\big)$, which is stable.
 
+::: {.goal}
+Decide whether this filter makes the plant safe to use, and explain why.
+:::
+
+::: {.hint}
+Suppose the plant's pole is really at $s = 1 + \delta$ for a tiny $\delta$.
+Also ask what happens to a disturbance or an initial condition that enters the plant directly, without passing through the filter.
+:::
+
+::: {.answer}
 This fails for two reasons.
 
 - We never know a real system's poles exactly.
   If the pole is really at $s = 1 + \delta$, the cancellation leaves a term proportional to $\delta\,e^{(1 + \delta)t}$, which eventually dominates however small $\delta$ is.
 - Even with a perfect cancellation, the unstable mode is still inside the plant.
   Any initial condition or disturbance that reaches the plant directly excites $e^{t}$, and the filter cannot see it to cancel it.
+:::
 
 The demo below computes the step response of $C(s)P(s)$ exactly, with the pole at $1 + \delta$.
 
@@ -1374,9 +1517,27 @@ $$
 T_{\max} = \frac{\text{PM}_0 \ \text{(in radians)}}{\omega_c} .
 $$ {#eq-u10-delay-margin}
 
-**Example.** For $L(s) = 2e^{-sT}/(s + 1)$, the gain crossover solves $2/\sqrt{\omega^2 + 1} = 1$, so $\omega_c = \sqrt{3} \approx 1.73$ rad/s.
+**Example.** Take $L(s) = 2e^{-sT}/(s + 1)$.
+
+::: {.realworld}
+This loop could be a speed controller for a small motor whose speed responds with a 1 s time constant, with its speed measurement reaching the controller $T$ seconds late over a wireless link.
+:::
+
+::: {.goal}
+Find the gain crossover frequency, the phase margin without delay, and the delay margin.
+Then find the phase margin with a delay of $T = 0.1$ s.
+:::
+
+::: {.hint}
+The delay does not change the gain, so find $\omega_c$ from $|2/(j\omega + 1)| = 1$.
+Then use @eq-u10-delay-margin, with the phase margin in radians.
+:::
+
+::: {.answer}
+The gain crossover solves $2/\sqrt{\omega^2 + 1} = 1$, so $\omega_c = \sqrt{3} \approx 1.73$ rad/s.
 Without delay, the phase there is $-\arctan\sqrt{3} = -60°$, so $\text{PM}_0 = 120°$, and the delay margin is $(2\pi/3)/\sqrt{3} \approx 1.21$ s.
 With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
+:::
 
 ::: {.demo}
 [Demo 10.8: time delay eats phase margin]{.demo-title}

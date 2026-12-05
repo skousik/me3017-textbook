@@ -263,12 +263,33 @@ $$
 m\ddot{y} + b\dot{y} + ky = u .
 $$
 
+::: {.goal}
+Choose states for the cart, and write its state-space model, with the matrices $A$, $B$, $C$, and $D$.
+:::
+
+**Step 1.** How many states does the cart need, and what are they?
+
+::: {.hint}
+How many times do we integrate to get the position from the equation of motion?
+Each integration needs its own initial condition.
+:::
+
+::: {.answer}
 The equation is second order, so to get the position we integrate twice, and we need two states, the position and the velocity:
 
 $$
 x_1 = y, \qquad x_2 = \dot{y} .
 $$
+:::
 
+**Step 2.** Differentiate each state, write the result in matrix form, and write the output equation.
+
+::: {.hint}
+The derivative of $x_1$ is another state.
+For the derivative of $x_2$, solve the equation of motion for $\ddot{y}$.
+:::
+
+::: {.answer}
 Differentiating each state and using the equation of motion gives
 
 $$
@@ -288,6 +309,7 @@ $$
 \qquad
 y = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{C} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} + \underbrace{0}_{D}\,u .
 $$ {#eq-ss-smd}
+:::
 
 The first row of $A$ says only that the velocity is the derivative of the position.
 The second row is the equation of motion.
@@ -306,7 +328,20 @@ To find a minimal set of states for a linear model:
 2. make one state for that variable and each of its derivatives below the highest, down to the variable itself; and
 3. check whether any variable can be eliminated, for example the position of a massless point, as in Example 3 below.
 
-For example, $5\ddot{y} + 7\dot{y} + 4y = u$ has the highest derivative $\ddot{y}$, so it needs the states $y$ and $\dot{y}$.
+::: {.realworld}
+The equation $5\ddot{y} + 7\dot{y} + 4y = u$ describes a 5 kg cart on a spring with $k = 4$ N/m and a damper with $b = 7$ N·s/m, pushed by a force $u$.
+:::
+
+::: {.goal}
+Find a minimal set of states for $5\ddot{y} + 7\dot{y} + 4y = u$, and write its state equation.
+:::
+
+::: {.hint}
+Find the highest derivative of $y$, and then solve the equation for it.
+:::
+
+::: {.answer}
+The highest derivative is $\ddot{y}$, so the equation needs the states $y$ and $\dot{y}$.
 Solving for $\ddot{y} = \tfrac{1}{5}(-7\dot{y} - 4y + u)$ gives
 
 $$
@@ -314,6 +349,7 @@ $$
 = \begin{bmatrix} 0 & 1 \\ -4/5 & -7/5 \end{bmatrix}\begin{bmatrix} y \\ \dot{y} \end{bmatrix}
 + \begin{bmatrix} 0 \\ 1/5 \end{bmatrix} u .
 $$
+:::
 
 ### Example 2: Two Carts {#sec-two-carts}
 
@@ -328,6 +364,20 @@ Both positions are measured from static equilibrium.
 { const s = twoCartSchematic(); s.update({ u: 0.7 }); return s; }
 ```
 
+::: {.goal}
+Write the equations of motion of the two carts, and then a state-space model whose outputs are the two positions.
+:::
+
+**Step 1.** Draw a free body diagram of each cart, and apply Newton's second law to each.
+
+::: {.hint}
+The spring $k_2$ stretches by $x_2 - x_1$.
+To get the sign of its force on cart 1, hold cart 1 still and move cart 2 forward.
+Does the spring pull cart 1 forward or back?
+The damper works the same way with the velocities.
+:::
+
+::: {.answer}
 The spring $k_2$ stretches by $x_2 - x_1$, so it pulls cart 1 forward with the force $k_2(x_2 - x_1)$ and pulls cart 2 back with the same force.
 To check the sign, hold cart 1 still and move cart 2 forward, so that $x_2$ increases.
 The spring stretches and pulls cart 1 forward, so the force on cart 1 grows with $x_2$, as $k_2(x_2 - x_1)$ does.
@@ -340,7 +390,18 @@ m_1\ddot{x}_1 &= -k_1 x_1 + k_2(x_2 - x_1) + b(\dot{x}_2 - \dot{x}_1) + u , \\
 m_2\ddot{x}_2 &= -k_2(x_2 - x_1) - b(\dot{x}_2 - \dot{x}_1) .
 \end{aligned}
 $$
+:::
 
+**Step 2.** Choose the states, and write the state equation.
+Before you look, check one feature of your $A$ matrix.
+The forces between the carts are equal and opposite, so how should the entries of row 2 that multiply cart 2's states compare with the entries of row 4 that multiply cart 1's states?
+
+::: {.hint}
+Each equation of motion is second order, so count the states you need.
+Each position's derivative is its velocity, and each velocity's derivative comes from one equation of motion.
+:::
+
+::: {.answer}
 Each equation is second order, so the system needs four states.
 We call them $z = (z_1, z_2, z_3, z_4) = (x_1, \dot{x}_1, x_2, \dot{x}_2)$, using $z$ for the state so that $x_1$ and $x_2$ keep their meaning as positions.
 The state equation is
@@ -357,12 +418,19 @@ $$
 + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \end{bmatrix} u .
 $$ {#eq-two-carts}
 
+The coupling entries $k_2/m_1$ and $b/m_1$ in row 2 match $k_2/m_2$ and $b/m_2$ in row 4, divided by different masses, because the same spring and damper forces act on both carts.
+:::
+
+**Step 3.** Write the output equation when we measure both positions.
+
+::: {.answer}
 If we measure both positions, the output equation is
 
 $$
 \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
 = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 0 & 1 & 0 \end{bmatrix} z + 0\,u .
 $$
+:::
 
 The state vector is an abstract list of numbers, and the matrices $A$, $B$, $C$, and $D$ give each entry its physical meaning.
 The demo below builds $A$ from the sliders and simulates a step force $F_0$ on cart 1.
@@ -510,7 +578,7 @@ plt.show()
 
 ### Example 3: A Massless Point {#sec-massless}
 
-Step 3 of the procedure matters when a spring or damper meets another element at a point without mass.
+The third item of the procedure in @sec-ss-states matters when a spring or damper meets another element at a point without mass.
 In @fig-massless, cart $m_3$, pushed by $u$, pulls on a massless point $x_2$ through a spring $k_2$, and that point pulls on cart $m_1$ through a spring $k_1$ and a damper $b$ in parallel.
 All positions are zero at static equilibrium.
 
@@ -521,6 +589,17 @@ All positions are zero at static equilibrium.
 masslessChain()
 ```
 
+::: {.goal}
+Find a minimal set of states for the chain, and write its state equation.
+:::
+
+**Step 1.** Sum the forces on each of the three bodies, including the massless point.
+
+::: {.hint}
+The massless point still obeys Newton's second law, with $m = 0$.
+:::
+
+::: {.answer}
 Summing forces on each body gives
 
 $$
@@ -530,9 +609,29 @@ m_1\ddot{x}_1 &= k_1(x_2 - x_1) + b(\dot{x}_2 - \dot{x}_1) , \\
 m_3\ddot{x}_3 &= u + k_2(x_2 - x_3) .
 \end{aligned}
 $$
+:::
 
+**Step 2.** Choose the states.
+
+::: {.hint}
+Find the highest derivative of each position in your three equations.
+What is the highest derivative of $x_2$, given that its mass is zero?
+:::
+
+::: {.answer}
 The point $x_2$ has no mass, so the forces on it must balance, and its highest derivative in these equations is $\dot{x}_2$.
 It therefore needs only one state, $x_2$ itself, and the system needs five states, $(x_1, \dot{x}_1, x_2, x_3, \dot{x}_3)$.
+:::
+
+**Step 3.** Solve each equation for its highest derivative, and write the state equation.
+Before you look, predict the force on $m_1$.
+A massless point cannot carry a net force, so what must the spring $k_2$ and the parallel spring and damper pass along to $m_1$?
+
+::: {.hint}
+If an equation contains the derivative of a state that is not itself a state, substitute another equation to remove it.
+:::
+
+::: {.answer}
 Solving each equation for its highest derivative gives
 
 $$
@@ -565,6 +664,7 @@ $$
 \begin{bmatrix} x_1 \\ \dot{x}_1 \\ x_2 \\ x_3 \\ \dot{x}_3 \end{bmatrix}
 + \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \\ \frac{1}{m_3} \end{bmatrix} u .
 $$ {#eq-massless}
+:::
 
 ## Solving State Equations {#sec-ss-solve}
 
@@ -885,21 +985,46 @@ $$
 \dot{x} = Ax, \qquad A = \begin{bmatrix} 0 & 1 \\ 0 & -2 \end{bmatrix} .
 $$
 
-Then
+::: {.goal}
+Find the state transition matrix $e^{At}$ of the puck with @eq-expm-laplace, and use it to find the motion of a puck launched from $p = 0$ at 1 m/s.
+:::
 
+**Step 1.** Compute $sI - A$ and its inverse.
+
+::: {.hint}
+For a $2 \times 2$ matrix, swap the diagonal entries, negate the off-diagonal entries, and divide by the determinant.
+:::
+
+::: {.answer}
 $$
 sI - A = \begin{bmatrix} s & -1 \\ 0 & s + 2 \end{bmatrix}, \qquad
-(sI - A)^{-1} = \frac{1}{s(s + 2)}\begin{bmatrix} s + 2 & 1 \\ 0 & s \end{bmatrix} = \begin{bmatrix} \frac{1}{s} & \frac{1}{s(s + 2)} \\ 0 & \frac{1}{s + 2} \end{bmatrix} ,
+(sI - A)^{-1} = \frac{1}{s(s + 2)}\begin{bmatrix} s + 2 & 1 \\ 0 & s \end{bmatrix} = \begin{bmatrix} \frac{1}{s} & \frac{1}{s(s + 2)} \\ 0 & \frac{1}{s + 2} \end{bmatrix} .
 $$
+:::
 
-and inverting each entry gives
+**Step 2.** Invert each entry to get $e^{At}$.
+
+::: {.hint}
+The entry $1/\big(s(s + 2)\big)$ needs partial fractions.
+:::
+
+::: {.answer}
+Inverting each entry gives
 
 $$
 e^{At} = \begin{bmatrix} 1 & \tfrac{1}{2}\left(1 - e^{-2t}\right) \\ 0 & e^{-2t} \end{bmatrix} .
 $$
+:::
 
+**Step 3.** Find $x(t)$ for the puck launched from $p = 0$ at 1 m/s.
+Before you look, predict how far the puck slides.
+The impulse of the viscous force, $\int c\dot{p}\,dt = c\,\Delta p$, must remove all of the puck's initial momentum $m \cdot 1$ m/s.
+
+::: {.answer}
 A puck launched from $p = 0$ at 1 m/s has $x(t) = e^{At}(0, 1) = \big(\tfrac{1}{2}(1 - e^{-2t}),\ e^{-2t}\big)$, so it slows down exponentially and stops 0.5 m away.
 These are the dashed curves in Demo 5.4.
+The distance $(m/c)(1\text{ m/s}) = 0.5$ m matches the momentum prediction.
+:::
 
 ### Properties of the Matrix Exponential {#sec-expm-props}
 
@@ -953,6 +1078,24 @@ $$
 $$
 
 first from rest, and then from $x(0) = (1, 0)$.
+
+::: {.realworld}
+This is the state equation of a 1 kg cart on a spring with $k = 8$ N/m and a damper with $b = 6$ N·s/m.
+A 1 N force that switches on at $t = 0$ pushes the cart, $x_1$ is its position in meters, and $x_2$ is its velocity in m/s.
+:::
+
+::: {.goal}
+Find the state $x(t)$ with the Laplace transform, first from rest and then from $x(0) = (1, 0)$.
+:::
+
+**Step 1.** Compute the resolvent $(sI - A)^{-1}$ and the state transition matrix $e^{At}$.
+
+::: {.hint}
+Factor the determinant of $sI - A$.
+Then apply partial fractions to each entry of the inverse separately.
+:::
+
+::: {.answer}
 The resolvent, $(sI - A)^{-1}$, is
 
 $$
@@ -964,7 +1107,17 @@ and partial fractions on each entry give the state transition matrix,
 $$
 e^{At} = \begin{bmatrix} 2e^{-2t} - e^{-4t} & \tfrac{1}{2}e^{-2t} - \tfrac{1}{2}e^{-4t} \\ -4e^{-2t} + 4e^{-4t} & -e^{-2t} + 2e^{-4t} \end{bmatrix} .
 $$
+:::
 
+**Step 2.** Find the zero-state response, from rest with $U(s) = 1/s$.
+Before you look, predict where $x_1$ settles.
+In steady state the cart is still, so the spring alone balances the 1 N force.
+
+::: {.hint}
+Use @eq-ss-laplace with $x(0) = 0$, and multiply out $(sI - A)^{-1}BU(s)$ before you apply partial fractions.
+:::
+
+::: {.answer}
 From rest, with $U(s) = 1/s$, @eq-ss-laplace gives
 
 $$
@@ -977,11 +1130,23 @@ $$
 x_1(t) = \frac{1}{8} - \frac{1}{4}e^{-2t} + \frac{1}{8}e^{-4t}, \qquad x_2(t) = \frac{1}{2}e^{-2t} - \frac{1}{2}e^{-4t} .
 $$
 
+The position settles at $1/8$ m, where the spring force $8 \cdot \tfrac{1}{8} = 1$ N balances the input.
+:::
+
+**Step 3.** Find the full response from $x(0) = (1, 0)$.
+
+::: {.hint}
+The zero-input response is $e^{At}x(0)$, and the response is linear, so you can add the two parts.
+Check that your answer satisfies $x_1(0) = 1$ and $x_2(0) = 0$.
+:::
+
+::: {.answer}
 From $x(0) = (1, 0)$, the zero-input response is the first column of $e^{At}$, and adding it to the zero-state response gives
 
 $$
 x_1(t) = \frac{1}{8} + \frac{7}{4}e^{-2t} - \frac{7}{8}e^{-4t}, \qquad x_2(t) = -\frac{7}{2}e^{-2t} + \frac{7}{2}e^{-4t} .
 $$
+:::
 
 The demo below plots both parts and their sum for any initial state and step size.
 
@@ -1133,6 +1298,18 @@ The force $u$ pushes $m_1$, and we want the transfer function from $u$ to $x_2$.
 fiveStateSchematic()
 ```
 
+::: {.goal}
+Write the equations of motion, a state-space model with the output $x_2$, and the transfer function $G(s) = X_2(s)/U(s)$.
+:::
+
+**Step 1.** Sum the forces on $m_1$, on $m_2$, and on the massless point $x_3$ between the spring and the damper.
+
+::: {.hint}
+Two springs in parallel act like one spring of stiffness $2k$.
+The massless point carries no net force, so the spring force on it balances the damper force.
+:::
+
+::: {.answer}
 The equations of motion are
 
 $$
@@ -1142,7 +1319,15 @@ m_2\ddot{x}_2 &= -2k(x_2 - x_1) - 2kx_2 , \\
 0 &= -k(x_3 - x_1) - b\dot{x}_3 .
 \end{aligned}
 $$
+:::
 
+**Step 2.** Choose the states, and write the state equation and the output equation.
+
+::: {.hint}
+Count the highest derivative of each position, as in Example 3.
+:::
+
+::: {.answer}
 The point $x_3$ is massless, so it needs one state, and the state vector is $q = (x_1, \dot{x}_1, x_2, \dot{x}_2, x_3)$, with
 
 $$
@@ -1155,12 +1340,28 @@ $$
 \end{bmatrix} q + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \\ 0 \end{bmatrix} u, \qquad
 x_2 = \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \end{bmatrix} q .
 $$
+:::
 
+**Step 3.** Find $G(s)$ with $m_1 = 1$ kg, $m_2 = 10$ kg, $k = 1$ N/m, and $b = 5$ N·s/m.
+Before you look, predict the static gain $G(0)$.
+Under a constant force, the damper eventually stops moving, so it carries no force, and the series spring-damper drops out.
+What steady $x_2$ does a 1 N force then produce?
+
+::: {.hint}
+Use @eq-ss-to-tf, or transform the three equations of motion with zero initial conditions and eliminate $X_1$ and $X_3$.
+Software is the practical choice for a $5 \times 5$ matrix.
+:::
+
+::: {.answer}
 With $m_1 = 1$ kg, $m_2 = 10$ kg, $k = 1$ N/m, and $b = 5$ N·s/m, either @eq-ss-to-tf or transforming the equations of motion directly gives
 
 $$
 G(s) = \frac{X_2(s)}{U(s)} = \frac{5s + 1}{25s^5 + 5s^4 + 85s^3 + 12s^2 + 20s + 2} .
 $$
+
+At $s = 0$ the transfer function gives $G(0) = 1/2$ m/N.
+In steady state the 1 N force passes through the springs $2k$ between the carts to the springs $2k$ that hold $m_2$ to the wall, which stretch by $1/(2k) = 0.5$ m, as predicted.
+:::
 
 Inverting a $5 \times 5$ matrix by hand is tedious, which is what software is for.
 
@@ -1260,14 +1461,29 @@ $$ {#eq-diagonal}
 Each new state then obeys its own scalar equation, $\dot{\hat{x}}_i = \lambda_i\hat{x}_i + \hat{b}_i u$, independent of the others.
 These decoupled states are the system's *modes*.
 
-For example, the puck's matrix $A = \begin{bmatrix} 0 & 1 \\ 0 & -2 \end{bmatrix}$ has the eigenvalues 0 and $-2$, with eigenvectors $(0.5, 0)$ and $(-0.5, 1)$.
-With $B = (0, 1)$ and $C = \begin{bmatrix} 4 & 0 \end{bmatrix}$, the transform $P = \begin{bmatrix} 0.5 & -0.5 \\ 0 & 1 \end{bmatrix}$, with $P^{-1} = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$, gives
+For example, take the puck's matrix $A = \begin{bmatrix} 0 & 1 \\ 0 & -2 \end{bmatrix}$ from @sec-expm, with $B = (0, 1)$ and $C = \begin{bmatrix} 4 & 0 \end{bmatrix}$.
+
+::: {.goal}
+Diagonalize the puck's model, and read off its transfer function from the modes.
+:::
+
+::: {.hint}
+The eigenvalues of a triangular matrix are its diagonal entries.
+Find an eigenvector for each, build $P$, and compute $\hat{A} = P^{-1}AP$, $\hat{B} = P^{-1}B$, and $\hat{C} = CP$.
+Each mode $i$ then contributes $\hat{c}_i\hat{b}_i/(s - \lambda_i)$ to $G(s)$.
+:::
+
+::: {.answer}
+The puck's matrix has the eigenvalues 0 and $-2$, with eigenvectors $(0.5, 0)$ and $(-0.5, 1)$.
+The transform $P = \begin{bmatrix} 0.5 & -0.5 \\ 0 & 1 \end{bmatrix}$, with $P^{-1} = \begin{bmatrix} 2 & 1 \\ 0 & 1 \end{bmatrix}$, gives
 
 $$
 \hat{A} = \begin{bmatrix} 0 & 0 \\ 0 & -2 \end{bmatrix}, \qquad \hat{B} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad \hat{C} = \begin{bmatrix} 2 & -2 \end{bmatrix} .
 $$
 
 The first mode integrates the input, and the second is a first-order lag, so $G(s) = 2/s - 2/(s + 2) = 4/\big(s(s + 2)\big)$.
+Eigenvectors with other scale factors give a different $P$, but the same $G(s)$.
+:::
 
 ### Stability {#sec-ss-stability}
 
@@ -1285,12 +1501,31 @@ The puck is not asymptotically stable, since its eigenvalue at 0 means that it s
 ### Example: Free Vibration in Modal Coordinates {#sec-ss-modal}
 
 We now put these ideas together for a spring-mass-damper with $m = 1$ kg, $k = 2$ N/m, and $b = 3$ N·s/m, released from $x(0) = 2$ m at rest.
-With the states $x_1 = x$ and $x_2 = \dot{x}$,
+
+::: {.goal}
+Find the system's modes, and use them to find the position $x(t)$.
+Then check your answer with the transfer function method.
+:::
+
+**Step 1.** Write the state matrix $A$ with the states $x_1 = x$ and $x_2 = \dot{x}$.
+
+::: {.answer}
+With these states,
 
 $$
 A = \begin{bmatrix} 0 & 1 \\ -k/m & -b/m \end{bmatrix} = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix} .
 $$
+:::
 
+**Step 2.** Find the eigenvalues and eigenvectors of $A$, and use them to diagonalize it.
+Is the system stable?
+
+::: {.hint}
+The eigenvalues are the roots of $\det(\lambda I - A) = 0$.
+For a matrix in this companion form, try an eigenvector of the form $v = (1, \lambda)$.
+:::
+
+::: {.answer}
 The eigenvalues solve $\det(\lambda I - A) = \lambda^2 + 3\lambda + 2 = 0$, so $\lambda_1 = -1$ and $\lambda_2 = -2$, and the system is stable.
 For a matrix in companion form, $v = (1, \lambda)$ is an eigenvector for each eigenvalue $\lambda$, so
 
@@ -1298,20 +1533,34 @@ $$
 P = \begin{bmatrix} 1 & 1 \\ -1 & -2 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 2 & 1 \\ -1 & -1 \end{bmatrix}, \qquad
 \hat{A} = P^{-1}AP = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix} .
 $$
+:::
 
+**Step 3.** Transform the initial state into modal coordinates, solve each mode, and find $x(t)$.
+
+::: {.hint}
+The modal initial state is $\hat{x}(0) = P^{-1}x(0)$, and each mode decays as $e^{\lambda_i t}$.
+Transform back with $x = P\hat{x}$.
+:::
+
+::: {.answer}
 The modal initial state is $\hat{x}(0) = P^{-1}x(0) = P^{-1}(2, 0) = (4, -2)$, so the modes are $\hat{x}_1(t) = 4e^{-t}$ and $\hat{x}_2(t) = -2e^{-2t}$.
 The position is the first entry of $x = P\hat{x}$, which is $\hat{C}\hat{x}$ with $\hat{C} = CP = \begin{bmatrix} 1 & 1 \end{bmatrix}$, so
 
 $$
 x(t) = \hat{x}_1(t) + \hat{x}_2(t) = 4e^{-t} - 2e^{-2t} .
 $$
+:::
 
-The transfer function method of @sec-solving agrees.
+**Step 4.** Check $x(t)$ with the transfer function method of @sec-solving.
+
+::: {.answer}
+The transfer function method agrees.
 Transforming $m\ddot{x} + b\dot{x} + kx = 0$ with $x(0) = 2$ and $\dot{x}(0) = 0$ gives
 
 $$
 X(s) = \frac{(ms + b)\,x(0)}{ms^2 + bs + k} = \frac{2(s + 3)}{s^2 + 3s + 2} = \frac{4}{s + 1} - \frac{2}{s + 2} .
 $$
+:::
 
 Eigenvectors are only defined up to a scale factor, so other choices of $P$ give other, equally correct modal coordinates with the same $x(t)$.
 

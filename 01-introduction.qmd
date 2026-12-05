@@ -377,8 +377,22 @@ For a system that has no input, such as $\dot{x} = f(x)$, the test is whether a 
 An ODE in which time appears only through $x$ and its derivatives passes this test.
 An ODE in which $t$ appears on its own fails it, and the model is time-varying.
 
-**Example.** Show that $\dot{x}(t) = 2t\,x(t)^2$ is time-varying.
+**Example.** Is $\dot{x}(t) = 2t\,x(t)^2$ time-invariant?
 
+::: {.realworld}
+A coefficient that changes with time appears whenever a system's parameters drift, such as a rocket whose mass drops as it burns fuel, so the same thrust accelerates it more late in the flight than early.
+:::
+
+::: {.goal}
+Show that $\dot{x}(t) = 2t\,x(t)^2$ is time-varying.
+:::
+
+::: {.hint}
+Let $x(t)$ be a solution, and let $z(t) = x(t - \delta)$ be the same solution delayed by $\delta$.
+Compute $\dot{z}(t)$ with the chain rule, and ask whether $z$ satisfies the original ODE.
+:::
+
+::: {.answer}
 Let $x(t)$ be a solution and let $z(t) = x(t - \delta)$ be the same solution delayed by $\delta$.
 By the chain rule, $\dot{z}(t) = \dot{x}(t - \delta)$, and evaluating the ODE at time $t - \delta$ gives
 
@@ -389,6 +403,7 @@ $$
 For $z$ to satisfy the original ODE, we would need $\dot{z}(t) = 2t\,z(t)^2$, which differs from the line above whenever $\delta \neq 0$ and $z(t) \neq 0$.
 The delayed solution does not satisfy the original ODE, so the system is time-varying.
 The coefficient $2t$ is the cause, since it makes the system respond differently to the same state at different times.
+:::
 
 #### Two Models from Later Units
 
@@ -465,13 +480,36 @@ blockDiagram("closed")
 
 We now design both kinds of controller for the car model in @eq-car-model.
 Write $v = \dot{x}$ for the car's speed, $v_\text{des}$ for the desired speed, and $\hat{c}$ for the value of the drag constant that we believe the car has.
+
+::: {.goal}
+Design an open-loop controller and a closed-loop controller that each choose the driving acceleration $u$ to hold the car at the speed $v_\text{des}$.
+:::
+
+**Step 1.** Design the open-loop controller, which may use $v_\text{des}$ and $\hat{c}$ but not the measured speed $v$.
+
+::: {.hint}
+At a constant speed on flat ground, the car's acceleration is zero.
+What value of $u$ makes $\ddot{x} = 0$ in @eq-car-model when $\dot{x} = v_\text{des}$?
+:::
+
+::: {.answer}
 On flat ground, a car at constant speed $v_\text{des}$ needs a driving acceleration that cancels the drag, $u = \hat{c}\,v_\text{des}^2$.
 An open-loop controller applies exactly that:
 
 $$
 u_\text{open} = \hat{c}\,v_\text{des}^2 .
 $$ {#eq-cruise-open}
+:::
 
+**Step 2.** Design a closed-loop controller, which may also use the measured speed $v$.
+Add a correction term that grows with the speed error $v_\text{des} - v$, and choose its sign.
+
+::: {.hint}
+When the car is too slow, should the correction add throttle or remove it?
+Check that your sign does that.
+:::
+
+::: {.answer}
 A closed-loop controller adds a correction that grows with the speed error:
 
 $$
@@ -483,6 +521,7 @@ The first term cancels the drag at the present speed.
 The second term is a *proportional controller*.
 When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle, and when it is too fast, the controller removes it.
 The sign matters, since with $k(v - v_\text{des})$ instead, the controller would push the car further from the desired speed.
+:::
 
 In the demo below, both cars start at $v_\text{des} = 20$ m/s with $\hat{c} = 6 \times 10^{-4}$ 1/m, and the road climbs a hill between 500 m and 800 m.
 The hill adds a disturbance $-g\sin\varphi$ to the car's acceleration, where $\varphi$ is the road's angle.
@@ -870,14 +909,33 @@ Linearity and time invariance are separate properties, and the LTI systems that 
 
 Several operations that we use constantly are linear, and checking @eq-linearity for each is a good exercise.
 
-A linear combination of variables is a linear function of those variables.
+::: {.realworld}
+A drone's flight computer uses all three operations below, since it integrates its gyroscope's readings to track its tilt, estimates its climb rate from the rate of change of its altitude, and mixes its thrust and torque commands into four motor commands with a fixed linear combination.
+:::
+
+::: {.goal}
+Show that a linear combination of variables, the derivative, and the integral each satisfy @eq-linearity.
+:::
+
+**Step 1.** Show that a linear combination $f(x) = a_1 x_1 + \cdots + a_n x_n$ of the variables $x_1, \ldots, x_n$, with constant coefficients $a_i$, is linear.
+
+::: {.hint}
+Collect the variables in a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and the coefficients in a constant vector $a$, so that $f(x) = a^\top x$.
+Then evaluate $f(c_1 x + c_2 y)$.
+:::
+
+::: {.answer}
 Collect the variables in a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and the coefficients in a constant vector $a$.
 Then the linear combination is the dot product $f(x) = a^\top x = a_1 x_1 + \cdots + a_n x_n$, and
 
 $$
 f(c_1 x + c_2 y) = a^\top (c_1 x + c_2 y) = c_1 a^\top x + c_2 a^\top y = c_1 f(x) + c_2 f(y) .
 $$
+:::
 
+**Step 2.** Show that the derivative and the integral from 0 to $t$ are linear.
+
+::: {.answer}
 The derivative is linear, since for any differentiable functions $x(t)$ and $y(t)$ and scalars $c_1$ and $c_2$,
 
 $$
@@ -889,6 +947,7 @@ The integral is linear for the same reason:
 $$
 \int_0^t \big(c_1 x(s) + c_2 y(s)\big)\, ds = c_1 \int_0^t x(s)\, ds + c_2 \int_0^t y(s)\, ds .
 $$
+:::
 
 Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output.
 The Laplace transform in @sec-solving-odes is an integral, so it is linear too, and that is what lets it turn linear ODEs into algebra.

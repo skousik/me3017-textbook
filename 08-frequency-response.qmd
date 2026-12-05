@@ -354,16 +354,50 @@ G(s) = \frac{Y(s)}{U(s)} = \frac{1}{s+1},
 $$
 with input $u(t) = \sin(\omega t)$, whose transform is $U(s) = \omega/(s^2 + \omega^2)$.
 We use a sine instead of a cosine, so that $U(s)$ has no $s$ in its numerator.
+
+::: {.realworld}
+This is the RC low-pass filter of @eq-u6-rc with $R = 1$ MΩ and $C = 1$ µF, so that $RC = 1$ s, driven by a sinusoidal voltage, and $y$ is the voltage across the capacitor.
+:::
+
+::: {.goal}
+Find the output $y(t)$, and find the gain and phase of the sinusoid it settles into.
+Then check them against the sinusoidal transfer function $G(j\omega)$.
+:::
+
+**Step 1.** Expand $Y(s)$ in partial fractions.
+
+::: {.hint}
+Multiply $G(s)$ by $U(s)$.
+The real pole at $-1$ gets a constant numerator, and the imaginary pair $\pm j\omega$ stays together over $s^2 + \omega^2$ with a first-order numerator, as in @sec-pfe.
+:::
+
+::: {.answer}
 The output's transform, expanded in partial fractions as in @sec-pfe, is
 $$
 Y(s) = \frac{1}{s+1}\cdot\frac{\omega}{s^2 + \omega^2} = \frac{a}{s+1} + \frac{bs + c}{s^2 + \omega^2},
 \qquad a = c = \frac{\omega}{1+\omega^2},\quad b = -\frac{\omega}{1+\omega^2}.
 $$
+:::
+
+**Step 2.** Invert the transform, and read off the gain and phase of the part that remains after the transient.
+
+::: {.hint}
+The $1/(s+1)$ term decays.
+The cosine and sine from the other term combine into one sinusoid, $B\cos\omega t + D\sin\omega t = \sqrt{B^2 + D^2}\,\sin(\omega t + \phi)$.
+:::
+
+::: {.answer}
 The inverse transform, with the cosine and sine terms combined into one sinusoid, is
 $$
 y(t) = \underbrace{\frac{\omega}{1+\omega^2}e^{-t}}_{\text{decays to } 0} + \frac{1}{\sqrt{1+\omega^2}}\sin\big(\omega t - \tan^{-1}\omega\big).
 $$
 After the exponential term decays, the output is a sinusoid with gain $1/\sqrt{1+\omega^2}$ and phase $-\tan^{-1}\omega$.
+:::
+
+**Step 3.** Compute $|G(j\omega)|$ and $\angle G(j\omega)$, and compare them with Step 2.
+Before you look, predict the gain and the phase at very low and very high frequencies.
+
+::: {.answer}
 The sinusoidal transfer function gives the same numbers directly, since
 $$
 |G(j\omega)| = \frac{1}{|j\omega + 1|} = \frac{1}{\sqrt{1+\omega^2}}, \qquad
@@ -372,6 +406,7 @@ $$
 At low frequencies, the output follows the input with almost no change.
 At $\omega = 1$ rad/s, the gain is $1/\sqrt{2}$ and the output lags by $45°$, as in @fig-u8-gain-phase.
 At high frequencies, the gain falls like $1/\omega$ and the output lags by almost $90°$.
+:::
 
 Demo 8.2 drives three systems with a sinusoid.
 The orange dashed curve is the steady state that @eq-u8-ss predicts, and the output converges to it once the transient dies out.
@@ -834,9 +869,30 @@ To sketch a Bode plot by hand, follow four steps.
 4. Add the gains and add the phases.
 
 **Example 1.**
+
+::: {.realworld}
+This transfer function describes a resistor-capacitor circuit with $RC = 10$ s, for example $R = 1$ MΩ and $C = 10$ µF, with the output measured across the resistor.
+:::
+
+::: {.goal}
 Sketch the Bode plot of
 $$
-G(s) = \frac{10s}{10s + 1} = 10 \cdot s \cdot \frac{1}{10s + 1}.
+G(s) = \frac{10s}{10s + 1},
+$$
+and decide which frequencies this system passes and which it blocks.
+:::
+
+**Step 1.** Write $G$ as a product of basic factors, and find where each factor's gain crosses 0 dB or bends.
+
+::: {.hint}
+Pull the constant out of the numerator, and leave the pole in the form $Ts + 1$.
+For the factor $10s$, solve $|10j\bar{\omega}| = 1$.
+:::
+
+::: {.answer}
+The factors are
+$$
+G(s) = 10 \cdot s \cdot \frac{1}{10s + 1}.
 $$
 The factor $10s$ is a differentiator shifted up by 20 dB.
 Its gain crosses 0 dB where $|10j\bar{\omega}| = 1$, which gives
@@ -846,6 +902,11 @@ $$
 $$
 So the gain of $10s$ rises at +20 dB/decade through 0 dB at $\omega = 0.1$, with phase $+90°$.
 The factor $1/(10s+1)$ has its corner at $\omega = 0.1$ as well, where it starts to fall at −20 dB/decade.
+:::
+
+**Step 2.** Add the asymptotes to sketch the gain and the phase.
+
+::: {.answer}
 Above the corner, the two slopes cancel, and the total gain is flat at 0 dB.
 The phase starts at $+90°$ and falls at −45°/decade from $\omega = 0.01$ to $\omega = 1$, ending at $0°$.
 @fig-u8-ex1 shows the sketch next to the exact curve.
@@ -857,15 +918,43 @@ This system passes high frequencies and blocks low ones, so it is a *high-pass f
 //| fig-cap: "Bode plot of $G(s) = 10s/(10s + 1)$. The gray dotted lines are the asymptotes of the factors $10$, $s$, and $1/(10s+1)$. Their sum (orange, dashed) is the hand sketch, which matches the exact curve (blue) except within about a decade of the corner at $\\omega = 0.1$ rad/s."
 factorBode([{ type: "gain", K: 10 }, { type: "origin", n: 1 }, { type: "pole", wc: 0.1 }], { wDomain: [1e-3, 10], magDomain: [-60, 40], phaseDomain: [-45, 135], height: 400, title: "Bode plot of 10s/(10s + 1)" })
 ```
+:::
 
 **Example 2.**
+
+::: {.realworld}
+A pole well below a zero, as here, is the shape of a *lag compensator*, which feedback controllers use to raise their gain at low frequencies and shrink steady-state errors.
+:::
+
+::: {.goal}
 Sketch the Bode plot of
 $$
-G(s) = \frac{s + 10^5}{s + 1} = 10^5\cdot\big(10^{-5}s + 1\big)\cdot\frac{1}{s + 1}.
+G(s) = \frac{s + 10^5}{s + 1}.
 $$
-Rewriting the zero as $10^{-5}s + 1$ pulls out the constant $10^5$, which shifts the gain up by $20 \cdot 5 = 100$ dB.
-The pole has its corner at $\omega = 1$, where the gain starts to fall at −20 dB/decade.
-The zero has its corner at $\omega = 10^5$, where its +20 dB/decade cancels the pole's slope.
+:::
+
+**Step 1.** Write $G$ in terms of basic factors with each first-order factor in the form $Ts + 1$, and find the gain offset and the corner frequencies.
+
+::: {.hint}
+Factor $10^5$ out of the numerator.
+A constant $K$ shifts the gain by $20\log_{10}K$ dB.
+:::
+
+::: {.answer}
+Rewriting the zero as $10^{-5}s + 1$ pulls out the constant $10^5$,
+$$
+G(s) = 10^5\cdot\big(10^{-5}s + 1\big)\cdot\frac{1}{s + 1},
+$$
+which shifts the gain up by $20 \cdot 5 = 100$ dB.
+The pole has its corner at $\omega = 1$, and the zero has its corner at $\omega = 10^5$.
+:::
+
+**Step 2.** Add the asymptotes to sketch the gain and the phase.
+Before you look, predict the gain at very high frequencies, where $G(s) \approx s/s$.
+
+::: {.answer}
+The pole's gain starts to fall at −20 dB/decade at $\omega = 1$.
+The zero's +20 dB/decade cancels the pole's slope at $\omega = 10^5$.
 Between the corners, the gain falls 100 dB over five decades, from 100 dB to 0 dB.
 The phase falls at −45°/decade from $\omega = 0.1$ to $\omega = 10$ because of the pole, stays at $-90°$, and rises at +45°/decade from $\omega = 10^4$ to $\omega = 10^6$ because of the zero.
 @fig-u8-ex2 shows the result.
@@ -876,6 +965,7 @@ The phase falls at −45°/decade from $\omega = 0.1$ to $\omega = 10$ because o
 //| fig-cap: "Bode plot of $G(s) = (s + 10^5)/(s + 1)$. The constant $10^5$ shifts the gain up by 100 dB. The pole at $\\omega = 1$ bends the gain down, and the zero at $\\omega = 10^5$ bends it back to flat."
 factorBode([{ type: "gain", K: 1e5 }, { type: "zero", wc: 1e5 }, { type: "pole", wc: 1 }], { wDomain: [1e-2, 1e7], magDomain: [-20, 120], phaseDomain: [-135, 135], height: 400, title: "Bode plot of (s + 10^5)/(s + 1)" })
 ```
+:::
 
 **Example 3: a motor.**
 A DC motor turns a voltage $v_\text{i}$ into a shaft angle $\theta$ in four stages.
@@ -884,10 +974,33 @@ The motor turns current into torque, $T(s)/I(s) = K_\text{t}$, with torque const
 The rotor, with inertia and bearing damping, turns torque into angular velocity, $\Omega(s)/T(s) = 1/(100s+1)$.
 Finally, the angle is the integral of the angular velocity, $\Theta(s)/\Omega(s) = 1/s$.
 We neglect the back-EMF, the voltage that the spinning motor induces in its own armature, which @sec-elec models.
+
+::: {.goal}
+Find the transfer function $G(s) = \Theta(s)/V_\text{i}(s)$ from voltage to angle, and sketch its Bode plot.
+:::
+
+**Step 1.** Combine the four stages into one transfer function.
+
+::: {.hint}
+The stages are in series, so their transfer functions multiply.
+:::
+
+::: {.answer}
 The stages are in series, so
 $$
 G(s) = \frac{\Theta(s)}{V_\text{i}(s)} = \frac{1}{s}\cdot\frac{1}{10s + 1}\cdot\frac{1}{100s + 1}.
 $$
+:::
+
+**Step 2.** Sketch the gain and phase asymptotes.
+Before you look, decide the slope of the gain at the highest frequencies and the final phase.
+
+::: {.hint}
+Start with the integrator's line, and bend the slope down by −20 dB/decade at each pole's corner frequency.
+Each pole also adds −90° of phase, spread over two decades around its corner.
+:::
+
+::: {.answer}
 The integrator gives a line at −20 dB/decade through 0 dB at $\omega = 1$, extended back to low frequencies.
 The rotor's pole bends the slope to −40 dB/decade at $\omega = 0.01$, and the armature's pole bends it to −60 dB/decade at $\omega = 0.1$.
 The phase starts at $-90°$ and ends at $-270°$, as @fig-u8-motor shows.
@@ -898,6 +1011,7 @@ The phase starts at $-90°$ and ends at $-270°$, as @fig-u8-motor shows.
 //| fig-cap: "Bode plot of a motor from input voltage to shaft angle, $G(s) = 1/\\big(s(10s+1)(100s+1)\\big)$. Each pole adds −20 dB/decade to the slope after its corner and eventually −90° to the phase."
 factorBode([{ type: "origin", n: -1 }, { type: "pole", wc: 0.1 }, { type: "pole", wc: 0.01 }], { wDomain: [1e-4, 10], magDomain: [-120, 100], phaseDomain: [-270, 0], height: 400, title: "Bode plot of a motor from voltage to angle" })
 ```
+:::
 
 Demo 8.4 lets you build a transfer function from basic factors and compare the sketch with the exact curve.
 Try reproducing the three examples above, and notice where the sketch is least accurate.
@@ -1040,12 +1154,23 @@ $$
 The factor $10^{\text{gain}/20}$ undoes the conversion to decibels.
 
 For example, take $G(s) = (s + 10^5)/(s + 1)$ from @fig-u8-ex2 with input $u(t) = \sin(10t)$.
+
+::: {.goal}
+Use the asymptotes of the Bode plot of Example 2 to predict the steady-state output $y(t)$, and then compare with the exact gain and phase.
+:::
+
+::: {.hint}
+The frequency $\omega = 10$ is one decade past the pole's corner at $\omega = 1$ and far below the zero's corner at $10^5$.
+:::
+
+::: {.answer}
 At $\omega = 10^1$, one decade past the pole's corner, the asymptotic gain is $100 - 20 = 80$ dB, and the asymptotic phase is $-90°$.
 So
 $$
 y(t) \approx 10^{80/20}\sin(10t - 90°) = 10^4\sin(10t - 90°).
 $$
 The exact values are $|G(10j)| \approx 9950$ and $\angle G(10j) \approx -84°$, so the sketch is close.
+:::
 
 ### Example: A Guitar Pedal {#sec-u8-pedal}
 
@@ -1248,26 +1373,70 @@ At each natural frequency, the system moves in a particular pattern called a *vi
 
 A *quarter-car model* treats one corner of a car as a body of mass $m$ on a spring $k$ and a damper $b$, above a wheel that follows the road height $p$.
 The body's height $x$ is measured from static equilibrium, as in @sec-equilibrium, so gravity drops out.
+We want to know at what frequency of road bumps the car shakes the most.
+
+::: {.goal}
+Find the transfer function $G(s) = X(s)/P(s)$ from the road height to the body height, and find its gain $|G(j\omega)|$.
+Then describe how the body moves for slow hills, for bumps near the natural frequency, and for fast ripples.
+:::
+
+**Step 1.** Write the body's equation of motion.
+
+::: {.hint}
+The spring stretches by $x - p$, not by $x$, and the damper sees the relative velocity $\dot{x} - \dot{p}$.
+:::
+
+::: {.answer}
 The spring and damper forces depend on the motion of the body relative to the wheel, so
 $$
 m\ddot{x} = -k(x - p) - b(\dot{x} - \dot{p}).
 $$
+:::
+
+**Step 2.** Find $G(s)$.
+
+::: {.answer}
 Taking the Laplace transform with zero initial conditions gives $(ms^2 + bs + k)X(s) = (bs + k)P(s)$, so
 $$
 G(s) = \frac{X(s)}{P(s)} = \frac{bs + k}{ms^2 + bs + k}.
 $$
-We want to know at what frequency of road bumps the car shakes the most, so we look at the gain,
+:::
+
+**Step 3.** Find the gain $|G(j\omega)|$, and describe it at low frequencies, near $\omega_\text{n} = \sqrt{k/m}$, and at high frequencies.
+Before you look, predict the gain for a very slow hill.
+
+::: {.hint}
+Substitute $s = j\omega$, and use the fact that the magnitude of a ratio is the ratio of the magnitudes.
+For the limits, keep only the largest terms of the numerator and the denominator.
+:::
+
+::: {.answer}
+The gain is
 $$
 |G(j\omega)| = \frac{|k + jb\omega|}{|(k - m\omega^2) + jb\omega|} = \frac{\sqrt{k^2 + b^2\omega^2}}{\sqrt{(k - m\omega^2)^2 + b^2\omega^2}}.
 $$
 At low frequencies, the gain is 1, since the body rides over slow hills with the wheel.
 Near $\omega_\text{n} = \sqrt{k/m}$, the gain peaks, and the body bounces more than the road.
 At high frequencies, the gain falls at −20 dB/decade, since the damper still passes some of the road's motion to the body, and the body stays nearly still.
+:::
 
 A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
 So the car's speed sets the input frequency.
 Demo 8.6 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
 The road has ripples 2 cm high and 4 m apart.
+
+::: {.goal}
+Before you try the demo, predict the speed at which the car bounces the most.
+:::
+
+::: {.hint}
+Set the input frequency $2\pi v/\lambda$ equal to the natural frequency.
+:::
+
+::: {.answer}
+Solving $2\pi v/\lambda = \omega_\text{n}$ gives $v = \omega_\text{n}\lambda/(2\pi) \approx 7.1 \cdot 4/(2\pi) \approx 4.5$ m/s, or about 16 km/h.
+The damping moves the peak of the gain a little below $\omega_\text{n}$, so the worst speed is slightly lower.
+:::
 
 ::: {.demo}
 [Demo 8.6: a quarter car on a rippled road]{.demo-title}
@@ -1422,13 +1591,6 @@ More damping lowers the peak but passes more of the fast ripples to the body, wh
 
 @fig-u8-two-dof shows two carts of mass $m_1$ and $m_2$ between two walls, joined by springs $k_1$, $k_2$, and $k_3$.
 This system has two degrees of freedom, the positions $x_1$ and $x_2$.
-Free body diagrams give
-$$
-\begin{aligned}
-m_1\ddot{x}_1 &= -k_1x_1 - k_2(x_1 - x_2), \\
-m_2\ddot{x}_2 &= -k_3x_2 - k_2(x_2 - x_1).
-\end{aligned}
-$$ {#eq-u8-two-dof}
 
 ```{ojs}
 //| echo: false
@@ -1437,13 +1599,32 @@ $$ {#eq-u8-two-dof}
 threeSpringCarts({ pxPerMeter: 60 })
 ```
 
-To find the natural frequencies, assume that both carts oscillate at the same frequency, which is called a *harmonic* solution,
+::: {.goal}
+Find the two natural frequencies of the carts, and the mode shape that goes with each, for equal masses $m_1 = m_2 = m$ and equal springs $k_1 = k_2 = k_3 = k$.
+:::
+
+**Step 1.** Write the equations of motion of the two carts.
+
+::: {.hint}
+The middle spring stretches by $x_1 - x_2$, and it pushes the two carts in opposite directions.
+:::
+
+::: {.answer}
+Free body diagrams give
 $$
-x_1(t) = A\sin(\omega t), \qquad x_2(t) = B\sin(\omega t),
-$$
-so that $\ddot{x}_1 = -A\omega^2\sin(\omega t)$ and $\ddot{x}_2 = -B\omega^2\sin(\omega t)$.
-For simplicity, take $m_1 = m_2 = m$ and $k_1 = k_2 = k_3 = k$.
-Substituting into @eq-u8-two-dof gives
+\begin{aligned}
+m_1\ddot{x}_1 &= -k_1x_1 - k_2(x_1 - x_2), \\
+m_2\ddot{x}_2 &= -k_3x_2 - k_2(x_2 - x_1).
+\end{aligned}
+$$ {#eq-u8-two-dof}
+:::
+
+**Step 2.** Assume that both carts oscillate at the same frequency, $x_1(t) = A\sin(\omega t)$ and $x_2(t) = B\sin(\omega t)$, which is called a *harmonic* solution.
+Substitute it into the equations of motion, and write the result as a matrix times $(A, B)$.
+
+::: {.answer}
+With this solution, $\ddot{x}_1 = -A\omega^2\sin(\omega t)$ and $\ddot{x}_2 = -B\omega^2\sin(\omega t)$.
+With $m_1 = m_2 = m$ and $k_1 = k_2 = k_3 = k$, substituting into @eq-u8-two-dof gives
 $$
 \begin{aligned}
 (-mA\omega^2 + 2kA - kB)\sin(\omega t) &= 0, \\
@@ -1455,6 +1636,16 @@ $$
 \begin{bmatrix} -m\omega^2 + 2k & -k \\ -k & -m\omega^2 + 2k \end{bmatrix}
 \begin{bmatrix} A \\ B \end{bmatrix} = 0.
 $$
+:::
+
+**Step 3.** Find the natural frequencies.
+
+::: {.hint}
+The carts move only if $(A, B) \neq (0, 0)$.
+When does a square linear system have a solution other than zero?
+:::
+
+::: {.answer}
 This linear system has a solution other than $A = B = 0$ only if the matrix is singular, meaning its determinant is zero,
 $$
 (-m\omega^2 + 2k)^2 - k^2 = m^2\left(\omega^2 - \frac{k}{m}\right)\left(\omega^2 - \frac{3k}{m}\right) = 0.
@@ -1463,10 +1654,21 @@ So the natural frequencies are
 $$
 \omega_1 = \sqrt{\frac{k}{m}}, \qquad \omega_2 = \sqrt{\frac{3k}{m}}.
 $$
-Substituting each back into the first equation gives the ratio $B/A$, which is the *mode shape*.
+:::
+
+**Step 4.** Find the mode shape $A/B$ at each natural frequency, and describe how the carts move.
+Before you look, guess which mode leaves the middle spring unstretched.
+
+::: {.hint}
+Substitute each $\omega^2$ back into the first row of the matrix equation.
+:::
+
+::: {.answer}
+Substituting each frequency back into the first equation gives the ratio $B/A$, which is the *mode shape*.
 At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$, and the carts move together, with the middle spring never stretched.
 At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$, and the carts move in opposite directions, stretching the middle spring.
 The second mode is stiffer, so its frequency is higher.
+:::
 
 The free motion of the system is a superposition, or sum, of the two modes, as in the modal coordinates of @sec-ss-modal.
 When a force drives the system, its frequency response has a resonance peak at each natural frequency.

@@ -503,6 +503,19 @@ The output can also be a current, or the input a current source.
 ### Example: RC Low-Pass Filter {#sec-u6-rc}
 
 The filter of Demo 6.1 is a resistor in series with a capacitor, with the output measured across the capacitor, as in Demo 6.3 below.
+
+::: {.goal}
+Find the transfer function $V_\text{o}(s)/V_\text{i}(s)$ of the RC low-pass filter, and then find the output voltage $v_\text{o}(t)$ for a unit step input.
+:::
+
+**Step 1.** Write the loop law and the capacitor's impedance law, and solve them for $V_\text{o}/V_\text{i}$.
+
+::: {.hint}
+The same current $I$ flows through the resistor and the capacitor.
+Use the capacitor law to write $I$ in terms of $V_\text{o}$, and substitute it into the loop law.
+:::
+
+::: {.answer}
 The loop law and the capacitor law give
 $$
 V_\text{i} - RI - V_\text{o} = 0,
@@ -514,7 +527,17 @@ $$
 \frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{1}{RCs + 1}.
 $$ {#eq-u6-rc}
 The voltage divider of @eq-u6-divider gives the same answer in one step, $(1/Cs)/(R + 1/Cs)$.
+:::
 
+**Step 2.** Find $v_\text{o}(t)$ for a unit step input.
+Before you look, predict where $v_\text{o}$ settles and how long it takes to get there.
+
+::: {.hint}
+A unit step has $V_\text{i}(s) = 1/s$.
+Multiply it by the transfer function, and expand the product in partial fractions as in @sec-pfe.
+:::
+
+::: {.answer}
 For a unit step input, $V_\text{i}(s) = 1/s$, and partial fractions (@sec-pfe) give
 $$
 V_\text{o}(s) = \frac{1}{RCs + 1}\cdot\frac{1}{s} = \frac{1}{s} - \frac{1}{s + \frac{1}{RC}}
@@ -524,6 +547,7 @@ $$ {#eq-u6-rc-step}
 At first the capacitor is empty, so its voltage is zero and the whole input appears across the resistor, which drives the largest current.
 As the capacitor charges, its voltage rises toward the input, the voltage across the resistor falls, and the current dies away.
 After about $5RC$, the capacitor blocks any further current.
+:::
 
 ::: {.demo}
 [Demo 6.3: charging a capacitor]{.demo-title}
@@ -643,21 +667,61 @@ plt.show()
 
 ### Example: The Two-Loop Circuit {#sec-u6-twoloop-tf}
 
-Let us find $G(s) = V_\text{out}(s)/V_\text{in}(s)$ for the circuit of @fig-u6-twoloop, starting from the branch-current equations @eq-u6-branch.
+::: {.goal}
+Find the transfer function $G(s) = V_\text{out}(s)/V_\text{in}(s)$ for the circuit of @fig-u6-twoloop, starting from the branch-current equations @eq-u6-branch.
+The plan is to write every current in terms of $V_\text{out}$, one at a time, until the left loop equation contains only $V_\text{in}$ and $V_\text{out}$.
+:::
+
+**Step 1.** Write $I_\text{c}$ in terms of $V_\text{out}$.
+
+::: {.hint}
+Which element is $V_\text{out}$ measured across, and which branch current flows through it?
+Use that element's impedance.
+:::
+
+::: {.answer}
 The output is the voltage across $C_2$, which carries $I_\text{c}$, so
 $$
 V_\text{out} = \frac{1}{C_2s}I_\text{c}
 \quad\Longrightarrow\quad
 I_\text{c} = C_2sV_\text{out}.
 $$
-Substituting this into the right loop equation and solving for $I_\text{b}$ gives
+:::
+
+**Step 2.** Use the right loop equation to write $I_\text{b}$ in terms of $V_\text{out}$.
+
+::: {.hint}
+Substitute your $I_\text{c}$ from Step 1 into the right loop equation, and solve for $I_\text{b}$.
+:::
+
+::: {.answer}
+Substituting $I_\text{c}$ into the right loop equation and solving for $I_\text{b}$ gives
 $$
 \frac{1}{C_1s}I_\text{b} = \left(R + \frac{1}{C_2s}\right)C_2sV_\text{out} = (C_2Rs + 1)V_\text{out}
 \quad\Longrightarrow\quad
 I_\text{b} = C_1s(C_2Rs + 1)V_\text{out}.
 $$
-The node equation then gives $I_\text{a} = I_\text{b} + I_\text{c} = \big(C_1s(C_2Rs + 1) + C_2s\big)V_\text{out}$.
-Finally, the left loop equation contains only $V_\text{in}$ and $V_\text{out}$,
+:::
+
+**Step 3.** Use the node equation to write $I_\text{a}$ in terms of $V_\text{out}$.
+
+::: {.answer}
+The node equation gives $I_\text{a} = I_\text{b} + I_\text{c} = \big(C_1s(C_2Rs + 1) + C_2s\big)V_\text{out}$.
+:::
+
+**Step 4.** Substitute into the left loop equation, and solve for $V_\text{out}/V_\text{in}$.
+Before you look, check your answer three ways.
+
+- Each capacitor and inductor stores energy and adds one state, so what order should $G(s)$ be?
+- At $s = 0$, capacitors act as open circuits and inductors as wires, so what should $G(0)$ be?
+- Can any coefficient of the denominator be negative for a circuit built only from resistors, capacitors, and inductors?
+
+::: {.hint}
+The term $\frac{1}{C_1s}I_\text{b}$ in the left loop equation equals $(C_2Rs + 1)V_\text{out}$ from Step 2, which saves some algebra.
+:::
+
+::: {.answer}
+The left loop equation now contains only $V_\text{in}$ and $V_\text{out}$,
 $$
 V_\text{in} = (C_2Rs + 1)V_\text{out} + \big(C_1s(C_2Rs + 1) + C_2s\big)Ls\,V_\text{out}.
 $$
@@ -666,11 +730,12 @@ $$
 \frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{C_1C_2LRs^3 + (C_1 + C_2)Ls^2 + C_2Rs + 1}.
 $$ {#eq-u6-twoloop}
 
-Three quick checks catch most algebra mistakes.
-First, each capacitor and inductor stores energy and adds one state, so a circuit with three of them, like this one, usually has a third-order transfer function.
-Second, at $s = 0$ the capacitors act as open circuits and the inductor as a wire, so no current flows and $V_\text{out} = V_\text{in}$, which matches $G(0) = 1$.
-Third, for a circuit built only from resistors, capacitors, and inductors, no coefficient of the denominator is negative, so a negative coefficient signals an algebra mistake.
+The three checks catch most algebra mistakes.
+First, the circuit has three energy-storing elements, and the transfer function is third order.
+Second, at $s = 0$ no current flows, so $V_\text{out} = V_\text{in}$, which matches $G(0) = 1$.
+Third, no coefficient of the denominator is negative, and a negative coefficient would signal an algebra mistake.
 All coefficients must be positive for a system to be stable, but for third- and higher-order systems that test alone does not guarantee stability.
+:::
 
 The code below solves the branch-current equations with symbolic software, and then simulates the circuit with a sinusoidal input.
 
@@ -731,6 +796,19 @@ figCascade()
 ```
 
 When the stages are connected directly, the second stage draws current from the first, which *loads* it.
+
+::: {.goal}
+Find the transfer function $V_\text{out}(s)/V_\text{in}(s)$ of the two RC stages connected directly, and compare it with the product of the two stages' own transfer functions, $1/(R_1C_1s + 1)$ and $1/(R_2C_2s + 1)$.
+:::
+
+**Step 1.** Find the transfer function of the directly connected stages.
+
+::: {.hint}
+Label the current through $R_1$, the current through $C_1$, and the current through the second stage, and relate them with the node law.
+The second stage is in parallel with $C_1$, so a current divider splits the current through $R_1$ between them.
+:::
+
+::: {.answer}
 To find the transfer function, label the current $I_1$ through $R_1$, the current $I_2$ through $C_1$, and the current $I_3$ through the second stage, so the node law at the top of $C_1$ gives $I_1 = I_2 + I_3$.
 The second stage is in parallel with $C_1$, so the current divider splits $I_1$ in proportion to the *other* branch's impedance,
 $$
@@ -743,12 +821,18 @@ Both are multiples of $I_1$, which we introduced ourselves, so it must cancel fr
 $$
 \frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
 $$ {#eq-u6-loaded}
+:::
 
+**Step 2.** Multiply the two stages' transfer functions, and compare the result with Step 1.
+
+::: {.answer}
 Multiplying the two stages' transfer functions would instead give
 $$
 \frac{1}{R_1C_1s + 1}\cdot\frac{1}{R_2C_2s + 1} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2)s + 1},
 $$
 which misses the term $R_1C_2s$.
+:::
+
 That term is the loading, and it makes the directly connected filter slower.
 
 An *isolating amplifier* removes the loading.
@@ -872,21 +956,59 @@ figMoreExamples()
 ```
 
 **High-pass filter.**
-Swapping the resistor and the capacitor of the low-pass filter, and measuring across the resistor, gives the voltage divider
+
+::: {.goal}
+Swap the resistor and the capacitor of the low-pass filter, and measure the output across the resistor, as in @fig-u6-more (a).
+Find $V_\text{o}(s)/V_\text{i}(s)$, and decide which signals this filter blocks.
+:::
+
+::: {.hint}
+The circuit is still a voltage divider, @eq-u6-divider, with the output now taken across $R$.
+To see what it blocks, ask what happens to the output once a constant input has charged the capacitor.
+:::
+
+::: {.answer}
+The voltage divider gives
 $$
 \frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{R}{R + \frac{1}{Cs}} = \frac{RCs}{RCs + 1}.
 $$ {#eq-u6-highpass}
 A constant input gives zero output once the capacitor has charged, so this filter blocks slow signals and passes fast ones.
+:::
 
 **Filter with two resistors.**
+
+::: {.goal}
+Find $V_\text{o}(s)/V_\text{i}(s)$ for the circuit of @fig-u6-more (b), and find what fraction of the input it passes at very low and very high frequencies.
+:::
+
+::: {.hint}
+The capacitor and $R_2$ in series form one impedance $Z(s)$, so the circuit is a voltage divider of $R_1$ and $Z$.
+For the limits, recall that a capacitor acts as an open circuit at low frequencies and as a wire at high frequencies.
+:::
+
+::: {.answer}
 The capacitor and $R_2$ in series form one impedance, $Z(s) = R_2 + \frac{1}{Cs}$, and the voltage divider gives
 $$
 \frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{Z}{R_1 + Z} = \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} = \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
 $$ {#eq-u6-twores}
 This circuit has a zero as well as a pole.
 At low frequencies it passes the input unchanged, and at high frequencies it passes the fraction $R_2/(R_1 + R_2)$.
+:::
 
 **RL circuit with a switch.**
+
+::: {.goal}
+In @fig-u6-more (c), the switch closes at $t = 0$ and connects a battery of voltage $V$ to a resistor and an inductor in series.
+Find the current $i(t)$.
+Before you look, predict the current long after the switch closes.
+:::
+
+::: {.hint}
+Closing the switch applies a step of size $V$, so the input is $V/s$.
+Divide it by the series impedance $Z(s) = R + Ls$, and invert with partial fractions.
+:::
+
+::: {.answer}
 When the switch closes at $t = 0$, the battery applies a step of size $V$ to the resistor and inductor in series, whose impedance is $Z(s) = R + Ls$.
 The current is
 $$
@@ -896,6 +1018,7 @@ i(t) = \frac{V}{R}\left(1 - e^{-(R/L)t}\right).
 $$ {#eq-u6-rl}
 Without the inductor, the current would jump to $V/R$ at once.
 The inductor resists the change, so the current rises with the time constant $L/R$.
+:::
 
 ### Build Your Own Circuit {#sec-u6-builder}
 
@@ -1256,15 +1379,28 @@ The builder's "Parallel RLC (current source)" example is this circuit.
 
 ### Example: Two Masses {#sec-u6-twomass}
 
-Let us draw a circuit analogous to the two carts in @fig-u6-twomass, with equal masses $m$ and equal springs $k$, and with the position $x_1$ as the output.
+@fig-u6-twomass shows two carts with equal masses $m$, joined by equal springs $k$, with a force $u$ on the right cart.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u6-twomass
-//| fig-cap: "Two carts of equal mass $m$ joined by springs of equal stiffness $k$, with a force $u$ on the right cart (left), and the analogous circuit, in which loop current $i_1$ plays the role of $\\dot{x}_1$ and $i_2$ of $\\dot{x}_2$ (right)."
-figTwoMass()
+//| fig-cap: "Two carts of equal mass $m$ joined by springs of equal stiffness $k$, with a force $u$ on the right cart."
+figTwoMass({ part: "carts" })
 ```
 
+::: {.goal}
+Draw a circuit analogous to the two carts, using the force-voltage analogy, with an output voltage proportional to the position $x_1$.
+Then find the circuit's transfer function from the source voltage to that output.
+:::
+
+**Step 1.** Write the equations of motion of the two carts.
+
+::: {.hint}
+Draw a free body diagram for each cart.
+The middle spring stretches by $x_2 - x_1$, and it pulls the two carts in opposite directions.
+:::
+
+::: {.answer}
 The free body diagrams give
 $$
 \begin{aligned}
@@ -1272,6 +1408,17 @@ m\ddot{x}_1 &= -kx_1 + k(x_2 - x_1), \\
 m\ddot{x}_2 &= -k(x_2 - x_1) + u.
 \end{aligned}
 $$
+:::
+
+**Step 2.** Translate the equations with @tbl-u6-analogs, read each one as a loop law, and draw the circuit.
+
+::: {.hint}
+Replace $m$ with $L$, $k$ with $1/C$, $x$ with the charge $q$, and $u$ with a source voltage $V$.
+Each term is then a voltage drop, so each equation describes one loop.
+Which capacitor appears in both equations?
+:::
+
+::: {.answer}
 Replacing $m$ with $L$, $k$ with $1/C$, $x$ with $q$, and $u$ with $V$ gives
 $$
 \begin{aligned}
@@ -1283,10 +1430,33 @@ Each line is a loop law.
 The second line says that around one loop, the source voltage $V$ equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
 The first line says that around a second loop, the drop across that capacitor equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
 The shared capacitor plays the role of the spring between the carts, and the output $v_\text{o} = q_1/C$ is proportional to $x_1$.
-Eliminating $Q_2$ gives
+
+```{ojs}
+//| echo: false
+//| label: fig-u6-twomass-circuit
+//| fig-cap: "The circuit analogous to the two carts, in which loop current $i_1$ plays the role of $\\dot{x}_1$ and $i_2$ of $\\dot{x}_2$."
+figTwoMass({ part: "circuit" })
+```
+:::
+
+**Step 3.** Find $V_\text{o}(s)/V(s)$.
+Before you look, decide what order the transfer function should be.
+
+::: {.hint}
+Take the Laplace transform of @eq-u6-twomass with zero initial conditions.
+Solve the first equation for $Q_2$ in terms of $Q_1$, substitute it into the second, and use $V_\text{o} = Q_1/C$.
+:::
+
+::: {.answer}
+The first equation gives $Q_2 = (LCs^2 + 2)Q_1$.
+Substituting it into the second equation, multiplied by $C$, gives $\big((LCs^2 + 1)(LCs^2 + 2) - 1\big)Q_1 = CV$.
+Eliminating $Q_2$ this way gives
 $$
 \frac{V_\text{o}(s)}{V(s)} = \frac{1}{L^2C^2s^4 + 3LCs^2 + 1}.
 $$
+The circuit has four energy-storing elements, and the transfer function is fourth order, as expected.
+:::
+
 The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H and $C = 1$ F.
 
 ::: {.callout-note}
@@ -1308,7 +1478,6 @@ We model the most common one, the DC motor.
 @fig-u6-motor shows a DC motor driven by an armature voltage $v_\text{a}(t)$.
 The current $i_\text{a}$ flows through the armature's resistance $R_\text{a}$ and inductance $L_\text{a}$, and through the rotating coil, which develops a voltage $v_\text{b}$.
 The rotor and its load have moment of inertia $J$ and turn in bearings with viscous friction $b$, as in @sec-rotor.
-Our goal is the transfer function from the input voltage $V_\text{a}(s)$ to the shaft angle $\Theta(s)$.
 
 ```{ojs}
 //| echo: false
@@ -1332,14 +1501,41 @@ V_\text{b}(s) = K_\text{b}s\Theta(s).
 $$
 In SI units, the torque constant and the back-EMF constant are equal, $K = K_\text{b}$, because the electrical power $v_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
 
+::: {.goal}
+Find the transfer function $\Theta(s)/V_\text{a}(s)$ from the armature voltage to the shaft angle.
+:::
+
+**Step 1.** Write the loop law around the armature circuit in the Laplace domain.
+
+::: {.hint}
+Going around the loop, the applied voltage equals the drops across $R_\text{a}$ and $L_\text{a}$ plus the back EMF.
+Write the back EMF in terms of $\Theta$.
+:::
+
+::: {.answer}
 The loop law around the armature circuit gives
 $$
 V_\text{a} = (L_\text{a}s + R_\text{a})I_\text{a} + V_\text{b} = (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
 $$ {#eq-u6-armature}
+:::
+
+**Step 2.** Apply Newton's law to the rotor, and solve for $I_\text{a}$ in terms of $\Theta$.
+
+::: {.hint}
+The motor torque $\tau = Ki_\text{a}$ drives the rotor, and the bearings resist it with $b\dot{\theta}$, as in @sec-rotor.
+:::
+
+::: {.answer}
 Newton's law for the rotor, $J\ddot{\theta} = \tau - b\dot{\theta}$, gives $(Js^2 + bs)\Theta = KI_\text{a}$, so
 $$
 I_\text{a} = \frac{1}{K}(Js^2 + bs)\Theta.
 $$ {#eq-u6-rotor}
+:::
+
+**Step 3.** Eliminate the current, and solve for $\Theta(s)/V_\text{a}(s)$.
+Before you look, decide how many poles the motor should have, and whether one of them sits at $s = 0$.
+
+::: {.answer}
 Substituting @eq-u6-rotor into @eq-u6-armature eliminates the current,
 $$
 V_\text{a} = \frac{1}{K}\Big(s(L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}s\Big)\Theta,
@@ -1348,6 +1544,7 @@ and the transfer function is
 $$
 \frac{\Theta(s)}{V_\text{a}(s)} = \frac{K}{s\big((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b}\big)}.
 $$ {#eq-u6-motor}
+:::
 
 The motor has three poles.
 One is at $s = 0$, since the angle is the integral of the angular velocity.
@@ -1367,8 +1564,18 @@ T_\text{m} = \frac{R_\text{a}J}{R_\text{a}b + KK_\text{b}}.
 $$
 The simplification is accurate when $L_\text{a}/R_\text{a} \ll T_\text{m}$.
 
-We can check the model with intuition.
-A constant voltage should spin the motor at a constant speed.
+We can check the model with intuition, since a constant voltage should spin the motor at a constant speed.
+
+::: {.goal}
+Use the simplified model @eq-u6-motor-simple to find the angular velocity $\omega(t)$ after a step of $V$ volts, and check that it settles at a constant speed.
+:::
+
+::: {.hint}
+The angular velocity $\omega = \dot{\theta}$ has the transform $\Omega(s) = s\Theta(s)$.
+Multiply by the step input $V/s$, and expand in partial fractions.
+:::
+
+::: {.answer}
 The angular velocity $\omega = \dot{\theta}$ has the transform $\Omega(s) = s\Theta(s)$, so
 $$
 \frac{\Omega(s)}{V_\text{a}(s)} = \frac{K_\text{m}}{T_\text{m}s + 1}.
@@ -1380,6 +1587,7 @@ $$
 \omega(t) = K_\text{m}V\left(1 - e^{-t/T_\text{m}}\right),
 $$ {#eq-u6-motor-step}
 so the speed rises to the constant $K_\text{m}V$ with the time constant $T_\text{m}$, as expected.
+:::
 
 ::: {.demo}
 [Demo 6.7: spinning up a DC motor]{.demo-title}

@@ -144,6 +144,16 @@ $$
 m\ddot{x} + kx = u .
 $$
 
+::: {.goal}
+Find the transfer function from the force $u$ to the position $y = x$, find its poles, and say what the poles predict about the motion.
+:::
+
+::: {.hint}
+Transform the ODE with zero initial conditions, and solve for $X(s)/U(s)$.
+The poles are the roots of the denominator, and @sec-poles says what real and imaginary parts mean.
+:::
+
+::: {.answer}
 Transforming with zero initial conditions gives $ms^2 X(s) + kX(s) = U(s)$.
 If the output is the position, $y = x$, the transfer function is
 
@@ -153,6 +163,7 @@ $$ {#eq-tf-spring-mass}
 
 Its poles are the roots of $ms^2 + k$, at $s = \pm j\sqrt{k/m}$.
 They are imaginary, so by @sec-poles the mass oscillates at $\sqrt{k/m}$ rad/s whenever it is disturbed.
+:::
 
 ### From a Transfer Function to an ODE {#sec-tf-to-ode}
 
@@ -191,12 +202,34 @@ The input contributes poles of its own, so $y(t)$ contains terms from the system
 
 **Example: motor armature.** The rotor of an electric motor has moment of inertia $J$ and spins in bearings with viscous damping $b$, as in @sec-rotor.
 An input torque $\tau$ drives it, and its output is the angular velocity $\omega$.
+
+::: {.goal}
+Find the transfer function from $\tau$ to $\omega$, and then the rotor's speed $\omega(t)$ after a step of torque $\tau(t) = a\,\mathbf{1}(t)$ from rest.
+:::
+
+**Step 1.** Find the transfer function $G(s) = \Omega(s)/T(s)$.
+
+::: {.hint}
+Sum the torques on the rotor to get a first-order ODE in $\omega$, and transform it with $\omega(0) = 0$.
+:::
+
+::: {.answer}
 Summing torques gives $J\dot{\omega} + b\omega = \tau$, and transforming with $\omega(0) = 0$ gives $(Js + b)\,\Omega(s) = T(s)$, so
 
 $$
 G(s) = \frac{\Omega(s)}{T(s)} = \frac{1}{Js + b} .
 $$ {#eq-tf-motor}
+:::
 
+**Step 2.** Find $\omega(t)$ for the step of torque.
+Before you look, predict the final speed, at which the bearing's damping torque balances the input torque.
+
+::: {.hint}
+The step has $T(s) = a/s$.
+Multiply it by $G(s)$, and expand the product in partial fractions with Case 1 of @sec-pfe.
+:::
+
+::: {.answer}
 For a step of torque $\tau(t) = a\,\mathbf{1}(t)$, $T(s) = a/s$, and partial fractions give
 
 $$
@@ -204,7 +237,8 @@ $$
 $$ {#eq-motor-step}
 
 With $J = 1$, $b = 2$, and $a = 2$, this is $\omega(t) = 1 - e^{-2t}$.
-The rotor speeds up and approaches $a/b$, with a time constant $J/b$.
+The rotor speeds up and approaches $a/b$, where the damping torque $b\omega$ equals the input torque $a$, with a time constant $J/b$.
+:::
 
 ::: {.demo}
 [Demo 4.1: spinning up a motor]{.demo-title}
@@ -321,31 +355,62 @@ plt.show()
 :::
 
 **Example: a car with linear drag.** A car of mass $m$ is pushed by a drive force $u$ and slowed by a drag force $c\dot{x}$ proportional to its speed.
-Its ODE is $m\ddot{x} = u - c\dot{x}$, so with position as the output,
+
+::: {.goal}
+Find the transfer function from $u$ to the car's position $x$, and then $x(t)$ for a constant force $u = F_0\,\mathbf{1}(t)$ starting from rest.
+:::
+
+**Step 1.** Find $G(s) = X(s)/U(s)$, and its poles.
+
+::: {.answer}
+The car's ODE is $m\ddot{x} = u - c\dot{x}$, so with position as the output,
 
 $$
 G(s) = \frac{X(s)}{U(s)} = \frac{1}{ms^2 + cs} = \frac{1}{s\,(ms + c)} .
 $$ {#eq-tf-car}
 
 The pole at $s = 0$ is an integrator, which turns speed into position.
+:::
+
+**Step 2.** Write the form of the partial fraction expansion of $X(s)$ for the constant force.
+Before computing any coefficients, predict the shape of $x(t)$ for large $t$, and say what each term of the expansion contributes.
+
+::: {.hint}
+The pole at $s = 0$ appears twice in $X(s)$, once from $G(s)$ and once from the step, so it follows Case 2 of @sec-pfe.
+For large $t$, the drag balances the drive force at a terminal speed.
+Does a car that starts from rest end up behind or level with a car that moved at the terminal speed all along?
+:::
+
+::: {.answer}
 For a constant force $u = F_0\,\mathbf{1}(t)$ starting from rest,
 
 $$
 X(s) = \frac{F_0}{s^2\,(ms + c)} = \frac{A_1}{s^2} + \frac{A_2}{s} + \frac{A_3}{ms + c} .
 $$
 
-Before computing the coefficients, we can predict the shape of $x(t)$.
 The car accelerates until drag balances the drive force at the terminal speed $F_0/c$, so for large $t$ the position should grow like a straight line of slope $F_0/c$.
 The $A_1/s^2$ term produces exactly that ramp, the $A_3$ term decays, and the $A_2/s$ term is a constant offset.
 That offset is not zero.
 The car spends its first few seconds slower than its terminal speed, so it falls behind a car that had been moving at $F_0/c$ all along.
-Solving for the coefficients gives
+:::
+
+**Step 3.** Find $A_1$, $A_2$, and $A_3$, and invert to get $x(t)$.
+
+::: {.hint}
+Use @eq-pfe-repeated for the double pole at 0 and Case 1 for the pole at $s = -c/m$.
+Check that $A_1 = F_0/c$, the terminal speed, and that $A_2$ is negative.
+:::
+
+::: {.answer}
+The double pole gives $A_1 = F_0/c$ and $A_2 = \frac{d}{ds}\big[F_0/(ms + c)\big]_{s = 0} = -F_0 m/c^2$, and the pole at $-c/m$ gives $A_3 = F_0/s^2\big|_{s = -c/m} = F_0 m^2/c^2$.
+Inverting each term gives
 
 $$
 x(t) = \frac{F_0}{c}\left[t - \frac{m}{c}\left(1 - e^{-ct/m}\right)\right] ,
 $$ {#eq-car-position}
 
 so for large $t$, the car trails the straight line $(F_0/c)\,t$ by the distance $F_0 m/c^2$.
+:::
 
 ::: {.demo}
 [Demo 4.2: a car accelerating against drag]{.demo-title}
@@ -505,13 +570,32 @@ It is not BIBO stable, since a sinusoidal input at exactly $\sqrt{k/m}$ rad/s ma
 
 **Example: a ball on a hill.** A ball balanced on top of a hill is the standard example of an unstable system.
 Near the top, gravity pushes the ball away from the peak with a force that grows with its distance $x$ from the peak.
-With a unit mass and a suitable choice of units, its model is $\ddot{x} - x = u$, and its transfer function is
+With a unit mass and a suitable choice of units, its model is $\ddot{x} - x = u$.
+
+::: {.goal}
+Find the ball's transfer function and its poles, decide whether it is stable, and find its response $x(t)$ to a poke, $u = \delta(t)$.
+:::
+
+**Step 1.** Find $G(s)$ and its poles, and decide whether the ball is stable.
+
+::: {.answer}
+Its transfer function is
 
 $$
 G(s) = \frac{1}{s^2 - 1} = \frac{1}{(s + 1)(s - 1)} .
 $$
 
 The pole at $s = +1$ makes it unstable.
+:::
+
+**Step 2.** Find the response to the poke.
+
+::: {.hint}
+An impulse has $U(s) = 1$, so $X(s) = G(s)$.
+Its two poles are distinct and real, so Case 1 of @sec-pfe applies.
+:::
+
+::: {.answer}
 A poke, $U(s) = 1$, gives
 
 $$
@@ -519,6 +603,8 @@ x(t) = \mathcal{L}^{-1}\left[\frac{-1/2}{s + 1} + \frac{1/2}{s - 1}\right] = -\t
 $$
 
 and the $e^{t}$ term grows without bound, so the ball rolls off.
+:::
+
 The same ball in a bowl has the model $\ddot{x} + x = u$, with poles at $\pm j$, and it rocks back and forth instead.
 
 The demo below generalizes both cases to $\ddot{x} + b\dot{x} + kx = u$.
@@ -1002,20 +1088,9 @@ To reduce a diagram with intermediate signals:
 
 ### Example 1: Overlapping Loops {#sec-bd-example1}
 
-The diagram below has two feedback loops that overlap, so the feedback rule cannot be applied to either loop directly.
-Step through its reduction with the buttons.
-
-::: {.demo}
-[Demo 4.6: reducing a diagram with overlapping loops]{.demo-title}
-
-```{ojs}
-//| echo: false
-diagramStepper(example1Stages())
-```
-:::
-
-The intermediate-signal method reaches the same answer with less drawing.
-Name the signals $C$, $D$, $E$, and $F$ as in @fig-bd-ex1-signals.
+The diagram in @fig-bd-ex1-signals has two feedback loops that overlap, so the feedback rule cannot be applied to either loop directly.
+The intermediate-signal method handles it without any redrawing.
+Its signals are named $C$, $D$, $E$, and $F$.
 
 ```{ojs}
 //| echo: false
@@ -1024,12 +1099,34 @@ Name the signals $C$, $D$, $E$, and $F$ as in @fig-bd-ex1-signals.
 drawDiagram(example1Stages({ labels: true })[0].d)
 ```
 
+::: {.goal}
+Find the transfer function $B(s)/A(s)$ of the diagram in @fig-bd-ex1-signals.
+:::
+
+**Step 1.** Write one equation for each block and summer.
+
+::: {.hint}
+A block's output is its transfer function times its input.
+A summer's output is the sum of its inputs, each with the sign marked next to it.
+You should get five equations, one for each of $B$, $C$, $D$, $E$, and $F$.
+:::
+
+::: {.answer}
 One equation per block and summer gives
 
 $$
 C = A - F, \qquad D = G_1 C, \qquad E = D - B, \qquad F = G_2 E, \qquad B = G_3 F .
 $$
+:::
 
+**Step 2.** Eliminate $C$, $D$, $E$, and $F$, and solve for $B/A$.
+
+::: {.hint}
+Start from $B$ and substitute backward through the diagram.
+The last equation also gives $F = B/G_3$, which removes $F$ without going around the loop again.
+:::
+
+::: {.answer}
 Substituting from the output backward,
 
 $$
@@ -1043,11 +1140,23 @@ where the last step uses $F = B/G_3$.
 Expanding gives $B = G_1 G_2 G_3 A - G_1 G_2 B - G_2 G_3 B$, so
 
 $$
-\frac{B(s)}{A(s)} = \frac{G_1 G_2 G_3}{1 + G_1 G_2 + G_2 G_3} ,
+\frac{B(s)}{A(s)} = \frac{G_1 G_2 G_3}{1 + G_1 G_2 + G_2 G_3} .
 $$ {#eq-bd-example1}
+:::
 
-the same as the last step of the demo.
-The Python and MATLAB code below does this elimination symbolically.
+The demo below reaches the same answer by moving a branch point and applying the reduction rules.
+Step through its reduction with the buttons, and compare its last step with @eq-bd-example1.
+
+::: {.demo}
+[Demo 4.6: reducing a diagram with overlapping loops]{.demo-title}
+
+```{ojs}
+//| echo: false
+diagramStepper(example1Stages())
+```
+:::
+
+The Python and MATLAB code below does the elimination symbolically.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -1076,7 +1185,32 @@ print("B/A =", sp.simplify(sol[B] / A))
 
 ### Example 2: A Diagram with Numbers {#sec-bd-example2}
 
-The second example has numbers in its blocks, so its reduction ends in a specific transfer function, whose poles we can then check.
+The second example, in @fig-bd-ex2, has numbers in its blocks, so its reduction ends in a specific transfer function, whose poles we can then check.
+
+```{ojs}
+//| echo: false
+//| label: fig-bd-ex2
+//| fig-cap: "Example 2. The lower loop branches off before the integrator $1/s$, inside the upper loop, so the loops overlap."
+drawDiagram(example2Stages()[0].d)
+```
+
+::: {.goal}
+Find the transfer function $Y(s)/X(s)$ of the diagram in @fig-bd-ex2, find its poles, and decide whether it is stable.
+:::
+
+::: {.hint}
+Name the output of the first summer $P$ and the output of the second summer $Q$, and write one equation for each summer and for the block $1/s$.
+The block gives $Q = sY$, which makes the other two equations easy to combine.
+:::
+
+::: {.answer}
+The three equations are $P = X - (s + 1)Q$, $Q = P - 3Y$, and $Y = Q/s$.
+With $Q = sY$, the second gives $P = (s + 3)Y$, and the first then gives $X = (s + 3)Y + s(s + 1)Y = (s^2 + 2s + 3)Y$.
+The result, $Y/X = 1/(s^2 + 2s + 3)$, has poles at $-1 \pm j\sqrt{2}$, so the system is stable and its step response oscillates as it settles.
+:::
+
+The demo below reaches the same result by moving the lower loop's branch point and applying the reduction rules.
+Step through it with the buttons.
 
 ::: {.demo}
 [Demo 4.7: reducing a diagram with numbers]{.demo-title}
@@ -1115,7 +1249,6 @@ print("poles:", sp.solve(sp.denom(G), s))
 :::
 :::
 
-The result, $Y/X = 1/(s^2 + 2s + 3)$, has poles at $-1 \pm j\sqrt{2}$, so the system is stable and its step response oscillates as it settles.
 Notice that step 1 of the reduction put a block $s$, which is improper, into the diagram.
 That is fine as an intermediate step of the algebra, since the final transfer function is proper.
 

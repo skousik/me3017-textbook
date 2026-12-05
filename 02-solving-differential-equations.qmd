@@ -350,6 +350,10 @@ $$
 \ddot{x} + 3\dot{x} + 2x = 0, \qquad x(0) = a, \quad \dot{x}(0) = b .
 $$ {#eq-first-example}
 
+::: {.realworld}
+This equation describes a 1 kg cart on a 2 N/m spring with a 3 N·s/m damper, released at the position $a$ with the velocity $b$, as in the spring-mass-damper of @sec-smd.
+:::
+
 Using the differentiation property of @sec-differentiation, the transform of @eq-first-example is $s^2 X(s) - sa - b + 3\big(sX(s) - a\big) + 2X(s) = 0$.
 This is an algebraic equation in $X(s)$, and solving it gives
 
@@ -626,7 +630,23 @@ The condition is essential.
 The FVT applies only if $f(t)$ actually settles, which is the case when every pole of $sF(s)$ has a negative real part.
 For $f(t) = \sin t$, $sF(s) = s/(s^2 + 1) \to 0$ as $s \to 0$, but $\sin t$ never settles, so the FVT does not apply and its answer of 0 is meaningless.
 
-**Example.** For $f(t) = e^{-at} + 1$ with $a > 0$, inspection gives $f(\infty) = 1$.
+**Example.** Take $f(t) = e^{-at} + 1$ with $a > 0$.
+
+::: {.realworld}
+A thermometer that starts at 2 °C and is dropped into a 1 °C water bath reads $f(t)$ degrees, and it approaches the bath's temperature with the time constant $1/a$.
+:::
+
+::: {.goal}
+Use the FVT to find $f(\infty)$, and check the result against what you see by inspection.
+:::
+
+::: {.hint}
+Transform each term with @tbl-laplace, and form $sF(s)$.
+Before you take the limit, check that every pole of $sF(s)$ has a negative real part.
+:::
+
+::: {.answer}
+By inspection, $e^{-at} \to 0$, so $f(\infty) = 1$.
 The transform is
 
 $$
@@ -635,6 +655,7 @@ $$
 
 so $sF(s) = (2s + a)/(s + a)$, whose only pole $-a$ is negative.
 The FVT applies and gives $\lim_{s \to 0} sF(s) = a/a = 1$, which matches.
+:::
 
 ::: {.callout-note collapse="true"}
 ## Proof of the final value theorem
@@ -782,7 +803,11 @@ Each coefficient $A_i$ is called the *residue* of $X$ at the pole $-p_i$.
 **Case 2, a repeated pole.** If the pole $-p_1$ is repeated $k$ times, it gets $k$ terms, one for each power of $(s + p_1)$ up to $k$:
 
 $$
-X(s) = \frac{N(s)}{(s + p_1)^k (s + p_2)\cdots(s + p_n)} = \frac{A_{1,k}}{(s + p_1)^k} + \frac{A_{1,k-1}}{(s + p_1)^{k-1}} + \cdots + \frac{A_{1,1}}{s + p_1} + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n} .
+\begin{aligned}
+X(s) &= \frac{N(s)}{(s + p_1)^k (s + p_2)\cdots(s + p_n)} \\
+&= \frac{A_{1,k}}{(s + p_1)^k} + \frac{A_{1,k-1}}{(s + p_1)^{k-1}} + \cdots + \frac{A_{1,1}}{s + p_1} \\
+&\qquad + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n} .
+\end{aligned}
 $$
 
 The coefficient of $1/(s + p_1)^{k-j}$, for $j = 0, 1, \ldots, k - 1$, is
@@ -969,13 +994,39 @@ F(s) = \frac{15}{s\,(s^2 + 2s + 5)} ,
 $$
 
 which is the response of $\ddot{f} + 2\dot{f} + 5f = 15\cdot\mathbf{1}(t)$ from rest, $f(0) = \dot{f}(0) = 0$.
+
+::: {.realworld}
+This is the spring-mass-damper of @sec-smd with $m = 1$ kg, $b = 2$ N·s/m, and $k = 5$ N/m, pushed by a constant 15 N force that switches on at $t = 0$, and $f$ is the cart's position in meters.
+:::
+
+::: {.goal}
+Find $f(t)$ by partial fractions, and check that it settles where the final value theorem says it should.
+:::
+
+**Step 1.** Find the poles of $F$, and write the form of its partial fraction expansion.
+
+::: {.hint}
+Factor out the $s$, and find the roots of $s^2 + 2s + 5$ with the quadratic formula.
+Keep the complex pair together in one term over the quadratic factor, so that you can use the shortcut of Case 4 in @sec-pfe.
+:::
+
+::: {.answer}
 The quadratic factor has roots $s = -1 \pm 2j$, so $F$ has a real pole at 0 and a complex pair.
 We expand it as
 
 $$
 F(s) = \frac{A_1}{s} + \frac{A_2 s + A_3}{s^2 + 2s + 5} .
 $$
+:::
 
+**Step 2.** Find $A_1$, $A_2$, and $A_3$.
+
+::: {.hint}
+The real pole is distinct, so $A_1$ follows Case 1.
+For the others, multiply both sides by $s(s^2 + 2s + 5)$ and match the coefficients of each power of $s$.
+:::
+
+::: {.answer}
 The real pole follows Case 1, $A_1 = sF(s)\big|_{s = 0} = 15/5 = 3$.
 For the others, multiply both sides by $s(s^2 + 2s + 5)$:
 
@@ -984,6 +1035,17 @@ $$
 $$
 
 Matching the coefficients of $s^2$ and $s$ gives $A_2 = -3$ and $A_3 = -6$.
+:::
+
+**Step 3.** Invert the transform, and check its final value.
+
+::: {.hint}
+Complete the square in the denominator, so that it matches the damped sine and cosine entries of @tbl-laplace.
+Then split the numerator into a multiple of $(s + 1)$ and a multiple of the frequency $\omega = 2$.
+Before you look, use the FVT to predict where $f$ settles.
+:::
+
+::: {.answer}
 To use @eq-lt-damped, complete the square, $s^2 + 2s + 5 = (s + 1)^2 + 2^2$, and split the numerator into a multiple of $(s + 1)$ and a multiple of $\omega = 2$:
 
 $$
@@ -998,6 +1060,7 @@ $$ {#eq-complex-example}
 
 which @fig-complex-example plots.
 The FVT agrees, since every pole of $sF(s) = 15/(s^2 + 2s + 5)$ has real part $-1$ and $\lim_{s\to 0} sF(s) = 3$.
+The cart oscillates and settles 3 m from where it started, where the spring force $kf = 15$ N balances the push.
 
 ```{ojs}
 //| echo: false
@@ -1014,10 +1077,21 @@ The FVT agrees, since every pole of $sF(s) = 15/(s^2 + 2s + 5)$ has real part $-
   });
 }
 ```
+:::
 
 ### Example: The Tank, Revisited {#sec-tank-revisited}
 
-We now derive @eq-tank-solution.
+::: {.goal}
+Derive the tank's solution @eq-tank-solution from its model @eq-tank with the Laplace transform.
+:::
+
+**Step 1.** Transform @eq-tank, keeping the initial volume $q(0)$ and a general inflow $R(s)$, and solve for $Q(s)$.
+
+::: {.hint}
+Use the differentiation property, $\mathcal{L}[\dot{q}] = sQ(s) - q(0)$, and collect the terms that contain $Q(s)$.
+:::
+
+::: {.answer}
 Transforming @eq-tank with the differentiation property gives $sQ(s) - q(0) = -cQ(s) + R(s)$, so
 
 $$
@@ -1025,6 +1099,18 @@ Q(s) = \frac{q(0)}{s + c} + \frac{R(s)}{s + c} .
 $$
 
 The first term is the response to the initial volume, and the second is the response to the inflow.
+:::
+
+**Step 2.** Take a constant inflow $r$, and invert $Q(s)$.
+Before you look, use the FVT to predict the final volume, and ask whether it makes sense in terms of inflow and outflow.
+
+::: {.hint}
+A constant inflow has $R(s) = r/s$.
+The inflow term then has two distinct real poles, so Case 1 of @sec-pfe applies.
+In steady state, the outflow $cq$ must equal the inflow $r$.
+:::
+
+::: {.answer}
 For a constant inflow $r$, $R(s) = r/s$, and Case 1 gives
 
 $$
@@ -1033,6 +1119,9 @@ $$
 
 Inverting both terms gives @eq-tank-solution.
 The FVT gives the final volume without inverting at all, since $\lim_{s \to 0} sQ(s) = 0 + r/c$.
+This is the volume at which the outflow $cq$ equals the inflow $r$.
+:::
+
 The same steps work for any inflow whose transform we know.
 A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$, and only the partial fraction expansion changes.
 
@@ -1095,22 +1184,42 @@ $$
 f(t) = \begin{cases} \dfrac{c}{b - a}\,(t - a), & a \leq t < b, \\ 0, & \text{otherwise}. \end{cases}
 $$ {#eq-cam}
 
-To transform $f$, write it as a sum of shifted ramps and steps.
+::: {.goal}
+Find the Laplace transform $F(s)$ of the follower's lift @eq-cam.
+:::
+
+**Step 1.** Write $f$ as a sum of shifted ramps and steps.
+
+::: {.hint}
+Start a ramp at $t = a$ to produce the rise.
+At $t = b$, you need one piece that stops the rise and another that drops the follower back to zero.
+:::
+
+::: {.answer}
 A ramp of slope $c/(b - a)$ that starts at $t = a$ produces the rise.
 A ramp of the opposite slope that starts at $t = b$ cancels the rise, and a step of $-c$ at $t = b$ drops the follower back to zero.
 Together,
 
 $$
-f(t) = \frac{c}{b - a}\Big[(t - a)\,\mathbf{1}(t - a) - (t - b)\,\mathbf{1}(t - b)\Big] - c\,\mathbf{1}(t - b) ,
+f(t) = \frac{c}{b - a}\Big[(t - a)\,\mathbf{1}(t - a) - (t - b)\,\mathbf{1}(t - b)\Big] - c\,\mathbf{1}(t - b) .
 $$ {#eq-cam-sum}
+:::
 
-and by linearity, @eq-lt-shift, and @tbl-laplace,
+**Step 2.** Transform each piece.
+
+::: {.hint}
+Use linearity, the time-shift property @eq-lt-shift, and the ramp and step entries of @tbl-laplace.
+:::
+
+::: {.answer}
+By linearity, @eq-lt-shift, and @tbl-laplace,
 
 $$
 F(s) = \frac{c}{b - a}\cdot\frac{e^{-as} - e^{-bs}}{s^2} - \frac{c\,e^{-bs}}{s} .
 $$ {#eq-cam-transform}
 
 Integrating @eq-cam directly against $e^{-st}$, by parts, gives the same result with more work.
+:::
 Move the sliders below to see how the three pieces add up to the follower's motion.
 
 ::: {.demo}

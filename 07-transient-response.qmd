@@ -288,6 +288,17 @@ We usually study the case $c = 1$, since $c$ only scales the response.
 
 The motor of @eq-tf-motor is a first-order system.
 In this chapter, we use $T$ for the time constant, so we write the transform of the torque $\tau(t)$ as $\mathcal{T}(s)$.
+
+::: {.goal}
+Write the motor's transfer function from torque to speed, $\Omega(s)/\mathcal{T}(s) = 1/(Js + b)$, in the form @eq-u7-first, and find its time constant and DC gain.
+Then decide whether a heavier rotor makes the motor faster or slower.
+:::
+
+::: {.hint}
+Divide the numerator and the denominator by $b$, so that the constant term of the denominator is 1.
+:::
+
+::: {.answer}
 With this notation,
 
 $$
@@ -296,6 +307,8 @@ $$
 
 so the motor's time constant is $T = J/b$ and its DC gain is $c = 1/b$.
 A heavier rotor, or a smaller bearing friction, makes the motor slower.
+:::
+
 Many other systems are first order, or close to it, such as a cup of coffee cooling on a desk, a tank draining through a pipe, a jet engine spooling up, and the resistor-capacitor circuits of @sec-elec.
 
 A first-order system can also be unstable.
@@ -470,6 +483,19 @@ A step input asks a system to move to a new value.
 A *ramp* input, $u(t) = rt$ for $t \ge 0$, asks it to follow a target that moves at a constant rate $r$, as in @sec-ramp.
 For example, a radar dish turns to point at an airplane that crosses the sky at a constant angular rate.
 Suppose the dish's angle $\theta$ follows the commanded angle $u$ through the first-order transfer function $\Theta(s)/U(s) = 1/(Ts + 1)$.
+
+::: {.goal}
+Find the dish's angle $\theta(t)$ when the command is the ramp $u(t) = rt$, and find how far the dish trails the airplane once the transient has died out.
+:::
+
+**Step 1.** Find $\theta(t)$.
+
+::: {.hint}
+A ramp of slope $r$ has the transform $U(s) = r/s^2$.
+The product $\Theta(s)$ has a repeated pole at $s = 0$, so its expansion has a $1/s^2$ term and a $1/s$ term as well as a term for the pole at $-1/T$.
+:::
+
+::: {.answer}
 With $U(s) = r/s^2$, partial fractions give
 
 $$
@@ -481,7 +507,12 @@ so the ramp response is
 $$
 \theta(t) = r\left(t - T + Te^{-t/T}\right) .
 $$ {#eq-u7-ramp}
+:::
 
+**Step 2.** Find the tracking error $e(t) = u(t) - \theta(t)$ and its final value.
+Before you look, predict whether a faster dish, with a smaller $T$, should trail by more or by less.
+
+::: {.answer}
 The tracking error is the difference between the target and the output,
 
 $$
@@ -491,6 +522,7 @@ $$
 which grows from zero and settles at the *steady-state error* $e_{ss} = rT$.
 After the transient, the output is a copy of the input delayed by $T$ seconds, so the dish trails the airplane by a constant angle.
 A faster system, with a smaller $T$, follows more closely, and a faster target, with a larger $r$, is harder to follow.
+:::
 
 ::: {.demo}
 [Demo 7.3: a radar dish tracking an airplane]{.demo-title}
@@ -1222,8 +1254,32 @@ Each specification is an inequality on one feature of the poles.
 
 The poles meet all three specifications when they lie in the intersection of these regions.
 For example, a car's suspension might need an overshoot of at most 10% and a settling time of at most 1 s.
+
+::: {.goal}
+Turn these two specifications into bounds on $\zeta$ and $\zeta\omega_n$.
+Then check whether a quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets them, and find the spring and damper it needs.
+:::
+
+**Step 1.** Find $\zeta_{\min}$ and the smallest allowed $\zeta\omega_n$.
+
+::: {.hint}
+Put $M_{\max} = 0.1$ into the formula for $\zeta_{\min}$ above, and $t_{s,\max} = 1$ s into the settling-time bound.
+:::
+
+::: {.answer}
 Then $\zeta \ge 0.59$ and $\zeta\omega_n \ge 4$ s⁻¹.
+:::
+
+**Step 2.** Check the proposed design, and find $k$ and $b$.
+
+::: {.hint}
+Compute $M_p$ and $t_s \approx 4/(\zeta\omega_n)$ for the proposed poles.
+For the spring and damper, match $ms^2 + bs + k$ to $m(s^2 + 2\zeta\omega_n s + \omega_n^2)$.
+:::
+
+::: {.answer}
 A quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets both, with $M_p = 9.5\%$ and $t_s \approx 0.83$ s, and it needs a spring with $k = m\omega_n^2 = 16\,000$ N/m and a damper with $b = 2\zeta\omega_n m = 2400$ N·s/m.
+:::
 
 In the demo below, set the three specifications and watch the allowed region, shaded green, change.
 Then click in the $s$-plane to test a pole location.

@@ -191,17 +191,47 @@ In the vertical case gravity also acts on the mass, and @sec-equilibrium shows t
 ```{ojs}
 //| echo: false
 //| label: fig-smd
-//| fig-cap: "Spring-mass-damper cart (left) and its free body diagram (right). The dashed outline marks the cart at $x = 0$."
+//| fig-cap: "Spring-mass-damper cart. The dashed outline marks the cart at $x = 0$."
 {
   const cart = smdSchematic({ pxPerMeter: 0, uMax: 1 });
   cart.update({ x: 0, u: 0.6 });
-  return html`<div style="display:grid;grid-template-columns:3fr 2fr;gap:12px;align-items:center">${cart}${smdFBD()}</div>`;
+  return cart;
 }
 ```
 
-Only horizontal forces enter the FBD.
-When the cart is displaced by $x$, the spring pulls it back with $kx$; when it moves with velocity $\dot{x}$, the damper resists with $b\dot{x}$; and the input pushes it forward with $u$.
-@eq-newton-translation then gives $m\ddot{x} = u - b\dot{x} - kx$, which we rearrange into the standard form
+::: {.goal}
+Derive the DEOM that relates the cart's position $x$ to the input force $u$, and then find the Laplace transform of its free response and its forced response.
+:::
+
+**Step 1.** Draw the free body diagram of the cart.
+
+::: {.hint}
+Only horizontal forces matter, since the floor balances gravity.
+Suppose the cart sits at $x > 0$ and moves with $\dot{x} > 0$.
+Which way does the stretched spring pull it, and which way does the damper push?
+:::
+
+::: {.answer}
+```{ojs}
+//| echo: false
+//| label: fig-smd-fbd
+//| fig-cap: "Free body diagram of the spring-mass-damper cart."
+smdFBD()
+```
+
+When the cart is displaced by $x$, the spring pulls it back with $kx$, and when it moves with velocity $\dot{x}$, the damper resists with $b\dot{x}$.
+The input pushes it forward with $u$.
+:::
+
+**Step 2.** Apply Newton's second law, and write the result with the input on the right side.
+
+::: {.hint}
+Sum the forces in the direction of increasing $x$, and set the sum equal to $m\ddot{x}$, as in @eq-newton-translation.
+Forces that point toward negative $x$ enter with a minus sign.
+:::
+
+::: {.answer}
+@eq-newton-translation gives $m\ddot{x} = u - b\dot{x} - kx$, which we rearrange into the standard form
 
 ::: {.key-eq}
 $$
@@ -209,9 +239,19 @@ m\ddot{x} + b\dot{x} + kx = u .
 $$ {#eq-smd}
 :::
 
-This DEOM is linear: $x$ and its derivatives appear only to the first power, multiplied by constants.
+This DEOM is linear, since $x$ and its derivatives appear only to the first power, multiplied by constants.
 That is what lets us solve it with the Laplace transform from Unit 2.
+:::
 
+**Step 3.** Take the Laplace transform of your DEOM twice.
+First, find $X(s)$ for the free response, with $u = 0$ and the cart released from rest at $x(0) = x_0$.
+Then find $X(s)$ for the forced response, with zero initial conditions.
+
+::: {.hint}
+Use the differentiation property of @sec-differentiation, $\mathcal{L}[\dot{x}] = sX(s) - x(0)$ and $\mathcal{L}[\ddot{x}] = s^2X(s) - sx(0) - \dot{x}(0)$, and then solve each equation for $X(s)$.
+:::
+
+::: {.answer}
 **Free response.**
 With no input and the cart released from rest at $x(0) = x_0$, taking the Laplace transform of @eq-smd gives
 
@@ -227,9 +267,11 @@ With an input and zero initial conditions, the transform of @eq-smd gives $(ms^2
 $$
 X(s) = G(s)\,U(s), \qquad G(s) = \frac{1}{ms^2 + bs + k} .
 $$ {#eq-smd-tf}
+:::
 
 The function $G(s)$, which depends only on the system and not on the input, is called the system's *transfer function*.
-Unit 4 develops transfer functions in detail; for now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses share their character.
+Unit 4 develops transfer functions in detail.
+For now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses share their character.
 
 Use the panel below to see how the three parameters change the motion.
 The animation replays whenever you change a value.
@@ -369,17 +411,42 @@ With a step input $u$, the cart settles at $x = u/k$, where the spring force bal
 
 A rotor of inertia $J$ spins on a shaft whose bearings resist rotation with viscous damping $b$.
 This models drive shafts, transmissions, and the armature of an electric motor; in @sec-elec, we connect a circuit to this rotor to model a DC motor.
+
+::: {.goal}
+Derive the DEOM for the rotor's angular velocity $\omega = \dot{\theta}$ when it starts spinning at $\omega(0) = \omega_0$ with no applied torque, and solve it for $\omega(t)$.
+:::
+
+**Step 1.** Write the DEOM for $\omega$.
+
+::: {.hint}
+Which torques act on the rotor, and which way does each one point when $\omega > 0$?
+Use @eq-newton-rotation.
+:::
+
+::: {.answer}
 The only torque on the rotor is the bearing torque $b\omega$, which opposes the angular velocity $\omega = \dot{\theta}$, so @eq-newton-rotation gives
 
 $$
 J\dot{\omega} = -b\omega, \qquad \omega(0) = \omega_0 .
 $$ {#eq-rotor}
+:::
 
+**Step 2.** Solve for $\omega(t)$ with the Laplace transform.
+Before you look, check the units of your answer, and decide whether a heavier rotor should coast for a longer or a shorter time.
+
+::: {.hint}
+Transform both sides with the differentiation property, solve for $\Omega(s)$, and look up the result in @tbl-laplace.
+:::
+
+::: {.answer}
 Taking the Laplace transform, $J\left(s\Omega(s) - \omega_0\right) + b\,\Omega(s) = 0$, so $\Omega(s) = \omega_0 / (s + b/J)$ and
 
 $$
 \omega(t) = \omega_0\, e^{-t/t_c}, \qquad t_c = \frac{J}{b} .
 $$ {#eq-rotor-solution}
+
+The ratio $J/b$ has units of (kg·m²)/(N·m·s/rad), which is seconds, as the exponent requires.
+:::
 
 The *time constant* $t_c$ is the time the rotor takes to slow to $e^{-1} \approx 37\%$ of its initial speed.
 A heavier rotor or better bearings make it coast longer.
@@ -529,29 +596,50 @@ We let $\theta$ be the lever's rotation, positive when the mass end moves down, 
 
 ![Lever with a spring. Here $a$ and $b$ are lengths along the lever, not the damping constant.](assets/img/ch03-lever.png){#fig-lever width=45%}
 
-**The mass.**
+::: {.goal}
+Derive the linearized DEOM for the lever angle $\theta$, and find the lever's natural frequency $\omega_n$.
+:::
+
+**Step 1.** Apply Newton's second law to the mass, and write the rod force $f_r$ in terms of $\theta$ and its derivatives.
+
+::: {.hint}
+Write the mass's downward displacement $y$ in terms of $\theta$, and differentiate it twice.
+Under the small-angle assumption, which terms of $\ddot{y}$ can you drop?
+:::
+
+::: {.answer}
 Let $y = b\sin\theta$ be the downward displacement of the mass and $f_r$ the upward force that the rod applies to it.
 With gravity canceled, @eq-newton-translation gives $m\ddot{y} = -f_r$.
 Differentiating $y = b\sin\theta$ twice gives the exact relation
-
 $$
 \ddot{y} = b\cos\theta\,\ddot{\theta} - b\sin\theta\,\dot{\theta}^2 ,
 $$ {#eq-lever-accel}
-
 and under the small-angle assumption $\ddot{y} \approx b\ddot{\theta}$, since the $\dot{\theta}^2$ term is a product of small quantities.
 Hence $f_r = -mb\ddot{\theta}$.
+:::
 
-**The lever.**
+**Step 2.** Sum the torques on the lever about the pivot.
+
+::: {.hint}
+The lever is massless, so what must its torques sum to?
+Find the force that the spring applies when the lever rotates by $\theta$, and the moment arm of each force about the pivot.
+:::
+
+::: {.answer}
 The lever is massless, so the torques on it sum to zero.
 When the lever rotates by $\theta$, the spring end moves by $a\sin\theta$ and the spring applies a force $ka\sin\theta$ there, with moment arm $a\cos\theta$ about the pivot.
 The rod pulls the other end down with $f_r$, with moment arm $b\cos\theta$.
 Summing torques about the pivot, with the pivot force contributing none,
-
 $$
 0 = b f_r\cos\theta - a\,(ka\sin\theta)\cos\theta .
 $$ {#eq-lever-moment}
+:::
 
-With $\sin\theta \approx \theta$, $\cos\theta \approx 1$, and $f_r = -mb\ddot{\theta}$, this becomes
+**Step 3.** Combine the two results, linearize, and find $\omega_n$.
+Before you look, decide whether moving the spring farther from the pivot should raise or lower the natural frequency, and whether moving the mass farther out should.
+
+::: {.answer}
+With $\sin\theta \approx \theta$, $\cos\theta \approx 1$, and $f_r = -mb\ddot{\theta}$, @eq-lever-moment becomes
 
 ::: {.key-eq}
 $$
@@ -562,7 +650,8 @@ $$ {#eq-lever}
 :::
 
 The lever acts like a spring-mass system with effective stiffness $ka^2$ and effective inertia $mb^2$.
-Moving the spring farther from the pivot raises the natural frequency; moving the mass farther out lowers it.
+Moving the spring farther from the pivot raises the natural frequency, and moving the mass farther out lowers it.
+:::
 
 The panel below animates the lever.
 The mass is released from rest at the angle $\theta_0$.
@@ -657,6 +746,19 @@ The lever example made its DEOM linear by assuming small angles.
 A pendulum shows what that assumption costs, because its exact DEOM is simple enough to solve numerically and compare with the linear one.
 Consider a mass $m$ on a massless rod of length $L$ that swings about a pin, and let $\theta$ be the rod's angle from the downward vertical, positive counterclockwise.
 
+::: {.goal}
+Derive the exact DEOM for the pendulum angle $\theta$, then the linear model for small angles and its natural frequency $\omega_n$.
+:::
+
+**Step 1.** Find the mass's moment of inertia about the pin, and sum the torques about the pin.
+
+::: {.hint}
+Treat the mass as a point, and use the parallel axis theorem, @eq-parallel-axis.
+Gravity acts straight down, so its moment arm about the pin depends on $\theta$.
+Why does the pin force not appear?
+:::
+
+::: {.answer}
 The mass is a point a distance $L$ from the pin, so the parallel axis theorem (@eq-parallel-axis) gives its moment of inertia about the pin as $J = 0 + mL^2$.
 Gravity applies a moment $-mgL\sin\theta$ about the pin, and the pin force has no moment about it.
 Summing torques about the pin with @eq-newton-rotation gives $mL^2\ddot{\theta} = -mgL\sin\theta$, or
@@ -664,12 +766,12 @@ Summing torques about the pin with @eq-newton-rotation gives $mL^2\ddot{\theta} 
 $$
 \ddot{\theta} + \frac{g}{L}\sin\theta = 0 .
 $$ {#eq-pendulum}
+:::
 
-This DEOM is *nonlinear*, because $\sin\theta$ is not proportional to $\theta$.
-A DEOM is *linear* when each term is a constant times the coordinate or one of its derivatives, or a known input.
-Linear DEOMs obey *superposition*: doubling the initial condition doubles the whole response, so the shape and the period of the motion do not depend on its size.
-Nonlinear DEOMs in general do not obey superposition.
+**Step 2.** Linearize the DEOM for small angles, and find $\omega_n$.
+Before you look, check that $\omega_n$ has units of rad/s, and decide whether a longer pendulum should swing faster or slower.
 
+::: {.answer}
 For small angles, $\sin\theta \approx \theta$, which gives the linear model
 
 $$
@@ -677,6 +779,14 @@ $$
 \qquad
 \omega_n = \sqrt{\frac{g}{L}} .
 $$ {#eq-pendulum-linear}
+
+A longer pendulum has a lower natural frequency, so it swings more slowly.
+:::
+
+The exact DEOM @eq-pendulum is *nonlinear*, because $\sin\theta$ is not proportional to $\theta$.
+A DEOM is *linear* when each term is a constant times the coordinate or one of its derivatives, or a known input.
+Linear DEOMs obey *superposition*, which means that doubling the initial condition doubles the whole response, so the shape and the period of the motion do not depend on its size.
+Nonlinear DEOMs in general do not obey superposition.
 
 The linear model predicts the period $2\pi\sqrt{L/g}$ for every release angle.
 The period of the nonlinear pendulum grows with the release angle, to about 0.2% longer than the linear prediction at 10°, 7% longer at 60°, and 18% longer at 90°.

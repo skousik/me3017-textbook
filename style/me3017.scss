@@ -293,3 +293,74 @@ details.me-code .code-copy-outer-scaffold,
 details.me-code div.sourceCode {
   margin: 0;
 }
+
+// Worked examples as exercises (assets/exercises.html).
+.goal {
+  border: 1px solid $me-gold-light;
+  border-left: 4px solid $me-buzz-gold;
+  background: $me-cream;
+  padding: 0.5rem 1rem 0.25rem;
+  margin: 1rem 0;
+}
+
+.me-goal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0.25rem;
+}
+
+.me-goal-label {
+  font-weight: 700;
+  color: $me-navy;
+}
+
+.me-step-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.hint.me-hidden, .answer.me-hidden {
+  display: none;
+}
+
+.hint {
+  border-left: 3px solid $me-gold;
+  background: $me-gold-pale;
+  padding: 0.4rem 0.9rem 0.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.hint, .answer {
+  overflow-x: auto;
+}
+
+.answer {
+  border-left: 3px solid $me-correct;
+  padding: 0.4rem 0.9rem 0.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.me-answer-toggle {
+  border-color: $me-correct;
+}
+
+// One-line tie from a math example to a physical system.
+.realworld {
+  font-size: 0.95em;
+  color: $me-gray;
+  margin: 0.5rem 0;
+}
+
+.realworld::before {
+  content: "In the real world. ";
+  font-weight: 700;
+  color: $me-gold-dark;
+}
+
+.realworld p {
+  display: inline;
+}
