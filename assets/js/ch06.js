@@ -1642,16 +1642,26 @@ export function motorSchematic({ width = 700, iMax = 1 } = {}) {
   el("rect", { x: xM - 6, y: ym - 32, width: 12, height: 8, fill: C.gray_light, stroke: INK, "stroke-width": 1.3 }, svg);
   el("rect", { x: xM - 6, y: ym + 24, width: 12, height: 8, fill: C.gray_light, stroke: INK, "stroke-width": 1.3 }, svg);
   voltArrow(svg, xM - 34, ym - 20, ym + 20, "v_{b}", { side: "left" });
-  // Shaft, inertia, bearing.
-  el("line", { x1: xM + 22, y1: ym, x2: 560, y2: ym, stroke: INK, "stroke-width": 5, "stroke-linecap": "round" }, svg);
-  el("rect", { x: 400, y: ym - 30, width: 70, height: 60, rx: 10, fill: C.gold_light, stroke: INK, "stroke-width": SW }, svg);
-  label(svg, 435, ym + 1, "J", { size: 20 });
-  el("rect", { x: 500, y: ym - 22, width: 18, height: 44, fill: C.gray_light, stroke: INK, "stroke-width": SW }, svg);
-  for (let k = 0; k < 4; k++) el("line", { x1: 500, y1: ym - 16 + k * 11, x2: 518, y2: ym - 22 + k * 11, stroke: INK, "stroke-width": 1 }, svg);
-  label(svg, 509, ym - 38, "b");
-  const headT = arrowMarker(svg, nextId("mt"));
-  el("path", { d: `M${xM + 50},${ym + 20}A12,22 0 1 0 ${xM + 50},${ym - 20}`, fill: "none", stroke: INK, "stroke-width": 1.5, "marker-end": headT }, svg);
-  label(svg, xM + 62, ym - 34, "τ", { anchor: "start" });
+  // Shaft, drawn as a thin cylinder from the motor to the bearing.
+  const xEnd = 560, hs = 5;
+  el("rect", { x: xM + 22, y: ym - hs, width: xEnd - xM - 22, height: 2 * hs, fill: C.gold_light, stroke: INK, "stroke-width": 1.5 }, svg);
+  el("ellipse", { cx: xEnd, cy: ym, rx: 2.5, ry: hs, fill: C.gold_pale, stroke: INK, "stroke-width": 1.5 }, svg);
+  // Rotor of inertia J, drawn as a cylinder seen from the side, as in Unit 3.
+  const x0 = 412, x1 = 482, hJ = 34, eJ = 10;
+  el("path", { d: `M${x0},${ym - hJ} L${x1},${ym - hJ} A${eJ},${hJ} 0 0 1 ${x1},${ym + hJ} L${x0},${ym + hJ} Z`, fill: C.gold_light, stroke: INK, "stroke-width": SW, "stroke-linejoin": "round" }, svg);
+  el("ellipse", { cx: x0, cy: ym, rx: eJ, ry: hJ, fill: C.gold_pale, stroke: INK, "stroke-width": SW }, svg);
+  label(svg, (x0 + x1) / 2 + 6, ym + 1, "J", { size: 20 });
+  // Bearing with viscous friction b.
+  const xb = 512;
+  el("rect", { x: xb, y: ym - 22, width: 18, height: 44, fill: C.gray_light, stroke: INK, "stroke-width": SW }, svg);
+  for (let k = 0; k < 4; k++) el("line", { x1: xb, y1: ym - 16 + k * 11, x2: xb + 18, y2: ym - 22 + k * 11, stroke: INK, "stroke-width": 1 }, svg);
+  label(svg, xb + 9, ym - 38, "b");
+  // Motor torque: a heavy loop around the shaft, like the torque arrows of Unit 3.
+  const tx = 381, rx = 11, ry = 30;
+  const pt = (deg) => [tx + rx * Math.cos((deg * Math.PI) / 180), ym + ry * Math.sin((deg * Math.PI) / 180)];
+  const [sx, sy] = pt(125), [qx, qy] = pt(-155);
+  el("path", { d: `M${sx.toFixed(1)},${sy.toFixed(1)} A${rx},${ry} 0 1 0 ${qx.toFixed(1)},${qy.toFixed(1)}`, fill: "none", stroke: INK, "stroke-width": 3.25, "stroke-linecap": "round", "marker-end": arrowMarker(svg, nextId("mt")) }, svg);
+  label(svg, tx - 4, ym - ry - 14, "τ", { size: 20 });
   // End view of the shaft.
   const ex = 620, r = 42;
   el("circle", { cx: ex, cy: ym, r, fill: C.gold_pale, stroke: INK, "stroke-width": SW }, svg);
