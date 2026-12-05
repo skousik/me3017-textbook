@@ -28,3 +28,73 @@ Unit 11 (@sec-control) ties the course to future courses in control that a stude
 Two of the demos are builders.
 In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit, and each one computes the transfer function of what you drew.
 Please report errors or confusing passages with the *Report an issue* link in the sidebar.
+
+## For Georgia Tech Mechanical Engineering Students Interested in Dynamics and Control {.unnumbered}
+
+ME 3017 is the first course in a sequence of dynamics and control courses at Georgia Tech.
+The courses below come from the 2026--2027 Georgia Tech catalog.
+Each entry says how the course connects to this book and what to expect in it.
+The descriptions are paraphrased from the catalog, which does not say how often each course is offered, so check the schedule of classes or ask an advisor before you plan around one.
+
+### Undergraduate courses {.unnumbered}
+
+* **ME 4452, Control of Dynamic Systems.**
+  This course picks up where @sec-control leaves off, using the transfer functions, block diagrams, and frequency response of this book to design feedback controllers.
+  You will design controllers with the root locus, with frequency-response methods, and by placing the poles of a state-space model.
+  The course ends with an introduction to digital control, where a computer runs the controller at discrete time steps.
+* **ME 4012, Modeling and Control of Motion Systems.**
+  This course extends the mechanical and electromechanical models of @sec-elements and @sec-elec to machines that also have fluid power parts.
+  You will model and control motion systems built from mechanical, fluid, and electrical components.
+  You will also compare design alternatives to find the one that performs best.
+* **ME 4189, Mechanical Vibrations.**
+  This course continues from free vibration (@sec-free-vibration) and vibration modes (@sec-u8-vibration).
+  You will find the vibrational response of systems with one degree of freedom, with many degrees of freedom, and with continuous bodies such as beams.
+  You will use both exact solutions and approximate methods.
+* **ME 4405, Fundamentals of Mechatronics.**
+  This course builds the sensors, motors, and circuits of @sec-elec in hardware and controls them with a microcontroller.
+  Lectures cover microcontrollers, analog and digital electronics, sensors, and actuators, and you apply them in lab exercises.
+  You cannot receive credit for both ME 4405 and ME 6405.
+* **ME 4451, Robotics.**
+  This course applies the modeling, simulation, and feedback of this book to robots.
+  You will write mathematical models of robots with mechanical and sensory parts, simulate them, and design controllers for them.
+
+### Graduate courses {.unnumbered}
+
+* **ME 6401, Linear Control Systems.**
+  This course takes the state-space models of @sec-ss and develops the theory behind them.
+  You will study stability and feedback in state space, design observers that estimate states you cannot measure, and design optimal controllers and estimators (LQR, LQG, and the Kalman filter).
+  You cannot receive credit for both ME 6401 and AE 6530.
+* **ME 6402, Nonlinear Control Systems.**
+  This course addresses systems that are too nonlinear for the linearization of @sec-lin to describe well.
+  You will analyze nonlinear systems and design controllers with geometric, variable-structure, adaptive, and optimal control methods.
+* **ME 6403, Digital Control Systems.**
+  This course redoes the analysis of this book for controllers that run on a computer and act at discrete time steps.
+  You will represent, analyze, and design discrete-time systems, using the Z- and W-transforms.
+  The course also covers digital tracking, where a sampled controller follows a reference signal.
+* **ME 6404, Advanced Control System Design and Implementation.**
+  This course carries the design methods of @sec-control and ME 4452 through to working hardware.
+  You will analyze, design, and implement continuous-time and real-time controllers with both classical (transfer function) and state-space methods.
+* **ME 6405, Introduction to Mechatronics.**
+  This course is the graduate counterpart of ME 4405 and builds on the electromechanical models of @sec-u6-em.
+  You will model and control actuators and electromechanical systems.
+  You will also learn how microprocessors and analog electronics perform in modern mechatronic systems.
+* **ME 6407, Robotics.**
+  This course applies the modeling and control of this book to robot arms and vehicles.
+  You will derive the kinematics and dynamics of robots.
+  You will also study algorithms for describing, planning, commanding, and controlling a robot's motion and the forces it applies.
+* **ME 6408, Advanced Mechatronics.**
+  This course puts the models and controllers of this book to work in machines that you design and build.
+  Most of the course is a team project to build an intelligent machine or product.
+  Lectures cover sensors and transducers, actuators, fluid power, power electronics, motion control, and modeling of mechatronic systems.
+* **ME 6409, Biomechatronics of Wearable Robotic Devices.**
+  This course applies dynamics and control to robots that people wear.
+  It introduces the science of human-machine interaction, focusing on wearable robots that restore or augment human movement.
+* **ME 6441, Dynamics of Mechanical Systems.**
+  This course extends the planar mechanical models of @sec-elements to bodies that move in three dimensions.
+  You will analyze the motion of systems of particles and rigid bodies in 3D and derive their equations of motion.
+* **ME 6442, Vibration of Mechanical Systems.**
+  This course is the graduate continuation of the vibration topics in @sec-free-vibration and @sec-u8-vibration.
+  You will model mechanical and structural systems, both discrete and continuous, and analyze how they oscillate.
+* **ME 6444, Nonlinear Systems.**
+  This course studies what happens beyond the linearization of @sec-lin and the stability tests of @sec-stab.
+  You will analyze nonlinear systems with both analytical and numerical techniques.
