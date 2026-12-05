@@ -13,6 +13,7 @@ pyodide:
 //| output: false
 import { timePlot, smdSchematic, simulateSMD, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, stepResponse } from "./assets/js/tf.js"
+import { turbineDemo } from "./assets/js/ch06-play.js"
 import { figGallery, figElements, figSources, figNotation, figSeriesParallel, figKirchhoff, figTwoLoop, figCascade, figMoreExamples, figAnalogs, figTwoMass, rcSchematic, rlcLoopSchematic, motorSchematic, noisySensor, motorStep, circuitBuilder, circuitResult, netlistMATLAB } from "./assets/js/ch06.js"
 ```
 
@@ -68,6 +69,26 @@ To control any of these, we need a model of the circuit as well as of the mechan
 figGallery()
 ```
 
+The demo below connects a small wind turbine to the lights of a house.
+The turbine's generator makes a voltage proportional to the rotor's speed, but its commutator flips the coil's connections twice per turn, so the voltage pulses from zero to a peak about ten times a second.
+Lamps wired straight to the generator flicker at that rate.
+A capacitor across the lamps stores charge at each peak and releases it between peaks, which smooths the voltage.
+The current that the lamps draw also brakes the generator, so turning on more lamps slows the rotor.
+
+::: {.demo .demo-collapsed}
+[Demo 6.1: keep the lights steady]{.demo-title}
+
+Add a capacitor until the lights stop flickering, then turn on all four lamps by clicking the windows and try again.
+The gray line on the chart is the generator's voltage, and the blue line is the voltage across the lamps.
+Notice that more lamps need a larger capacitor, and that gusts change the brightness slowly even when the flicker is gone.
+@sec-u6-rc explains both effects with the time constant $\tau = RC$, where $R$ is the resistance of the lamps.
+
+```{ojs}
+//| echo: false
+turbineDemo()
+```
+:::
+
 Circuits also process signals.
 A sensor's voltage usually carries fast, random noise on top of the slow signal that we care about.
 The simplest fix is a resistor and a capacitor, which together form a *low-pass filter*.
@@ -76,7 +97,7 @@ The demo below filters a noisy sensor signal.
 The filter's *time constant* $\tau = RC$ sets how fast its output can change, and we derive it in @sec-u6-rc.
 
 ::: {.demo}
-[Demo 6.1: filtering a noisy sensor signal]{.demo-title}
+[Demo 6.2: filtering a noisy sensor signal]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -242,7 +263,7 @@ A capacitor's voltage lags the current by a quarter of a period, and its amplitu
 An inductor's voltage leads the current by a quarter of a period, and its amplitude grows with the frequency.
 
 ::: {.demo}
-[Demo 6.2: an element driven by a sinusoidal current]{.demo-title}
+[Demo 6.3: an element driven by a sinusoidal current]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -502,7 +523,7 @@ The output can also be a current, or the input a current source.
 
 ### Example: RC Low-Pass Filter {#sec-u6-rc}
 
-The filter of Demo 6.1 is a resistor in series with a capacitor, with the output measured across the capacitor, as in Demo 6.3 below.
+The filter of Demo 6.2 is a resistor in series with a capacitor, with the output measured across the capacitor, as in Demo 6.4 below.
 
 ::: {.goal}
 Find the transfer function $V_\text{o}(s)/V_\text{i}(s)$ of the RC low-pass filter, and then find the output voltage $v_\text{o}(t)$ for a unit step input.
@@ -550,7 +571,7 @@ After about $5RC$, the capacitor blocks any further current.
 :::
 
 ::: {.demo}
-[Demo 6.3: charging a capacitor]{.demo-title}
+[Demo 6.4: charging a capacitor]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -843,7 +864,7 @@ $$
 $$ {#eq-u6-isolated}
 
 ::: {.demo}
-[Demo 6.4: loading between two RC stages]{.demo-title}
+[Demo 6.5: loading between two RC stages]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1033,7 +1054,7 @@ With *Select*, click a part to change its value or to choose it as the output, o
 The source on the left drives the circuit, and its bottom terminal is ground.
 
 ::: {.demo}
-[Demo 6.5: a circuit builder]{.demo-title}
+[Demo 6.6: a circuit builder]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1235,7 +1256,7 @@ The demo below simulates a cart and its analogous circuit side by side, with $L 
 The charge on the capacitor and the cart's position follow the same curve, because they solve the same equation.
 
 ::: {.demo}
-[Demo 6.6: a cart and its analogous circuit]{.demo-title}
+[Demo 6.7: a cart and its analogous circuit]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1590,7 +1611,7 @@ so the speed rises to the constant $K_\text{m}V$ with the time constant $T_\text
 :::
 
 ::: {.demo}
-[Demo 6.7: spinning up a DC motor]{.demo-title}
+[Demo 6.8: spinning up a DC motor]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

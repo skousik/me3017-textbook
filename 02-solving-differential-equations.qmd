@@ -13,6 +13,7 @@ pyodide:
 //| output: false
 import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tankSchematic, laplaceSignals, laplaceNumeric, sample, sPlaneFigure, camSchematic } from "./assets/js/ch02.js"
+import { tankDemo } from "./assets/js/ch02-play.js"
 ```
 
 # Solving Linear Differential Equations {#sec-solving-odes}
@@ -69,7 +70,29 @@ With an inflow, $r \neq 0$, we need another strategy.
 For a constant $r$, an integrating factor still works, but for an inflow that varies in time, or for a second-order equation, the integrals become tedious.
 The Laplace transform handles all of these cases the same way, by turning calculus into algebra.
 
-The demo below shows the tank with a constant inflow $r$.
+Before we solve anything, try to control the tank yourself.
+The demo below starts with 20 L in a tank that drains with $c = 0.2$ 1/s, and the goal is to fill it to the 60 L line and hold it there.
+By hand, you open and close the inflow valve as the water rises.
+With a plan, you choose an inflow, a time to switch, and a second inflow, which is a sum of two steps.
+The chart then splits the volume into three pieces, one from the water that was already in the tank and one from each step.
+Each piece is an exponential, and the volume is their sum.
+The Laplace transform finds pieces like these for any input built from steps, ramps, and exponentials.
+
+::: {.demo .demo-collapsed}
+[Demo 2.1: fill the tank to the line]{.demo-title}
+
+Fill the tank to the line and keep it within 3 L of the line for 5 s.
+To hold the level at 60 L, the inflow must match the outflow, $cq = 12$ L/s, but at that inflow the tank only creeps up to the line.
+Find a plan that reaches the line in under 2 s without overshooting it.
+The tank overflows at 100 L.
+
+```{ojs}
+//| echo: false
+tankDemo()
+```
+:::
+
+The next demo holds the inflow constant at $r$.
 Its solution, which @sec-tank-revisited derives with the Laplace transform, is
 
 $$
@@ -77,7 +100,7 @@ q(t) = q(0)\,e^{-ct} + \frac{r}{c}\left(1 - e^{-ct}\right) .
 $$ {#eq-tank-solution}
 
 ::: {.demo}
-[Demo 2.1: draining and filling a tank]{.demo-title}
+[Demo 2.2: draining and filling a tank]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -233,7 +256,7 @@ A larger $s$ weights later times less, so the area shrinks.
 The second plot traces $F(s)$ as $s$ varies, with the dot at your chosen $s$.
 
 ::: {.demo}
-[Demo 2.2: the Laplace integral]{.demo-title}
+[Demo 2.3: the Laplace integral]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -703,7 +726,7 @@ Real systems that do not blow up have poles with negative real parts, so most po
 The demo below places a pair of poles at $s = \sigma \pm j\omega$ and plots the corresponding signal $e^{\sigma t}\cos\omega t$, with the envelope $\pm e^{\sigma t}$ dashed.
 
 ::: {.demo}
-[Demo 2.3: where the poles are decides what the signal does]{.demo-title}
+[Demo 2.4: where the poles are decides what the signal does]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -850,7 +873,7 @@ Each exponential is called a *mode* of the system.
 Set $p_1 = p_2$ to see the repeated-pole case, where the solution becomes $x(t) = a\,e^{-pt} + (pa + b)\,t\,e^{-pt}$.
 
 ::: {.demo}
-[Demo 2.4: a solution is a sum of modes]{.demo-title}
+[Demo 2.5: a solution is a sum of modes]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1129,7 +1152,7 @@ A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$, and on
 
 Symbolic algebra systems take transforms, expand partial fractions, and invert transforms exactly.
 In MATLAB, the Symbolic Math Toolbox provides `laplace`, `ilaplace`, and `partfrac`; in Python, the SymPy package provides `laplace_transform`, `inverse_laplace_transform`, and `apart`.
-The code tabs under Demo 2.4 use both.
+The code tabs under Demo 2.5 use both.
 
 Declare time as positive.
 For example, MATLAB's `laplace(heaviside(t - tau))` gives the expected $e^{-s\tau}/s$ only if `t` and `tau` are declared with `syms t tau positive`.
@@ -1177,7 +1200,7 @@ $$
 ### Example: A Cam Follower {#sec-cam}
 
 A cam is a shaped disk that turns on a shaft and pushes a follower up and down.
-The snail cam in Demo 2.5 lifts its follower steadily and then drops it all at once, which is how many machines time a repeated motion, such as a stamping press.
+The snail cam in Demo 2.6 lifts its follower steadily and then drops it all at once, which is how many machines time a repeated motion, such as a stamping press.
 During one revolution, the follower's lift is
 
 $$
@@ -1225,7 +1248,7 @@ Move the sliders below to see how the three pieces add up to the follower's moti
 You can also drag the cam to turn it by hand, and the cursor on the lift plot follows it.
 
 ::: {.demo}
-[Demo 2.5: a cam follower built from ramps and steps]{.demo-title}
+[Demo 2.6: a cam follower built from ramps and steps]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1340,7 +1363,7 @@ me.use("data")
 
 # ta (rise start a), tb (drop time b), and lift (height c) come from the sliders.
 # The cells on this page share one Python namespace, so we keep the slider names
-# rather than reusing a, b, and c, which Demo 2.4 reads.
+# rather than reusing a, b, and c, which Demo 2.5 reads.
 step = lambda t: 1.0 * (t >= 0)          # unit step 1(t)
 t = np.linspace(0, 4, 1601)
 slope = lift / (tb - ta)

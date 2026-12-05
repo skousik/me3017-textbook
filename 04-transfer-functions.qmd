@@ -5,6 +5,7 @@ engine: markdown
 ```{ojs}
 //| echo: false
 //| output: false
+import { turbulenceDemo } from "./assets/js/ch04-play.js"
 import { timePlot, simulateSMD, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, poles, impulseResponse, lsim, polyText } from "./assets/js/tf.js"
 import { sPlaneFigure, sample } from "./assets/js/ch02.js"
@@ -27,6 +28,33 @@ The factor set by the system is called the *transfer function*, and it is the su
 A transfer function describes a system once, independent of any particular input, and it answers the questions engineers ask most often.
 It gives the response to any input, the value the response settles to, and whether the system is stable.
 Block diagrams then connect transfer functions into larger systems, such as a plant with a feedback controller.
+
+Engineers identify transfer functions for real machines, and @sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion.
+A simple version of that model explains why a plane is bumpier at high speed.
+A vertical gust of speed $w$ tilts the airflow over the wing, which changes the lift in proportion to the airspeed $V$ and pushes the plane up or down.
+The plane then picks up vertical speed until it moves with the gust, so a steady gust stops being felt while a sudden one is felt fully.
+The transfer function from $w$ to the acceleration $a$ that the passengers feel is
+$$
+\frac{A(s)}{W(s)} = \frac{r s}{s + r}, \qquad r = \frac{\rho V S C_{L\alpha}}{2m},
+$$
+where $\rho$ is the air density, $S$ is the wing area, $C_{L\alpha}$ is the slope of the wing's lift curve, and $m$ is the plane's mass.
+A faster plane has a larger $r$, so the same gust shakes it harder.
+
+::: {.demo .demo-collapsed}
+[Demo 4.1: fly through turbulence]{.demo-title}
+
+The plane flies for 30 s through turbulence of strength $\sigma$, and a cup of coffee in its cabin spills whenever the passengers feel more than 0.3 g.
+Find a way to fly through moderate turbulence ($\sigma = 2$ m/s) without spilling the coffee.
+One way is to slow down, which pilots do in rough air.
+Another is to turn on gust alleviation, which senses the gust and moves the flaps to cancel part of the lift it adds.
+The alleviation adds a second path to the block diagram, so the aircraft's input is the gust minus the flaps' correction.
+*Fly again* replays the same air, and *New air* generates new turbulence.
+
+```{ojs}
+//| echo: false
+turbulenceDemo()
+```
+:::
 
 @sec-tf-def defines transfer functions and shows how to find them.
 @sec-tf-use uses them to compute outputs, final values, and stability.
@@ -241,7 +269,7 @@ The rotor speeds up and approaches $a/b$, where the damping torque $b\omega$ equ
 :::
 
 ::: {.demo}
-[Demo 4.1: spinning up a motor]{.demo-title}
+[Demo 4.2: spinning up a motor]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -413,7 +441,7 @@ so for large $t$, the car trails the straight line $(F_0/c)\,t$ by the distance 
 :::
 
 ::: {.demo}
-[Demo 4.2: a car accelerating against drag]{.demo-title}
+[Demo 4.3: a car accelerating against drag]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -612,7 +640,7 @@ A positive curvature $k$ is a bowl and a negative one is a hill, and $b$ is roll
 Press *Poke* to hit the ball with a unit impulse, and watch how the poles predict what it does.
 
 ::: {.demo}
-[Demo 4.3: poles and stability]{.demo-title}
+[Demo 4.4: poles and stability]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -771,7 +799,7 @@ The demo below differentiates $\sin t$ plus a small amount of fast noise.
 The ideal derivative (orange) is buried in amplified noise, while the proper approximation (blue) tracks the true derivative $\cos t$ (dashed), with a small lag.
 
 ::: {.demo}
-[Demo 4.4: why we cannot build a pure differentiator]{.demo-title}
+[Demo 4.5: why we cannot build a pure differentiator]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -965,7 +993,7 @@ With $b = 0$, this is @eq-tf-spring-mass.
 The demo below runs a unit step force through the diagram in @fig-bd-smd and plots the signal on each labeled wire.
 
 ::: {.demo}
-[Demo 4.5: the signals inside a block diagram]{.demo-title}
+[Demo 4.6: the signals inside a block diagram]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1148,7 +1176,7 @@ The demo below reaches the same answer by moving a branch point and applying the
 Step through its reduction with the buttons, and compare its last step with @eq-bd-example1.
 
 ::: {.demo}
-[Demo 4.6: reducing a diagram with overlapping loops]{.demo-title}
+[Demo 4.7: reducing a diagram with overlapping loops]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1213,7 +1241,7 @@ The demo below reaches the same result by moving the lower loop's branch point a
 Step through it with the buttons.
 
 ::: {.demo}
-[Demo 4.7: reducing a diagram with numbers]{.demo-title}
+[Demo 4.8: reducing a diagram with numbers]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1264,7 +1292,7 @@ It names the output of every block and summer with a blue letter, writes one equ
 Start from one of the examples in the menu, or clear the canvas and build a diagram from a homework problem to check your reduction.
 
 ::: {.demo}
-[Demo 4.8: a block diagram builder]{.demo-title}
+[Demo 4.9: a block diagram builder]{.demo-title}
 
 ```{ojs}
 //| echo: false

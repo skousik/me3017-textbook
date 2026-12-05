@@ -15,6 +15,7 @@ import { timePlot, pendulumPair, simulateODE, clock, at, fmt, C } from "./assets
 import { tf, feedback, stepResponse, lsim, roots, polyMul, polyAdd } from "./assets/js/tf.js"
 import { matrixHTML } from "./assets/js/ch05.js"
 import { motivationFigure, unityLoop, simulateRocket, rocketDelayMargin, rocketScene, parseCoeffs, routhTable, routhHTML, polyUnicode, rootsPlot, phasePlane, logspace, freqResponse, margins, wrapPhase, bodePlot, cancellationResponse, simulateDelayLoop } from "./assets/js/ch10.js"
+import { broomDemo } from "./assets/js/ch10-play.js"
 ```
 
 ```{ojs}
@@ -113,7 +114,28 @@ Instability is not only a property of textbook pendulums.
 A rocket stands on the thrust of its engine like a broom balanced on a fingertip, and without control it tips over and breaks apart.
 Its flight computer measures the tilt and swivels the engine nozzle to push the tail back under the nose, much as your hand chases the bottom of the broom.
 
-The demo below simulates a rocket's tilt angle $\theta$, linearized about vertical, as
+In the demo below, you are the controller.
+A hand follows your mouse and carries a broom balanced upright.
+Linearized about upright, the broom's tilt has a pole at $s = +\sqrt{3g/2L}$, where $L$ is its length, so any small tilt grows exponentially until you correct it.
+A longer broom has a slower unstable pole, which gives you more time to react.
+The extra delay holds back the hand, as if your reactions were slower.
+
+::: {.demo .demo-collapsed}
+[Demo 10.1: balance a broom]{.demo-title}
+
+Press *Start*, then move the mouse left and right to keep the broom from falling past 60°.
+Once you can balance the 3 m broom, shorten it, or add delay, and find where you can no longer keep it up.
+Your own reaction time adds to the delay.
+For a broom of length $L$, theory says that no controller that reacts in proportion to the tilt and its rate can balance it once the total delay exceeds $\sqrt{2}/p$, where $p$ is the unstable pole.
+@sec-u10-delay returns to time delay, with the tools of this chapter.
+
+```{ojs}
+//| echo: false
+broomDemo()
+```
+:::
+
+The next demo simulates a rocket's tilt angle $\theta$, linearized about vertical, as
 
 $$
 \ddot{\theta} = a\theta + b\delta , \qquad \delta(t) = -\big(k_p\,\theta(t - T) + k_d\,\dot{\theta}(t - T)\big) ,
@@ -126,7 +148,7 @@ The rocket starts at a small tilt, and if the tilt passes 60°, the flight is lo
 Start with the default gains and slide the delay $T$ to the right.
 
 ::: {.demo}
-[Demo 10.1: balancing a rocket on its engine]{.demo-title}
+[Demo 10.2: balancing a rocket on its engine]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -328,8 +350,8 @@ $$
 
 which oscillate inside the envelope $\pm e^{-at}$.
 Only the real part $-a$ decides whether the envelope shrinks or grows, and the imaginary part $\omega$ only sets how fast the term oscillates.
-Demo 2.3 in @sec-poles lets you drag a pair of poles across the imaginary axis and watch the envelope switch from decaying to growing.
-Demo 4.3 in @sec-tf-stability shows the same switch for a ball in a bowl and a ball on a hill.
+Demo 2.4 in @sec-poles lets you drag a pair of poles across the imaginary axis and watch the envelope switch from decaying to growing.
+Demo 4.4 in @sec-tf-stability shows the same switch for a ball in a bowl and a ball on a hill.
 
 A pole exactly on the imaginary axis is a borderline case, which @sec-u10-marginal discusses.
 
@@ -442,7 +464,7 @@ A coefficient can contain the gain $K$, which the slider sets.
 Hover over an entry to see how it was computed, and compare the sign changes with the roots plotted in the $s$-plane.
 
 ::: {.demo}
-[Demo 10.2: Routh's table]{.demo-title}
+[Demo 10.3: Routh's table]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -695,7 +717,7 @@ Click anywhere to release the pendulum from that state.
 The blue curve is the nonlinear model, and the dashed orange curve is the linearization about the nearest equilibrium.
 
 ::: {.demo}
-[Demo 10.3: equilibria of a pendulum]{.demo-title}
+[Demo 10.4: equilibria of a pendulum]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -906,7 +928,7 @@ If $\varphi = -180°$, then $-y$ is exactly in phase with $e$, so the feedback r
 If, in addition, $|L(j\omega)| \ge 1$, the signal that comes back is at least as large as the one that went in, so it can sustain itself or grow with no input at all.
 
 ::: {.demo}
-[Demo 10.4: phase lag flips the sign of feedback]{.demo-title}
+[Demo 10.5: phase lag flips the sign of feedback]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1098,7 +1120,7 @@ In the demo below, choose $G_1(s) = 32/(s^2 + 4s + 32)$ from Example 1 or $G_2(s
 The closed-loop step response of @eq-u10-closed-loop appears on the right.
 
 ::: {.demo}
-[Demo 10.5: gain and phase margins]{.demo-title}
+[Demo 10.6: gain and phase margins]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1266,7 +1288,7 @@ In the demo below, the complex pair is $s^2 + 2\sqrt{2}\,\zeta s + 2$, so the da
 Choose a sine input and set its frequency to $\sqrt{2} \approx 1.41$ rad/s.
 
 ::: {.demo}
-[Demo 10.6: marginal stability and resonance]{.demo-title}
+[Demo 10.7: marginal stability and resonance]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1397,7 +1419,7 @@ This fails for two reasons.
 The demo below computes the step response of $C(s)P(s)$ exactly, with the pole at $1 + \delta$.
 
 ::: {.demo}
-[Demo 10.7: an unstable pole that almost cancels]{.demo-title}
+[Demo 10.8: an unstable pole that almost cancels]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1540,7 +1562,7 @@ With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
 :::
 
 ::: {.demo}
-[Demo 10.8: time delay eats phase margin]{.demo-title}
+[Demo 10.9: time delay eats phase margin]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1665,7 +1687,7 @@ The wrapped plot crosses −180° many times, but the crossing that matters is t
 The problem is not that the closed loop becomes unstable for some input frequencies.
 Stability does not depend on the input at all, and the delay makes the whole closed loop unstable once it uses up the phase margin at $\omega_c$.
 
-The rocket of Demo 10.1 failed the same way.
+The rocket of Demo 10.2 failed the same way.
 Its closed-loop poles reach the imaginary axis at the delay $T^\star$ where $e^{-j\omega T^\star}$ cancels the phase lead of the controller at the crossover frequency.
 For the default gains, that frequency is about 3.1 rad/s and $T^\star \approx 0.24$ s.
 

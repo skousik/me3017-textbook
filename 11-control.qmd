@@ -11,6 +11,7 @@ pyodide:
 ```{ojs}
 //| echo: false
 //| output: false
+import { landerDemo } from "./assets/js/ch11-play.js"
 import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { drawDiagram } from "./assets/js/ch04.js"
 import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCartScene, spacecraftScene, droneScene, scooterScene, craneScene, cartPendulumScene, fitPlot, simOpenClosed, simBangBang, simDrone, stepMetrics, simProcess, oscillation, zieglerNichols, scooterGains, simScooter, simCrane, simCartPendulum, lqrDoubleIntegrator, simMRAC, trainNeuron } from "./assets/js/ch11.js"
@@ -27,6 +28,27 @@ import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCa
 So far, we have modeled systems and predicted how they respond to a given input.
 This chapter asks the reverse question, which is how to choose the input so that a system does what we want.
 A rule that computes the input from what we know is called a *controller*, and designing one is the goal of control engineering.
+
+Consider landing on the Moon.
+The lander falls toward the surface, and its only input is the thrust of its engine, which burns fuel that cannot be replaced.
+Too little thrust and the lander crashes, and too much thrust wastes the fuel that it needs to land at all.
+In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
+
+::: {.demo .demo-collapsed}
+[Demo 11.1: land on the Moon]{.demo-title}
+
+The lander starts 60 m above the pad, falling at 6 m/s, with enough fuel for 10 s of full thrust.
+Touch down slower than 2 m/s to land safely.
+In *Fly it yourself* mode, click the demo and hold the space bar or the up arrow, or press and hold *Fire engine*, to fire the engine.
+In *Autopilot* mode, a controller sets the thrust to $-k_p h - k_d v$ from the altitude $h$ and the vertical velocity $v$, clipped between zero and the engine's maximum.
+Tune the two gains to land softly with fuel to spare, and compare each attempt with your last landing, which stays on the chart as a dashed line.
+This rule is a proportional-derivative (PD) controller, which @sec-u11-pid develops.
+
+```{ojs}
+//| echo: false
+landerDemo()
+```
+:::
 
 @sec-u11-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.
 @sec-u11-prelim writes open-loop and closed-loop control with transfer functions.
@@ -150,7 +172,7 @@ First, the spring constant we use must equal the real one.
 Second, no other force can act on the mass.
 :::
 
-Demo 11.1 in @sec-u11-loops tests both assumptions.
+Demo 11.2 in @sec-u11-loops tests both assumptions.
 
 ## Preliminaries {#sec-u11-prelim}
 
@@ -230,7 +252,7 @@ At $t = 10$ s, a constant disturbance force $d_0$ starts to push on each cart.
 Demo 1.6 in @sec-intro made the same comparison for a car's cruise control on a hill.
 
 ::: {.demo}
-[Demo 11.1: open-loop and closed-loop position control]{.demo-title}
+[Demo 11.2: open-loop and closed-loop position control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -379,7 +401,7 @@ The *error only* law is @eq-u11-bang-bang.
 The *error and rate* law switches on the sign of $e + \tau\dot{e}$ instead, which is an estimate of the error $\tau$ seconds in the future.
 
 ::: {.demo}
-[Demo 11.2: on-off attitude control of a spacecraft]{.demo-title}
+[Demo 11.3: on-off attitude control of a spacecraft]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -598,7 +620,7 @@ The integral stops growing while the thrust is at a limit, which prevents *integ
 The payload slider changes the drone's true mass, and the gains were designed for $\hat{m} = 1$ kg.
 
 ::: {.demo}
-[Demo 11.3: PID altitude control of a drone]{.demo-title}
+[Demo 11.4: PID altitude control of a drone]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -807,7 +829,7 @@ Move the gain slider until the left plot oscillates steadily.
 The right plot then shows the Ziegler–Nichols controller built from that gain and the measured period.
 
 ::: {.demo}
-[Demo 11.4: Ziegler–Nichols tuning]{.demo-title}
+[Demo 11.5: Ziegler–Nichols tuning]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -934,7 +956,7 @@ A fixed set of gains works well only near the conditions it was tuned for.
 *Gain scheduling* stores several sets of gains and switches between them as the system's parameters or operating point change.
 For example, an airplane's autopilot uses different gains at different speeds and altitudes, and a drone could change its gains when it picks up a payload.
 
-Return to Demo 11.3 and raise the payload mass to 2 kg.
+Return to Demo 11.4 and raise the payload mass to 2 kg.
 With fixed gains, the heavier drone responds more slowly and with less damping.
 Turn on gain scheduling, which multiplies every gain by $m/\hat{m}$.
 Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response looks the same for every payload.
@@ -1017,7 +1039,7 @@ For a large system, MATLAB's `place` or `acker` and SciPy's `place_poles` do Ste
 In the demo below, choose the poles and watch the scooter start from rest and reach the speed $v_d = 1$.
 
 ::: {.demo}
-[Demo 11.5: pole placement for a self-balancing scooter]{.demo-title}
+[Demo 11.6: pole placement for a self-balancing scooter]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1188,7 +1210,7 @@ In the demo below, both cranes move the load 4 m, accelerating at 1 m/s² for 1 
 The shaper is designed for the rope length $L_\text{design}$, which can differ from the true rope length $L$.
 
 ::: {.demo}
-[Demo 11.6: input shaping for an overhead crane]{.demo-title}
+[Demo 11.7: input shaping for an overhead crane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1388,7 +1410,7 @@ The *linearized model* option builds the same law from the small-angle model, $u
 The motor limits the cart's acceleration to $\pm u_\text{max}$.
 
 ::: {.demo}
-[Demo 11.7: balancing an inverted pendulum]{.demo-title}
+[Demo 11.8: balancing an inverted pendulum]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1602,7 +1624,7 @@ The controller starts with $\hat{k}_x = \hat{k}_r = 0$.
 With the plant-change option on, $a$ increases by 2 at $t = 30$ s, as if the plant had been damaged.
 
 ::: {.demo}
-[Demo 11.8: model reference adaptive control]{.demo-title}
+[Demo 11.9: model reference adaptive control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1723,7 +1745,7 @@ With a constant reference, the error still goes to zero, but the gains can settl
 
 Two other methods in @fig-u11-map deserve a brief mention.
 *Sliding mode control* drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
-The error-and-rate law in Demo 11.2 is a sliding mode controller, and its chattering is the method's main drawback.
+The error-and-rate law in Demo 11.3 is a sliding mode controller, and its chattering is the method's main drawback.
 Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
 *Fuzzy logic control* writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
 It is useful when an expert operator can describe what to do but no one has a good model.
@@ -1782,7 +1804,7 @@ For the *line* data, the activation is the identity, $\sigma(z) = z$, so the neu
 For the *S-curve* data, the activation is the sigmoid.
 
 ::: {.demo}
-[Demo 11.9: training a neuron with gradient descent]{.demo-title}
+[Demo 11.10: training a neuron with gradient descent]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

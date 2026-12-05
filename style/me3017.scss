@@ -412,6 +412,36 @@ details.me-code div.sourceCode {
   touch-action: none;
 }
 
+.me-play-btn.me-play-on {
+  background: $me-navy;
+  border-color: $me-navy;
+  color: $me-white;
+}
+
+.me-play-slider {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.me-play-slider input[type="range"] {
+  width: 120px;
+}
+
+.me-play-value {
+  min-width: 3.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.me-play-focus:focus {
+  outline: none;
+}
+
+.me-play-focus:focus-visible {
+  outline: 2px solid $me-gold;
+  outline-offset: 2px;
+}
+
 .realworld {
   font-size: 0.95em;
   color: $me-gray;

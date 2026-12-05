@@ -13,6 +13,7 @@ pyodide:
 //| output: false
 import { timePlot, smdSchematic, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { ssGallery, statePlane, twoCartSchematic, masslessChain, fiveStateSchematic, ssBlockDiagram, platoonScene, simulatePlatoon, leadAccel, simulateLTI, expm, expmSeries, eig2, matVec, matrixHTML } from "./assets/js/ch05.js"
+import { hoopDemo } from "./assets/js/ch05-play.js"
 ```
 
 ```{ojs}
@@ -85,6 +86,26 @@ A person standing up from a chair can be modeled by the position and velocity of
 ssGallery()
 ```
 
+You can fly the drone yourself in the demo below, seen from the side.
+Each arrow key tilts the drone or changes its thrust so that it accelerates at 4 m/s² in that direction, and the drone keeps its speed when you let go.
+Its state is $z = (x, y, v_x, v_y)$, its position and velocity, and its input $u = (u_x, u_y)$ is the acceleration that the keys command.
+Below the scene, the state equation $\dot{z} = Az + Bu$ updates as you fly.
+The matrix $A$ says that position changes at the rate of the velocity, and the matrix $B$ says that the keys change only the velocity.
+
+::: {.demo .demo-collapsed}
+[Demo 5.1: fly through the hoops]{.demo-title}
+
+Fly through the four hoops in order and land on the pad, as fast as you can without crashing.
+Landing faster than 2.5 m/s is a crash.
+Because the keys change only the velocity, the drone cannot stop where you want it to, so you have to brake before you arrive.
+Your best run stays on the screen as a dashed line.
+
+```{ojs}
+//| echo: false
+hoopDemo()
+```
+:::
+
 ### The State of a System {#sec-state}
 
 The *state* of a system is the smallest set of variables whose present values, together with the input from now on, determine the system's whole future.
@@ -98,7 +119,7 @@ The demo below draws the arrows for a spring-mass-damper with $m = 1$ kg, with t
 Click anywhere in the state plane, or use the sliders, to start the cart from a different state.
 
 ::: {.demo}
-[Demo 5.1: the state plane of a spring-mass-damper]{.demo-title}
+[Demo 5.2: the state plane of a spring-mass-damper]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -436,7 +457,7 @@ The state vector is an abstract list of numbers, and the matrices $A$, $B$, $C$,
 The demo below builds $A$ from the sliders and simulates a step force $F_0$ on cart 1.
 
 ::: {.demo}
-[Demo 5.2: two carts in state space]{.demo-title}
+[Demo 5.3: two carts in state space]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -693,7 +714,7 @@ In the demo below, the lead car brakes from 20 m/s to 8 m/s and later speeds bac
 The two gains decide whether the followers keep a safe gap.
 
 ::: {.demo}
-[Demo 5.3: a line of cars with adaptive cruise control]{.demo-title}
+[Demo 5.4: a line of cars with adaptive cruise control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -891,7 +912,7 @@ The series always converges, but it needs more terms as $t$ grows, so it is rare
 The demo below truncates the series after $N$ terms for a sliding puck, which is introduced in the example after the demo, and compares the result with the exact solution.
 
 ::: {.demo}
-[Demo 5.4: truncating the series for e^{At}]{.demo-title}
+[Demo 5.5: truncating the series for e^{At}]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1022,7 +1043,7 @@ The impulse of the viscous force, $\int c\dot{p}\,dt = c\,\Delta p$, must remove
 
 ::: {.answer}
 A puck launched from $p = 0$ at 1 m/s has $x(t) = e^{At}(0, 1) = \big(\tfrac{1}{2}(1 - e^{-2t}),\ e^{-2t}\big)$, so it slows down exponentially and stops 0.5 m away.
-These are the dashed curves in Demo 5.4.
+These are the dashed curves in Demo 5.5.
 The distance $(m/c)(1\text{ m/s}) = 0.5$ m matches the momentum prediction.
 :::
 
@@ -1151,7 +1172,7 @@ $$
 The demo below plots both parts and their sum for any initial state and step size.
 
 ::: {.demo}
-[Demo 5.5: zero-input and zero-state responses]{.demo-title}
+[Demo 5.6: zero-input and zero-state responses]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1571,7 +1592,7 @@ The fast mode dies out first, so the trajectory turns onto the slow mode's line 
 Increase $k$ or decrease $b$ until the eigenvalues become complex, and the straight lines disappear.
 
 ::: {.demo}
-[Demo 5.6: modes in the state plane]{.demo-title}
+[Demo 5.7: modes in the state plane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

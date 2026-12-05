@@ -13,6 +13,7 @@ pyodide:
 import { clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, polyMul, stepResponse, polyText } from "./assets/js/tf.js"
 import { rotorSchematic } from "./assets/js/ch04.js"
+import { jumpDemo } from "./assets/js/ch07-play.js"
 import { sampleFn, firstOrderStep, firstOrderRamp, secondOrderStep, secondOrderFree, specFormulas, measureSpecs, specPlot, specAnnotations, sPlaneDesign, poleGeometryFigure, transientGallery, simulatePothole, quarterCarScene, trackingScene } from "./assets/js/ch07.js"
 ```
 
@@ -82,6 +83,27 @@ In each case, the final steady state is easy to find, but the safety or comfort 
 transientGallery()
 ```
 
+A rally car that lands a jump asks the same question as the pothole.
+In the air, the suspension extends and carries no load.
+At touchdown, the car's weight suddenly lands on the springs, which is a step input, and the car also hits the ground at the speed that it fell.
+The springs and dampers then decide how far the suspension compresses, how hard the landing feels to the driver, and how long the car bounces before the next corner.
+The demo below describes the suspension by its natural frequency $\omega_n$ and damping ratio $\zeta$, which @sec-u7-second defines.
+A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger dampers.
+
+::: {.demo .demo-collapsed}
+[Demo 7.1: land the jump]{.demo-title}
+
+The car lands every time you move a slider.
+Find a suspension that lands the default jump without hitting the bump stop, keeps the driver under 5 g, and settles in under a second, then try a bigger jump.
+The chart marks the final value, the peak, and the band within 2% of the final value, and the dashed line is your previous landing.
+Soft springs bottom out, and stiff springs or strong dampers jolt the driver, so the clean landings lie in between.
+
+```{ojs}
+//| echo: false
+jumpDemo()
+```
+:::
+
 The demo below drives a *quarter-car model* over a pothole.
 The model keeps one wheel and the quarter of the car's body that rests on it, joined by the suspension's spring and damper.
 We assume the wheel follows the road exactly, so the road moves the bottom of the suspension, and the body responds.
@@ -89,7 +111,7 @@ The body's natural frequency is $\omega_n = 8$ rad/s, which is typical of a pass
 Try a deep pothole at low speed, and then change the damping ratio $\zeta$ to keep the suspension off its stop.
 
 ::: {.demo}
-[Demo 7.1: a quarter car over a pothole]{.demo-title}
+[Demo 7.2: a quarter car over a pothole]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -344,7 +366,7 @@ The demo below spins up the motor with a step of torque $a$.
 Change $J$ and $b$, and watch the time constant $T = J/b$ set how fast the motor spins up, while the step size $a$ only scales the response.
 
 ::: {.demo}
-[Demo 7.2: a motor's step response and its time constant]{.demo-title}
+[Demo 7.3: a motor's step response and its time constant]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -525,7 +547,7 @@ A faster system, with a smaller $T$, follows more closely, and a faster target, 
 :::
 
 ::: {.demo}
-[Demo 7.3: a radar dish tracking an airplane]{.demo-title}
+[Demo 7.4: a radar dish tracking an airplane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -731,7 +753,7 @@ The thin curves show three fixed damping ratios for reference, and the thick cur
 Watch the poles in the $s$-plane as you change $\zeta$, and notice where the response settles fastest.
 
 ::: {.demo}
-[Demo 7.4: free vibration and the damping ratio]{.demo-title}
+[Demo 7.5: free vibration and the damping ratio]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -970,7 +992,7 @@ The demo below plots the step response with its specifications marked, and compa
 The starting values, $\zeta = 0.32$ and $\omega_n = 3.16$ rad/s, match a spring-mass-damper with $m = 1$ kg, $b = 2$ N·s/m, and $k = 10$ N/m.
 
 ::: {.demo}
-[Demo 7.5: the specifications of a second-order step response]{.demo-title}
+[Demo 7.6: the specifications of a second-order step response]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1118,7 +1140,7 @@ The dashed lines through the pole show the four families above, and the gray cur
 Try moving the poles along each dashed line, and check which specification stays the same.
 
 ::: {.demo}
-[Demo 7.6: moving the poles]{.demo-title}
+[Demo 7.7: moving the poles]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1285,7 +1307,7 @@ In the demo below, set the three specifications and watch the allowed region, sh
 Then click in the $s$-plane to test a pole location.
 
 ::: {.demo}
-[Demo 7.7: the design region]{.demo-title}
+[Demo 7.8: the design region]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1447,7 +1469,7 @@ A common rule of thumb is that the approximation is good when the other poles ar
 If $p$ is small, the real pole is the slowest, and the response looks like a sluggish first-order one.
 
 ::: {.demo}
-[Demo 7.8: dominant poles]{.demo-title}
+[Demo 7.9: dominant poles]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

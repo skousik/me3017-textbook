@@ -14,6 +14,7 @@ pyodide:
 import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { matrixHTML } from "./assets/js/ch05.js"
 import { simulateCarPair, carLanes, univariateFunctions, tangentPlot, bivariateFunctions, surfacePlane, pendulumPlane, eig2x2, eulerSteps, eulerPlot, rng, fitLine, sse, regressionPlot, sysIdPlot } from "./assets/js/ch09.js"
+import { raceDemo } from "./assets/js/ch09-play.js"
 ```
 
 ```{ojs}
@@ -111,13 +112,32 @@ $$ {#eq-u9-drag-lin}
 which is the drag at 10 m/s plus its slope there times the change in speed.
 With this approximation, @eq-u9-car becomes a linear differential equation in $x$ with a constant input, which we know how to solve.
 
-The demo below simulates both models with the parameters $m = 1$ kg, $c_d = 1$ kg/m, $k_1 = 0.1$ N·s/m, and $k_2 = 10$ N/m, starting from $x(0) = 0$.
+How good is the approximation?
+In the race below, two identical cars launch side by side, with the engine force set so that each would cruise at 10 m/s.
+The top car obeys the true drag $c_d\dot{x}^2$, and the bottom car obeys a model that replaces the drag by its tangent line at a speed $v^*$.
+The drag is large, so that the speed settles within a few seconds.
+
+::: {.demo .demo-collapsed}
+[Demo 9.1: race the linear model]{.demo-title}
+
+Launch both cars at 10 m/s with $v^* = 10$ m/s, and the model matches the real car exactly.
+Then launch them at 25 m/s, or from a standstill, and watch the model finish early.
+The right plot shows why: the tangent line lies below the drag curve everywhere except at $v^*$, so the model always underestimates the drag.
+For a launch at 25 m/s, find the $v^*$ that makes the model finish closest to the real car, and explain why it is not 10 m/s.
+
+```{ojs}
+//| echo: false
+raceDemo()
+```
+:::
+
+The next demo returns to the controller of @eq-u9-car-control and simulates both models with the parameters $m = 1$ kg, $c_d = 1$ kg/m, $k_1 = 0.1$ N·s/m, and $k_2 = 10$ N/m, starting from $x(0) = 0$.
 The left plot shows the drag curve and the tangent line that replaces it.
 You can move the linearization speed $v^*$ away from 10 m/s to see what happens when we linearize about the wrong operating point.
 The animation draws both cars relative to the target point, so a car that keeps up with the target stands still.
 
 ::: {.demo}
-[Demo 9.1: a car with nonlinear and linearized drag]{.demo-title}
+[Demo 9.2: a car with nonlinear and linearized drag]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -304,7 +324,7 @@ The demo below plots four functions and their tangent lines, shades the error be
 Drag the slider or click in the plot to move the operating point.
 
 ::: {.demo}
-[Demo 9.2: a function and its tangent line]{.demo-title}
+[Demo 9.3: a function and its tangent line]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -473,7 +493,7 @@ As for one variable, the approximation gets worse the farther we move from the o
 The demo below draws a surface and its tangent plane, which you can rotate.
 
 ::: {.demo}
-[Demo 9.3: a surface and its tangent plane]{.demo-title}
+[Demo 9.4: a surface and its tangent plane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -713,7 +733,7 @@ $$
 
 ::: {.goal}
 Linearize the car's speed model about a steady cruising speed $v^*$, and find how fast the linear model responds.
-Then use the same idea to explain the lag of the tracking controller in Demo 9.1.
+Then use the same idea to explain the lag of the tracking controller in Demo 9.2.
 :::
 
 **Step 1.** Find the equilibria of the speed model.
@@ -754,7 +774,7 @@ $$
 m\ddot{e} + (k_1 + 20c_d)\,\dot{e} + k_2\, e = -100\,c_d .
 $$
 
-With the values of Demo 9.1, $m = 1$ kg, $c_d = 1$ kg/m, $k_1 = 0.1$ N·s/m, and $k_2 = 10$ N/m, find the final lag of the car behind its target, the damping ratio, and the poles.
+With the values of Demo 9.2, $m = 1$ kg, $c_d = 1$ kg/m, $k_1 = 0.1$ N·s/m, and $k_2 = 10$ N/m, find the final lag of the car behind its target, the damping ratio, and the poles.
 
 ::: {.hint}
 Read the error equation as a spring-mass-damper (@sec-smd) pushed by a constant force.
@@ -762,7 +782,7 @@ Where does a spring-mass-damper settle under a constant force?
 :::
 
 ::: {.answer}
-This is a spring-mass-damper (@sec-smd) with a constant force, so its static equilibrium is $e = -100c_d/k_2 = -10$ m, the lag of Demo 9.1.
+This is a spring-mass-damper (@sec-smd) with a constant force, so its static equilibrium is $e = -100c_d/k_2 = -10$ m, the lag of Demo 9.2.
 With the demo's values, the damping is $20.1$ N·s/m and the stiffness is $10$ N/m, which gives a damping ratio of $20.1/(2\sqrt{10}) \approx 3.2$.
 The system is overdamped, with poles at $-0.51$ and $-19.6$, so the car approaches its final lag smoothly, with a time constant of about 2 s.
 :::
@@ -833,7 +853,7 @@ The blue curve is the nonlinear model, and the orange dashed curve is the linear
 At the upright equilibrium, the purple lines are the eigenvector directions of $A$, along which the linearized state moves straight toward or away from the equilibrium.
 
 ::: {.demo}
-[Demo 9.4: a pendulum and its linearizations]{.demo-title}
+[Demo 9.5: a pendulum and its linearizations]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -979,7 +999,7 @@ plt.show()
 :::
 :::
 
-Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.5 of @sec-pendulum.
+Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.6 of @sec-pendulum.
 Started near the upright equilibrium, both models leave it, which confirms that it is unstable.
 They leave the same way at first, along the unstable eigenvector.
 Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model only knows about the neighborhood of the upright point.
@@ -1024,7 +1044,7 @@ The demo below compares Euler's method with an accurate solution, over the *slop
 Each Euler step follows the slope at its starting point.
 
 ::: {.demo}
-[Demo 9.5: Euler's method]{.demo-title}
+[Demo 9.6: Euler's method]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1205,7 +1225,7 @@ The demo below draws noisy data from the line $y = 3x + 2$.
 Set your own line with the sliders and try to beat least squares.
 
 ::: {.demo}
-[Demo 9.6: fitting a line by least squares]{.demo-title}
+[Demo 9.7: fitting a line by least squares]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1314,12 +1334,12 @@ With more points or less noise, the least-squares line moves closer to the true 
 With only a few noisy points, it can miss the true slope badly.
 
 Regression gives us a second way to linearize a system, from measurements instead of equations, which is called *system identification*.
-Suppose we measure a car's speed $v$ and acceleration $\dot{v}$ while it drives near 10 m/s with a constant force $f = 100$ N, using the model of Demo 9.1.
+Suppose we measure a car's speed $v$ and acceleration $\dot{v}$ while it drives near 10 m/s with a constant force $f = 100$ N, using the model of Demo 9.2.
 Fitting $\dot{v} \approx av + b$ to the data should give the linearization of $\dot{v} = (f - c_d v^2)/m$ about 10 m/s, whose slope is $A = -2c_d v^*/m = -20$ 1/s.
 The demo below tests this with simulated measurements, spread over a band of speeds around 10 m/s.
 
 ::: {.demo}
-[Demo 9.7: identifying a linear model from data]{.demo-title}
+[Demo 9.8: identifying a linear model from data]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1410,7 +1430,7 @@ plt.show()
 With a narrow band of speeds, the fitted line is close to the tangent line, though noise can tilt it, since the data then pin down the slope poorly.
 With a wide band, the slope is still close to $-20$ 1/s, but the line drops below the tangent, because it fits the curve's average over the band rather than its value at 10 m/s.
 The fitted model then predicts the wrong equilibrium speed.
-Like the operating point in Demo 9.1, the band of data should cover the conditions in which we will use the model, and no wider.
+Like the operating point in Demo 9.2, the band of data should cover the conditions in which we will use the model, and no wider.
 
 ::: {.callout-important title="Key idea"}
 Least squares fits a linear model $y \approx ax + b$ to data by minimizing the sum of squared residuals, with the solution $\theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y$.

@@ -12,6 +12,7 @@ pyodide:
 //| output: false
 import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, lsim, tfText } from "./assets/js/tf.js"
+import { bridgeDemo } from "./assets/js/ch08-play.js"
 import { bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorsFigure, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
 ```
 
@@ -90,6 +91,28 @@ vibrationGallery()
 As Prof. Al Ferri puts it, “If you understand a linear system’s frequency response, you know everything about it!”
 By the end of this chapter, you will see why.
 
+The footbridge question has a famous answer.
+The Millennium Bridge in London opened in June 2000 and swayed sideways so much under its first crowds that it closed two days later.
+When we walk, each foot pushes the ground slightly sideways, alternately left and right, so the sideways push repeats at half our step rate.
+At a normal pace of about two steps per second, that push repeats about once per second, close to the frequency at which the bridge's deck naturally swayed.
+As the deck began to move, walkers fell into step with it, which pushed it further.
+Engineers fixed the bridge by adding dampers.
+The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by *flutter*, in which the wind's force on a bridge depends on the bridge's own motion.
+
+::: {.demo .demo-collapsed}
+[Demo 8.1: shake the footbridge]{.demo-title}
+
+A crowd of 24 people crosses a footbridge whose deck sways freely about once per second.
+Start walking at a slow pace, then speed up until the bridge sways hard, or set the pace yourself by tapping the space bar.
+The chart on the right shows the steady sway at each pace, and the dot marks your pace.
+Then uncheck *walk in step*, so that each walker's feet land at random times, and see what happens at the worst pace.
+
+```{ojs}
+//| echo: false
+bridgeDemo()
+```
+:::
+
 ### Shaking a Pendulum {#sec-u8-pendulum}
 
 Consider the pendulum of @sec-pendulum, hanging from a motor that applies a torque $u$ at its pivot.
@@ -102,13 +125,13 @@ $$ {#eq-u8-pendulum}
 We drive the motor with a sinusoidal torque $u(t) = A\sin(\omega t)$ and watch the angle $\theta(t)$.
 After the start-up motion dies out, the pendulum swings back and forth at the same frequency $\omega$ as the motor, with some amplitude $B$ and some delay.
 
-In Demo 8.1, you run this experiment.
+In Demo 8.2, you run this experiment.
 Each time you choose a drive frequency, the demo simulates the pendulum until it reaches a steady swing, measures the ratio $B/A$ of the output amplitude to the input amplitude, and measures how far the swing lags the torque.
 It plots each measurement as a dot on two plots against frequency.
 Try a slow frequency, a fast one, and several near $\sqrt{g/\ell} \approx 4.4$ rad/s.
 
 ::: {.demo}
-[Demo 8.1: measuring a pendulum's frequency response]{.demo-title}
+[Demo 8.2: measuring a pendulum's frequency response]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -408,12 +431,12 @@ At $\omega = 1$ rad/s, the gain is $1/\sqrt{2}$ and the output lags by $45°$, a
 At high frequencies, the gain falls like $1/\omega$ and the output lags by almost $90°$.
 :::
 
-Demo 8.2 drives three systems with a sinusoid.
+Demo 8.3 drives three systems with a sinusoid.
 The orange dashed curve is the steady state that @eq-u8-ss predicts, and the output converges to it once the transient dies out.
 The Bode plot below marks the gain and phase at the input frequency; click it to choose a frequency, or press *Sweep* to watch the marker move from low to high frequencies.
 
 ::: {.demo}
-[Demo 8.2: a sinusoid through a system]{.demo-title}
+[Demo 8.3: a sinusoid through a system]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -637,7 +660,7 @@ This was one of the first descriptions of the greenhouse effect.
 
 A *Bode plot* shows a system's gain and phase against frequency, on logarithmic frequency axes.
 It shows at a glance how strong and how delayed the output gets as the input frequency changes.
-Demo 8.2 already drew one for each system.
+Demo 8.3 already drew one for each system.
 In this section, we learn to sketch Bode plots by hand, which tells us how each pole and zero shapes the response.
 
 ::: {.callout-note collapse="false"}
@@ -744,10 +767,10 @@ $$
 $$ {#eq-u8-resonance}
 The lighter the damping, the taller and narrower the peak.
 For the system $10/(s^2 + s + 10)$, with $\omega_\text{n} = \sqrt{10}$ and $\zeta \approx 0.16$, the peak is about 3.2, or 10 dB, at $\omega_\text{r} \approx 3.08$ rad/s.
-Demo 8.3 shows the peak as you change $\zeta$.
+Demo 8.4 shows the peak as you change $\zeta$.
 
 ::: {.demo}
-[Demo 8.3: second-order resonance]{.demo-title}
+[Demo 8.4: second-order resonance]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1013,11 +1036,11 @@ factorBode([{ type: "origin", n: -1 }, { type: "pole", wc: 0.1 }, { type: "pole"
 ```
 :::
 
-Demo 8.4 lets you build a transfer function from basic factors and compare the sketch with the exact curve.
+Demo 8.5 lets you build a transfer function from basic factors and compare the sketch with the exact curve.
 Try reproducing the three examples above, and notice where the sketch is least accurate.
 
 ::: {.demo}
-[Demo 8.4: a Bode plot builder]{.demo-title}
+[Demo 8.5: a Bode plot builder]{.demo-title}
 
 ```{ojs}
 //| echo: false
@@ -1187,7 +1210,7 @@ A *wah* pedal is a lightly damped band-pass filter that boosts the harmonics nea
 signalChain()
 ```
 
-In Demo 8.5, the input is a sawtooth-like note whose $k$th harmonic has amplitude $1/k$.
+In Demo 8.6, the input is a sawtooth-like note whose $k$th harmonic has amplitude $1/k$.
 The gray bars show the input's harmonics, and the orange bars show them after the pedal.
 Press the play buttons to hear the input and the output at the same volume setting.
 
@@ -1197,7 +1220,7 @@ The high harmonics fade within a fraction of a second, while the fundamental rin
 The output is this whole sound run through $G(s)$, so it includes the pedal's own transient response as well as the steady-state scaling of each harmonic.
 
 ::: {.demo}
-[Demo 8.5: a guitar pedal as a filter]{.demo-title}
+[Demo 8.6: a guitar pedal as a filter]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1422,7 +1445,7 @@ At high frequencies, the gain falls at −20 dB/decade, since the damper still p
 
 A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
 So the car's speed sets the input frequency.
-Demo 8.6 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
+Demo 8.7 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
 The road has ripples 2 cm high and 4 m apart.
 
 ::: {.goal}
@@ -1439,7 +1462,7 @@ The damping moves the peak of the gain a little below $\omega_\text{n}$, so the 
 :::
 
 ::: {.demo}
-[Demo 8.6: a quarter car on a rippled road]{.demo-title}
+[Demo 8.7: a quarter car on a rippled road]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1672,11 +1695,11 @@ The second mode is stiffer, so its frequency is higher.
 
 The free motion of the system is a superposition, or sum, of the two modes, as in the modal coordinates of @sec-ss-modal.
 When a force drives the system, its frequency response has a resonance peak at each natural frequency.
-Demo 8.7 uses $m = 1$ kg and $k = 10$ N/m, so $\omega_1 \approx 3.16$ rad/s and $\omega_2 \approx 5.48$ rad/s, with a little damping $c = 0.15$ N·s/m between each cart and the ground.
+Demo 8.8 uses $m = 1$ kg and $k = 10$ N/m, so $\omega_1 \approx 3.16$ rad/s and $\omega_2 \approx 5.48$ rad/s, with a little damping $c = 0.15$ N·s/m between each cart and the ground.
 Start each cart in a mode shape to see it vibrate at one frequency, or drive cart 1 with a force $u = 0.2\sin(\omega t)$ N and look for the two peaks.
 
 ::: {.demo}
-[Demo 8.7: two vibration modes]{.demo-title}
+[Demo 8.8: two vibration modes]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}

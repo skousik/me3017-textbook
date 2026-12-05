@@ -3,69 +3,8 @@
 // and a two-link arm that picks up a box and drops it into a basket.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, el, mathText, sansText, arrowMarker, nextId, hatch } from "./me3017.js";
-
-function svgBox(width, height, title) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
-  svg.style.display = "block";
-  svg.style.maxWidth = `${width}px`;
-  svg.style.userSelect = "none";
-  el("title", {}, svg).textContent = title;
-  return svg;
-}
-
-/** Point in SVG user units under a pointer event. */
-function svgPoint(svg, ev) {
-  const p = svg.createSVGPoint();
-  p.x = ev.clientX; p.y = ev.clientY;
-  return p.matrixTransform(svg.getScreenCTM().inverse());
-}
-
-function button(parent, text, onClick) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "me-play-btn";
-  b.textContent = text;
-  b.addEventListener("click", onClick);
-  parent.appendChild(b);
-  return b;
-}
-
-function controlRow(root) {
-  const row = document.createElement("div");
-  row.className = "me-play-row";
-  root.appendChild(row);
-  return row;
-}
-
-/**
- * A requestAnimationFrame loop that runs step(dt) while step returns true,
- * and pauses while the figure is off screen or hidden.
- */
-function animator(node, step) {
-  let running = false, last = 0, visible = true;
-  const frame = (now) => {
-    if (!running) return;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    if (!visible || node.offsetParent === null) { running = false; return; }
-    if (step(dt)) requestAnimationFrame(frame);
-    else running = false;
-  };
-  const start = () => {
-    if (running) return;
-    running = true;
-    last = performance.now();
-    requestAnimationFrame(frame);
-  };
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      if (visible) start();
-    }).observe(node);
-  }
-  return start;
-}
+import { C, el, sansText, arrowMarker, nextId, hatch } from "./me3017.js";
+import { svgBox, svgPoint, button, controlRow, animator } from "./play.js";
 
 // ---------------------------------------------------------------------------
 // Drone: minimum-jerk trajectories (Mueller, Hehn, and D'Andrea, IROS 2013)
