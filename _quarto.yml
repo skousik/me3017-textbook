@@ -19,6 +19,7 @@ project:
     - 09-linearization.qmd
     - 10-stability.qmd
     - 11-control.qmd
+    - gt-courses.qmd
     - keyword-index.qmd
 
 filters:
@@ -44,6 +45,7 @@ book:
     - 10-stability.qmd
     - 11-control.qmd
   appendices:
+    - gt-courses.qmd
     - keyword-index.qmd
   page-navigation: true
   page-footer:
