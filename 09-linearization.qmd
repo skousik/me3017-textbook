@@ -57,14 +57,14 @@ pm = (v, d = 3) => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), d)
 Most real systems are better described by nonlinear models than by linear ones.
 A car's drag grows with the square of its speed, a pendulum's restoring torque grows with the sine of its angle, and water drains from a tank at a rate that grows with the square root of its depth.
 Yet the tools of this course, from the Laplace transform to transfer functions and the matrix exponential, all rely on superposition, which only linear models satisfy (@sec-linear-def).
-*Linearization* closes this gap.
+[Linearization]{.def term="linearization"} closes this gap.
 It approximates a nonlinear model near an operating point by a linear one, trading some accuracy for a model that we can solve and analyze by hand.
 
 In @sec-u9-motivation, we linearize a car's drag and see how well the linear model predicts the car's motion.
 @sec-u9-functions linearizes functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
 @sec-u9-ss applies the same idea to nonlinear state-space models, using the Jacobian matrix, and finds the linear model of a system near each of its equilibria.
 The last two sections use linearization in two other ways.
-@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method, and @sec-u9-regression fits a line to measured data, which is linear regression.
+@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method, and @sec-u9-regression fits a line to measured data, which is [linear regression]{.def}.
 
 By the end of this chapter, you should be able to:
 
@@ -292,8 +292,8 @@ The linear model is accurate while the system stays near that point, so we choos
 
 ## Linearizing Functions {#sec-u9-functions}
 
-To linearize a function is to approximate it near an *operating point*, also called a *linearization point*, by the straight line, plane, or hyperplane that touches it there.
-You have seen this before as the first-order Taylor series.
+To linearize a function is to approximate it near an [operating point]{.def}, also called a [linearization point]{.def}, by the straight line, plane, or hyperplane that touches it there.
+You have seen this before as the first-order [Taylor series]{.def}.
 We start with functions of one variable and then add variables.
 
 ### Functions of One Variable {#sec-u9-univariate}
@@ -603,7 +603,7 @@ For $2\sin x\cos y$ at $(\pi/2, 0)$, a peak of the surface, both partial derivat
 
 The same steps work for a scalar function of any number of variables.
 Consider a function $f: \mathbb{R}^n \to \mathbb{R}$, which takes a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and returns a number $f(x)$.
-Its *gradient* is the column vector of its partial derivatives,
+Its [gradient]{.def} is the column vector of its partial derivatives,
 
 $$
 \nabla_x f = \left[\frac{\partial f}{\partial x_1}, \frac{\partial f}{\partial x_2}, \ldots, \frac{\partial f}{\partial x_n}\right]^\top .
@@ -657,7 +657,7 @@ $$
 f(x, u) \approx f(x^*, u^*) + A\,(x - x^*) + B\,(u - u^*) ,
 $$ {#eq-u9-jac-lin}
 
-where the matrices $A$ and $B$ are the *Jacobians* of $f$ with respect to the state and the input,
+where the matrices $A$ and $B$ are the [Jacobians]{.def term="Jacobian"} of $f$ with respect to the state and the input,
 
 $$
 A = \frac{\partial f}{\partial x}\bigg|_{(x^*, u^*)} =
@@ -695,14 +695,14 @@ He died of smallpox in Berlin in 1851.
 
 ### Equilibria and Deviation Variables {#sec-u9-deviation}
 
-We usually linearize about an *equilibrium*, a pair $(x^*, u^*)$ at which the state does not change, so
+We usually linearize about an [equilibrium]{.def aka="equilibria"}, a pair $(x^*, u^*)$ at which the state does not change, so
 
 $$
 f(x^*, u^*) = 0 .
 $$ {#eq-u9-equilibrium}
 
 The constant term of @eq-u9-jac-lin then vanishes.
-To finish, we measure the state and the input from the equilibrium, with the *deviation variables*
+To finish, we measure the state and the input from the equilibrium, with the [deviation variables]{.def term="deviation variable"}
 
 $$
 \delta x = x - x^* , \qquad \delta u = u - u^* .
@@ -1018,7 +1018,7 @@ Most nonlinear differential equations have no closed-form solution, so we solve 
 The simplest numerical method uses linearization in time.
 Over a short time step, a solution of $\dot{x} = f(t, x)$ is close to its tangent line, whose slope is the rate $f(t, x)$ given by the differential equation.
 
-*Euler's method* follows the tangent line for a step of length $\Delta t$, recomputes the slope at the new point, and repeats.
+[Euler's method]{.def} follows the tangent line for a step of length $\Delta t$, recomputes the slope at the new point, and repeats.
 Starting from the initial condition $x_0 = x(0)$ at $t_0 = 0$, it computes
 
 $$
@@ -1040,7 +1040,7 @@ $$
 $$
 
 The car slows toward the speed at which the drag balances the driving acceleration, $\sqrt{u/c_d} = \sqrt{12} \approx 3.46$ m/s.
-The demo below compares Euler's method with an accurate solution, over the *slope field* of the differential equation, which draws the slope $f(t, v)$ at a grid of points.
+The demo below compares Euler's method with an accurate solution, over the [slope field]{.def} of the differential equation, which draws the slope $f(t, v)$ at a grid of points.
 Each Euler step follows the slope at its starting point.
 
 ::: {.demo}
@@ -1137,7 +1137,7 @@ plt.show()
 
 With $\Delta t = 0.2$ s, Euler's method lags the accurate solution, because the slope at the start of each step is steeper than the average slope over the step.
 Halve the step to $0.1$ s, and the error at $t = 1$ s roughly halves, from $0.38$ to $0.18$ m/s.
-Euler's method is *first order*, which means that its error is proportional to $\Delta t$.
+Euler's method is [first order]{.def term="first-order method"}, which means that its error is proportional to $\Delta t$.
 
 Now raise $\Delta t$ past $0.3$ s.
 The first step overshoots the terminal speed, and past $0.45$ s it even reverses the car.
@@ -1149,7 +1149,7 @@ Between these limits, the outcome depends on the path.
 For steps up to about $0.84$ s, each overshoot lands at a slower speed, where $|a|$ is smaller, and the method recovers.
 For longer steps, the overshoots grow without bound.
 
-`solve_ivp` and `ode45` use higher-order *Runge–Kutta* methods, which sample the slope several times within each step, and they adjust $\Delta t$ as they go to keep the error below a tolerance.
+`solve_ivp` and `ode45` use higher-order [Runge–Kutta methods]{.def term="Runge–Kutta method"}, which sample the slope several times within each step, and they adjust $\Delta t$ as they go to keep the error below a tolerance.
 The demos in this book use a fourth-order Runge–Kutta method with a fixed small step.
 
 ::: {.callout-important title="Key idea"}
@@ -1184,8 +1184,8 @@ Sometimes we have only measurements, and we want the linear model that best fits
 Given $N$ data points $(x_i, y_i)$, we look for the line $y \approx ax + b$ that passes as close as possible to all of them.
 The data could come from anywhere, for example measured pairs $(\dot{x}, \ddot{x})$ of a car's speed and acceleration.
 
-The *residual* of point $i$ is the vertical miss $(ax_i + b) - y_i$.
-*Least squares* chooses $a$ and $b$ to minimize the sum of the squared residuals,
+The [residual]{.def} of point $i$ is the vertical miss $(ax_i + b) - y_i$.
+[Least squares]{.def term="least squares"} chooses $a$ and $b$ to minimize the sum of the squared residuals,
 
 $$
 J(a, b) = \sum_{i=1}^{N} \big((ax_i + b) - y_i\big)^2 .
@@ -1212,13 +1212,13 @@ y_1 \\ y_2 \\ \vdots \\ y_N
 $$
 
 so that $J = \lVert \Phi\theta - Y \rVert^2$.
-At the minimum, the gradient of $J$ with respect to $\theta$ (@sec-u9-gradient) is zero, which gives the *normal equations* $\Phi^\top\Phi\,\theta = \Phi^\top Y$, and
+At the minimum, the gradient of $J$ with respect to $\theta$ (@sec-u9-gradient) is zero, which gives the [normal equations]{.def} $\Phi^\top\Phi\,\theta = \Phi^\top Y$, and
 
 $$
 \theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y .
 $$ {#eq-u9-pinv}
 
-The matrix $(\Phi^\top\Phi)^{-1}\Phi^\top$ is the *pseudoinverse* of $\Phi$.
+The matrix $(\Phi^\top\Phi)^{-1}\Phi^\top$ is the [pseudoinverse]{.def} of $\Phi$.
 In practice, we let the software solve the problem, with `Phi \ Y` in MATLAB or `np.linalg.lstsq(Phi, Y)` in Python, which are more accurate than forming the inverse.
 
 The demo below draws noisy data from the line $y = 3x + 2$.
@@ -1333,7 +1333,7 @@ However you set the sliders, your sum of squared residuals is at least that of t
 With more points or less noise, the least-squares line moves closer to the true line $y = 3x + 2$.
 With only a few noisy points, it can miss the true slope badly.
 
-Regression gives us a second way to linearize a system, from measurements instead of equations, which is called *system identification*.
+Regression gives us a second way to linearize a system, from measurements instead of equations, which is called [system identification]{.def}.
 Suppose we measure a car's speed $v$ and acceleration $\dot{v}$ while it drives near 10 m/s with a constant force $f = 100$ N, using the model of Demo 9.2.
 Fitting $\dot{v} \approx av + b$ to the data should give the linearization of $\dot{v} = (f - c_d v^2)/m$ about 10 m/s, whose slope is $A = -2c_d v^*/m = -20$ 1/s.
 The demo below tests this with simulated measurements, spread over a band of speeds around 10 m/s.

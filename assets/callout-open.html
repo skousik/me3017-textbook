@@ -1,0 +1,38 @@
+<script>
+// Open any collapsed callout ("More info" box) that contains the element a link points to,
+// so that index links and cross-references into folded boxes land on visible text.
+(function () {
+  function openAround(id) {
+    if (!id) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(id)); } catch (e) { return; }
+    if (!target) return;
+    let opened = false;
+    for (let el = target.parentElement; el; el = el.parentElement) {
+      if (el.classList.contains("callout-collapse") && !el.classList.contains("show")) {
+        el.classList.add("show");
+        const header = el.parentElement && el.parentElement.querySelector(":scope > .callout-header");
+        if (header) {
+          header.classList.remove("collapsed");
+          header.setAttribute("aria-expanded", "true");
+        }
+        opened = true;
+      }
+    }
+    if (opened) requestAnimationFrame(() => target.scrollIntoView({ block: "center" }));
+  }
+
+  function fromHash() { openAround(location.hash.slice(1)); }
+
+  document.addEventListener("click", (ev) => {
+    const a = ev.target.closest && ev.target.closest("a[href*='#']");
+    if (!a) return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname === location.pathname && url.hash) openAround(url.hash.slice(1));
+  });
+  window.addEventListener("hashchange", fromHash);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fromHash);
+  else fromHash();
+  window.addEventListener("load", fromHash);
+})();
+</script>

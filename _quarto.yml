@@ -19,6 +19,10 @@ project:
     - 09-linearization.qmd
     - 10-stability.qmd
     - 11-control.qmd
+    - keyword-index.qmd
+
+filters:
+  - filters/keywords.lua
 
 book:
   title: "ME 3017 System Dynamics"
@@ -39,6 +43,8 @@ book:
     - 09-linearization.qmd
     - 10-stability.qmd
     - 11-control.qmd
+  appendices:
+    - keyword-index.qmd
   page-navigation: true
   page-footer:
     center: "Text and figures © 2026 Shreyas Kousik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Code under the [MIT License](https://github.com/skousik/me3017-textbook/blob/main/LICENSE)."
@@ -60,6 +66,7 @@ format:
       - assets/code-fold.html
       - assets/exercises.html
       - assets/demo-fold.html
+      - assets/callout-open.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

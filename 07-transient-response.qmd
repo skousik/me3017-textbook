@@ -37,7 +37,7 @@ function setInput(input, value) {
 
 When an input changes suddenly, a system does not jump to its new steady state.
 A car that drops into a pothole bounces before it settles, and a motor takes time to spin up after we switch it on.
-The part of the response that happens before the system settles is the *transient response*, and it is often what an engineer cares about most.
+The part of the response that happens before the system settles is the [transient response]{.def}, and it is often what an engineer cares about most.
 In @sec-tf, we found where a stable system ends up with the final value theorem.
 This chapter answers how it gets there, and how long it takes.
 
@@ -249,7 +249,7 @@ Finding the largest compression, and how long the bouncing lasts, are transient-
 ### What Is the Transient Response? {#sec-u7-def}
 
 The response of a stable system to an input has two parts.
-The *steady-state response* is what remains as $t \to \infty$, and the *transient response* is the part that dies out.
+The [steady-state response]{.def} is what remains as $t \to \infty$, and the *transient response* is the part that dies out.
 For example, the motor of @eq-motor-step has the response
 
 $$
@@ -261,14 +261,14 @@ That is why the poles of a system tell us so much about its transient response.
 
 We describe a transient response by a few numbers, which we can measure on a plot or compute from a model.
 We usually test a system with a unit step input, from rest, because a step is easy to apply and sudden enough to excite the transient fully.
-@fig-u7-specs marks the standard *time-domain specifications* on a step response that settles at the value 1.
+@fig-u7-specs marks the standard [time-domain specifications]{.def term="time-domain specification"} on a step response that settles at the value 1.
 
-* The *peak time* $t_p$ is the time at which the response reaches its first, and largest, peak.
-* The *maximum overshoot* $M_p$ is how far the peak rises above the final value, as a fraction of the final value.
+* The [peak time]{.def} $t_p$ is the time at which the response reaches its first, and largest, peak.
+* The [maximum overshoot]{.def} $M_p$ is how far the peak rises above the final value, as a fraction of the final value.
   It is often given as a percentage.
-* The *settling time* $t_s$ is the time after which the response stays within 2% of its final value.
+* The [settling time]{.def} $t_s$ is the time after which the response stays within 2% of its final value.
   Some textbooks use 5% instead.
-* The *rise time* $t_r$ is the time the response takes to rise from 10% to 90% of its final value.
+* The [rise time]{.def} $t_r$ is the time the response takes to rise from 10% to 90% of its final value.
   MATLAB's `stepinfo` reports it, but we will not use it in this chapter.
 
 ```{ojs}
@@ -298,7 +298,7 @@ A first-order system has one pole, and its responses are the simplest to predict
 
 ### Examples {#sec-u7-first-examples}
 
-A *first-order system* has a transfer function with a single pole, which we can write as
+A [first-order system]{.def} has a transfer function with a single pole, which we can write as
 
 $$
 G(s) = \frac{c}{Ts + 1} ,
@@ -535,13 +535,13 @@ $$ {#eq-u7-ramp}
 Before you look, predict whether a faster dish, with a smaller $T$, should trail by more or by less.
 
 ::: {.answer}
-The tracking error is the difference between the target and the output,
+The [tracking error]{.def} is the difference between the target and the output,
 
 $$
 e(t) = u(t) - \theta(t) = rT\left(1 - e^{-t/T}\right),
 $$
 
-which grows from zero and settles at the *steady-state error* $e_{ss} = rT$.
+which grows from zero and settles at the [steady-state error]{.def} $e_{ss} = rT$.
 After the transient, the output is a copy of the input delayed by $T$ seconds, so the dish trails the airplane by a constant angle.
 A faster system, with a smaller $T$, follows more closely, and a faster target, with a larger $r$, is harder to follow.
 :::
@@ -873,7 +873,7 @@ $$
 
 which is how far a force $a$ stretches the spring.
 To compare the shapes of different responses, it helps to scale the transfer function so that its DC gain is 1.
-Multiplying $G(s)$ by $k$, and dividing the numerator and denominator by $m$, gives the *standard second-order transfer function*
+Multiplying $G(s)$ by $k$, and dividing the numerator and denominator by $m$, gives the [standard second-order transfer function]{.def}
 
 $$
 G(s) = \frac{k}{ms^2 + bs + k} = \frac{\omega_n^2}{s^2 + 2\zeta\omega_n s + \omega_n^2} ,
@@ -893,6 +893,12 @@ x(t) &= a\left[1 - e^{-\zeta\omega_n t}\left(\cos(\omega_d t) + \frac{\zeta}{\sq
 \end{aligned}
 $$ {#eq-u7-step-ud}
 
+Partial fractions give similar formulas for the critically damped and overdamped cases.
+Each response starts at $x(0) = 0$ with zero slope, since the mass starts at rest, and settles at $a$.
+Only the underdamped response overshoots.
+
+::: {.callout-note collapse="true"}
+## More info: critically damped and overdamped step responses
 In the critically damped case, $\zeta = 1$,
 
 $$
@@ -904,9 +910,7 @@ In the overdamped case, $\zeta > 1$, with $p_\pm$ from @eq-u7-poles,
 $$
 x(t) = a\left[1 + \frac{p_- e^{p_+ t} - p_+ e^{p_- t}}{p_+ - p_-}\right] .
 $$ {#eq-u7-step-od}
-
-Each response starts at $x(0) = 0$ with zero slope, since the mass starts at rest, and settles at $a$.
-Only the underdamped response overshoots.
+:::
 
 ### Response Specifications {#sec-u7-specs}
 
@@ -961,6 +965,9 @@ $$
 
 The right side is 3.91 as $\zeta \to 0$ and 4.74 at $\zeta = 0.9$, and it is close to 4 for the damping ratios we use most.
 So $t_s \approx 4/(\zeta\omega_n)$, the same rule as $t_s = 4T$ for a first-order system, with the time constant $1/(\zeta\omega_n)$ of the envelope.
+
+::: {.callout-note collapse="true"}
+## More info: accuracy of the settling-time rule
 @fig-u7-ts compares this rule with the envelope's bound and with the true settling time.
 The true settling time is a little shorter than the envelope's bound, and it jumps, because the response itself enters the band near a peak or a trough, while the envelope enters it gradually.
 
@@ -987,6 +994,7 @@ The true settling time is a little shorter than the envelope's bound, and it jum
   });
 }
 ```
+:::
 
 The demo below plots the step response with its specifications marked, and compares the formulas @eq-u7-specs with the values measured from the plot.
 The starting values, $\zeta = 0.32$ and $\omega_n = 3.16$ rad/s, match a spring-mass-damper with $m = 1$ kg, $b = 2$ N·s/m, and $k = 10$ N/m.
@@ -1456,7 +1464,7 @@ Real systems often have more than two poles.
 The formulas of @sec-u7-specs still apply approximately when a pair of complex poles is much closer to the imaginary axis than all the other poles.
 Each pole contributes a term like $e^{pt}$ to the response, and the terms from poles far to the left die out quickly.
 After a short time, only the slowest poles remain, and they decide the shape of the response, as @sec-poles first noted.
-We call them the *dominant poles*.
+We call them the [dominant poles]{.def term="dominant pole"}.
 
 Consider adding a real pole at $s = -p$ to the standard second-order system, scaled so that the DC gain stays 1,
 

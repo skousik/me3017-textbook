@@ -179,8 +179,8 @@ Demo 11.2 in @sec-u11-loops tests both assumptions.
 ### Regulation and Tracking {#sec-u11-regtrack}
 
 Control problems come in two kinds.
-In a *regulation* problem, the goal is to bring the state to a constant value and hold it there, such as holding a room at 21 °C or holding a drone at a fixed altitude.
-In a *tracking* problem, the goal is to make the output follow a reference that changes with time, such as a robot arm following a welding path.
+In a [regulation]{.def} problem, the goal is to bring the state to a constant value and hold it there, such as holding a room at 21 °C or holding a drone at a fixed altitude.
+In a [tracking]{.def} problem, the goal is to make the output follow a reference that changes with time, such as a robot arm following a welding path.
 A regulation problem is a tracking problem whose reference is constant, so the methods in this chapter apply to both.
 
 ### Open-Loop and Closed-Loop Control {#sec-u11-loops}
@@ -241,7 +241,7 @@ $$
 E(s) = \frac{1}{1 + K(s)P(s)}\,R(s) - \frac{P(s)}{1 + K(s)P(s)}\,D(s) .
 $$ {#eq-u11-error}
 
-The loop in @fig-u11-closed-loop has *unity feedback*, which means the sensor's transfer function is 1 and the controller sees the output itself.
+The loop in @fig-u11-closed-loop has [unity feedback]{.def}, which means the sensor's transfer function is 1 and the controller sees the output itself.
 A real sensor has its own dynamics $H(s)$, which replace the 1 in the feedback path and change the denominator to $1 + K(s)P(s)H(s)$.
 In this chapter we assume a perfect sensor.
 
@@ -385,7 +385,7 @@ The methods in this level need little or no model of the system, and they are th
 ### On-Off Control {#sec-u11-bangbang}
 
 The simplest controller is fully on or fully off.
-An *on-off* controller, also called a *bang-bang* controller, applies the largest input $u_\text{max}$ in one direction or the other, depending on the sign of the error $e = r - y$:
+An [on-off]{.def term="on-off control" aka="on-off controller"} controller, also called a [bang-bang]{.def term="bang-bang control" aka="bang-bang controller"} controller, applies the largest input $u_\text{max}$ in one direction or the other, depending on the sign of the error $e = r - y$:
 $$
 u = \begin{cases} u_\text{max}, & e > 0 , \\ -u_\text{max}, & e < 0 . \end{cases}
 $$ {#eq-u11-bang-bang}
@@ -532,14 +532,14 @@ print("fuel used:", round(np.sum(np.abs(u)) * dt, 2), "N m s")
 With the error-only law, the spacecraft swings back and forth through the target forever.
 The thrusters push toward the target the whole way there, so the spacecraft arrives at full speed and overshoots by as much as it started.
 The error-and-rate law starts braking before the target, so the angle settles.
-Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called *chattering*.
+Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called [chattering]{.def}.
 The switch count is much higher, but the fuel used is much lower.
 Make $\tau$ small, and the law brakes too late; make it large, and the approach is slow.
 Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u11-other.
 
 ### PID Control {#sec-u11-pid}
 
-A *PID controller* computes the input from the error, its integral, and its derivative:
+A [PID controller]{.def aka="PID control"} computes the input from the error, its integral, and its derivative:
 $$
 u(t) = k_p\,e(t) + k_i\int_0^t e(\tau)\,d\tau + k_d\,\dot{e}(t) .
 $$ {#eq-u11-pid}
@@ -616,7 +616,7 @@ In the demo below, a person releases the drone at 1 m with its motors idle, and 
 The motors give between 0 and 40 N of thrust.
 Two details make the controller practical.
 The derivative term acts on the measured climb rate, $-k_d\dot{x}$, instead of on $\dot{e}$, which avoids a huge spike in thrust when the reference jumps.
-The integral stops growing while the thrust is at a limit, which prevents *integrator windup*.
+The integral stops growing while the thrust is at a limit, which prevents [integrator windup]{.def}.
 The payload slider changes the drone's true mass, and the gains were designed for $\hat{m} = 1$ kg.
 
 ::: {.demo}
@@ -809,11 +809,11 @@ In practice, engineers rarely model a system well enough to compute the best gai
 Instead, they tune the gains on the real system until it responds as desired, guided by @tbl-u11-pid-effects.
 A common recipe is to raise $k_p$ until the response is fast, add $k_d$ to reduce the overshoot, and then add a small $k_i$ to remove the steady-state error.
 
-The *Ziegler–Nichols* method gives a systematic starting point.
+The [Ziegler–Nichols method]{.def aka="Ziegler–Nichols"} gives a systematic starting point.
 
 1. Set $k_i = k_d = 0$.
 2. Raise $k_p$ until the output oscillates with a constant amplitude, which means the closed loop is marginally stable.
-3. Record this gain, the *ultimate gain* $K_u$, and the period of the oscillation, the *ultimate period* $T_u$.
+3. Record this gain, the [ultimate gain]{.def} $K_u$, and the period of the oscillation, the [ultimate period]{.def} $T_u$.
 4. Set the gains from @tbl-u11-zn.
 
 | Controller | $k_p$ | $k_i$ | $k_d$ |
@@ -946,14 +946,14 @@ The Python cell computes the closed loop with the error derivative $k_d\dot{e}$,
 [John Ziegler](https://en.wikipedia.org/wiki/John_G._Ziegler) (1909–1997) and [Nathaniel Nichols](https://en.wikipedia.org/wiki/Nathaniel_B._Nichols) (1914–1997) were engineers at the Taylor Instrument Companies in Rochester, New York, which made controllers for industrial processes.
 They published their tuning rules in 1942 in a paper titled "Optimum Settings for Automatic Controllers."
 During World War II, Nichols worked at the MIT Radiation Laboratory on radar-guided gun control.
-His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph Phillips, introduced the *Nichols chart*, a plot of a loop's gain against its phase.
+His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph Phillips, introduced the [Nichols chart]{.def}, a plot of a loop's gain against its phase.
 Nichols later served as president of the IEEE Control Systems Society in 1968.
 :::
 
 ### Gain Scheduling {#sec-u11-gain-scheduling}
 
 A fixed set of gains works well only near the conditions it was tuned for.
-*Gain scheduling* stores several sets of gains and switches between them as the system's parameters or operating point change.
+[Gain scheduling]{.def term="gain scheduling"} stores several sets of gains and switches between them as the system's parameters or operating point change.
 For example, an airplane's autopilot uses different gains at different speeds and altitudes, and a drone could change its gains when it picks up a payload.
 
 Return to Demo 11.4 and raise the payload mass to 2 kg.
@@ -967,12 +967,12 @@ Its drawback is that we must know when to change the gains, which here means mea
 ### Pole Placement {#sec-u11-pole-placement}
 
 For a state-space model $\dot{x} = Ax + Bu$ (@sec-ss), we can feed back every state instead of one error.
-The *state feedback* law $u = -kx$, with a row of gains $k$, gives the closed loop
+The [state feedback]{.def} law $u = -kx$, with a row of gains $k$, gives the closed loop
 $$
 \dot{x} = (A - Bk)x ,
 $$
 whose poles are the eigenvalues of $A - Bk$.
-*Pole placement* chooses the gains so that these eigenvalues land where we want them.
+[Pole placement]{.def term="pole placement"} chooses the gains so that these eigenvalues land where we want them.
 
 #### Example: A Self-Balancing Scooter {#sec-u11-ex-scooter}
 
@@ -1195,13 +1195,13 @@ They can do more than Level 1 methods, but they work only as well as the model.
 
 An overhead crane carries a load on a rope.
 If the trolley starts and stops abruptly, the load swings, and the operator must wait for the swing to die out before setting the load down.
-*Input shaping* changes the command ahead of time so that the command itself cancels the oscillation it would cause.
+[Input shaping]{.def term="input shaping"} changes the command ahead of time so that the command itself cancels the oscillation it would cause.
 It needs no feedback and no sensors on the load, but it does need an accurate model of the oscillation.
 
 The idea is to split each acceleration command into two copies, each half as large, with the second delayed by half of the oscillation's period $T$.
 The first copy starts a swing, and the second copy starts an equal swing exactly half a period later.
 The two swings are opposite, so they cancel, and the load stops swinging as soon as the second copy ends.
-This is a *zero-vibration* (ZV) shaper.
+This is a [zero-vibration]{.def term="zero-vibration shaper" aka="ZV shaper"} (ZV) shaper.
 For a load on a rope of length $L$, the period is $T = 2\pi\sqrt{L/g}$, so the delay is $T/2 = \pi\sqrt{L/g}$.
 The shaped move takes $T/2$ longer than the original, which is the price of removing the swing.
 A system with several modes needs a shaper with more copies, one set for each mode.
@@ -1324,7 +1324,7 @@ There, the braking happens to start about one full period after the acceleration
 ### Feedback Linearization {#sec-u11-fl}
 
 Many systems are nonlinear, but most of our design tools, such as pole placement, are for linear systems.
-*Feedback linearization* uses the input to cancel a system's nonlinear terms, so that the remaining system is linear and easy to control.
+[Feedback linearization]{.def term="feedback linearization"} uses the input to cancel a system's nonlinear terms, so that the remaining system is linear and easy to control.
 It is simple when it applies, but it needs an accurate model, since any nonlinear term it gets wrong is not cancelled.
 
 #### Example: An Inverted Pendulum on a Cart {#sec-u11-ex-pendulum}
@@ -1352,7 +1352,7 @@ If we choose
 $$
 u = \frac{L}{\cos\theta}\left(v - \frac{g}{L}\sin\theta + c\,\dot{\theta}\right) ,
 $$ {#eq-u11-fl}
-the nonlinear terms cancel, and the pendulum obeys $\ddot{\theta} = v$, a double integrator.
+the nonlinear terms cancel, and the pendulum obeys $\ddot{\theta} = v$, a [double integrator]{.def}.
 The new input $v$ can come from any linear design, such as $v = -k_1\theta - k_2\dot{\theta}$.
 :::
 
@@ -1370,18 +1370,18 @@ At $\theta = \pm 90°$, the pendulum lies flat, and accelerating the cart no lon
 ### Optimal Control and LQR {#sec-u11-lqr}
 
 Pole placement lets us put the poles anywhere, but it does not say where they should go.
-*Optimal control* chooses the input that minimizes a cost, which states what we want in numbers.
+[Optimal control]{.def term="optimal control"} chooses the input that minimizes a cost, which states what we want in numbers.
 The optimal input is the best one for that cost, and the cost can include limits on the states and inputs.
 The drawbacks are that the optimization can be expensive to solve, and that it needs an accurate model.
 
-The *linear-quadratic regulator* (LQR) is the most common optimal controller.
+The [linear-quadratic regulator]{.def aka="LQR"} (LQR) is the most common optimal controller.
 For a linear model $\dot{x} = Ax + Bu$, it minimizes
 $$
 J = \int_0^\infty \left( x^\top Q x + u^\top R u \right) dt ,
 $$ {#eq-u11-lqr-cost}
 where the weights $Q$ and $R$ are matrices that we choose, with $Q$ positive semidefinite and $R$ positive definite.
 A large $Q$ penalizes the state's error, and a large $R$ penalizes the input's size.
-The optimal input is the state feedback $u = -Kx$ with $K = R^{-1}B^\top P$, where $P$ is the positive definite solution of the *algebraic Riccati equation*
+The optimal input is the state feedback $u = -Kx$ with $K = R^{-1}B^\top P$, where $P$ is the positive definite solution of the [algebraic Riccati equation]{.def aka="Riccati equation"}
 $$
 A^\top P + PA - PBR^{-1}B^\top P + Q = 0 .
 $$ {#eq-u11-riccati}
@@ -1579,9 +1579,9 @@ The methods in this level change themselves while the system runs, to handle sys
 
 ### Adaptive Control {#sec-u11-mrac}
 
-An *adaptive* controller adjusts its own gains to compensate for modeling errors and disturbances.
+An [adaptive]{.def term="adaptive control" aka="adaptive controller"} controller adjusts its own gains to compensate for modeling errors and disturbances.
 It is robust to changes in the system, but it needs to know the model's structure, such as its order and the sign of its input gain, even when it does not know the parameters.
-*Model reference adaptive control* (MRAC) makes the plant's state track a *reference model*, an ideal system that responds the way we want, whatever the plant's actual parameters are.
+[Model reference adaptive control]{.def term="model reference adaptive control" aka="MRAC"} (MRAC) makes the plant's state track a [reference model]{.def}, an ideal system that responds the way we want, whatever the plant's actual parameters are.
 
 #### Example: A First-Order Plant {#sec-u11-ex-mrac}
 
@@ -1615,9 +1615,14 @@ $$
 \dot{\hat{k}}_x = -\gamma\, x\, e\, \operatorname{sgn}(b), \qquad
 \dot{\hat{k}}_r = -\gamma\, r\, e\, \operatorname{sgn}(b) ,
 $$ {#eq-u11-mrac}
-where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the *adaptation gain*.
-These update laws come from the Lyapunov function $V = \tfrac{1}{2}e^2 + \tfrac{|b|}{2\gamma}\big((\hat{k}_x - k_x^*)^2 + (\hat{k}_r - k_r^*)^2\big)$, whose derivative along the closed loop is $\dot{V} = -a_r e^2 \le 0$.
-So the tracking error cannot grow, and it goes to zero over time.
+where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the [adaptation gain]{.def}.
+These laws are chosen so that the tracking error cannot grow, and it goes to zero over time.
+
+::: {.callout-note collapse="true"}
+## More info: where the adaptive update laws come from
+The update laws come from the Lyapunov function $V = \tfrac{1}{2}e^2 + \tfrac{|b|}{2\gamma}\big((\hat{k}_x - k_x^*)^2 + (\hat{k}_r - k_r^*)^2\big)$, whose derivative along the closed loop is $\dot{V} = -a_r e^2 \le 0$.
+So $V$ never increases, which keeps the tracking error from growing.
+:::
 
 In the demo below, $a_r = 2$, $b = 1$, and the reference is a square wave of amplitude 1 and period 10 s.
 The controller starts with $\hat{k}_x = \hat{k}_r = 0$.
@@ -1744,23 +1749,23 @@ With a constant reference, the error still goes to zero, but the gains can settl
 ### Other Level 3 Methods {#sec-u11-other}
 
 Two other methods in @fig-u11-map deserve a brief mention.
-*Sliding mode control* drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
+[Sliding mode control]{.def term="sliding mode control" aka="sliding mode controller"} drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
 The error-and-rate law in Demo 11.3 is a sliding mode controller, and its chattering is the method's main drawback.
 Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
-*Fuzzy logic control* writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
+[Fuzzy logic control]{.def term="fuzzy logic control"} writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
 It is useful when an expert operator can describe what to do but no one has a good model.
 
 ### Neural Networks and Reinforcement Learning {#sec-u11-rl}
 
 The methods so far all start from a model or a structure that a person chose.
-A *learning-based* controller instead learns a *policy*, a map from the state to the input, from data.
+A [learning-based]{.def term="learning-based control" aka="learning-based controller"} controller instead learns a [policy]{.def uses="no"}, a map from the state to the input, from data.
 One learned policy can control a very large and complex system, and it can generalize to tasks and environments it has not seen.
 This is how many groups hope to build general-purpose robots.
 The drawbacks are that the policy is a black box, so it is hard to tell why it acts as it does, and that it is hard to guarantee that it is safe.
 
-*Reinforcement learning* poses control as a *Markov decision process* (@fig-u11-mdp).
-An *agent* (the controller) chooses an action $a_t$ (the input), and the *environment* (the system) returns its next state $s_{t+1}$ and a *reward* $r_{t+1}$ that scores the result.
-The process is *Markov* because the next state depends only on the current state and action, not on the earlier history, just as a state-space model's future depends only on its present state (@sec-ss).
+[Reinforcement learning]{.def term="reinforcement learning"} poses control as a [Markov decision process]{.def} (@fig-u11-mdp).
+An [agent]{.def uses="no"} (the controller) chooses an action $a_t$ (the input), and the *environment* (the system) returns its next state $s_{t+1}$ and a [reward]{.def uses="no"} $r_{t+1}$ that scores the result.
+The process is [Markov]{.def term="Markov property"} because the next state depends only on the current state and action, not on the earlier history, just as a state-space model's future depends only on its present state (@sec-ss).
 The agent learns a policy $\pi(a\mid s)$ that maximizes the total reward over time, which is an optimal control problem with a reward in place of a cost.
 
 ```{ojs}
@@ -1778,8 +1783,8 @@ In 1913 he tested the idea on the first 20,000 letters of Alexander Pushkin's no
 This was the first application of Markov chains to real data.
 :::
 
-The policy is usually a *neural network*, built from many copies of one simple unit, the *neuron* (@fig-u11-nn).
-A neuron multiplies each input by a *weight*, adds a *bias*, and passes the sum through an *activation function* $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
+The policy is usually a [neural network]{.def}, built from many copies of one simple unit, the [neuron]{.def} (@fig-u11-nn).
+A neuron multiplies each input by a *weight*, adds a [bias]{.def uses="no"}, and passes the sum through an [activation function]{.def} $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
 The activation function's nonlinearity is what lets a network represent nonlinear functions.
 A network arranges neurons in layers, and each layer's outputs are the next layer's inputs, so deeper layers can represent more complex features.
 
@@ -1790,18 +1795,18 @@ A network arranges neurons in layers, and each layer's outputs are the next laye
 neuronFigure()
 ```
 
-Training a network means choosing its weights to make a *loss* $\mathcal{L}$ small, such as the mean squared error between the network's outputs and the desired outputs.
-*Gradient descent* updates every weight by a step against the loss's gradient,
+Training a network means choosing its weights to make a [loss]{.def uses="no"} $\mathcal{L}$ small, such as the mean squared error between the network's outputs and the desired outputs.
+[Gradient descent]{.def term="gradient descent"} updates every weight by a step against the loss's gradient,
 $$
 w^+ = w - \alpha\,\frac{\partial \mathcal{L}}{\partial w} ,
 $$ {#eq-u11-gd}
-where $\alpha$ is the *learning rate*.
+where $\alpha$ is the [learning rate]{.def}.
 The minus sign moves each weight downhill on the loss.
-For a network with many layers, *backpropagation* computes all the derivatives $\partial\mathcal{L}/\partial w$ at once with the chain rule.
+For a network with many layers, [backpropagation]{.def} computes all the derivatives $\partial\mathcal{L}/\partial w$ at once with the chain rule.
 
 The demo below trains a single neuron, $o = \sigma(wx + b)$, on 20 data points.
 For the *line* data, the activation is the identity, $\sigma(z) = z$, so the neuron fits a straight line.
-For the *S-curve* data, the activation is the sigmoid.
+For the *S-curve* data, the activation is the [sigmoid]{.def}.
 
 ::: {.demo}
 [Demo 11.10: training a neuron with gradient descent]{.demo-title}

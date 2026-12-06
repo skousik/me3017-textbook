@@ -99,7 +99,7 @@ When we walk, each foot pushes the ground slightly sideways, alternately left an
 At a normal pace of about two steps per second, that push repeats about once per second, close to the frequency at which the bridge's deck naturally swayed.
 As the deck began to move, walkers fell into step with it, which pushed it further.
 Engineers fixed the bridge by adding dampers.
-The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by *flutter*, in which the wind's force on a bridge depends on the bridge's own motion.
+The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by [flutter]{.def}, in which the wind's force on a bridge depends on the bridge's own motion.
 
 ::: {.demo .demo-collapsed}
 [Demo 8.1: shake the footbridge]{.demo-title}
@@ -304,7 +304,7 @@ A response that falls off like a power of the frequency, such as $1/\omega^2$ at
 
 ### Definition of Frequency Response {#sec-u8-def}
 
-A system's *frequency response* describes how its steady-state output oscillation depends on the frequency of a sinusoidal input.
+A system's [frequency response]{.def} describes how its steady-state output oscillation depends on the frequency of a sinusoidal input.
 We make three assumptions.
 
 1. The input is a sinusoid $u(t) = A\sin(\omega t)$ at a chosen frequency $\omega$.
@@ -313,8 +313,8 @@ We make three assumptions.
 
 The third assumption holds for every stable linear system, as we prove in @sec-u8-proof.
 The frequency response then comes down to two numbers at each frequency.
-The *gain* $B/A$ is the ratio of the output amplitude to the input amplitude.
-The *phase* $\varphi$ is the shift of the output relative to the input.
+The [gain]{.def} $B/A$ is the ratio of the output amplitude to the input amplitude.
+The [phase]{.def} $\varphi$ is the shift of the output relative to the input.
 A negative phase means that the output lags the input, by a time $-\varphi/\omega$ when $\varphi$ is in radians.
 
 @fig-u8-gain-phase shows both quantities for one input and output.
@@ -349,7 +349,7 @@ We now compute the gain and phase from the transfer function instead of measurin
 ### Gain and Phase {#sec-u8-gain-phase}
 
 Suppose a stable system with transfer function $G(s)$ has input $u(t) = A\sin(\omega t)$.
-Replace $s$ with $j\omega$ in the transfer function to get the *sinusoidal transfer function* $G(j\omega)$.
+Replace $s$ with $j\omega$ in the transfer function to get the [sinusoidal transfer function]{.def} $G(j\omega)$.
 For each $\omega$, $G(j\omega)$ is a complex number, which we can write in polar form with Euler's formula (@eq-euler) as
 $$
 G(j\omega) = |G(j\omega)|\,e^{j\angle G(j\omega)}.
@@ -589,7 +589,10 @@ The second-order system amplifies inputs near $\omega = 2$ rad/s, its natural fr
 
 ### Why the Output Is a Sinusoid {#sec-u8-proof}
 
-We now show that @eq-u8-ss holds for any stable transfer function.
+Partial fractions show that @eq-u8-ss holds for any stable transfer function, because its poles give only terms that decay.
+
+::: {.callout-note collapse="true"}
+## More info: why the steady state is a sinusoid
 Write the transfer function in terms of its zeros and poles, and the input's transform, as
 $$
 G(s) = K\frac{(s+z_1)(s+z_2)\cdots(s+z_m)}{(s+p_1)(s+p_2)\cdots(s+p_n)}, \qquad U(s) = \frac{A\omega}{s^2 + \omega^2}.
@@ -619,6 +622,7 @@ y(t) = |G(j\omega)|\frac{A}{2j}\left(e^{j(\omega t + \angle G(j\omega))} - e^{-j
 $$
 using $e^{jx} - e^{-jx} = 2j\sin x$, which follows from Euler's formula.
 Repeated poles add terms like $t^k e^{-p_i t}$, which also decay, so the result holds for them too.
+:::
 
 The proof needs stability.
 If any pole has a nonnegative real part, its term does not decay, and the output never settles to the sinusoid of @eq-u8-ss.
@@ -632,17 +636,22 @@ The poles of $G(s)$ only contribute transients, which decay, and the input's pol
 ### Relationship to the Fourier Transform {#sec-u8-fourier}
 
 Frequency response is useful for far more than pure sinusoids, because many signals are sums of sinusoids.
-A periodic signal $f(t)$ with period $P$ can be written as its *Fourier series*,
+A periodic signal $f(t)$ with period $P$ can be written as its [Fourier series]{.def},
 $$
 f(t) = \sum_{n=-\infty}^{\infty} c_n e^{2\pi j \frac{n}{P} t},
 $$
 a sum of sinusoids at the frequencies $n/P$ hertz with complex coefficients $c_n$.
-A signal that is not periodic can be written as an integral over all frequencies instead, with weights given by its *Fourier transform*,
+A signal that is not periodic can be written as a similar sum, an integral over all frequencies.
+
+::: {.callout-note collapse="true"}
+## More info: the Fourier transform
+The weights in this integral are given by the signal's [Fourier transform]{.def},
 $$
 F(j\omega) = \int_{-\infty}^{\infty} f(t)e^{-j\omega t}\,dt.
 $$
 This is the Laplace transform with $s = j\omega$, except that the integral starts at $-\infty$ instead of at $0$.
 For a signal that is zero before $t = 0$, and whose Laplace transform converges on the imaginary axis, the two agree.
+:::
 
 Since the system is linear, superposition (@sec-linearity) tells us what happens to a sum of sinusoids.
 Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency, and the output is the sum of the results.
@@ -660,7 +669,7 @@ This was one of the first descriptions of the greenhouse effect.
 
 ## Bode Plots {#sec-u8-bode}
 
-A *Bode plot* shows a system's gain and phase against frequency, on logarithmic frequency axes.
+A [Bode plot]{.def} shows a system's gain and phase against frequency, on logarithmic frequency axes.
 It shows at a glance how strong and how delayed the output gets as the input frequency changes.
 Demo 8.3 already drew one for each system.
 In this section, we learn to sketch Bode plots by hand, which tells us how each pole and zero shapes the response.
@@ -675,13 +684,13 @@ During World War II he worked on gun directors, the analog computers that aimed 
 
 ### Decibels and Logarithmic Axes {#sec-u8-db}
 
-A Bode plot draws the gain in *decibels* (dB),
+A Bode plot draws the gain in [decibels]{.def term="decibel" aka="dB"} (dB),
 $$
 |G(j\omega)|_{\text{dB}} = 20\log_{10}|G(j\omega)|.
 $$
 @tbl-u8-db lists some common values.
 A gain above 1 is positive in decibels, and a gain below 1 is negative.
-Each factor of 10 in gain adds 20 dB, and the frequency axis is divided into *decades*, each a factor of 10 in frequency.
+Each factor of 10 in gain adds 20 dB, and the frequency axis is divided into [decades]{.def term="decade"}, each a factor of 10 in frequency.
 In acoustics, 1 dB is roughly the smallest change in loudness that a listener can notice.
 
 | gain $\lvert G \rvert$ | 0.01 | 0.1 | $1/\sqrt{2}$ | 1 | $\sqrt{2}$ | 2 | 10 | 100 |
@@ -702,8 +711,8 @@ Because the gain is logarithmic, the plots of factors that multiply add together
 
 ### Basic Factors {#sec-u8-basic}
 
-We build Bode plots from five basic factors, a constant gain and the four in @fig-u8-basic.
-For each, we find the exact gain and phase, and the straight-line *asymptotes* that approximate them.
+We build Bode plots from five [basic factors]{.def term="basic factor"}, a constant gain and the four in @fig-u8-basic.
+For each, we find the exact gain and phase, and the straight-line [asymptotes]{.def term="asymptote"} that approximate them.
 Our hand sketches will be slightly wrong near the corners, but useful.
 
 ```{ojs}
@@ -741,7 +750,7 @@ $$
 $$
 When $\omega T \ll 1$, the gain is about $1$, or 0 dB.
 When $\omega T \gg 1$, the gain is about $1/(\omega T)$, a line falling at −20 dB/decade.
-The two asymptotes meet at the *corner frequency* $\bar{\omega} = 1/T$, where the exact gain is $1/\sqrt{2}$, or −3 dB.
+The two asymptotes meet at the [corner frequency]{.def} $\bar{\omega} = 1/T$, where the exact gain is $1/\sqrt{2}$, or −3 dB.
 The phase goes from $0°$ to $-90°$, passing $-45°$ at the corner.
 To sketch it, draw $0°$ up to one decade below the corner, a line falling at −45°/decade to $-90°$ at one decade above the corner, and $-90°$ after that.
 
@@ -762,8 +771,8 @@ A rough sketch falls at −90°/decade from $0.1\,\omega_\text{n}$ to $10\,\omeg
 
 Near the corner frequency, the second-order system's gain depends strongly on the damping ratio.
 At $\omega = \omega_\text{n}$, the real part of the denominator of $G(j\omega)$ vanishes, and $|G(j\omega_\text{n})| = 1/(2\zeta)$.
-When $\zeta < 1/\sqrt{2}$, the gain has a *resonance peak* above its low-frequency value of 1.
-The peak occurs at the *resonant frequency*, slightly below the natural frequency, with height $M_\text{r}$,
+When $\zeta < 1/\sqrt{2}$, the gain has a [resonance peak]{.def} above its low-frequency value of 1.
+The peak occurs at the [resonant frequency]{.def}, slightly below the natural frequency, with height $M_\text{r}$,
 $$
 \omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}, \qquad M_\text{r} = \frac{1}{2\zeta\sqrt{1 - \zeta^2}}.
 $$ {#eq-u8-resonance}
@@ -935,7 +944,7 @@ The factor $1/(10s+1)$ has its corner at $\omega = 0.1$ as well, where it starts
 Above the corner, the two slopes cancel, and the total gain is flat at 0 dB.
 The phase starts at $+90°$ and falls at −45°/decade from $\omega = 0.01$ to $\omega = 1$, ending at $0°$.
 @fig-u8-ex1 shows the sketch next to the exact curve.
-This system passes high frequencies and blocks low ones, so it is a *high-pass filter*.
+This system passes high frequencies and blocks low ones, so it is a [high-pass filter]{.def}.
 
 ```{ojs}
 //| echo: false
@@ -948,7 +957,7 @@ factorBode([{ type: "gain", K: 10 }, { type: "origin", n: 1 }, { type: "pole", w
 **Example 2.**
 
 ::: {.realworld}
-A pole well below a zero, as here, is the shape of a *lag compensator*, which feedback controllers use to raise their gain at low frequencies and shrink steady-state errors.
+A pole well below a zero, as here, is the shape of a [lag compensator]{.def}, which feedback controllers use to raise their gain at low frequencies and shrink steady-state errors.
 :::
 
 ::: {.goal}
@@ -1200,10 +1209,10 @@ The exact values are $|G(10j)| \approx 9950$ and $\angle G(10j) \approx -84°$, 
 ### Example: A Guitar Pedal {#sec-u8-pedal}
 
 An electric guitar's pickup produces a voltage that a pedal filters before it reaches the amplifier, as in @fig-u8-chain.
-A plucked string vibrates at a fundamental frequency $f_0$ and at its harmonics $2f_0, 3f_0, \ldots$ all at once, so the pickup's signal is a sum of sinusoids.
+A plucked string vibrates at a [fundamental frequency]{.def} $f_0$ and at its [harmonics]{.def term="harmonic"} $2f_0, 3f_0, \ldots$ all at once, so the pickup's signal is a sum of sinusoids.
 By @sec-u8-fourier, the pedal scales and shifts each harmonic by its own $G(j\omega)$, with $\omega = 2\pi k f_0$ for harmonic $k$.
-A *tone control* is a low-pass filter that weakens the high harmonics, which makes the note sound darker.
-A *wah* pedal is a lightly damped band-pass filter that boosts the harmonics near its center frequency, which the player sweeps with their foot.
+A [tone control]{.def} is a low-pass filter that weakens the high harmonics, which makes the note sound darker.
+A [wah pedal]{.def} is a lightly damped band-pass filter that boosts the harmonics near its center frequency, which the player sweeps with their foot.
 
 ```{ojs}
 //| echo: false
@@ -1377,7 +1386,7 @@ plt.show()
 ## History highlight: Robert Moog
 [Robert Moog](https://en.wikipedia.org/wiki/Robert_Moog) (1934–2005) was an American engineer who designed electronic instruments.
 His synthesizers, first sold in the mid-1960s, brought electronic sound into popular music.
-The sound of a Moog synthesizer comes largely from its *ladder filter*, which he patented in 1969.
+The sound of a Moog synthesizer comes largely from its [ladder filter]{.def}, which he patented in 1969.
 The ladder chains four first-order low-pass stages, so above its corner frequency its gain falls at −80 dB per decade, four times as steeply as the RC filter in @sec-u6-rc.
 A knob feeds part of the output back to the input, which adds a resonant peak at the corner, much like the lightly damped wah pedal above.
 :::
@@ -1385,7 +1394,7 @@ A knob feeds part of the output back to the input, which adds a resonant peak at
 ## Nyquist Plots {#sec-u8-nyquist}
 
 A Bode plot spreads the frequency response over two plots.
-A *Nyquist plot* draws it as a single curve in the complex plane, and @sec-u10-nyquist uses that curve to tell whether a feedback loop is stable.
+A [Nyquist plot]{.def} draws it as a single curve in the complex plane, and @sec-u10-nyquist uses that curve to tell whether a feedback loop is stable.
 
 ### The Frequency Response in the Complex Plane {#sec-u8-polar}
 
@@ -1556,9 +1565,9 @@ In this section, we use frequency response to find the frequencies at which mech
 ### Resonance and Degrees of Freedom {#sec-u8-dof}
 
 Recall from @sec-damping that a spring-mass-damper has one natural frequency, $\omega_\text{n} = \sqrt{k/m}$.
-It has one *degree of freedom* (DOF), since one coordinate describes its motion.
+It has one [degree of freedom]{.def aka="DOF, degrees of freedom"} (DOF), since one coordinate describes its motion.
 A system with several degrees of freedom has several natural frequencies, one per degree of freedom, and so it can have several resonance peaks.
-At each natural frequency, the system moves in a particular pattern called a *vibration mode*.
+At each natural frequency, the system moves in a particular pattern called a [vibration mode]{.def}.
 
 ### Example: Car Suspension {#sec-u8-suspension}
 
@@ -1810,7 +1819,7 @@ m_2\ddot{x}_2 &= -k_3x_2 - k_2(x_2 - x_1).
 $$ {#eq-u8-two-dof}
 :::
 
-**Step 2.** Assume that both carts oscillate at the same frequency, $x_1(t) = A\sin(\omega t)$ and $x_2(t) = B\sin(\omega t)$, which is called a *harmonic* solution.
+**Step 2.** Assume that both carts oscillate at the same frequency, $x_1(t) = A\sin(\omega t)$ and $x_2(t) = B\sin(\omega t)$, which is called a [harmonic solution]{.def}.
 Substitute it into the equations of motion, and write the result as a matrix times $(A, B)$.
 
 ::: {.answer}
@@ -1855,7 +1864,7 @@ Substitute each $\omega^2$ back into the first row of the matrix equation.
 :::
 
 ::: {.answer}
-Substituting each frequency back into the first equation gives the ratio $B/A$, which is the *mode shape*.
+Substituting each frequency back into the first equation gives the ratio $B/A$, which is the [mode shape]{.def}.
 At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$, and the carts move together, with the middle spring never stretched.
 At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$, and the carts move in opposite directions, stretching the middle spring.
 The second mode is stiffer, so its frequency is higher.
@@ -2024,10 +2033,13 @@ plt.show()
 :::
 :::
 
+::: {.callout-note collapse="true"}
+## More info: the anti-resonance dip and tuned vibration absorbers
 Notice the dip in the gain of $X_1/U$ near $\omega = \sqrt{2k/m} \approx 4.47$ rad/s.
 At that frequency, the numerator $ms^2 + cs + 2k$ is nearly zero, so cart 1 barely moves while cart 2 swings.
 Cart 2 pushes back on cart 1 through the middle spring and cancels the applied force.
-This effect is the basis of the *tuned vibration absorber*, a small mass on a spring that engineers attach to a machine or a building to cancel vibration at one frequency.
+This effect is the basis of the [tuned vibration absorber]{.def}, a small mass on a spring that engineers attach to a machine or a building to cancel vibration at one frequency.
+:::
 
 ::: {.callout-important title="Key idea"}
 A system with $n$ degrees of freedom has $n$ natural frequencies, each with its own mode shape.

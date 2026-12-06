@@ -37,7 +37,7 @@ function setInput(input, value) {
 So far, we have described every system by one differential equation for one output, or by its transfer function.
 That works well for a single input and a single output, but many systems have several of each.
 A drone has three inputs and six positions and velocities, and a line of cars on a highway has a pair of them for every car.
-A *state-space model* describes all of these with a single first-order matrix differential equation, which a computer can simulate and analyze in the same way whatever the system's size.
+A [state-space model]{.def} describes all of these with a single first-order matrix differential equation, which a computer can simulate and analyze in the same way whatever the system's size.
 
 In @sec-ss-intro, we compare state-space models with transfer functions and define the *state*.
 @sec-ss-rep defines the state and output equations, and @sec-ss-states shows how to choose the states for a mechanical system.
@@ -69,14 +69,14 @@ We start by placing state-space models next to the transfer functions of @sec-tf
 ### Classical and Modern Control {#sec-classical-modern}
 
 Control engineering has two traditions, which this course covers in turn.
-*Classical control* works in the frequency domain with transfer functions and the Laplace transform.
-It gives intuitive, analytical answers, and it usually treats systems with a single input and a single output (SISO).
-*Modern control* works in the time domain with state-space models.
-Its answers usually come from numerical computation, and it handles systems with multiple inputs and multiple outputs (MIMO), as well as nonlinear systems.
+[Classical control]{.def term="classical control"} works in the frequency domain with transfer functions and the Laplace transform.
+It gives intuitive, analytical answers, and it usually treats systems with a single input and a single output ([SISO]{.def}).
+[Modern control]{.def term="modern control"} works in the time domain with state-space models.
+Its answers usually come from numerical computation, and it handles systems with multiple inputs and multiple outputs ([MIMO]{.def}), as well as nonlinear systems.
 
 @fig-ss-gallery shows three systems from robotics and biomechanics that are modeled in state space.
 A quadrotor drone, linearized about hover, is a double integrator in each of its three directions, which gives six states and three inputs (roll, pitch, and thrust).
-A car on a highway, described by a *bicycle model* that lumps each axle's two wheels into one, has a nonlinear state equation $\dot{z} = f(z, u)$, because its tire forces depend nonlinearly on its steering and slip angles.
+A car on a highway, described by a [bicycle model]{.def} that lumps each axle's two wheels into one, has a nonlinear state equation $\dot{z} = f(z, u)$, because its tire forces depend nonlinearly on its steering and slip angles.
 A person standing up from a chair can be modeled by the position and velocity of their center of mass, driven by the force of their legs.
 
 ```{ojs}
@@ -108,13 +108,13 @@ hoopDemo()
 
 ### The State of a System {#sec-state}
 
-The *state* of a system is the smallest set of variables whose present values, together with the input from now on, determine the system's whole future.
+The [state]{.def} of a system is the smallest set of variables whose present values, together with the input from now on, determine the system's whole future.
 For the spring-mass-damper of @sec-smd, knowing the position $x(0)$ is not enough to predict the motion, since a cart at $x = 1$ m could be at rest or moving fast.
 Knowing the position and the velocity is enough, so the state is the pair $(x, \dot{x})$.
 
-We can draw the state as a point in the *state plane*, with the position on the horizontal axis and the velocity on the vertical axis.
+We can draw the state as a point in the [state plane]{.def}, with the position on the horizontal axis and the velocity on the vertical axis.
 At every point, the equation of motion gives the state's rate of change, $(\dot{x}, \ddot{x})$, which is an arrow in the plane.
-As time passes, the state moves along these arrows, and its path is called a *trajectory*.
+As time passes, the state moves along these arrows, and its path is called a [trajectory]{.def aka="trajectories"}.
 The demo below draws the arrows for a spring-mass-damper with $m = 1$ kg, with the position in meters and the velocity in meters per second.
 Click anywhere in the state plane, or use the sliders, to start the cart from a different state.
 
@@ -266,10 +266,10 @@ y &= Cx + Du ,
 \end{aligned}
 $$ {#eq-ss}
 
-where $x \in \mathbb{R}^n$ is the *state vector*, $u \in \mathbb{R}^m$ is the *input vector*, and $y \in \mathbb{R}^p$ is the *output vector*.
-The first equation is the *state equation*, and the second is the *output equation*.
+where $x \in \mathbb{R}^n$ is the [state vector]{.def}, $u \in \mathbb{R}^m$ is the [input vector]{.def}, and $y \in \mathbb{R}^p$ is the [output vector]{.def}.
+The first equation is the [state equation]{.def}, and the second is the [output equation]{.def}.
 The constant matrices have names.
-$A$ ($n \times n$) is the *state matrix*, $B$ ($n \times m$) is the *input matrix*, $C$ ($p \times n$) is the *output matrix*, and $D$ ($p \times m$) is the *direct transmission matrix*.
+$A$ ($n \times n$) is the [state matrix]{.def}, $B$ ($n \times m$) is the [input matrix]{.def}, $C$ ($p \times n$) is the [output matrix]{.def}, and $D$ ($p \times m$) is the [direct transmission matrix]{.def}.
 
 The state equation is a first-order differential equation, even when the system is described by higher-order equations.
 The vector form handles higher derivatives by giving each of them its own state, as the examples below show.
@@ -854,7 +854,7 @@ plt.show()
 
 With the default gains, every gap stays positive.
 Lower the speed gain $k_d$ to about 0.4, and car 3 crashes even though car 2 does not.
-Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called *string instability*.
+Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called [string instability]{.def}.
 Designing gains that prevent it is a control problem, and state-space models are how engineers pose it.
 
 ### The Homogeneous Solution {#sec-ss-homog}
@@ -895,13 +895,13 @@ In the same year as the series, Taylor published *Linear Perspective*, a book on
 ### The Matrix Exponential {#sec-expm}
 
 The same steps work for the vector equation $\dot{x} = Ax$, with the scalar $a$ replaced by the matrix $A$.
-The result defines the *matrix exponential*,
+The result defines the [matrix exponential]{.def},
 
 $$
 e^{At} = I + At + \frac{1}{2!}A^2t^2 + \cdots + \frac{1}{k!}A^k t^k + \cdots = \sum_{k=0}^{\infty}\frac{1}{k!}A^k t^k ,
 $$ {#eq-expm-series}
 
-which is an $n \times n$ matrix called the *state transition matrix*, since it carries the state from time 0 to time $t$.
+which is an $n \times n$ matrix called the [state transition matrix]{.def}, since it carries the state from time 0 to time $t$.
 Differentiating the series term by term shows that it solves the state equation:
 
 $$
@@ -1051,10 +1051,13 @@ The distance $(m/c)(1\text{ m/s}) = 0.5$ m matches the momentum prediction.
 
 The matrix exponential shares some properties with the scalar exponential, but not all of them.
 
+::: {.callout-note collapse="true"}
+## More info: properties of the matrix exponential
 - **Derivative.** $\dfrac{d}{dt}e^{At} = Ae^{At} = e^{At}A$.
 - **Time shift.** $e^{A(t + \tau)} = e^{At}e^{A\tau}$, so $e^{At}$ is always invertible, with $\left(e^{At}\right)^{-1} = e^{-At}$.
 - **Sums.** $e^{(A + B)t} = e^{At}e^{Bt}$ for all $t$ if and only if $AB = BA$.
 - **Laplace transform.** $\mathcal{L}\left[e^{At}\right] = (sI - A)^{-1}$, as in @eq-expm-laplace.
+:::
 
 The matrix exponential is *not* the matrix of the exponentials of the entries of $A$.
 For the puck, the entry $e^{0\cdot t} = 1$ in the top right of the entrywise exponential would be wrong, since the correct entry is $\tfrac{1}{2}(1 - e^{-2t})$.
@@ -1063,21 +1066,29 @@ The entries of $e^{At}$ are exponentials of the eigenvalues of $A$, which are 0 
 ### The Nonhomogeneous Solution {#sec-ss-forced}
 
 With an input, the solution is @eq-ss-solution.
-For the scalar equation $\dot{x} = ax + bu$, multiplying both sides of $\dot{x} - ax = bu$ by $e^{-at}$ turns the left side into a derivative, by the product rule,
-
-$$
-e^{-at}\left(\dot{x} - ax\right) = \frac{d}{dt}\left(e^{-at}x\right) = e^{-at}bu .
-$$
-
-Integrating from 0 to $t$ gives $e^{-at}x(t) - x(0) = \int_0^t e^{-a\tau}bu(\tau)\,d\tau$, and multiplying by $e^{at}$ gives
+For the scalar equation $\dot{x} = ax + bu$, the solution is
 
 $$
 x(t) = e^{at}x(0) + \int_0^t e^{a(t - \tau)}bu(\tau)\,d\tau .
 $$
 
-The first term is the *zero-input response*, which the initial condition produces without any input.
-The second is the *zero-state response*, which the input produces from rest.
+The first term is the [zero-input response]{.def}, which the initial condition produces without any input.
+The second is the [zero-state response]{.def}, which the input produces from rest.
 The matrix case is the same, with $e^{At}$ in place of $e^{at}$, as long as $e^{At}$ stays to the left of $x(0)$ and $B$.
+
+::: {.callout-note collapse="true"}
+## More info: deriving the convolution integral
+Write the scalar equation as $\dot{x} - ax = bu$.
+Multiplying both sides by $e^{-at}$ turns the left side into a derivative, by the product rule,
+
+$$
+e^{-at}\left(\dot{x} - ax\right) = \frac{d}{dt}\left(e^{-at}x\right) = e^{-at}bu .
+$$
+
+Integrating from 0 to $t$ gives $e^{-at}x(t) - x(0) = \int_0^t e^{-a\tau}bu(\tau)\,d\tau$.
+Multiplying by $e^{at}$ gives the solution above.
+The factor $e^{-at}$ is called an integrating factor.
+:::
 
 In this course, we avoid the convolution integral by using the Laplace transform.
 Transforming $\dot{x} = Ax + Bu$ gives $sX(s) - x(0) = AX(s) + BU(s)$, so
@@ -1305,7 +1316,7 @@ $$
 G(s) = \frac{Y(s)}{U(s)} = C(sI - A)^{-1}B + D .
 $$ {#eq-ss-to-tf}
 
-The matrix $(sI - A)^{-1}$ is the Laplace transform of the state transition matrix $e^{At}$, and it is called the *resolvent*.
+The matrix $(sI - A)^{-1}$ is the Laplace transform of the state transition matrix $e^{At}$, and it is called the [resolvent]{.def}.
 Its entries share the denominator $\det(sI - A)$, so the poles of $G(s)$ are eigenvalues of $A$.
 For the spring-mass-damper of @eq-ss-smd, @eq-ss-to-tf gives $G(s) = 1/(ms^2 + bs + k)$, as in @sec-bd-ode.
 
@@ -1426,7 +1437,7 @@ $$
 G(s) = \frac{Y(s)}{U(s)} = \frac{b_{n-1}s^{n-1} + \cdots + b_1 s + b_0}{s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0} = \frac{N(s)}{D(s)}
 $$
 
-has a state-space model in *companion form*.
+has a state-space model in [companion form]{.def}.
 Split $G$ into two blocks in series, $1/D(s)$ followed by $N(s)$, and call the signal between them $v$.
 The first block says that $D(s)V(s) = U(s)$, which is the ODE
 
@@ -1461,7 +1472,7 @@ $$
 y = \underbrace{CP}_{\hat{C}}\,\hat{x} + Du .
 $$ {#eq-similarity}
 
-This change of coordinates is called a *similarity transform*.
+This change of coordinates is called a [similarity transform]{.def}.
 It changes the state but not the relationship between the input and the output, since
 
 $$

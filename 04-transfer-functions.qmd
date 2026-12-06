@@ -145,16 +145,16 @@ $$ {#eq-tf-rational}
 
 where we have divided through so that the leading coefficient of the denominator is 1.
 As in @sec-poles, the *zeros* of $G$ are the roots of $N(s)$ and the *poles* are the roots of $D(s)$.
-The denominator's degree $n$ is the *order* of the system.
+The denominator's degree $n$ is the [order]{.def uses="no"} of the system.
 
 The degrees of the numerator and denominator decide whether a physical system can have this transfer function:
 
-- $G$ is *strictly proper* if $m < n$, which is the usual case for physical systems;
-- $G$ is *proper* if $m \leq n$;
-- $G$ is *biproper* if $m = n$, so the input passes directly to the output, as well as through the system's dynamics; and
-- $G$ is *improper* if $m > n$.
+- $G$ is [strictly proper]{.def} if $m < n$, which is the usual case for physical systems;
+- $G$ is [proper]{.def} if $m \leq n$;
+- $G$ is [biproper]{.def} if $m = n$, so the input passes directly to the output, as well as through the system's dynamics; and
+- $G$ is [improper]{.def} if $m > n$.
 
-Proper transfer functions describe *causal* systems, whose output depends only on present and past inputs.
+Proper transfer functions describe [causal]{.def} systems, whose output depends only on present and past inputs.
 An improper transfer function differentiates its input, which a physical system cannot do exactly; @sec-improper explains why.
 
 ### Finding a Transfer Function {#sec-finding-tf}
@@ -397,7 +397,7 @@ $$
 G(s) = \frac{X(s)}{U(s)} = \frac{1}{ms^2 + cs} = \frac{1}{s\,(ms + c)} .
 $$ {#eq-tf-car}
 
-The pole at $s = 0$ is an integrator, which turns speed into position.
+The pole at $s = 0$ is an [integrator]{.def}, which turns speed into position.
 :::
 
 **Step 2.** Write the form of the partial fraction expansion of $X(s)$ for the constant force.
@@ -566,15 +566,15 @@ $$
 
 which matches @eq-motor-step without inverting anything.
 For any stable system and a step input of size $a$, the same computation gives a final value of $a\,G(0)$.
-The value $G(0)$ is called the system's *DC gain*, or steady-state gain.
+The value $G(0)$ is called the system's [DC gain]{.def aka="steady-state gain"}, or steady-state gain.
 
 The theorem applies only if the output settles.
 For the car, $sX(s) = F_0/\big(s(ms + c)\big)$ still has a pole at $s = 0$, so the theorem does not apply, which agrees with the car's position growing without bound.
 
 ### Checking Stability {#sec-tf-stability}
 
-A system is *stable* if every bounded input produces a bounded output.
-This definition is called bounded-input, bounded-output (BIBO) stability, and @sec-stab studies it in depth.
+A system is [stable]{.def} if every bounded input produces a bounded output.
+This definition is called [bounded-input, bounded-output (BIBO) stability]{.def term="BIBO stability" aka="BIBO stable"}, and @sec-stab studies it in depth.
 For a system with a rational transfer function, it is equivalent to a test on the poles:
 
 ::: {.callout-important title="Key idea"}
@@ -593,8 +593,8 @@ y(t) = \mathcal{L}^{-1}\left[\frac{1}{ms^2 + k}\right] = \frac{1}{\sqrt{mk}}\,\s
 $$
 
 which oscillates forever with a bounded amplitude.
-That system is called *marginally stable*.
-It is not BIBO stable, since a sinusoidal input at exactly $\sqrt{k/m}$ rad/s makes the oscillation grow without bound, which is called resonance.
+That system is called [marginally stable]{.def}.
+It is not BIBO stable, since a sinusoidal input at exactly $\sqrt{k/m}$ rad/s makes the oscillation grow without bound, which is called [resonance]{.def}.
 
 **Example: a ball on a hill.** A ball balanced on top of a hill is the standard example of an unstable system.
 Near the top, gravity pushes the ball away from the peak with a force that grows with its distance $x$ from the peak.
@@ -925,7 +925,7 @@ $$
 \frac{Y(s)}{X(s)} = G_1(s)\,G_2(s) .
 $$
 
-A signal between two blocks, such as $A(s)$, is called an *intermediate signal*.
+A signal between two blocks, such as $A(s)$, is called an [intermediate signal]{.def}.
 Naming intermediate signals is the main tool for working with block diagrams.
 
 ```{ojs}
@@ -935,10 +935,10 @@ Naming intermediate signals is the main tool for working with block diagrams.
 seriesDiagram()
 ```
 
-A circle is a *summer*.
+A circle is a [summer]{.def}.
 Its output is the sum of its inputs, each multiplied by the sign written next to it, so a summer with inputs $A$ (marked $+$) and $B$ (marked $-$) outputs $A - B$.
 The arrows show only the direction in which signals flow, and the signs carry the arithmetic.
-A dot where a wire splits is a *branch point*, and both branches carry the same signal.
+A dot where a wire splits is a [branch point]{.def}, and both branches carry the same signal.
 
 @fig-bd-loop combines these into a feedback loop.
 To find its transfer function, write one equation for each intermediate signal:
@@ -953,7 +953,7 @@ $$
 \frac{Y(s)}{X(s)} = \frac{G_1(s)}{1 + G_1(s)\,G_2(s)} .
 $$ {#eq-feedback-rule}
 
-This *feedback rule* is the most important formula for block diagrams, and it holds for any negative feedback loop with $G_1$ in the forward path and $G_2$ in the feedback path.
+This [feedback rule]{.def} is the most important formula for block diagrams, and it holds for any negative feedback loop with $G_1$ in the [forward path]{.def} and $G_2$ in the [feedback path]{.def}.
 
 ```{ojs}
 //| echo: false
@@ -1090,10 +1090,10 @@ For the same reason, a step force cannot make a mass's position or velocity jump
 ## Block Diagram Algebra {#sec-bd-algebra}
 
 Two block diagrams are *equivalent* if they have the same transfer function from input to output, even if their intermediate signals differ.
-The goal of block diagram algebra is to replace a whole diagram with one equivalent block, which is the diagram's transfer function.
+The goal of [block diagram algebra]{.def} is to replace a whole diagram with one equivalent block, which is the diagram's transfer function.
 We use two methods, and you can mix them freely:
 
-- **block diagram reduction**, which replaces parts of a diagram with equivalent, simpler parts, using the rules in @fig-bd-rules; and
+- [block diagram reduction]{.def}, which replaces parts of a diagram with equivalent, simpler parts, using the rules in @fig-bd-rules; and
 - **intermediate signals**, which writes one equation per block and summer and eliminates every signal except the input and the output.
 
 ```{ojs}

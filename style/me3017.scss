@@ -523,3 +523,31 @@ details.me-code div.sourceCode {
 .realworld p {
   display: inline;
 }
+
+// A term at the place where the book defines it: [spring]{.def}.
+.def {
+  font-weight: 700;
+  color: $me-gold-dark;
+}
+
+// Jumping from the keyword index highlights the paragraph that holds the term.
+.kw-anchor, .def { scroll-margin-top: 5rem; }
+:is(p, li, figcaption, td):has(> .kw-anchor:target, .kw-anchor:target, .def:target) {
+  background: $me-gold-pale;
+  box-shadow: 0 0 0 6px $me-gold-pale;
+  border-radius: 2px;
+}
+
+// The keyword index page: one dropdown per term, with a bullet and a few words of context for each place it appears.
+.kw-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0 1rem; }
+.kw-filter { max-width: 22rem; }
+details.kw-entry { margin: 0 0 0.35rem; }
+details.kw-entry > summary { cursor: pointer; padding-left: 1.5em; text-indent: -1.5em; list-style-position: outside; }
+details.kw-entry > summary::marker { color: $me-gold-dark; }
+details.kw-entry > ul { margin: 0.3rem 0 0.8rem; font-size: 0.95em; }
+details.kw-entry > ul > li { margin-bottom: 0.3rem; }
+.kw-meta { color: $me-gray; }
+.kw-ctx { color: $me-gray; }
+.kw-ctx strong { color: $me-navy; }
+a.kw-def { font-weight: 700; }
+h2.kw-letter { color: $me-gold-dark; margin-top: 1.2rem; }

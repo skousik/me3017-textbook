@@ -60,6 +60,10 @@ The descriptions are paraphrased from the catalog, which does not say how often 
 
 ### Graduate courses {.unnumbered}
 
+The graduate courses below continue this material.
+
+::: {.callout-note collapse="true"}
+## More info: graduate courses
 * **ME 6401, Linear Control Systems.**
   This course takes the state-space models of @sec-ss and develops the theory behind them.
   You will study stability and feedback in state space, design observers that estimate states you cannot measure, and design optimal controllers and estimators (LQR, LQG, and the Kalman filter).
@@ -98,3 +102,4 @@ The descriptions are paraphrased from the catalog, which does not say how often 
 * **ME 6444, Nonlinear Systems.**
   This course studies what happens beyond the linearization of @sec-lin and the stability tests of @sec-stab.
   You will analyze nonlinear systems with both analytical and numerical techniques.
+:::

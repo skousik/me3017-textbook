@@ -19,7 +19,7 @@ import { gearTrainResponse, gearPair, gearDiagram, gearPlaybackSpeed, hoistRespo
 
 Many machines we design move: a car body rides on its suspension, a drive shaft spins in its bearings, and a loudspeaker cone vibrates in its frame.
 In this chapter, we build differential equations that predict how such mechanical systems move.
-We call each of these a *differential equation of motion* (DEOM), since it relates a system's position, velocity, and acceleration to the forces acting on it.
+We call each of these a [differential equation of motion]{.def aka="DEOM"} (DEOM), since it relates a system's position, velocity, and acceleration to the forces acting on it.
 
 A pickup truck driving over rocks contains every element of this chapter.
 Its body is a mass that can move up and down and tip forward and back.
@@ -78,10 +78,10 @@ Throughout, we use SI units: meters, kilograms, seconds, newtons, and radians.
 
 ### Coordinates and Sign Conventions {#sec-coordinates}
 
-A coordinate in a schematic is defined by two marks: a line where the coordinate equals zero, and an arrow that points in the direction in which the coordinate increases.
+A [coordinate]{.def uses="no"} in a schematic is defined by two marks: a line where the coordinate equals zero, and an arrow that points in the direction in which the coordinate increases.
 In @fig-notation, $x$ is zero at the vertical line on the left edge of the mass and increases to the right; $\theta$ is zero when the pendulum hangs straight down and increases counterclockwise.
 Fixed surfaces drawn with hatching are attached to an inertial frame.
-A pin joint exerts reaction forces but no reaction torque.
+A [pin joint]{.def} exerts reaction forces but no reaction torque.
 
 ![Coordinates are defined by a zero line and a direction arrow. The symbols $x$ and $\theta$ mean only what the schematic defines them to mean.](assets/img/ch03-notation.png){#fig-notation width=95%}
 
@@ -94,8 +94,8 @@ Constant parameters keep their usual symbols: mass $m$, moment of inertia $J$, s
 
 ### Inertial Elements {#sec-inertia}
 
-An inertial element stores kinetic energy, and its acceleration is set by the net force or torque applied to it.
-For a body that translates along a coordinate $x$, Newton's second law gives
+An [inertial element]{.def} stores kinetic energy, and its acceleration is set by the net force or torque applied to it.
+For a body that translates along a coordinate $x$, [Newton's second law]{.def} gives
 
 $$
 m\ddot{x} = \sum f_x ,
@@ -108,22 +108,22 @@ $$
 J\ddot{\theta} = \sum \tau_\theta ,
 $$ {#eq-newton-rotation}
 
-where $J$ is the moment of inertia about that axis and each torque is positive if it acts in the direction of increasing $\theta$ (@fig-inertia).
+where $J$ is the [moment of inertia]{.def} about that axis and each torque is positive if it acts in the direction of increasing $\theta$ (@fig-inertia).
 
 ![A translating mass $m$ and a rotating inertia $J$. Forces $f_1, f_2$ and torques $\tau_1, \tau_2$ act on them.](assets/img/ch03-inertia.png){#fig-inertia width=40%}
 
 ### Springs {#sec-springs}
 
-A spring stores potential energy and pushes back in proportion to how far it is stretched.
-For a linear translational spring with neutral (unstretched) length $\ell$, a stretch $x$ produces a restoring force of magnitude
+A [spring]{.def} stores potential energy and pushes back in proportion to how far it is stretched.
+For a linear translational spring with [neutral length]{.def} (unstretched length) $\ell$, a stretch $x$ produces a restoring force of magnitude
 
 $$
 f_k = k x ,
 $$ {#eq-hooke}
 
-which is Hooke's law; the spring constant $k$ has units of N/m.
+which is [Hooke's law]{.def}; the [spring constant]{.def} $k$ has units of N/m.
 The force acts on whatever is attached to the spring's ends, and it points back toward the neutral length (@fig-springs, left).
-A torsional spring obeys the same law with a twist angle $\theta$ and torque $\tau_k = k\theta$, where now $k$ has units of N·m/rad.
+A [torsional spring]{.def} obeys the same law with a twist angle $\theta$ and torque $\tau_k = k\theta$, where now $k$ has units of N·m/rad.
 We usually define $\theta = 0$ at the spring's neutral twist (@fig-springs, right).
 
 ![A translational spring at its neutral length $\ell$ and stretched by $x$ (left); the red arrow is the restoring force $f_k = kx$ on the right end. A torsional spring with twist angle $\theta$ (right) applies a restoring torque $\tau_k = k\theta$.](assets/img/ch03-springs.png){#fig-springs width=75%}
@@ -140,16 +140,16 @@ He also argued with Isaac Newton over credit for the inverse-square law of gravi
 
 ### Dampers {#sec-dampers}
 
-A damper dissipates energy as heat.
-A dashpot, the standard example, pushes a piston through oil, and the fluid friction resists motion.
+A [damper]{.def} dissipates energy as heat.
+A [dashpot]{.def}, the standard example, pushes a piston through oil, and the fluid friction resists motion.
 An ideal damper produces a force proportional to the relative velocity of its two ends and opposite to it,
 
 $$
 f_b = b\dot{x} ,
 $$ {#eq-damper}
 
-with damping constant $b$ in N·s/m.
-A rotational damper, such as viscous friction in a bearing, produces a torque $\tau_b = b\dot{\theta}$ with $b$ in N·m·s/rad.
+with [damping constant]{.def} $b$ in N·s/m.
+A [rotational damper]{.def}, such as viscous friction in a bearing, produces a torque $\tau_b = b\dot{\theta}$ with $b$ in N·m·s/rad.
 @fig-damper shows the symbol we use for both.
 
 ![Symbol for an ideal damper with damping constant $b$.](assets/img/ch03-damper.png){#fig-damper width=30%}
@@ -157,7 +157,7 @@ A rotational damper, such as viscous friction in a bearing, produces a torque $\
 ### Gear Trains {#sec-gears}
 
 A pair of meshing gears relates the speeds and torques of two shafts by fixed ratios.
-Let gear $i$ have pitch radius $r_i$, $n_i$ teeth, angular velocity $\omega_i$, and applied torque $\tau_i$, as in @fig-gears.
+Let gear $i$ have [pitch radius]{.def} $r_i$, $n_i$ teeth, angular velocity $\omega_i$, and applied torque $\tau_i$, as in @fig-gears.
 
 ```{ojs}
 //| echo: false
@@ -181,7 +181,7 @@ $$
 \frac{\tau_2}{\tau_1} = \frac{n_2}{n_1} .
 $$ {#eq-gear-torque}
 
-A gear train therefore trades speed for torque: a 10-tooth pinion driving a 40-tooth gear turns the output four times slower and multiplies the torque by four.
+A [gear train]{.def} therefore trades speed for torque: a 10-tooth pinion driving a 40-tooth gear turns the output four times slower and multiplies the torque by four.
 External gears also reverse the direction of rotation, so in a model with signed angles one of the two ratios carries a minus sign.
 
 To see a gear train at work, suppose a unit step torque $\tau_1 = 1$ N·m drives the input gear, and the output gear turns a shaft with load inertia $J$ in bearings with damping $b$.
@@ -200,8 +200,8 @@ $$
 \left(\frac{n_1}{n_2}\right)^2 \left(J\dot{\omega}_1 + b\,\omega_1\right) = \tau_1 .
 $$ {#eq-gear-reflected}
 
-Seen from the input shaft, the load acts like an inertia $(n_1/n_2)^2 J$, which is called the *reflected inertia*.
-A reduction gear with $n_2 > n_1$ shrinks the inertia that the input feels by the square of the ratio, which is one reason electric motors drive heavy loads through gearboxes.
+Seen from the input shaft, the load acts like an inertia $(n_1/n_2)^2 J$, which is called the [reflected inertia]{.def}.
+A [reduction gear]{.def} with $n_2 > n_1$ shrinks the inertia that the input feels by the square of the ratio, which is one reason electric motors drive heavy loads through gearboxes.
 
 ::: {.demo}
 [Demo 3.2: a gear train spinning up a load]{.demo-title}
@@ -345,12 +345,12 @@ plt.show()
 
 ### Pulleys {#sec-pulleys}
 
-A pulley is a wheel that guides a rope or cable.
+A [pulley]{.def} is a wheel that guides a rope or cable.
 We model the rope as massless and inextensible and the pulleys as massless and frictionless, so the tension $T$ is the same everywhere along the rope.
-A fixed pulley only changes the direction in which the rope pulls.
-A moving pulley rides on the load, so that more than one segment of the same rope can hold the load up.
+A [fixed pulley]{.def} only changes the direction in which the rope pulls.
+A [moving pulley]{.def} rides on the load, so that more than one segment of the same rope can hold the load up.
 
-In a *block and tackle*, one rope winds back and forth between fixed pulleys and moving pulleys.
+In a [block and tackle]{.def}, one rope winds back and forth between fixed pulleys and moving pulleys.
 As an example, @fig-block-tackle shows a block and tackle with two fixed pulleys and one moving pulley, which lifts a load $m_2$ off the ground.
 The rope is tied to the load's frame, passes over a fixed pulley, under the moving pulley, and over the second fixed pulley.
 A mass $m_1$ hangs from the free end of the rope.
@@ -522,7 +522,7 @@ else:
 
 ## Free Body Diagram Method {#sec-fbd}
 
-The free body diagram (FBD) method derives a DEOM by applying Newton's laws to each rigid body in a system.
+The [free body diagram]{.def aka="FBD"} (FBD) method derives a DEOM by applying Newton's laws to each rigid body in a system.
 Every body gets its own diagram, and every force that one body applies to another appears, equal and opposite, on both diagrams.
 We first state the procedure and the parallel axis theorem, and then work through four examples: a spring-mass-damper, a rotor with bearing damping, a hanging mass under gravity, and a lever with a spring.
 
@@ -546,7 +546,7 @@ In his later years he ran England's Royal Mint, where he personally pursued coun
 ### Newton's Laws for Rotation and the Parallel Axis Theorem {#sec-parallel-axis}
 
 We may sum torques about any point on a rigid body, but the moment of inertia must be computed about that same point.
-The parallel axis theorem converts a moment of inertia about the center of mass, $J_c$, to one about a parallel axis through a point $p$ a distance $d$ away:
+The [parallel axis theorem]{.def} converts a moment of inertia about the center of mass, $J_c$, to one about a parallel axis through a point $p$ a distance $d$ away:
 
 $$
 J_p = J_c + m d^2 .
@@ -556,10 +556,10 @@ For example, a uniform disc of mass $m$ and radius $r$ has $J_c = \tfrac{1}{2}mr
 
 ### Example: Spring-Mass-Damper {#sec-smd}
 
-The spring-mass-damper is the model we use most often in this course.
+The [spring-mass-damper]{.def} is the model we use most often in this course.
 A cart of mass $m$ rolls on a frictionless floor, a spring $k$ and a damper $b$ connect it to a wall, and an input force $u(t)$ pushes it (@fig-smd).
 We measure $x$ from the position where the spring is at its neutral length.
-Turned on its side, this is a quarter-car model of a vehicle suspension; the same equation also describes a loudspeaker cone and many other oscillating parts.
+Turned on its side, this is a [quarter-car model]{.def} of a vehicle suspension; the same equation also describes a loudspeaker cone and many other oscillating parts.
 In the vertical case gravity also acts on the mass, and @sec-equilibrium shows that it drops out of the DEOM when $x$ is measured from static equilibrium.
 
 ```{ojs}
@@ -643,7 +643,7 @@ X(s) = G(s)\,U(s), \qquad G(s) = \frac{1}{ms^2 + bs + k} .
 $$ {#eq-smd-tf}
 :::
 
-The function $G(s)$, which depends only on the system and not on the input, is called the system's *transfer function*.
+The function $G(s)$, which depends only on the system and not on the input, is called the system's [transfer function]{.def}.
 Unit 4 develops transfer functions in detail.
 For now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses share their character.
 
@@ -822,7 +822,7 @@ $$ {#eq-rotor-solution}
 The ratio $J/b$ has units of (kg·m²)/(N·m·s/rad), which is seconds, as the exponent requires.
 :::
 
-The *time constant* $t_c$ is the time the rotor takes to slow to $e^{-1} \approx 37\%$ of its initial speed.
+The [time constant]{.def} $t_c$ is the time the rotor takes to slow to $e^{-1} \approx 37\%$ of its initial speed.
 A heavier rotor or better bearings make it coast longer.
 
 ::: {.demo}
@@ -866,7 +866,7 @@ $$
 m\ddot{y} + ky = mg .
 $$ {#eq-hanging-y}
 
-At static equilibrium the mass is at rest, so $\ddot{y} = 0$ and the spring has stretched by
+At [static equilibrium]{.def} the mass is at rest, so $\ddot{y} = 0$ and the spring has stretched by
 
 $$
 \delta = \frac{mg}{k} .
@@ -1286,14 +1286,14 @@ Most of this course works with linear DEOMs, because the Laplace transform and s
 
 ## Energy Method {#sec-energy}
 
-The energy method derives a DEOM from a balance of energy instead of a balance of forces.
+The [energy method]{.def} derives a DEOM from a balance of energy instead of a balance of forces.
 It needs no free body diagrams, so it is often quicker for systems with many connected parts, and it gives an independent check on a DEOM found with the FBD method.
 We first review energy, work, and power, then write the energy stored or dissipated by each element, and finally combine them into a balance that we differentiate to recover the DEOM.
 
 ### Energy, Work, and Power {#sec-work}
 
 The total energy of an isolated system is constant; an open system can gain or lose energy through work done on it by external forces.
-A force $f$ that moves its point of application from $x_1$ to $x_2$ does work
+A force $f$ that moves its point of application from $x_1$ to $x_2$ does [work]{.def uses="no"}
 
 $$
 W = \int_{x_1}^{x_2} f\,dx ,
@@ -1301,11 +1301,11 @@ $$ {#eq-work}
 
 measured in joules, with 1 J = 1 N·m.
 Every form of energy (kinetic, gravitational, spring, electrical, thermal) is measured in the same units as work.
-Power is the rate of doing work, $P = dW/dt$, measured in watts.
+[Power]{.def term="power" uses="no"} is the rate of doing work, $P = dW/dt$, measured in watts.
 
 ### Potential Energy {#sec-potential}
 
-Potential energy is energy stored by a body's position.
+[Potential energy]{.def term="potential energy"} is energy stored by a body's position.
 We write it as $V$ and measure it relative to a reference position of our choosing, since only changes in $V$ enter the DEOM.
 Lifting a mass $m$ a height $h$ against gravity stores
 
@@ -1323,7 +1323,7 @@ so stretching it further, from $\delta_1$ to $\delta_2$, stores an additional $\
 
 ### Kinetic Energy {#sec-kinetic}
 
-Kinetic energy is energy stored by a body's motion, and only inertial elements store it.
+[Kinetic energy]{.def term="kinetic energy"} is energy stored by a body's motion, and only inertial elements store it.
 A mass $m$ moving with speed $v$ and an inertia $J$ spinning at rate $\omega$ store
 
 $$
@@ -1336,7 +1336,7 @@ $$ {#eq-kinetic}
 
 A damper converts mechanical energy to heat, and this energy does not return.
 Over a time interval from $0$ to $t$, the damper force $b\dot{x}$ does work $\int b\dot{x}\,dx$ against the motion.
-Changing the integration variable from position to time, with $dx = \dot{x}\,ds$ for a dummy time variable $s$, the dissipated energy is
+Changing the integration variable from position to time, with $dx = \dot{x}\,ds$ for a dummy time variable $s$, the [dissipated energy]{.def} is
 
 $$
 D(t) = \int_0^{t} b\,\dot{x}(s)^2\,ds .
@@ -1348,7 +1348,7 @@ Because the integrand is a square, $D(t)$ never decreases: the damper removes en
 
 The energy method has three steps:
 
-1. Write an energy balance: the stored energy plus the dissipated energy equals the initial energy plus the work done by the inputs.
+1. Write an [energy balance]{.def}: the stored energy plus the dissipated energy equals the initial energy plus the work done by the inputs.
 2. Differentiate the balance with respect to time.
 3. Cancel the common velocity factor that the chain rule produces.
 
@@ -1375,14 +1375,14 @@ $$
 $$ {#eq-energy-balance}
 
 where $E_0$ is the initial stored energy.
-Both sides are functions of the upper limit $t$, and by the fundamental theorem of calculus, differentiating an integral with respect to its upper limit returns the integrand.
+Both sides are functions of the upper limit $t$, and by the [fundamental theorem of calculus]{.def}, differentiating an integral with respect to its upper limit returns the integrand.
 Differentiating both sides therefore gives
 
 $$
 m\dot{x}\ddot{x} + kx\dot{x} + b\dot{x}^2 = u\dot{x} ,
 $$ {#eq-energy-rate}
 
-which is a power balance: each term is a rate of energy flow in watts.
+which is a [power balance]{.def}: each term is a rate of energy flow in watts.
 Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 
 The panel below animates the spring-mass-damper of @sec-smd and tracks each term of @eq-energy-balance as the cart moves.
@@ -1555,10 +1555,10 @@ He pointed out in its preface that the book contains no figures, because his met
 Lagrange's equations handle systems with many connected parts, and later courses in dynamics and robotics use them to model robot arms and vehicles.
 :::
 
-### Impulse-Momentum Method {#sec-momentum}
-
-A third route to the DEOM uses the impulse-momentum principle.
-The momentum of a mass is $p = mv$, and the change in momentum over an interval equals the impulse of the net force over that interval:
+::: {.callout-note collapse="true"}
+## More info: the impulse-momentum method
+A third route to the DEOM uses the [impulse-momentum principle]{.def}.
+The [momentum]{.def} of a mass is $p = mv$, and the change in momentum over an interval equals the impulse of the net force over that interval:
 
 $$
 m\dot{x}(t + \Delta t) - m\dot{x}(t) = \int_t^{t + \Delta t} f(s)\,ds \approx f(t)\,\Delta t .
@@ -1566,7 +1566,9 @@ $$ {#eq-impulse}
 
 For a spring-mass system, $f = -kx$.
 Dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $m\ddot{x} = -kx$, the same DEOM as before.
-Momentum is not conserved here, since the spring applies an external force to the mass; the method uses the change in momentum, not its conservation.
+Momentum is not conserved here, since the spring applies an external force to the mass.
+The method uses the change in momentum, not its conservation.
+:::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: William Rowan Hamilton
@@ -1579,7 +1581,7 @@ When the idea came to him in 1843, he carved their defining formula into a bridg
 
 ## Free Vibration {#sec-free-vibration}
 
-The *free response* of a system is its motion with zero input, driven only by its initial position and velocity.
+The [free response]{.def} of a system is its motion with zero input, driven only by its initial position and velocity.
 We now solve for the free response of spring-mass systems, first without damping and then with it.
 These solutions explain the behaviors seen in Demo 3.4 and set up the study of transient response in @sec-transient.
 
@@ -1607,7 +1609,7 @@ x(t) = x_0\cos(\omega_n t) + \frac{\dot{x}_0}{\omega_n}\sin(\omega_n t) .
 $$ {#eq-undamped-solution}
 :::
 
-The mass oscillates forever at the *natural frequency* $\omega_n$, in rad/s, whatever its initial conditions.
+The mass oscillates forever at the [natural frequency]{.def} $\omega_n$, in rad/s, whatever its initial conditions.
 The initial conditions set only the amplitude and phase.
 Substituting $x = A\cos(\omega_n t)$ into @eq-undamped confirms the result: $\ddot{x} = -\omega_n^2 x$, which matches $\ddot{x} = -(k/m)x$ only if $\omega_n^2 = k/m$.
 
@@ -1624,12 +1626,12 @@ $$
 \zeta = \frac{b}{2\sqrt{mk}} .
 $$ {#eq-standard-form}
 
-The natural frequency $\omega_n$ sets the time scale and the dimensionless *damping ratio* $\zeta$ sets the shape of the free response.
+The natural frequency $\omega_n$ sets the time scale and the dimensionless [damping ratio]{.def} $\zeta$ sets the shape of the free response.
 There are three regimes:
 
-* **Underdamped**, $0 < \zeta < 1$: the system oscillates inside a decaying envelope.
-* **Critically damped**, $\zeta = 1$: the system returns to rest as fast as possible without overshooting.
-* **Overdamped**, $\zeta > 1$: the system returns to rest slowly, without oscillating.
+* [Underdamped]{.def term="underdamped"}, $0 < \zeta < 1$: the system oscillates inside a decaying envelope.
+* [Critically damped]{.def term="critically damped"}, $\zeta = 1$: the system returns to rest as fast as possible without overshooting.
+* [Overdamped]{.def term="overdamped"}, $\zeta > 1$: the system returns to rest slowly, without oscillating.
 
 For the underdamped case, the free response with $u = 0$ is
 
@@ -1639,7 +1641,7 @@ x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\o
 \omega_d = \omega_n\sqrt{1 - \zeta^2} ,
 $$ {#eq-underdamped}
 
-where $\omega_d$ is the *damped natural frequency*.
+where $\omega_d$ is the [damped natural frequency]{.def}.
 This formula holds only for $\zeta < 1$, since $\omega_d$ is not real otherwise; @sec-transient derives the critically damped and overdamped responses.
 Setting $\zeta = 0$ recovers @eq-undamped-solution.
 The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays inside.
@@ -1744,7 +1746,7 @@ plt.show()
 ## History highlight: Emmy Noether
 [Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
 Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
-Noether's theorem states that every symmetry of a physical system has a matching conserved quantity.
+[Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity.
 For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
 The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
 :::

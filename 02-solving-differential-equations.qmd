@@ -225,22 +225,27 @@ Solving differential equations is hard, and algebra is comparatively easy.
 The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$, and under this conversion, derivatives become multiplication by $s$.
 A linear differential equation in $t$ therefore becomes an algebraic equation in $s$.
 
-The *Laplace transform* of a signal $f(t)$ is
+The [Laplace transform]{.def} of a signal $f(t)$ is
 
 $$
 F(s) = \mathcal{L}[f(t)] = \int_{0^-}^{\infty} f(t)\, e^{-st}\, dt ,
 $$ {#eq-laplace}
 
 where $s$ is a complex number.
-We write the transformed signal with the capital letter of the time signal, so $\mathcal{L}[x(t)] = X(s)$ and $\mathcal{L}[q(t)] = Q(s)$, and we call $F(s)$ the *s-domain* signal.
+We write the transformed signal with the capital letter of the time signal, so $\mathcal{L}[x(t)] = X(s)$ and $\mathcal{L}[q(t)] = Q(s)$, and we call $F(s)$ the [s-domain]{.def} signal.
 The lower limit $0^-$ means a time infinitesimally before zero, $0^- = \lim_{\varepsilon \to 0^+} (-\varepsilon)$.
 It makes the integral include anything that happens exactly at $t = 0$, such as an impulse, which matters in @sec-impulse and @sec-differentiation.
 The transform ignores $f(t)$ for $t < 0$, so we assume throughout that signals start at $t = 0$.
 
-The integral converges only when the real part of $s$ is large enough to make $f(t)e^{-st}$ decay.
+The transform has an [inverse]{.def term="inverse Laplace transform" aka="inverse transform"}, written $\mathcal{L}^{-1}[F(s)]$.
+In this course, we find inverse transforms from a table instead of from a formula.
+
+::: {.callout-note collapse="true"}
+## More info: convergence and the inverse-transform integral
+The integral in @eq-laplace converges only when the real part of $s$ is large enough to make $f(t)e^{-st}$ decay.
 For the signals in this course, such values of $s$ exist, and we assume $s$ is one of them.
 
-The transform has an inverse,
+The inverse transform also has an integral formula,
 
 $$
 f(t) = \mathcal{L}^{-1}[F(s)] = \frac{1}{2\pi j} \int_{\gamma - j\infty}^{\gamma + j\infty} F(s)\, e^{st}\, ds ,
@@ -248,7 +253,9 @@ $$ {#eq-inverse-laplace}
 
 where $\gamma$ is a real number chosen so that the integral converges.
 We give @eq-inverse-laplace for completeness only.
-In this course, we never evaluate it; instead, we break $F(s)$ into pieces whose inverse transforms we look up in a table.
+In this course, we never evaluate it.
+Instead, we break $F(s)$ into pieces whose inverse transforms we look up in a table.
+:::
 
 To see what @eq-laplace computes, pick a real value of $s$ in the demo below.
 The transform $F(s)$ is the area under the weighted signal $f(t)e^{-st}$, shaded in orange.
@@ -415,11 +422,11 @@ $$
 $$ {#eq-lt-exp}
 
 The integral converges only when $\operatorname{Re}(s) > -a$, so that $e^{-(s + a)t}$ decays; we assume this holds.
-The transform has a single *pole*, a value of $s$ where it is infinite, at $s = -a$.
+The transform has a single [pole]{.def}, a value of $s$ where it is infinite, at $s = -a$.
 
 ### Step {#sec-step}
 
-The *unit step*, or Heaviside function (named for Oliver Heaviside, whose history highlight is in @sec-u6-z), models a switch that turns on at $t = 0$:
+The [unit step]{.def aka="Heaviside function"}, or Heaviside function (named for Oliver Heaviside, whose history highlight is in @sec-u6-z), models a switch that turns on at $t = 0$:
 
 $$
 \mathbf{1}(t) = \begin{cases} 0, & t < 0, \\ 1, & t \geq 0. \end{cases}
@@ -441,7 +448,7 @@ If the step is omitted, assume it is there.
 
 ### Ramp {#sec-ramp}
 
-A ramp $f(t) = t\,\mathbf{1}(t)$ grows at a constant rate, like a gas pedal pressed steadily further.
+A [ramp]{.def} $f(t) = t\,\mathbf{1}(t)$ grows at a constant rate, like a gas pedal pressed steadily further.
 Integrating by parts, with $\int u\, dv = uv - \int v\, du$, $u = t$, and $dv = e^{-st}\,dt$,
 
 $$
@@ -474,7 +481,7 @@ Poles off the real axis always mean oscillation, as @sec-poles shows.
 
 ### Impulse {#sec-impulse}
 
-The *unit impulse*, or Dirac delta $\delta(t)$, models an instantaneous bump at $t = 0$, such as a hammer tap or a collision.
+The [unit impulse]{.def aka="Dirac delta"}, or Dirac delta $\delta(t)$, models an instantaneous bump at $t = 0$, such as a hammer tap or a collision.
 Think of it as a rectangular pulse of width $\varepsilon$ and height $1/\varepsilon$, so that its area is 1, in the limit as $\varepsilon \to 0$.
 The limit is zero everywhere except $t = 0$, and its integral over any interval containing 0 is
 
@@ -603,7 +610,7 @@ $$
 If we instead treat the cosine as switched on at $t = 0$, as $\cos(\omega t)\,\mathbf{1}(t)$, then $f(0^-) = 0$, and the jump from 0 to 1 adds an impulse to the derivative.
 @eq-lt-derivative then gives $s^2/(s^2 + \omega^2)$, which is the transform of $\delta(t) - \omega\sin\omega t$, so it is also correct.
 The two answers differ by the impulse, which is why the value just before zero matters.
-In a differential equation, $f(0^-)$ is the initial condition, the state of the system before any input arrives.
+In a differential equation, $f(0^-)$ is the [initial condition]{.def}, the state of the system before any input arrives.
 
 Applying @eq-lt-derivative twice gives the transform of a second derivative,
 
@@ -637,13 +644,13 @@ We rarely use @eq-lt-integral directly, because we invert transforms with the ta
 The initial and final value theorems give a signal's value at the start and at the end directly from its transform, without inverting it.
 They are especially useful for systems modeled directly in the $s$-domain, such as the transfer functions and block diagrams of Unit 4.
 
-The *initial value theorem* (IVT) states that if $f$ and $\dot{f}$ have Laplace transforms and the limit on the right exists, then
+The [initial value theorem]{.def aka="IVT"} (IVT) states that if $f$ and $\dot{f}$ have Laplace transforms and the limit on the right exists, then
 
 $$
 f(0^+) = \lim_{s \to \infty} sF(s) .
 $$ {#eq-ivt}
 
-The *final value theorem* (FVT) states that if $f$ and $\dot{f}$ have Laplace transforms and $f(t)$ settles to a limit as $t \to \infty$, then
+The [final value theorem]{.def aka="FVT"} (FVT) states that if $f$ and $\dot{f}$ have Laplace transforms and $f(t)$ settles to a limit as $t \to \infty$, then
 
 $$
 f(\infty) = \lim_{t \to \infty} f(t) = \lim_{s \to 0} sF(s) .
@@ -694,7 +701,7 @@ Equating the two sides and cancelling $f(0^-)$ gives @eq-fvt.
 
 ### Poles and Zeros {#sec-poles}
 
-The transforms we work with are usually *rational functions*, ratios of two polynomials in $s$.
+The transforms we work with are usually [rational functions]{.def term="rational function"}, ratios of two polynomials in $s$.
 Factoring the numerator $N(s)$ and the denominator $D(s)$ gives
 
 $$
@@ -702,7 +709,7 @@ F(s) = \frac{N(s)}{D(s)} = K\,\frac{(s + z_1)(s + z_2)\cdots(s + z_m)}{(s + p_1)
 $$ {#eq-pole-zero}
 
 where $K$ is a constant.
-The *zeros* of $F$ are the roots of the numerator, $s = -z_1, \ldots, -z_m$, where $F(s) = 0$.
+The [zeros]{.def term="zero" uses="no"} of $F$ are the roots of the numerator, $s = -z_1, \ldots, -z_m$, where $F(s) = 0$.
 The *poles* of $F$ are the roots of the denominator, $s = -p_1, \ldots, -p_n$, where $F(s)$ is infinite.
 Note the signs, since a factor $(s + 5)$ puts a pole at $s = -5$.
 For example,
@@ -795,7 +802,7 @@ Steps 3 and 4 need partial fractions, which we develop next.
 
 ### Partial Fraction Expansion {#sec-pfe}
 
-Partial fraction expansion (PFE) rewrites a rational function as a sum of simple fractions, each of which is in @tbl-laplace.
+[Partial fraction expansion]{.def term="partial fraction expansion" aka="PFE"} (PFE) rewrites a rational function as a sum of simple fractions, each of which is in @tbl-laplace.
 For example, with $a = 1$ and $b = 0$ in @eq-first-example,
 
 $$
@@ -821,7 +828,7 @@ $$ {#eq-pfe-distinct}
 To see why, multiply both sides by $(s + p_i)$.
 Every term on the right except $A_i$ keeps a factor $(s + p_i)$, which vanishes at $s = -p_i$.
 In the example, $A_1 = (s + 3)/(s + 2)\big|_{s = -1} = 2$ and $A_2 = (s + 3)/(s + 1)\big|_{s = -2} = -1$, as before.
-Each coefficient $A_i$ is called the *residue* of $X$ at the pole $-p_i$.
+Each coefficient $A_i$ is called the [residue]{.def} of $X$ at the pole $-p_i$.
 
 **Case 2, a repeated pole.** If the pole $-p_1$ is repeated $k$ times, it gets $k$ terms, one for each power of $(s + p_1)$ up to $k$:
 
@@ -869,7 +876,7 @@ $$
 x(t) = A_1 e^{-p_1 t} + A_2 e^{-p_2 t}, \qquad A_1 = \frac{a p_2 + b}{p_2 - p_1}, \quad A_2 = \frac{a p_1 + b}{p_1 - p_2} .
 $$ {#eq-two-modes}
 
-Each exponential is called a *mode* of the system.
+Each exponential is called a [mode]{.def uses="no"} of the system.
 Set $p_1 = p_2$ to see the repeated-pole case, where the solution becomes $x(t) = a\,e^{-pt} + (pa + b)\,t\,e^{-pt}$.
 
 ::: {.demo}
@@ -1199,7 +1206,7 @@ $$
 
 ### Example: A Cam Follower {#sec-cam}
 
-A cam is a shaped disk that turns on a shaft and pushes a follower up and down.
+A [cam]{.def} is a shaped disk that turns on a shaft and pushes a follower up and down.
 The snail cam in Demo 2.6 lifts its follower steadily and then drops it all at once, which is how many machines time a repeated motion, such as a stamping press.
 During one revolution, the follower's lift is
 

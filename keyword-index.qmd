@@ -1,0 +1,10 @@
+---
+engine: markdown
+keyword-index: true
+---
+
+# Index {#sec-keyword-index .unnumbered}
+
+Each term below is shown in [bold gold]{.def} where the book defines it.
+Click a term to list the places it appears.
+The first bullet is the definition, and each later bullet is the first use of the term in a section, with a few words of the sentence around it.

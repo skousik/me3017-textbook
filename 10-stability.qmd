@@ -303,12 +303,12 @@ She received the Presidential Medal of Freedom in 2015, and the 2016 film *Hidde
 ### Definitions {#sec-u10-definitions}
 
 We now make "settles down" and "runs away" precise.
-A signal $u(t)$ is *bounded* if there is a number $M$ with $|u(t)| \le M$ for all $t \ge 0$.
+A signal $u(t)$ is [bounded]{.def uses="no"} if there is a number $M$ with $|u(t)| \le M$ for all $t \ge 0$.
 
 - A system is *stable* if every bounded input produces a bounded output.
   This is called bounded-input, bounded-output (BIBO) stability.
-- A system is *unstable* if there is at least one bounded input that produces an unbounded output.
-- A linear system is *asymptotically stable* if its natural response, the response to an initial condition with no input, decays to zero as $t \to \infty$.
+- A system is [unstable]{.def} if there is at least one bounded input that produces an unbounded output.
+- A linear system is [asymptotically stable]{.def aka="asymptotic stability"} if its [natural response]{.def}, the response to an initial condition with no input, decays to zero as $t \to \infty$.
 
 For a system described by a rational transfer function with no cancelled poles, the first and third definitions agree, so we simply call such a system stable.
 @sec-u10-cancel shows what can go wrong when a pole is cancelled.
@@ -366,12 +366,12 @@ $$
 s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0 = 0 ,
 $$ {#eq-u10-char}
 
-which is called the *characteristic equation*.
+which is called the [characteristic equation]{.def}.
 For a polynomial of degree 3 or more, finding the roots by hand is hard.
 In practice, MATLAB's `roots` or `pole` finds them in an instant for given numbers.
 The harder question is a design question.
 If the polynomial contains a gain $K$ that we get to choose, which values of $K$ keep the system stable?
-The *Routh-Hurwitz criterion* answers it without solving for the roots.
+The [Routh-Hurwitz criterion]{.def aka="Routh–Hurwitz criterion"} answers it without solving for the roots.
 
 **A quick necessary condition.** If every root has a negative real part, then every factor of the polynomial has the form $(s + p)$ with $p > 0$ or $(s^2 + 2a s + a^2 + \omega^2)$ with $a > 0$.
 Multiplying such factors gives only positive coefficients.
@@ -379,7 +379,7 @@ So, if any coefficient $a_i$ is zero or negative, the system is not stable.
 The converse is false.
 The polynomial $s^3 + s^2 + s + 6$ has only positive coefficients, but it factors as $(s + 2)(s^2 - s + 3)$, which has two roots in the right half-plane.
 
-**Routh's table.** Routh's table arranges the coefficients in two rows and builds every further row from the two above it.
+**Routh's table.** [Routh's table]{.def} arranges the coefficients in two rows and builds every further row from the two above it.
 For @eq-u10-char, the table is
 
 | row | column 1 | column 2 | column 3 | $\cdots$ |
@@ -458,7 +458,7 @@ At $K = 1$, the $s^1$ row is all zeros, which signals roots on the imaginary axi
 - *A zero in the first column, with other entries in its row nonzero.* The next row would divide by zero.
   Replace the zero by a small positive number $\varepsilon$, finish the table, and count sign changes as $\varepsilon \to 0^+$.
 - *A whole row of zeros.* This happens when the polynomial has roots placed symmetrically about the origin, such as a pair $\pm j\omega$ or a pair $\pm\sigma$.
-  The row above defines an *auxiliary polynomial* $A(s)$, with powers of $s$ that drop by two from the row's power.
+  The row above defines an [auxiliary polynomial]{.def} $A(s)$, with powers of $s$ that drop by two from the row's power.
   Its roots are the symmetric roots, and we replace the zero row by the coefficients of $dA/ds$ and continue.
   Sign changes still count roots in the right half-plane, and roots of $A(s)$ on the imaginary axis make the system at best marginally stable.
 
@@ -608,7 +608,7 @@ At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a tu
 ### Hurwitz's Determinants {#sec-u10-hurwitz}
 
 Hurwitz gave an equivalent test with determinants, which is convenient when the coefficients are symbols.
-Build the $n \times n$ *Hurwitz matrix* from the coefficients of @eq-u10-char, with $a_n = 1$ and $a_k = 0$ for $k < 0$,
+Build the $n \times n$ [Hurwitz matrix]{.def} from the coefficients of @eq-u10-char, with $a_n = 1$ and $a_k = 0$ for $k < 0$,
 
 $$
 H = \begin{bmatrix}
@@ -646,7 +646,7 @@ Positive coefficients require $K > -1$, so the range is again $-1 < K < 1$.
 ## Root Locus {#sec-u10-rlocus}
 
 Routh's table tells us which gains keep a loop stable, but not how the response changes as we turn the gain up.
-A *root locus* draws the closed-loop poles for every gain at once, so we can watch them move.
+A [root locus]{.def aka="root loci"} draws the closed-loop poles for every gain at once, so we can watch them move.
 It is one of the main design tools of classical control, and ME 4452 uses it to choose controllers.
 
 ### Drawing a Root Locus {#sec-u10-rl-rules}
@@ -659,7 +659,7 @@ D(s) + K\,N(s) = 0 .
 $$ {#eq-u10-rl-char}
 
 The *root locus* is the set of these roots as $K$ runs from 0 to $\infty$, drawn in the $s$-plane.
-Each of the $n$ roots traces a curve called a *branch*.
+Each of the $n$ roots traces a curve called a [branch]{.def uses="no"}.
 
 Dividing @eq-u10-rl-char by $D(s)$ gives $K\,G(s) = -1$.
 A complex number equals $-1$ when its angle is 180° and its magnitude is 1, so a point $s$ is a closed-loop pole for some gain exactly when
@@ -670,10 +670,10 @@ $$ {#eq-u10-rl-conditions}
 
 ::: {.callout-important title="Key idea"}
 A point $s$ lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°.
-The magnitude condition then gives the gain $K = 1/|G(s)|$ that puts a closed-loop pole at that point.
+The [magnitude condition]{.def} then gives the gain $K = 1/|G(s)|$ that puts a closed-loop pole at that point.
 :::
 
-The angle condition leads to a few rules for sketching a root locus by hand.
+The [angle condition]{.def} leads to a few rules for sketching a root locus by hand.
 
 1. The locus is symmetric about the real axis, since complex roots come in conjugate pairs.
 2. The branches start at the poles of $G$, since @eq-u10-rl-char is $D(s) = 0$ when $K = 0$.
@@ -747,7 +747,7 @@ $$
 u_\text{c} = -K\big(\theta + \tau_\text{d}\,\dot{\theta}\big) .
 $$
 
-This is a *proportional-derivative* (PD) controller with derivative time $\tau_\text{d}$, and $\tau_\text{d} = 0$ gives a proportional (P) controller.
+This is a [proportional-derivative (PD) controller]{.def term="PD controller" aka="proportional-derivative controller"} with derivative time $\tau_\text{d}$, and $\tau_\text{d} = 0$ gives a [proportional (P) controller]{.def term="P controller" aka="proportional controller"}.
 @sec-control returns to both.
 A real motor cannot change its torque instantly, so we model it as a first-order lag, $\tau_\text{m}\dot{u} + u = u_\text{c}$, with time constant $\tau_\text{m}$.
 The loop transfer function is then
@@ -1003,7 +1003,7 @@ $$
 
 where $J$ is the *Jacobian matrix* of $f$, the matrix of partial derivatives $J_{ij} = \partial f_i/\partial x_j$, evaluated at the equilibrium.
 
-*Lyapunov's first method*, also called his indirect method, uses the eigenvalues of $J$.
+[Lyapunov's first method]{.def aka="indirect method"}, also called his indirect method, uses the eigenvalues of $J$.
 
 - If every eigenvalue of $J$ has a negative real part, the equilibrium is stable, and every state that starts close enough to $x^\star$ returns to it.
 - If any eigenvalue of $J$ has a positive real part, the equilibrium is unstable.
@@ -1199,14 +1199,16 @@ The eigenvalues are $\pm 2j$, so Lyapunov's first method cannot decide, and the 
 We can learn whether an equilibrium of a nonlinear system is stable by linearizing about it and checking the eigenvalues of the Jacobian.
 :::
 
-This tool has limits.
+This test only describes a region around the equilibrium, which can be small.
 
-- It only describes a region around the equilibrium, and that region can be small.
-  It does not say how far the state can stray and still return.
-- It does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
+::: {.callout-note collapse="true"}
+## More info: limits of linearization and Lyapunov's second method
+Linearization does not say how far the state can stray from the equilibrium and still return.
+It also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
-Lyapunov's second method answers these questions with energy-like functions of the state.
+[Lyapunov's second method]{.def} answers these questions with energy-like functions of the state.
 It is outside the scope of this course, and ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
+:::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Aleksandr Lyapunov
@@ -1234,7 +1236,7 @@ $$
 For realistic systems, the phase $\varphi$ is negative, meaning the output lags the input, and the lag grows with frequency.
 At some frequency the lag reaches 180°, so the output is delayed by half a period and is upside down relative to the input.
 
-@fig-u10-loop shows *unity negative feedback* around a *loop transfer function* $L(s)$.
+@fig-u10-loop shows *unity negative feedback* around a [loop transfer function]{.def} $L(s)$.
 The loop subtracts the output from the reference, and the error $e = r - y$ drives $L$.
 The closed-loop transfer function is
 
@@ -1350,24 +1352,27 @@ For the loop to be stable, the loop gain at that frequency must be less than 1, 
 :::
 
 This picture is an intuition rather than a proof.
-The precise statement is the Nyquist stability criterion, which we turn to next.
+The precise statement is the [Nyquist stability criterion]{.def aka="Nyquist criterion"}, which we turn to next.
 
 ### The Nyquist Stability Criterion {#sec-u10-nyquist}
 
 By @eq-u10-closed-loop, the closed-loop poles are the roots of $1 + L(s) = 0$.
 In 1932, Harry Nyquist showed how to count the roots in the right half-plane from the Nyquist plot of $L$ alone, the curve of $L(j\omega)$ in the complex plane that @sec-u8-nyquist introduces.
 
-His argument goes as follows.
-Let a point $s$ travel up the whole imaginary axis and come back around a huge semicircle that encloses the right half-plane.
-Each root of $1 + L(s)$ inside this path makes the arrow from $-1$ to $L(s)$ turn once clockwise as $s$ goes around, and each pole of $L(s)$ inside it makes the arrow turn once counterclockwise.
-This fact is the *argument principle* of complex analysis.
-Along the imaginary axis, $L(s)$ traces exactly the Nyquist plot, and along the huge semicircle, a strictly proper $L(s)$ stays at the origin.
-
 ::: {.callout-important title="Key idea"}
 Let $P$ be the number of poles of $L(s)$ in the right half-plane.
 Let $N$ be the number of times the Nyquist plot of $L$, for $\omega$ from $-\infty$ to $\infty$, circles the point $-1$ clockwise, with counterclockwise circles counted as negative.
 Then the closed loop has $Z = N + P$ poles in the right half-plane.
 In particular, when $L$ is stable, the closed loop is stable exactly when the Nyquist plot does not circle $-1$.
+:::
+
+::: {.callout-note collapse="true"}
+## More info: why the Nyquist criterion works
+Nyquist's argument goes as follows.
+Let a point $s$ travel up the whole imaginary axis and come back around a huge semicircle that encloses the right half-plane.
+Each root of $1 + L(s)$ inside this path makes the arrow from $-1$ to $L(s)$ turn once clockwise as $s$ goes around, and each pole of $L(s)$ inside it makes the arrow turn once counterclockwise.
+This fact is the [argument principle]{.def} of complex analysis.
+Along the imaginary axis, $L(s)$ traces exactly the Nyquist plot, and along the huge semicircle, a strictly proper $L(s)$ stays at the origin.
 :::
 
 The criterion has three advantages over finding the closed-loop poles.
@@ -1591,8 +1596,8 @@ In 1932 he published the stability criterion named for him, which decides whethe
 
 ### Phase Margin {#sec-u10-pm}
 
-The *gain crossover frequency* $\omega_c$ is where the loop gain crosses 0 dB, so $|L(j\omega_c)| = 1$.
-The *phase margin* is how far the phase at that frequency is from −180°,
+The [gain crossover frequency]{.def aka="gain crossover"} $\omega_c$ is where the loop gain crosses 0 dB, so $|L(j\omega_c)| = 1$.
+The [phase margin]{.def} is how far the phase at that frequency is from −180°,
 
 $$
 \text{PM} = 180° + \angle L(j\omega_c) .
@@ -1659,8 +1664,8 @@ The closed-loop characteristic polynomial is $s^3 + 4s^2 + 16s + 64 = (s + 4)(s^
 
 ### Gain Margin {#sec-u10-gm}
 
-The *phase crossover frequency* $\omega_{180}$ is where the phase of the loop reaches −180°.
-The *gain margin* is how far the gain at that frequency is below 0 dB,
+The [phase crossover frequency]{.def aka="phase crossover"} $\omega_{180}$ is where the phase of the loop reaches −180°.
+The [gain margin]{.def} is how far the gain at that frequency is below 0 dB,
 
 $$
 \text{GM} = 0\ \text{dB} - 20\log_{10}|L(j\omega_{180})| .
@@ -2074,7 +2079,7 @@ Stabilize an unstable plant with feedback instead, which moves its poles.
 
 ### Time Delay {#sec-u10-delay}
 
-Many real loops contain a pure time delay $T$, where a signal arrives $T$ seconds late, so $y(t) = u(t - T)$.
+Many real loops contain a pure [time delay]{.def} $T$, where a signal arrives $T$ seconds late, so $y(t) = u(t - T)$.
 By the time-shift property of the Laplace transform, its transfer function is $e^{-sT}$.
 On the imaginary axis,
 
@@ -2092,7 +2097,7 @@ $$
 \text{PM}_T = \text{PM}_0 - \omega_c T \cdot \frac{180°}{\pi} .
 $$
 
-The loop becomes unstable when this reaches zero, at the *delay margin*
+The loop becomes unstable when this reaches zero, at the [delay margin]{.def}
 
 $$
 T_{\max} = \frac{\text{PM}_0 \ \text{(in radians)}}{\omega_c} .

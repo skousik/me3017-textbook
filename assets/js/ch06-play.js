@@ -1,8 +1,8 @@
-// Chapter 6 (Electrical systems): a small wind turbine lights a house through a capacitor.
+// Chapter 6 (Electrical systems): a small wind turbine lights a house through a capacitor, a resistor, and an inductor.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
 import { C, el, sansText } from "./me3017.js";
-import { svgBox, controlRow, note, slider, animator, pathOf } from "./play.js";
+import { svgBox, button, controlRow, note, slider, animator, pathOf } from "./play.js";
 
 /**
  * Turbine and circuit parameters (SI units).
@@ -18,20 +18,44 @@ function rng(seed) {
 }
 const gauss = (r) => Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r());
 
-/** Initial state: rotor angle th, speed w, capacitor voltage v, wind speed vw. */
-export const turbineState = (seed = 3) => ({ th: 0, w: 26, v: 12, vw: TURBINE.vMean, e: 0, t: 0, r: rng(seed) });
+/** Initial state: rotor angle th, speed w, lamp voltage v, wind speed vw, line current i, series-capacitor voltage vcs, parallel-inductor current ilp. */
+export const turbineState = (seed = 3) => ({ th: 0, w: 26, v: 12, vw: TURBINE.vMean, e: 0, i: 0, vcs: 0, ilp: 0, t: 0, r: rng(seed) });
 
-/** One step: n lamps on, capacitance Cap (F, 0 means no capacitor), gust strength sigma (m/s). */
-export function turbineStep(s, { n, Cap, sigma }, dt) {
+/**
+ * One step of the turbine and its circuit.
+ * The generator (emf e, resistance Ra) feeds the lamps through a diode.
+ * parts.C, parts.R, and parts.L each have a value (F, ohm, H; 0 means the part is left out) and series = true or false.
+ * A series part sits in the line between the generator and the lamps; a parallel part sits across the lamps.
+ * Each step uses backward Euler companion models (a capacitor becomes a resistance dt/C, an inductor L/dt),
+ * so it stays stable for any part values. Cap (F) is the older argument for a capacitor across the lamps.
+ */
+export function turbineStep(s, { n, sigma, parts = {}, Cap }, dt) {
   const { J, a, b, K, Ra, Rlamp, vMean, tauW } = TURBINE;
+  if (Cap !== undefined && !parts.C) parts = { ...parts, C: { value: Cap, series: false } };
+  const C = parts.C || { value: 0 }, R = parts.R || { value: 0 }, L = parts.L || { value: 0 };
   s.vw += (-(s.vw - vMean) / tauW) * dt + sigma * Math.sqrt((2 * dt) / tauW) * gauss(s.r);
   s.vw = Math.max(0, s.vw);
   s.e = K * s.w * Math.abs(Math.sin(s.th));
-  // With a capacitor, the diode conducts only while e > v; without one, the lamps see e through Ra.
-  const G = n / Rlamp; // load conductance
-  let i;
-  if (Cap < 1e-3) { i = (G * s.e) / (1 + G * Ra); s.v = s.e - i * Ra; }
-  else { i = Math.max(0, s.e - s.v) / Ra; s.v += ((i - G * s.v) / Cap) * dt; }
+
+  // The line: a total resistance Rs and source Es from the generator and the series parts.
+  let Rs = Ra, Es = s.e;
+  if (R.series && R.value > 0) Rs += R.value;
+  if (L.series && L.value > 0) { Rs += L.value / dt; Es += (L.value / dt) * s.i; }
+  if (C.series && C.value > 0) { Rs += dt / C.value; Es -= s.vcs; }
+  // The lamps' node: a total conductance G and a source Ih from the lamps and the parallel parts.
+  let G = n / Rlamp, Ih = 0;
+  if (!R.series && R.value > 0) G += 1 / R.value;
+  if (!C.series && C.value > 0) { G += C.value / dt; Ih += (C.value / dt) * s.v; }
+  if (!L.series && L.value > 0) { G += dt / L.value; Ih -= s.ilp; }
+
+  let v = (Es / Rs + Ih) / (1 / Rs + G);
+  let i = (Es - v) / Rs;
+  if (i < 0) { i = 0; v = G > 1e-12 ? Ih / G : 0; } // the diode blocks current back into the generator
+
+  s.vcs = C.series && C.value > 0 ? s.vcs + (dt * i) / C.value : 0;
+  s.ilp = !L.series && L.value > 0 ? s.ilp + (dt * v) / L.value : 0;
+  s.i = i;
+  s.v = v;
   s.w = Math.max(0, s.w + ((a * s.vw * s.vw - b * s.w - K * i) / J) * dt);
   s.th += s.w * dt;
   s.t += dt;
@@ -46,10 +70,10 @@ export function flicker(vs) {
 }
 
 /** Run for tEnd seconds and return the worst flicker over 0.5 s windows after the start-up, for testing. */
-export function simTurbine({ n = 4, Cap = 1, sigma = 1, tEnd = 20, dt = 1e-3, seed = 3 } = {}) {
+export function simTurbine({ n = 4, Cap = 1, sigma = 1, parts, tEnd = 20, dt = 1e-3, seed = 3 } = {}) {
   const s = turbineState(seed), vs = [];
   for (let k = 0; s.t < tEnd; k++) {
-    turbineStep(s, { n, Cap, sigma }, dt);
+    turbineStep(s, parts ? { n, sigma, parts } : { n, Cap, sigma }, dt);
     if (s.t > 6) vs.push(s.v);
   }
   const win = Math.round(0.5 / dt);
@@ -63,7 +87,7 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
   root.className = "me-play";
   const LIMIT = 10; // percent
 
-  const svg = svgBox(width, height, "A wind turbine in gusty wind that powers the lights of a house through a capacitor");
+  const svg = svgBox(width, height, "A wind turbine in gusty wind that powers the lights of a house through a circuit of a capacitor, a resistor, and an inductor");
   const ground = height - 34;
   el("rect", { x: 0, y: 0, width, height: ground, fill: C.navy }, svg);
   el("rect", { x: 0, y: ground, width, height: height - ground, fill: C.gray, opacity: 0.5 }, svg);
@@ -86,24 +110,57 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
   }
   el("circle", { cx: hx, cy: hy, r: 6, fill: C.gold, stroke: C.black, "stroke-width": 1 }, svg);
 
-  // Wires from the generator down to the house, with the capacitor connected across them to ground.
-  const capX = 300, wireY = ground - 60, houseX = 420;
-  el("path", { d: `M${hx + 30},${hy + 4} H${hx + 46} V${wireY} H${houseX}`, fill: "none", stroke: C.gold_light, "stroke-width": 2 }, svg);
-  const capG = el("g", {}, svg);
-  el("circle", { cx: capX, cy: wireY, r: 3, fill: C.gold_light }, capG);
-  el("path", { d: `M${capX},${wireY} V${wireY + 22} M${capX},${wireY + 30} V${ground}`, fill: "none", stroke: C.gold_light, "stroke-width": 2 }, capG);
-  el("line", { x1: capX - 14, y1: wireY + 22, x2: capX + 14, y2: wireY + 22, stroke: C.gold_light, "stroke-width": 3 }, capG);
-  el("line", { x1: capX - 14, y1: wireY + 30, x2: capX + 14, y2: wireY + 30, stroke: C.gold_light, "stroke-width": 3 }, capG);
-  const capLabel = sansText(svg, capX + 20, wireY + 26, "", { size: 14, color: C.white });
+  // The circuit: the line from the generator to the house, with slots for series parts on the line
+  // and parallel parts dropped from the line to ground. It is redrawn whenever a part changes.
+  const wireY = ground - 60, houseX = 460, lineX0 = hx + 46;
+  el("path", { d: `M${hx + 30},${hy + 4} H${lineX0} V${wireY}`, fill: "none", stroke: C.gold_light, "stroke-width": 2 }, svg);
+  const circuit = el("g", {}, svg);
+  const SYMBOL = {
+    R: "M-15,0 H-12 L-10,-6 L-6,6 L-2,-6 L2,6 L6,-6 L10,6 L12,0 H15",
+    L: "M-15,0 H-12 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 a3,3 0 0 1 6,0 H15",
+    C: "M-15,0 H-4 M-4,-10 V10 M4,-10 V10 M4,0 H15",
+  };
+  const SERIES_X = { R: 225, L: 265, C: 305 }, PARALLEL_X = { C: 350, R: 390, L: 430 };
+  const UNIT = { C: "F", R: "Ω", L: "H" };
+  const fmtPart = (k, v) => `${k === "R" ? v.toFixed(1) : v.toFixed(2)} ${UNIT[k]}`;
+  let drawnKey = "";
+  function drawCircuit(parts) {
+    const key = JSON.stringify(parts);
+    if (key === drawnKey) return;
+    drawnKey = key;
+    circuit.replaceChildren();
+    const wire = { fill: "none", stroke: C.gold_light, "stroke-width": 2 };
+    // The line, broken where a series part sits.
+    let d = `M${lineX0},${wireY}`;
+    for (const k of ["R", "L", "C"]) {
+      const p = parts[k];
+      if (p.value > 0 && p.series) d += ` H${SERIES_X[k] - 15} M${SERIES_X[k] + 15},${wireY}`;
+    }
+    el("path", { d: `${d} H${houseX}`, ...wire }, circuit);
+    for (const k of ["R", "L", "C"]) {
+      const p = parts[k];
+      if (!(p.value > 0)) continue;
+      if (p.series) {
+        el("path", { d: SYMBOL[k], ...wire, "stroke-width": k === "C" ? 3 : 2, transform: `translate(${SERIES_X[k]},${wireY})` }, circuit);
+        sansText(circuit, SERIES_X[k], wireY - 18, fmtPart(k, p.value), { anchor: "middle", size: 12, color: C.white });
+      } else {
+        const x = PARALLEL_X[k];
+        el("circle", { cx: x, cy: wireY, r: 3, fill: C.gold_light }, circuit);
+        el("path", { d: `M${x},${wireY} V${wireY + 15} M${x},${wireY + 45} V${ground}`, ...wire }, circuit);
+        el("path", { d: SYMBOL[k], ...wire, "stroke-width": k === "C" ? 3 : 2, transform: `translate(${x},${wireY + 30}) rotate(90)` }, circuit);
+        sansText(circuit, x, ground + 14, fmtPart(k, p.value), { anchor: "middle", size: 12, color: C.navy });
+      }
+    }
+  }
 
   // House with four windows; click a window to switch its lamp.
-  const hw = 180, hh = 120, hyTop = ground - hh;
+  const hw = 150, hh = 120, hyTop = ground - hh;
   el("path", { d: `M${houseX - 10},${hyTop} L${houseX + hw / 2},${hyTop - 54} L${houseX + hw + 10},${hyTop} Z`, fill: C.gold_dark, stroke: C.black, "stroke-width": 1.5 }, svg);
   el("rect", { x: houseX, y: hyTop, width: hw, height: hh, fill: C.cream, stroke: C.black, "stroke-width": 1.5 }, svg);
   el("rect", { x: houseX + hw / 2 - 14, y: ground - 44, width: 28, height: 44, fill: C.gold_dark, stroke: C.black, "stroke-width": 1 }, svg);
   const lampsOn = [true, true, true, true];
   const windows = [];
-  [[houseX + 22, hyTop + 16], [houseX + hw - 70, hyTop + 16], [houseX + 22, hyTop + 64], [houseX + hw - 70, hyTop + 64]].forEach(([x, y], k) => {
+  [[houseX + 16, hyTop + 16], [houseX + hw - 64, hyTop + 16], [houseX + 16, hyTop + 64], [houseX + hw - 64, hyTop + 64]].forEach(([x, y], k) => {
     const g = el("g", { style: "cursor:pointer" }, svg);
     const pane = el("rect", { x, y, width: 48, height: 36, fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, g);
     el("line", { x1: x + 24, y1: y, x2: x + 24, y2: y + 36, stroke: C.black, "stroke-width": 1 }, g);
@@ -116,6 +173,9 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
   const readL2 = sansText(svg, 12, 40, "", { size: 15, color: C.white });
   const readR = sansText(svg, width - 12, 18, "", { anchor: "end", size: 15, color: C.white });
   const status = sansText(svg, width - 12, 42, "", { anchor: "end", size: 16, weight: 700 });
+  // The real rotor turns about four times a second, too fast to follow, so the blades are drawn slower.
+  const SLOW = 16;
+  sansText(svg, 12, ground + 14, `blades drawn ${SLOW} times slower`, { size: 12, color: C.navy });
 
   // Strip chart: the generator's voltage and the lamps' voltage over the last few seconds.
   const plot = svgBox(width, 160, "Generator voltage and lamp voltage over the last four seconds");
@@ -135,22 +195,36 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
   el("line", { x1: px0 + 180, y1: py1 + 30, x2: px0 + 202, y2: py1 + 30, stroke: C.blue, "stroke-width": 2.5 }, plot);
   sansText(plot, px0 + 208, py1 + 30, "lamp voltage", { size: 13, color: C.gray });
 
-  // Controls.
+  // Controls: a slider for each part, and a choice of where it goes.
+  const parts = { C: { value: 0, series: false }, R: { value: 0, series: true }, L: { value: 0, series: true } };
+  function partRow(k, name, range) {
+    const row = controlRow(root);
+    slider(row, name, { ...range, value: 0, format: (v) => (v > 0 ? fmtPart(k, v) : "none"), onInput: (v) => { parts[k].value = v; } });
+    const bS = button(row, "in series", () => set(true)), bP = button(row, "in parallel", () => set(false));
+    function set(series) {
+      parts[k].series = series;
+      bS.classList.toggle("me-play-on", series);
+      bP.classList.toggle("me-play-on", !series);
+    }
+    set(parts[k].series);
+  }
+  partRow("C", "capacitor", { min: 0, max: 3, step: 0.05 });
+  partRow("R", "resistor", { min: 0, max: 20, step: 0.5 });
+  partRow("L", "inductor", { min: 0, max: 2, step: 0.05 });
   const row = controlRow(root);
-  const capIn = slider(row, "capacitor", { min: 0, max: 3, step: 0.05, value: 0, format: (v) => (v < 1e-3 ? "none" : `${v.toFixed(2)} F`) });
   const gustIn = slider(row, "gusts", { min: 0, max: 2, step: 0.1, value: 1, format: (v) => `±${v.toFixed(1)} m/s` });
   const row2 = controlRow(root);
-  note(row2, "Click a window to switch its lamp on or off. The lights flicker when their brightness changes by more than 10% within half a second.");
+  note(row2, "In series, a part sits in the line between the generator and the house; in parallel, it sits across the lamps. Click a window to switch its lamp on or off. The lights flicker when their brightness changes by more than 10% within half a second.");
 
   const s = turbineState();
   const fine = [], coarse = [];
   const sub = 1e-3;
   const go = animator(svg, (dt) => {
     const n = lampsOn.filter(Boolean).length;
-    const Cap = capIn.valueAsNumber, sigma = gustIn.valueAsNumber;
+    const sigma = gustIn.valueAsNumber;
     const steps = Math.round(dt / sub);
     for (let k = 0; k < steps; k++) {
-      turbineStep(s, { n, Cap, sigma }, sub);
+      turbineStep(s, { n, sigma, parts }, sub);
       if (k % 5 === 0) fine.push(s.v);
       if (k % 10 === 0) coarse.push([s.t, s.e, s.v]);
     }
@@ -158,15 +232,13 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
     while (coarse.length && coarse[0][0] < s.t - span) coarse.shift();
 
     // Scene.
-    blades.setAttribute("transform", `translate(${hx},${hy}) rotate(${((s.th * 180) / Math.PI) % 360})`);
+    blades.setAttribute("transform", `translate(${hx},${hy}) rotate(${((s.th * 180) / Math.PI / SLOW) % 360})`);
     for (const st of streaks) {
       st.x = (st.x + s.vw * dt * 14) % (width + 60);
       st.node.setAttribute("x1", (st.x - 60).toFixed(1));
       st.node.setAttribute("x2", (st.x - 60 + 4 * s.vw).toFixed(1));
     }
-    const hasCap = Cap >= 1e-3;
-    capG.style.display = hasCap ? "" : "none";
-    capLabel.textContent = hasCap ? `${Cap.toFixed(2)} F` : "";
+    drawCircuit(parts);
     const bright = Math.min(1.6, (s.v / 12) ** 2);
     windows.forEach((w, k) => {
       w.setAttribute("fill", lampsOn[k] ? C.gold : C.navy);

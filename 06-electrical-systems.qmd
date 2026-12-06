@@ -28,7 +28,7 @@ import { figGallery, figElements, figSources, figNotation, figSeriesParallel, fi
 Almost every machine that we control has electrical parts.
 Sensors turn motion into voltages, circuits filter and amplify those voltages, and motors turn voltages back into motion.
 This chapter models circuits made of resistors, capacitors, and inductors with the same tools that we used for mechanical systems in @sec-elements and for transfer functions in @sec-tf.
-The main trick is *impedance*, which turns every circuit element into something that behaves like a resistor in the Laplace domain, so that circuit analysis becomes algebra.
+The main trick is [impedance]{.def}, which turns every circuit element into something that behaves like a resistor in the Laplace domain, so that circuit analysis becomes algebra.
 
 In @sec-u6-intro, we look at systems that mix electrical and mechanical parts, and at a filter that cleans a noisy sensor signal.
 @sec-u6-elements defines the circuit elements, sources, and notation.
@@ -78,9 +78,12 @@ The current that the lamps draw also brakes the generator, so turning on more la
 ::: {.demo .demo-collapsed}
 [Demo 6.1: keep the lights steady]{.demo-title}
 
-Add a capacitor until the lights stop flickering, then turn on all four lamps by clicking the windows and try again.
+Raise the capacitor slider, with the capacitor in parallel with the lamps, until the lights stop flickering.
+Then turn on all four lamps by clicking the windows and try again.
 The gray line on the chart is the generator's voltage, and the blue line is the voltage across the lamps.
 Notice that more lamps need a larger capacitor, and that gusts change the brightness slowly even when the flicker is gone.
+Next, predict what a resistor and an inductor do, first in series and then in parallel, and test each prediction with the capacitor removed.
+Watch the rotor speed too, since the current through the generator brakes the rotor.
 @sec-u6-rc explains both effects with the time constant $\tau = RC$, where $R$ is the resistance of the lamps.
 
 ```{ojs}
@@ -91,7 +94,7 @@ turbineDemo()
 
 Circuits also process signals.
 A sensor's voltage usually carries fast, random noise on top of the slow signal that we care about.
-The simplest fix is a resistor and a capacitor, which together form a *low-pass filter*.
+The simplest fix is a resistor and a capacitor, which together form a [low-pass filter]{.def}.
 The capacitor's voltage cannot jump, so it follows slow changes in the input and averages out fast ones.
 The demo below filters a noisy sensor signal.
 The filter's *time constant* $\tau = RC$ sets how fast its output can change, and we derive it in @sec-u6-rc.
@@ -200,8 +203,8 @@ plt.show()
 
 A circuit is a set of elements joined by wires.
 We describe it with two kinds of variables.
-The *current* $i$ through an element is the rate at which charge $q$ flows through it, $i = dq/dt$, measured in amperes (A).
-The *voltage* $v$ across an element is the energy that each unit of charge gains or loses between its two ends, measured in volts (V).
+The [current]{.def uses="no"} $i$ through an element is the rate at which charge $q$ flows through it, $i = dq/dt$, measured in amperes (A).
+The [voltage]{.def} $v$ across an element is the energy that each unit of charge gains or loses between its two ends, measured in volts (V).
 
 ### Resistors, Capacitors, and Inductors {#sec-u6-rlc}
 
@@ -214,15 +217,15 @@ The *voltage* $v$ across an element is the energy that each unit of charge gains
 figElements()
 ```
 
-A *resistor* converts electrical energy into heat.
-Its voltage is proportional to its current, which is *Ohm's law*,
+A [resistor]{.def} converts electrical energy into heat.
+Its voltage is proportional to its current, which is [Ohm's law]{.def},
 $$
 v_R = Ri,
 $$ {#eq-u6-resistor}
-where the *resistance* $R$ is measured in ohms ($\Omega$).
+where the [resistance]{.def} $R$ is measured in ohms ($\Omega$).
 
-A *capacitor* stores charge on two plates separated by an insulator.
-The charge is proportional to the voltage, $q = Cv_C$, where the *capacitance* $C$ is measured in farads (F).
+A [capacitor]{.def} stores charge on two plates separated by an insulator.
+The charge is proportional to the voltage, $q = Cv_C$, where the [capacitance]{.def} $C$ is measured in farads (F).
 Differentiating gives the current,
 $$
 i = \frac{dq}{dt} = C\frac{dv_C}{dt},
@@ -231,14 +234,14 @@ v_C(t) = v_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
 $$ {#eq-u6-capacitor}
 A capacitor's voltage is the integral of its current, so it cannot jump unless the current is infinite.
 
-An *inductor* is a coil of wire that stores energy in its magnetic field.
+An [inductor]{.def} is a coil of wire that stores energy in its magnetic field.
 Its voltage is proportional to the rate of change of its current,
 $$
 v_L = L\frac{di}{dt},
 \qquad
 i(t) = i(0) + \frac{1}{L}\int_0^t v_L(\tau)\,d\tau,
 $$ {#eq-u6-inductor}
-where the *inductance* $L$ is measured in henries (H).
+where the [inductance]{.def} $L$ is measured in henries (H).
 An inductor's current cannot jump unless the voltage is infinite.
 
 ::: {.callout-important title="Key idea"}
@@ -364,9 +367,9 @@ He also designed a control unit for the artificial pacemaker.
 
 ### Sources and Notation {#sec-u6-sources}
 
-A *voltage source* holds the voltage between its terminals at a given value $v(t)$, whatever current flows through it.
+A [voltage source]{.def} holds the voltage between its terminals at a given value $v(t)$, whatever current flows through it.
 We draw a constant voltage source $V$ as a battery.
-A *current source* pushes a given current $i(t)$ through itself, whatever voltage it takes.
+A [current source]{.def} pushes a given current $i(t)$ through itself, whatever voltage it takes.
 @fig-u6-sources shows the symbols.
 
 ```{ojs}
@@ -376,11 +379,32 @@ A *current source* pushes a given current $i(t)$ through itself, whatever voltag
 figSources()
 ```
 
+::: {.callout-note collapse="true"}
+## More info: building a current source
+Both sources are idealizations, and a current source is the further of the two from what we can build.
+A battery, a generator, or a bench power supply holds its voltage nearly constant over the currents it is designed for, so a voltage source models each of them well.
+No physical part holds its current fixed in the same direct way.
+Instead, we build a current source from a voltage source, in one of two ways.
+
+The first way is passive.
+We connect a large voltage $V$ in series with a large resistance $R_\text{s}$, and attach the pair to a circuit whose resistance $R$ is much smaller than $R_\text{s}$.
+The current is then $i = V/(R_\text{s} + R) \approx V/R_\text{s}$, which hardly depends on the rest of the circuit.
+For example, $V = 1000$ V in series with $R_\text{s} = 100$ kΩ pushes 10 mA through any circuit of up to 1 kΩ, to within 1%.
+The cost is that $R_\text{s}$ turns most of the power into heat.
+
+The second way is active.
+A sensor measures the current, and a controller adjusts the voltage of a voltage source until the measured current equals the desired current.
+This is closed-loop control (@sec-intro-control), and many motor drivers in robots work this way.
+The sensor, the controller, and the source each take time to respond, so the current lags its command.
+A sudden change in the rest of the circuit also disturbs the current until the loop corrects it.
+In this book we treat current sources as ideal, which is accurate when the circuit changes slowly compared with this delay.
+:::
+
 @fig-u6-notation shows three more pieces of notation.
 A pair of open circles marks two points where we measure a voltage, as if we touched them with the leads of a voltmeter.
 An ideal voltmeter draws no current, so these terminals do not change the circuit.
-A *branch current* flows through one branch of the circuit, and a *loop current* circulates around one loop.
-The *ground* symbol marks the node whose voltage we call zero, and we measure every other node voltage from it.
+A [branch current]{.def} flows through one branch of the circuit, and a [loop current]{.def} circulates around one loop.
+The [ground]{.def uses="no"} symbol marks the node whose voltage we call zero, and we measure every other node voltage from it.
 
 ```{ojs}
 //| echo: false
@@ -414,7 +438,7 @@ The differentiation rule of @sec-differentiation turns the inductor's derivative
 : Impedances of the circuit elements, with zero initial conditions. {#tbl-u6-impedance}
 
 Impedance generalizes resistance, so impedances combine like resistances.
-Elements in *series* carry the same current, so their voltages add, and elements in *parallel* share the same voltage, so their currents add.
+Elements in [series]{.def uses="no"} carry the same current, so their voltages add, and elements in [parallel]{.def uses="no"} share the same voltage, so their currents add.
 @fig-u6-series-parallel shows both connections, and their total impedances are
 $$
 Z_\text{series} = Z_1 + Z_2,
@@ -429,12 +453,12 @@ $$ {#eq-u6-series-parallel}
 figSeriesParallel()
 ```
 
-Two impedances in series also form a *voltage divider*.
+Two impedances in series also form a [voltage divider]{.def}.
 The same current $I = V_\text{in}/(Z_1 + Z_2)$ flows through both, so the voltage across $Z_2$ is
 $$
 \frac{V_2(s)}{V_\text{in}(s)} = \frac{Z_2}{Z_1 + Z_2}.
 $$ {#eq-u6-divider}
-In the same way, two impedances in parallel form a *current divider*, and the current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
+In the same way, two impedances in parallel form a [current divider]{.def}, and the current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
 Notice that each branch's share of the current is set by the *other* branch's impedance.
 
 ::: {.callout-important title="Key idea"}
@@ -457,8 +481,8 @@ The unit step of @sec-step is named for him.
 Ohm's law, $v(t) = Ri(t)$ in time or $V(s) = RI(s)$ in the Laplace domain, describes one element.
 Two laws describe how the elements connect, and both hold in the time and Laplace domains.
 
-- **Node law (Kirchhoff's current law).** At every junction, the currents entering sum to the currents leaving, because charge does not pile up in a wire.
-- **Loop law (Kirchhoff's voltage law).** Around any closed loop, the voltage rises sum to the voltage drops, because a charge that goes around the loop returns to the same energy.
+- **Node law ([Kirchhoff's current law]{.def aka="node law"}).** At every junction, the currents entering sum to the currents leaving, because charge does not pile up in a wire.
+- **Loop law ([Kirchhoff's voltage law]{.def aka="loop law"}).** Around any closed loop, the voltage rises sum to the voltage drops, because a charge that goes around the loop returns to the same energy.
 
 @fig-u6-kirchhoff shows an example of each law.
 
@@ -816,7 +840,7 @@ It is tempting to build a sharper filter by connecting two RC filters in a row a
 figCascade()
 ```
 
-When the stages are connected directly, the second stage draws current from the first, which *loads* it.
+When the stages are connected directly, the second stage draws current from the first, which [loads]{.def term="loading"} it.
 
 ::: {.goal}
 Find the transfer function $V_\text{out}(s)/V_\text{in}(s)$ of the two RC stages connected directly, and compare it with the product of the two stages' own transfer functions, $1/(R_1C_1s + 1)$ and $1/(R_2C_2s + 1)$.
@@ -856,7 +880,7 @@ which misses the term $R_1C_2s$.
 
 That term is the loading, and it makes the directly connected filter slower.
 
-An *isolating amplifier* removes the loading.
+An [isolating amplifier]{.def} removes the loading.
 Its input draws no current, and its output holds the voltage $V_2 = KV_1$ whatever current the next stage draws.
 With the amplifier between the stages, we can analyze each side on its own, and the transfer function is the product,
 $$
@@ -1045,7 +1069,7 @@ The inductor resists the change, so the current rises with the time constant $L/
 
 Every example so far followed the same recipe of writing equations with impedances and eliminating the variables that we do not want.
 The builder below follows that recipe for any circuit you draw.
-It writes one node equation for every node and one element equation for every inductor and amplifier (*modified nodal analysis*), solves them exactly with polynomial arithmetic in $s$, and cancels any common factors.
+It writes one node equation for every node and one element equation for every inductor and amplifier ([modified nodal analysis]{.def}), solves them exactly with polynomial arithmetic in $s$, and cancels any common factors.
 It shows the transfer function with your values, and also in the part names when it can, followed by the poles and zeros and the step response.
 
 To build a circuit, pick a part in the toolbar and click the space between two neighboring dots, or click one dot and then a neighbor.
@@ -1215,7 +1239,7 @@ In 1947 the University of Texas at Austin made her a professor of electrical eng
 
 Sometimes we want to study a system before we build it, and a mechanical prototype can be expensive or slow to change.
 If a circuit obeys the same differential equation, we can build the circuit instead and measure its voltages.
-Before digital computers, engineers solved differential equations this way with *analog computers*, which were circuits built to match an equation.
+Before digital computers, engineers solved differential equations this way with [analog computers]{.def term="analog computer"}, which were circuits built to match an equation.
 Today, the analogy is still useful in reverse, because it lets us read a circuit with our intuition about masses and springs.
 
 ### Force-Voltage Analogy {#sec-u6-fv}
@@ -1233,6 +1257,7 @@ which has the same form as the spring-mass-damper equation of @sec-smd, $m\ddot{
 The transfer function from the source voltage to the capacitor voltage, $\frac{1/C}{Ls^2 + Rs + 1/C}$, also matches $G(s) = \frac{1}{ms^2 + bs + k}$ up to the constant factor $k$.
 So an inductor acts like a mass, a resistor like a damper, and a capacitor like a spring with stiffness $1/C$.
 @tbl-u6-analogs lists the full correspondence, and @fig-u6-analogs draws both analogous circuits.
+The table's last column and the right of the figure show a second, less common analogy, described in a "More info" box at the end of this section.
 
 | Mechanical | Force-voltage analogy | Force-current analogy |
 |:--|:--|:--|
@@ -1380,8 +1405,8 @@ plt.show()
 :::
 :::
 
-### Force-Current Analogy {#sec-u6-fc}
-
+::: {.callout-note collapse="true"}
+## More info: the force-current analogy
 A second analogy uses a current source and elements in parallel, as in the right of @fig-u6-analogs.
 All three elements share the voltage $v$, and the node law says that their currents add up to the source current,
 $$
@@ -1389,7 +1414,7 @@ i_R + i_L + i_C = i
 \quad\Longrightarrow\quad
 \frac{1}{R}v + \frac{1}{L}\int v\,dt + C\frac{dv}{dt} = i.
 $$
-Writing the voltage as the rate of change of the *flux linkage*, $v = \dot{\phi}$, gives
+Writing the voltage as the rate of change of the [flux linkage]{.def}, $v = \dot{\phi}$, gives
 $$
 C\ddot{\phi} + \frac{1}{R}\dot{\phi} + \frac{1}{L}\phi = i,
 $$ {#eq-u6-rlc-phi}
@@ -1397,6 +1422,7 @@ which again matches $m\ddot{x} + b\dot{x} + kx = u$.
 Now a capacitor acts like a mass, and the voltage plays the role of velocity.
 This analogy is less common, because current sources are less common than voltage sources.
 The builder's "Parallel RLC (current source)" example is this circuit.
+:::
 
 ### Example: Two Masses {#sec-u6-twomass}
 
@@ -1480,8 +1506,8 @@ The circuit has four energy-storing elements, and the transfer function is fourt
 
 The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H and $C = 1$ F.
 
-::: {.callout-note}
-## Circuits in your body
+::: {.callout-note collapse="true"}
+## More info: circuits in your body
 Lumped circuit models also describe the flow of blood.
 Blood pressure plays the role of voltage and blood flow the role of current.
 The walls of narrow vessels resist the flow like resistors, elastic vessels stretch and store blood like capacitors, and the blood's inertia acts like an inductor.
@@ -1490,7 +1516,7 @@ Circuits of this kind simulate large parts of the cardiovascular system in surpr
 
 ## Electromechanical Systems {#sec-u6-em}
 
-An electromechanical system exchanges energy between a circuit and a mechanism.
+An [electromechanical system]{.def} exchanges energy between a circuit and a mechanism.
 Generators, solenoids, loudspeakers, and motors all do this through magnetic fields.
 We model the most common one, the DC motor.
 
@@ -1514,13 +1540,13 @@ $$
 \quad\Longrightarrow\quad
 T(s) = KI_\text{a}(s).
 $$
-The coil turning in the field generates a voltage, the *back electromotive force* (back EMF), which is proportional to the angular velocity and opposes the applied voltage,
+The coil turning in the field generates a voltage, the [back electromotive force]{.def aka="back EMF"} (back EMF), which is proportional to the angular velocity and opposes the applied voltage,
 $$
 v_\text{b} = K_\text{b}\frac{d\theta}{dt}
 \quad\Longrightarrow\quad
 V_\text{b}(s) = K_\text{b}s\Theta(s).
 $$
-In SI units, the torque constant and the back-EMF constant are equal, $K = K_\text{b}$, because the electrical power $v_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
+In SI units, the [torque constant]{.def} and the [back-EMF constant]{.def} are equal, $K = K_\text{b}$, because the electrical power $v_\text{b}i_\text{a}$ that the coil absorbs equals the mechanical power $\tau\dot{\theta}$ that it delivers.
 
 ::: {.goal}
 Find the transfer function $\Theta(s)/V_\text{a}(s)$ from the armature voltage to the shaft angle.
@@ -1577,7 +1603,7 @@ Then the current settles almost at once, and we can set $L_\text{a} = 0$, which 
 $$
 \frac{\Theta(s)}{V_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
 $$ {#eq-u6-motor-simple}
-with the *motor gain* and the *motor time constant*
+with the [motor gain]{.def} and the [motor time constant]{.def}
 $$
 K_\text{m} = \frac{K}{R_\text{a}b + KK_\text{b}},
 \qquad

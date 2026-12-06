@@ -1595,8 +1595,13 @@ export function figGallery() {
   el("rect", { x: x0 + 30, y: 58, width: 60, height: 24, fill: C.gray_light, ...s, "stroke-width": 1.6 }, g);
   el("rect", { x: x0 + 50, y: 82, width: 20, height: 52, fill: C.gray_light, ...s, "stroke-width": 1.6 }, g);
   el("path", { d: springPath(x0 + 60, 18, x0 + 60, 58, { coils: 4, amp: 6, lead: 4 }), fill: "none", stroke: INK, "stroke-width": 1.5 }, g);
-  el("path", { d: `M${x0 + 40},18H${x0 + 80}`, ...s }, g);
-  // Pipe with a seat under the plunger.
+  // The spring hangs from a fixed support, drawn as ground hatching.
+  hatch(g, x0 + 36, 18, x0 + 84, 18, "above");
+  // Pipe with a seat under the plunger. The fluid is shaded, and the pipe's outer walls are hatched as fixed.
+  el("path", { d: `M${x0 - 20},140H${x0 + 46}V160H${x0 + 74}V140H${x0 + 140}V190H${x0 - 20}Z`, fill: C.blue, "fill-opacity": 0.18, stroke: "none" }, g);
+  hatch(g, x0 - 20, 140, x0 + 46, 140, "above");
+  hatch(g, x0 + 74, 140, x0 + 140, 140, "above");
+  hatch(g, x0 - 20, 190, x0 + 140, 190, "below");
   el("path", { d: `M${x0 - 20},140H${x0 + 46}V160M${x0 + 74},160V140H${x0 + 140}M${x0 - 20},190H${x0 + 140}`, fill: "none", ...s }, g);
   el("path", { d: `M${x0 - 6},168H${x0 + 30}`, stroke: C.blue, "stroke-width": 1.8, "marker-end": head }, g);
   el("path", { d: `M${x0 + 90},168H${x0 + 126}`, stroke: C.blue, "stroke-width": 1.8, "marker-end": head }, g);
@@ -1609,6 +1614,10 @@ export function figGallery() {
   g = el("g", {}, svg);
   const xr = 494, yw = 160;
   hatch(g, xr - 10, 206, xr + 222, 206, "below");
+  // A free-turning caster wheel holds up the front of the body.
+  el("path", { d: `M${xr + 22},176V193M${xr + 38},176V193`, stroke: INK, "stroke-width": 2 }, g);
+  el("circle", { cx: xr + 30, cy: 194, r: 12, fill: C.gray_light, ...s, "stroke-width": 1.6 }, g);
+  el("circle", { cx: xr + 30, cy: 194, r: 3, fill: C.gold, ...s, "stroke-width": 1.2 }, g);
   el("rect", { x: xr, y: 116, width: 150, height: 66, rx: 6, fill: C.gold_pale, ...s }, g);
   el("rect", { x: xr + 10, y: 126, width: 44, height: 44, rx: 3, fill: C.white, ...s, "stroke-width": 1.6 }, g);
   drawSource(g, "battery", xr + 32, 132, 164);

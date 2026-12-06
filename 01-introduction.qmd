@@ -26,6 +26,7 @@ In this chapter, we set up the vocabulary for the rest of the course.
 @sec-motivation shows the kinds of systems we model.
 @sec-systems defines systems, dynamics, models, and control.
 @sec-linearity defines linearity, the property that makes most of the course's tools work.
+@sec-math-review reviews the notation for scalars, vectors, and matrices.
 @sec-complex reviews the complex numbers that the Laplace transform in @sec-solving-odes relies on.
 
 By the end of this chapter, you should be able to:
@@ -34,8 +35,9 @@ By the end of this chapter, you should be able to:
 2. tell a static system from a dynamic one;
 3. classify a differential equation model as linear time-invariant, linear time-varying, or nonlinear;
 4. explain the difference between open-loop and closed-loop control;
-5. test whether a function or a system is linear; and
-6. add, multiply, and divide complex numbers in rectangular and polar form.
+5. test whether a function or a system is linear;
+6. transpose, add, and multiply vectors and matrices; and
+7. add, multiply, and divide complex numbers in rectangular and polar form.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
@@ -171,7 +173,7 @@ First, many different systems share the same linear differential equation.
 A car suspension, a circuit with a resistor, inductor, and capacitor, and water flowing between two tanks can all be modeled by the same second-order equation, so one analysis covers all of them.
 
 Second, you have already solved these equations in a differential equations course.
-First- and second-order linear ordinary differential equations (ODEs) in one variable are the core of this course, and here we put them to engineering use.
+First- and second-order linear [ordinary differential equations]{.def term="ordinary differential equation" aka="ODE"} (ODEs) in one variable are the core of this course, and here we put them to engineering use.
 
 Third, MATLAB and Python make it easy to automate the analysis and control of linear systems.
 Most demos in this book come with code in both languages, which you can run, edit, and reuse.
@@ -186,8 +188,8 @@ We say what a system is, what makes a system dynamic, what a model is, and what 
 
 ### What Is a System? {#sec-what-system}
 
-A *component* is a single unit, such as a gear, a spring, or a battery.
-A *system* is a combination of components that act together to perform a task.
+A [component]{.def uses="no"} is a single unit, such as a gear, a spring, or a battery.
+A [system]{.def} is a combination of components that act together to perform a task.
 Systems appear in every engineering domain:
 
 - mechanical systems, such as a gearbox, an engine, or a suspension;
@@ -196,8 +198,8 @@ Systems appear in every engineering domain:
 - thermal systems, such as a refrigerator, an intercooler, or a building's heating and cooling.
 
 We describe a system by what goes in and what comes out (@fig-block-system).
-An *input* is a stimulus that we apply to the system, and an *output* is a consequence that we observe.
-The drawing in @fig-block-system is a *block diagram*, in which each block is a system and each arrow is a signal that varies with time.
+An [input]{.def} is a stimulus that we apply to the system, and an [output]{.def} is a consequence that we observe.
+The drawing in @fig-block-system is a [block diagram]{.def}, in which each block is a system and each arrow is a signal that varies with time.
 
 ```{ojs}
 //| echo: false
@@ -209,8 +211,8 @@ blockDiagram("system")
 ### Static and Dynamic Systems {#sec-static-dynamic}
 
 Systems split into two kinds by how their outputs depend on their inputs.
-A system is *static* if its present output depends only on its present input.
-A system is *dynamic* if its present output depends on its past input as well.
+A system is [static]{.def term="static system"} if its present output depends only on its present input.
+A system is [dynamic]{.def term="dynamic system"} if its present output depends on its past input as well.
 
 A dynamic system has memory, and ordinary differential equations are how we model memory.
 We will often write a dynamic system's model in the form
@@ -303,12 +305,12 @@ crankLoop = {
 
 ### Modeling Dynamical Systems {#sec-models}
 
-A *model* is an approximate representation of a system that we want to analyze.
+A [model]{.def} is an approximate representation of a system that we want to analyze.
 In this course, models are mathematical, usually a set of differential equations.
 A model lets us test an idea about a system without experimenting on the system itself, which is cheaper and safer than building a drone and watching it crash.
 
 The word *dynamic* means changing, and *dynamical* means the same thing.
-Engineers usually say *dynamical system*, and if something moves or changes over time, it is likely a dynamical system.
+Engineers usually say [dynamical system]{.def}, and if something moves or changes over time, it is likely a dynamical system.
 
 A model leaves things out on purpose.
 Consider a ball that rolls off a cliff with horizontal speed $\dot{x}(0) = 10$ m/s from the origin $x(0) = y(0) = 0$, with $y$ measured upward.
@@ -452,15 +454,15 @@ This course mainly deals with *linear* systems, which @sec-linearity defines pre
 For now, a linear system is one whose ODE model has the dependent variable and its derivatives appearing only in linear combinations, that is, each multiplied by a coefficient and added up.
 We sort ODE models into three classes by their coefficients:
 
-- A *linear time-invariant* (LTI) model has constant coefficients, as in $\ddot{x} + 3\dot{x} + 2x = u$.
-- A *linear time-varying* (LTV) model has coefficients that depend on time, as in $\ddot{x} + \cos(t)\,\dot{x} + 2x = u$.
-- A *nonlinear* model has the dependent variable or its derivatives appear nonlinearly, as in $\ddot{x} + (x^2 + 1)\,\dot{x} + x = u$.
+- A [linear time-invariant]{.def aka="LTI"} (LTI) model has constant coefficients, as in $\ddot{x} + 3\dot{x} + 2x = u$.
+- A [linear time-varying]{.def aka="LTV"} (LTV) model has coefficients that depend on time, as in $\ddot{x} + \cos(t)\,\dot{x} + 2x = u$.
+- A [nonlinear]{.def} model has the dependent variable or its derivatives appear nonlinearly, as in $\ddot{x} + (x^2 + 1)\,\dot{x} + x = u$.
 
 Most of this course is about LTI models, because the Laplace transform of @sec-solving-odes solves them exactly.
 
 #### Time Invariance
 
-A system is *time-invariant* if delaying its input delays its output by the same amount and changes nothing else.
+A system is [time-invariant]{.def aka="time invariance"} if delaying its input delays its output by the same amount and changes nothing else.
 Let a system map an input $u(t)$ to an output $y(t)$.
 The system is time-invariant if, for every delay $\delta$, the input $u(t - \delta)$ produces the output $y(t - \delta)$.
 For a system that has no input, such as $\dot{x} = f(x)$, the test is whether a delayed solution $x(t - \delta)$ still satisfies the same ODE.
@@ -531,21 +533,21 @@ The $\dot{x}^2$ term makes the model nonlinear.
 
 ### Control {#sec-intro-control}
 
-To *control* something is to limit or regulate it.
+To [control]{.def} something is to limit or regulate it.
 To control a system means to choose or create its input signal so that its output follows a desired signal.
 For example, a car's speed is an output that we control with the throttle and brake.
 
-Instead of choosing the input signal $u(t)$ directly, we usually design a *control law*, a rule that computes $u$ from what we know.
-The system we want to control is called the *plant*.
-A *controller*, also called a compensator, computes the input to the plant, usually from a *reference* signal that says what the output should be.
+Instead of choosing the input signal $u(t)$ directly, we usually design a [control law]{.def}, a rule that computes $u$ from what we know.
+The system we want to control is called the [plant]{.def}.
+A [controller]{.def aka="compensator"}, also called a compensator, computes the input to the plant, usually from a [reference]{.def} signal that says what the output should be.
 
 #### Open-Loop and Closed-Loop Control
 
 Controllers come in two kinds, depending on whether they measure the output.
-In *open-loop* control (@fig-open-loop), the input does not depend on the output.
+In [open-loop control]{.def aka="open loop, open-loop controller"} (@fig-open-loop), the input does not depend on the output.
 The controller uses what it knows about the plant ahead of time to turn the reference into an input.
 A microwave, a toaster, and a thrown football are open loop, since none of them adjusts to what happens after it starts.
-An open-loop controller cannot correct for a *disturbance*, an unmeasured input such as a gust of wind or a hill, because it never sees the disturbance's effect.
+An open-loop controller cannot correct for a [disturbance]{.def}, an unmeasured input such as a gust of wind or a hill, because it never sees the disturbance's effect.
 
 ```{ojs}
 //| echo: false
@@ -554,8 +556,8 @@ An open-loop controller cannot correct for a *disturbance*, an unmeasured input 
 blockDiagram("open")
 ```
 
-In *closed-loop* control (@fig-closed-loop), the input depends on the output.
-A sensor measures the output and feeds it back, and the controller acts on the *error*, the difference between the reference and the measured output.
+In [closed-loop control]{.def aka="closed loop, closed-loop controller"} (@fig-closed-loop), the input depends on the output.
+A sensor measures the output and feeds it back, and the controller acts on the [error]{.def}, the difference between the reference and the measured output.
 Cruise control and a home thermostat are closed loop.
 A closed-loop controller can also use a model of the plant, and because it reacts to the error, it can compensate for disturbances that it cannot measure directly.
 
@@ -608,7 +610,7 @@ $$ {#eq-cruise-closed}
 
 where $k > 0$ is a feedback gain with units of 1/s.
 The first term cancels the drag at the present speed.
-The second term is a *proportional controller*.
+The second term is a [proportional controller]{.def}.
 When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle, and when it is too fast, the controller removes it.
 The sign matters, since with $k(v - v_\text{des})$ instead, the controller would push the car further from the desired speed.
 :::
@@ -762,8 +764,8 @@ A closed-loop controller measures the output and corrects the error, so it can r
 
 Controlling a dynamic system takes three steps, and the units of this course follow them.
 
-1. *Modeling* derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
-2. *Analysis* derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
+1. [Modeling]{.def term="modeling" uses="no"} derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
+2. [Analysis]{.def term="analysis" uses="no"} derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
 3. *Control* chooses inputs that give the system the properties we want, which @sec-control covers.
 
 For a static system, control is comparatively easy, since the present output depends only on the present input, so we choose the input that gives the output we want now.
@@ -776,7 +778,7 @@ We define it for functions, explain why it matters for dynamic systems, and then
 
 ### What Is Linearity? {#sec-linear-def}
 
-A function $f$ is *linear* if it has two properties.
+A function $f$ is [linear]{.def aka="linearity"} if it has two properties.
 For every pair of inputs $x_1, x_2$ and every scalar $a$:
 
 $$
@@ -786,7 +788,7 @@ f(x_1 + x_2) &= f(x_1) + f(x_2) && \text{(additivity)}
 \end{aligned}
 $$ {#eq-linearity}
 
-Together, the two properties say that $f(a_1 x_1 + a_2 x_2) = a_1 f(x_1) + a_2 f(x_2)$, which is called *superposition*.
+Together, the two properties say that $f(a_1 x_1 + a_2 x_2) = a_1 f(x_1) + a_2 f(x_2)$, which is called [superposition]{.def}.
 The input to $f$ need not be a number.
 It can be a vector, or even a whole function of time, as it is when $f$ is a system that maps an input signal to an output signal.
 
@@ -797,12 +799,12 @@ $$
 f(2x) = 2mx + b \neq 2mx + 2b = 2f(x) .
 $$
 
-Such a function is called *affine*.
+Such a function is called [affine]{.def}.
 Every linear function satisfies $f(0) = 0$, which gives a quick test: if $f(0) \neq 0$, then $f$ is not linear.
 
 ### Why Linearity Matters {#sec-linear-why}
 
-A *linear combination* of $x_1$ and $x_2$ is $a_1 x_1 + a_2 x_2$, where the coefficients $a_1$ and $a_2$ are scalars.
+A [linear combination]{.def} of $x_1$ and $x_2$ is $a_1 x_1 + a_2 x_2$, where the coefficients $a_1$ and $a_2$ are scalars.
 A linear dynamic system is one whose ODE is a linear combination of a dependent variable and its derivatives, as in @eq-intro-smd.
 For such a system, superposition holds for the map from input to output (with zero initial conditions).
 The response to a sum of inputs is the sum of the responses to each input, and doubling the input doubles the response.
@@ -1042,6 +1044,179 @@ $$
 Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output.
 The Laplace transform in @sec-solving-odes is an integral, so it is linear too, and that is what lets it turn linear ODEs into algebra.
 
+## Review: Math Notation {#sec-math-review}
+
+One way to think of this course is as applied differential equations for engineers.
+Before we use that math, we review the notation for numbers, vectors, and matrices that every later chapter uses.
+Vectors and matrices matter most in @sec-ss, which writes a whole system as one matrix equation.
+
+::: {.callout-important title="Key idea"}
+Math letters and symbols, such as $t$, $x$, $y$, $\alpha$, and $\beta$, have no meaning of their own.
+They mean only what we define them to mean.
+Instead of the "$x$ axis" of a plot, it is better to say the *horizontal axis*, or to name the axis after the variable it actually represents.
+For example, in this course we often use the horizontal axis to represent time.
+:::
+
+### Grammar and References {#sec-math-grammar}
+
+Math is part of language, so we write each mathematical statement as part of a complete sentence, even when it sits on its own line.
+For example, $a = 2$ and
+
+$$
+b = 3
+$$ {#eq-math-example}
+
+are both statements in the middle of this sentence.
+The equation on its own line has a number, so we can refer to it as @eq-math-example.
+
+### Scalars and Sets {#sec-math-scalars}
+
+Consider a quantity $x \in \mathbb{R}$.
+The symbol $\in$ means "in," and $\mathbb{R}$ is the real number line, which is the set of all real numbers.
+We call $x$ a [scalar]{.def}.
+The name comes from scaling.
+If $y \in \mathbb{R}$ is another number, then the product $xy$ is $y$ scaled by $x$.
+There are three common ways to write this product, $xy = x \times y = x \cdot y$.
+
+We use $\mathbb{N}$ for the [natural numbers]{.def term="natural number" aka="counting number" uses="no"}, also called the counting numbers, so $\mathbb{N} = \{1, 2, 3, \ldots\}$.
+In this book, counting starts at 1.
+We use $\mathbb{Z}$ for the [integers]{.def term="integer" uses="no"}, so $\mathbb{Z} = \{\ldots, -2, -1, 0, 1, 2, \ldots\}$.
+Curly brackets denote a [set]{.def uses="no"}, which is a collection of objects.
+Every natural number and every integer is also a real number, so $\mathbb{N}$ and $\mathbb{Z}$ are [subsets]{.def term="subset"} of $\mathbb{R}$.
+We write this as $\mathbb{N} \subset \mathbb{R}$ and $\mathbb{Z} \subset \mathbb{R}$.
+
+### Vectors {#sec-math-vectors}
+
+A scalar is a single number, while a [vector]{.def} is a list of numbers.
+We write $x \in \mathbb{R}^n$, with $n \in \mathbb{N}$, to say that $x$ is a vector of $n$ real numbers.
+By default, a vector is a *column* of numbers, so $x$ has $n$ rows and 1 column, and its size is $n \times 1$.
+For example, with $n = 2$, let
+
+$$
+x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+\quad \text{and} \quad
+y = \begin{bmatrix} 3 \\ 2 \end{bmatrix} .
+$$ {#eq-math-vectors}
+
+Both vectors are in $\mathbb{R}^2$, which we also write as $\mathbb{R}^{2 \times 1}$ to show both dimensions.
+We call them *two-dimensional*, or 2-D.
+A scalar is a $1 \times 1$ vector.
+
+#### Transpose
+
+The [transpose]{.def} of a vector swaps its rows and columns, which turns a column into a row.
+We write the transpose with a superscript $\top$, as in
+
+$$
+x^\top = \begin{bmatrix} 1 & 2 \end{bmatrix} \in \mathbb{R}^{1 \times 2} .
+$$
+
+#### Addition and Subtraction
+
+We add and subtract vectors entry by entry, so the two vectors must have the same size.
+For the vectors in @eq-math-vectors,
+
+$$
+\begin{aligned}
+x + y &= \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 + 3 \\ 2 + 2 \end{bmatrix}
+= \begin{bmatrix} 4 \\ 4 \end{bmatrix} \quad \text{and} \\
+x - y &= \begin{bmatrix} 1 \\ 2 \end{bmatrix} - \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 - 3 \\ 2 - 2 \end{bmatrix}
+= \begin{bmatrix} -2 \\ 0 \end{bmatrix} .
+\end{aligned}
+$$
+
+#### Multiplication
+
+There are many kinds of vector multiplication, and we use two of them in this course.
+The first is [scalar multiplication]{.def}, which multiplies every entry of a vector by the same scalar.
+For example,
+
+$$
+2x = 2 \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 2 \times 1 \\ 2 \times 2 \end{bmatrix}
+= \begin{bmatrix} 2 \\ 4 \end{bmatrix} .
+$$
+
+The second is the [inner product]{.def}, also called the [dot product]{.def} because we write it with a dot.
+It takes two vectors of the same size and multiplies each entry of one by the matching entry of the other.
+Then it adds those products, so the result is a scalar.
+For example,
+
+$$
+x \cdot y = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \cdot \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= (1 \times 3) + (2 \times 2) = 7 .
+$$
+
+### Matrices {#sec-math-matrices}
+
+A vector is a single column of numbers, while a [matrix]{.def aka="matrices"} has rows and columns of numbers.
+We use capital letters for matrices.
+A matrix $M \in \mathbb{R}^{n \times m}$ has $n$ rows and $m$ columns.
+For example, consider
+
+$$
+A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \in \mathbb{R}^{2 \times 3}
+\quad \text{and} \quad
+B = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \in \mathbb{R}^{2 \times 2} .
+$$ {#eq-math-matrices}
+
+#### Transpose
+
+The transpose of a matrix turns each column into a row, in order, so the first column becomes the first row.
+Another way to see it is as a reflection of the entries across the [main diagonal]{.def}, which runs from the top-left entry down and to the right.
+For example,
+
+$$
+A^\top = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix} \in \mathbb{R}^{3 \times 2} .
+$$
+
+A matrix that equals its own transpose is [symmetric]{.def term="symmetric matrix"}.
+Since $B^\top = B$, the matrix $B$ is symmetric.
+The matrix $B$ is also [diagonal]{.def term="diagonal matrix"}, because every entry off its main diagonal is zero.
+
+#### Multiplication
+
+We write the product of two matrices by placing them side by side, with no symbol between them.
+Each entry of the product $BA$ is the dot product of a row of $B$ with a column of $A$.
+The entry in row $i$ and column $k$ of $BA$ comes from row $i$ of $B$ and column $k$ of $A$.
+For example,
+
+$$
+\begin{aligned}
+BA &= \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+\begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \\
+&= \begin{bmatrix}
+1 \cdot 1 + 0 \cdot 4 & 1 \cdot 2 + 0 \cdot 5 & 1 \cdot 3 + 0 \cdot 6 \\
+0 \cdot 1 - 1 \cdot 4 & 0 \cdot 2 - 1 \cdot 5 & 0 \cdot 3 - 1 \cdot 6
+\end{bmatrix} \\
+&= \begin{bmatrix} 1 & 2 & 3 \\ -4 & -5 & -6 \end{bmatrix} \in \mathbb{R}^{2 \times 3} .
+\end{aligned}
+$$
+
+Each dot product needs a row and a column of the same length.
+So the product $XY$ exists only when the number of *columns* of $X$ equals the number of *rows* of $Y$.
+For $X \in \mathbb{R}^{n \times m}$ and $Y \in \mathbb{R}^{m \times p}$, the product $XY$ is in $\mathbb{R}^{n \times p}$.
+The product $YX$ exists only if $p = n$, and even then it usually differs from $XY$, so the order of a matrix product matters.
+For the matrices in @eq-math-matrices, $AB$ does not exist, because $A$ has 3 columns and $B$ has 2 rows.
+The product $A^\top B$ does exist, and it is in $\mathbb{R}^{3 \times 2}$.
+
+A vector is a matrix with one column, so the same rule multiplies a matrix by a vector.
+For the $x$ in @eq-math-vectors,
+
+$$
+Bx = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 \\ -2 \end{bmatrix} .
+$$
+
+The rule also connects matrix products to the dot product.
+A row vector times a column vector is a $1 \times 1$ matrix, which is a scalar, so
+
+$$
+x \cdot y = x^\top y = \begin{bmatrix} 1 & 2 \end{bmatrix} \begin{bmatrix} 3 \\ 2 \end{bmatrix} = 7 .
+$$
+
 ## Review: Complex Numbers {#sec-complex}
 
 The Laplace transform in @sec-solving-odes produces complex numbers, so we review them here.
@@ -1049,20 +1224,20 @@ We define complex numbers, give their rectangular and polar forms, and list the 
 
 ### Definitions {#sec-complex-def}
 
-The *imaginary unit* is $j = \sqrt{-1}$, so that $j^2 = -1$.
+The [imaginary unit]{.def} is $j = \sqrt{-1}$, so that $j^2 = -1$.
 Engineers write $j$ rather than $i$, because $i$ usually denotes electric current.
-A *complex number* is
+A [complex number]{.def} is
 
 $$
 z = a + jb ,
 $$ {#eq-complex-rect}
 
 where $a$ and $b$ are real numbers.
-We call $a = \operatorname{Re}(z)$ the *real part* and $b = \operatorname{Im}(z)$ the *imaginary part*.
-@eq-complex-rect is the *rectangular form*, and it plots $z$ as the point $(a, b)$ on the *complex plane*, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
+We call $a = \operatorname{Re}(z)$ the [real part]{.def} and $b = \operatorname{Im}(z)$ the [imaginary part]{.def}.
+@eq-complex-rect is the [rectangular form]{.def}, and it plots $z$ as the point $(a, b)$ on the [complex plane]{.def}, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
 
 The same point can be given by its distance from the origin and its angle from the positive real axis.
-The *magnitude* and *phase angle* of $z$ are
+The [magnitude]{.def} and [phase angle]{.def} of $z$ are
 
 $$
 |z| = \sqrt{a^2 + b^2}, \qquad \angle z = \operatorname{atan2}(b, a) ,
@@ -1070,14 +1245,14 @@ $$ {#eq-complex-mag}
 
 where $\operatorname{atan2}$ is the two-argument arctangent, which places the angle in the correct quadrant.
 The plain $\tan^{-1}(b/a)$ gives the wrong angle when $a < 0$.
-Euler's formula,
+[Euler's formula]{.def},
 
 $$
 e^{j\theta} = \cos\theta + j\sin\theta ,
 $$ {#eq-euler}
 
-turns these into the *polar form* $z = |z|\,e^{j\angle z}$.
-The *complex conjugate* of $z = a + jb$ is $\bar{z} = a - jb = |z|\,e^{-j\angle z}$, which is $z$ reflected across the real axis.
+turns these into the [polar form]{.def} $z = |z|\,e^{j\angle z}$.
+The [complex conjugate]{.def aka="conjugate"} of $z = a + jb$ is $\bar{z} = a - jb = |z|\,e^{-j\angle z}$, which is $z$ reflected across the real axis.
 
 ### Operations {#sec-complex-ops}
 
@@ -1210,4 +1385,5 @@ Models are approximations, and a good model is accurate enough for the decision 
 LTI models have constant coefficients, LTV models have coefficients that change with time, and nonlinear models have the dependent variable or its derivatives appear nonlinearly.
 Open-loop control computes the input from the reference alone, while closed-loop control feeds the measured output back, which lets it reject disturbances and tolerate model errors.
 A linear system satisfies superposition, and that property is what makes the Laplace transform of @sec-solving-odes work.
+Vectors and matrices add entry by entry, and a matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
 Complex numbers are added in rectangular form and multiplied or divided most easily in polar form.
