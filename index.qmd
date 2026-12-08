@@ -18,6 +18,12 @@ Pick a language with the tabs below a demo; the book remembers your choice on ev
 
 To make your own plots match the ones in this book, download the style file from the top of the repository, `me3017style.py` for Python or `me3017_style.m` for MATLAB, and call `me3017style.use()` or `me3017_style()` before plotting.
 
+## Acknowledgments {.unnumbered}
+
+Profs. Jun Ueda, Ye Zhao, and Nader Sadegh kindly provided early versions of the notes used to develop this course material.
+Dr. Jacob Blevins and Mr. Bin Kwon have co-instructed the course with me, and provided many worked examples and homework or exam questions.
+And thank you to the innumerable students who have caught so many errors in the notes, homework, and exams.
+
 ## Draft status {.unnumbered}
 
 This draft contains all eleven units of the course.
