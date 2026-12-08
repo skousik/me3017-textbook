@@ -23,7 +23,8 @@ We call each of these a [differential equation of motion]{.def aka="DEOM"} (DEOM
 
 A pickup truck driving over rocks contains every element of this chapter.
 Its body is a mass that can move up and down and tip forward and back.
-At each axle, a spring holds the body up and a damper slows its motion, and the tires act as stiff springs between the wheels and the ground.
+At each axle, a spring holds the body up and a damper slows its motion.
+The tires act as stiff springs between the wheels and the ground.
 A crate sitting loose on the bed shows what the passengers would feel.
 The crate stays on the bed as long as the bed pushes up on it.
 When the bed drops faster than the crate can fall, which means that the bed accelerates downward at more than 1 g, the crate leaves the bed.
@@ -33,8 +34,10 @@ When the bed drops faster than the crate can fall, which means that the bed acce
 
 Choose the spring stiffness $k$ and the damping $b$ at each axle, and the truck's speed, to carry the crate 100 m over the rocks in 10 s or less.
 The truck starts again whenever you move a slider.
-The chart shows the bed's vertical acceleration under the crate, and the gray line is your previous run.
-Soft springs let the suspension hit its bump stops, and stiff springs pass every rock straight to the bed, so you will have to balance the two.
+The chart shows the bed's vertical acceleration under the crate.
+The gray line is your previous run.
+Soft springs let the suspension hit its bump stops, while stiff springs pass every rock straight to the bed.
+You will have to balance the two.
 
 ```{ojs}
 //| echo: false
@@ -45,7 +48,8 @@ truckDemo()
 We derive DEOMs in two ways.
 The free body diagram method (@sec-fbd) sums forces and torques on each rigid body using Newton's laws.
 The energy method (@sec-energy) tracks how energy is stored, dissipated, and supplied, and recovers the same equation from an energy balance.
-Before either method, @sec-elements introduces the elements that every mechanical model is assembled from, and @sec-free-vibration closes the chapter by solving the simplest DEOMs to see how mechanical systems oscillate.
+Before either method, @sec-elements introduces the elements that every mechanical model is assembled from.
+@sec-free-vibration closes the chapter by solving the simplest DEOMs to see how mechanical systems oscillate.
 
 ::: {.callout-note}
 ## Review from ME 2202
@@ -65,9 +69,11 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw the plots instantly.
-Below each panel, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below each panel, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+The first Python run downloads a Python environment, which takes a few seconds.
+The sliders work while it loads.
 :::
 
 ## Elements of Mechanical Systems {#sec-elements}
@@ -94,7 +100,8 @@ Constant parameters keep their usual symbols: mass $m$, moment of inertia $J$, s
 
 ### Inertial Elements {#sec-inertia}
 
-An [inertial element]{.def} stores kinetic energy, and its acceleration is set by the net force or torque applied to it.
+An [inertial element]{.def} stores kinetic energy.
+Its acceleration is set by the net force or torque applied to it.
 For a body that translates along a coordinate $x$, [Newton's second law]{.def} gives
 
 $$
@@ -141,7 +148,8 @@ He also argued with Isaac Newton over credit for the inverse-square law of gravi
 ### Dampers {#sec-dampers}
 
 A [damper]{.def} dissipates energy as heat.
-A [dashpot]{.def}, the standard example, pushes a piston through oil, and the fluid friction resists motion.
+The standard example is a [dashpot]{.def}, a piston that moves through oil.
+Fluid friction on the piston resists its motion.
 An ideal damper produces a force proportional to the relative velocity of its two ends and opposite to it,
 
 $$
@@ -193,7 +201,8 @@ $$
 J\dot{\omega}_2 = \frac{n_2}{n_1}\tau_1 - b\,\omega_2 .
 $$ {#eq-gear-load}
 
-The output speed rises toward $(n_2/n_1)\tau_1/b$ with time constant $J/b$, and the input gear turns $n_2/n_1$ times faster than the output.
+The output speed rises toward $(n_2/n_1)\tau_1/b$ with time constant $J/b$.
+The input gear turns $n_2/n_1$ times faster than the output.
 Substituting $\omega_2 = (n_1/n_2)\,\omega_1$ and multiplying by $n_1/n_2$ writes the same equation in terms of the input speed,
 
 $$
@@ -363,7 +372,8 @@ hoistScene({ N: 3, m1: 8, width: 520, height: 290, figure: true })
 ```
 
 Both $x_1$ and $x_2$ are zero at the start.
-Three rope segments hold the load, and when the load rises $x_2$, each of them shortens by $x_2$.
+Three rope segments hold the load.
+When the load rises $x_2$, each of them shortens by $x_2$.
 The free end of the rope therefore pays out a length
 
 $$
@@ -388,7 +398,7 @@ $$
 $$ {#eq-pulley-accel}
 
 This block and tackle lifts the load only if $3 m_1 > m_2$, so the hanging mass must be more than a third of the load.
-Otherwise, the ground pushes up on the load to make up the difference, and neither mass moves.
+Otherwise, the ground pushes up on the load to make up the difference, so neither mass moves.
 The hanging mass enters @eq-pulley-accel as $9 m_1 = 3^2 m_1$ because it moves three times as far as the load, just as the gear ratio enters @eq-gear-reflected squared.
 
 The same steps apply to a block and tackle with any number $N$ of rope segments holding the load.
@@ -398,7 +408,8 @@ $$
 \left(m_2 + N^2 m_1\right)\ddot{x}_2 = \left(N m_1 - m_2\right) g .
 $$ {#eq-pulley-general}
 
-A block and tackle therefore trades distance for force, just as a gear train trades speed for torque, and $N$ plays the role of the gear ratio $n_2/n_1$.
+A block and tackle therefore trades distance for force, just as a gear train trades speed for torque.
+The number of segments $N$ plays the role of the gear ratio $n_2/n_1$.
 More pulleys let a lighter weight lift the load, but the weight has to fall farther to do it.
 
 ::: {.demo}
@@ -537,8 +548,10 @@ The procedure has five steps:
 ::: {.callout-note collapse="false"}
 ## History highlight: Isaac Newton
 [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton) (1642–1727) was an English mathematician and physicist.
-He stated his three laws of motion and his law of gravitation in the *Principia* (1687), and every free body diagram in this chapter applies them.
-To describe motion that changes continuously, he developed calculus at about the same time as Gottfried Leibniz, and the two argued bitterly over who was first.
+He stated his three laws of motion and his law of gravitation in the *Principia* (1687).
+Every free body diagram in this chapter applies them.
+To describe motion that changes continuously, he developed calculus at about the same time as Gottfried Leibniz.
+The two argued bitterly over who was first.
 The dot notation $\dot{x}$ that this book uses for time derivatives is Newton's.
 In his later years he ran England's Royal Mint, where he personally pursued counterfeiters.
 :::
@@ -557,10 +570,11 @@ For example, a uniform disc of mass $m$ and radius $r$ has $J_c = \tfrac{1}{2}mr
 ### Example: Spring-Mass-Damper {#sec-smd}
 
 The [spring-mass-damper]{.def} is the model we use most often in this course.
-A cart of mass $m$ rolls on a frictionless floor, a spring $k$ and a damper $b$ connect it to a wall, and an input force $u(t)$ pushes it (@fig-smd).
+A cart of mass $m$ rolls on a frictionless floor, connected to a wall by a spring $k$ and a damper $b$.
+An input force $u(t)$ pushes it (@fig-smd).
 We measure $x$ from the position where the spring is at its neutral length.
 Turned on its side, this is a [quarter-car model]{.def} of a vehicle suspension; the same equation also describes a loudspeaker cone and many other oscillating parts.
-In the vertical case gravity also acts on the mass, and @sec-equilibrium shows that it drops out of the DEOM when $x$ is measured from static equilibrium.
+In the vertical case, gravity also acts on the mass, but @sec-equilibrium shows that it drops out of the DEOM when $x$ is measured from static equilibrium.
 
 ```{ojs}
 //| echo: false
@@ -873,7 +887,8 @@ $$
 $$ {#eq-static-stretch}
 
 Now define a new coordinate $x = y - \delta$, the displacement from equilibrium.
-Since $\delta$ is constant, $\ddot{x} = \ddot{y}$, and substituting $y = x + \delta$ into @eq-hanging-y gives $m\ddot{x} + kx + k\delta = mg$.
+Since $\delta$ is constant, $\ddot{x} = \ddot{y}$.
+Substituting $y = x + \delta$ into @eq-hanging-y gives $m\ddot{x} + kx + k\delta = mg$.
 The terms $k\delta$ and $mg$ are equal by @eq-static-stretch, so they cancel:
 
 $$
@@ -961,7 +976,8 @@ tnow3 = (replay3, clock(8, 1))
 
 A massless lever pivots on a pin, with a spring $k$ attached a distance $a$ from the pivot on one side and a mass $m$ hanging from a rod a distance $b$ from the pivot on the other side (@fig-lever).
 This example shows how to combine a rotating body with a translating one.
-We let $\theta$ be the lever's rotation, positive when the mass end moves down, and we make four simplifying assumptions:
+We let $\theta$ be the lever's rotation, positive when the mass end moves down.
+We make four simplifying assumptions:
 
 1. the spring's neutral length is set so that $\theta = 0$ is a static equilibrium, so gravity cancels as in @sec-equilibrium;
 2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$ (@sec-pendulum shows what this approximation costs);
@@ -1159,7 +1175,8 @@ A longer pendulum has a lower natural frequency, so it swings more slowly.
 
 The exact DEOM @eq-pendulum is *nonlinear*, because $\sin\theta$ is not proportional to $\theta$.
 A DEOM is *linear* when each term is a constant times the coordinate or one of its derivatives, or a known input.
-Linear DEOMs obey *superposition*, which means that doubling the initial condition doubles the whole response, so the shape and the period of the motion do not depend on its size.
+Linear DEOMs obey *superposition*, which means that doubling the initial condition doubles the whole response.
+The shape and the period of the motion therefore do not depend on its size.
 Nonlinear DEOMs in general do not obey superposition.
 
 The linear model predicts the period $2\pi\sqrt{L/g}$ for every release angle.
@@ -1287,7 +1304,8 @@ Most of this course works with linear DEOMs, because the Laplace transform and s
 ## Energy Method {#sec-energy}
 
 The [energy method]{.def} derives a DEOM from a balance of energy instead of a balance of forces.
-It needs no free body diagrams, so it is often quicker for systems with many connected parts, and it gives an independent check on a DEOM found with the FBD method.
+It needs no free body diagrams, so it is often quicker for systems with many connected parts.
+It also gives an independent check on a DEOM found with the FBD method.
 We first review energy, work, and power, then write the energy stored or dissipated by each element, and finally combine them into a balance that we differentiate to recover the DEOM.
 
 ### Energy, Work, and Power {#sec-work}
@@ -1363,7 +1381,8 @@ $$
 $$ {#eq-energy-noinput}
 
 The product vanishes at every instant.
-The factor $\dot{x}$ can vanish for all time only if the mass sits at rest, so whenever the mass moves the other factor must vanish, and we recover $m\ddot{x} + kx = 0$.
+The factor $\dot{x}$ can vanish for all time only if the mass sits at rest.
+Whenever the mass moves, the other factor must vanish, which gives $m\ddot{x} + kx = 0$.
 
 **With an input and a damper.**
 For the spring-mass-damper of @sec-smd, the input force $u$ does work $W(t) = \int_0^t u(s)\,\dot{x}(s)\,ds$ on the cart, and the damper dissipates $D(t)$ from @eq-dissipated.
@@ -1375,7 +1394,8 @@ $$
 $$ {#eq-energy-balance}
 
 where $E_0$ is the initial stored energy.
-Both sides are functions of the upper limit $t$, and by the [fundamental theorem of calculus]{.def}, differentiating an integral with respect to its upper limit returns the integrand.
+Both sides are functions of the upper limit $t$.
+By the [fundamental theorem of calculus]{.def}, differentiating an integral with respect to its upper limit returns the integrand.
 Differentiating both sides therefore gives
 
 $$
@@ -1388,7 +1408,8 @@ Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 The panel below animates the spring-mass-damper of @sec-smd and tracks each term of @eq-energy-balance as the cart moves.
 The bar shows how the energy is split at the current instant, and the plot shows each term over time.
 With $b = 0$, energy moves back and forth between $T$ and $V$, and $T$ peaks each time the cart passes $x = 0$.
-With damping, $D$ grows fastest when the cart moves fastest, and the bar's total stays fixed when there is no input.
+With damping, $D$ grows fastest when the cart moves fastest.
+The bar's total stays fixed when there is no input.
 The readout checks the balance numerically.
 
 ::: {.demo}
@@ -1552,13 +1573,14 @@ print(f"max |T + V + D - E0 - W| = {np.max(np.abs(T + V + D - E0 - W)):.2e} J")
 His *Analytical Mechanics* (1788) derived equations of motion from kinetic and potential energy instead of from forces.
 The energy method in this section follows the same idea.
 He pointed out in its preface that the book contains no figures, because his method needs only algebra.
-Lagrange's equations handle systems with many connected parts, and later courses in dynamics and robotics use them to model robot arms and vehicles.
+Lagrange's equations handle systems with many connected parts, so later courses in dynamics and robotics use them to model robot arms and vehicles.
 :::
 
 ::: {.callout-note collapse="true"}
 ## More info: the impulse-momentum method
 A third route to the DEOM uses the [impulse-momentum principle]{.def}.
-The [momentum]{.def} of a mass is $p = mv$, and the change in momentum over an interval equals the impulse of the net force over that interval:
+The [momentum]{.def} of a mass is $p = mv$.
+The change in momentum over an interval equals the impulse of the net force over that interval:
 
 $$
 m\dot{x}(t + \Delta t) - m\dot{x}(t) = \int_t^{t + \Delta t} f(s)\,ds \approx f(t)\,\Delta t .

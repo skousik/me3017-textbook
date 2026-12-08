@@ -24,7 +24,8 @@ import { tankDemo } from "./assets/js/ch02-play.js"
 [Pierre-Simon Laplace]{.epigraph-author}
 :::
 
-Every model in this course is a differential equation, and to predict what a system does we have to solve it.
+Every model in this course is a differential equation.
+To predict what a system does, we have to solve its equation.
 In this chapter, we learn the Laplace transform, which turns a linear differential equation with constant coefficients into an algebra problem.
 @sec-laplace-motivation shows why we need a new method.
 @sec-laplace-def defines the transform, @sec-transforms derives the transforms of the signals we use most, and @sec-properties lists the properties that make the transform useful.
@@ -42,9 +43,11 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+The first Python run downloads a Python environment, which takes a few seconds.
+The sliders work while it loads.
 :::
 
 ## Why We Need a New Method {#sec-laplace-motivation}
@@ -58,7 +61,7 @@ $$
 \dot{q} = -cq + r .
 $$ {#eq-tank}
 
-With no inflow, $r = 0$, @eq-tank is $\dot{q} = -cq$, and calculus gives the solution directly.
+With no inflow ($r = 0$), @eq-tank reduces to $\dot{q} = -cq$, which we can solve directly.
 Separating variables and integrating gives
 
 $$
@@ -71,7 +74,8 @@ For a constant $r$, an integrating factor still works, but for an inflow that va
 The Laplace transform handles all of these cases the same way, by turning calculus into algebra.
 
 Before we solve anything, try to control the tank yourself.
-The demo below starts with 20 L in a tank that drains with $c = 0.2$ 1/s, and the goal is to fill it to the 60 L line and hold it there.
+The demo below starts with 20 L in a tank that drains with $c = 0.2$ 1/s.
+Your goal is to fill the tank to the 60 L line and hold it there.
 By hand, you open and close the inflow valve as the water rises.
 With a plan, you choose an inflow, a time to switch, and a second inflow, which is a sum of two steps.
 The chart then splits the volume into three pieces, one from the water that was already in the tank and one from each step.
@@ -221,8 +225,9 @@ The flow coefficient sets how fast it gets there: after one time constant $1/c$,
 
 ## The Laplace Transform {#sec-laplace-def}
 
-Solving differential equations is hard, and algebra is comparatively easy.
-The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$, and under this conversion, derivatives become multiplication by $s$.
+Solving a differential equation is hard, but solving an algebraic equation is comparatively easy.
+The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$.
+Under this conversion, derivatives become multiplication by $s$.
 A linear differential equation in $t$ therefore becomes an algebraic equation in $s$.
 
 The [Laplace transform]{.def} of a signal $f(t)$ is
@@ -232,7 +237,8 @@ F(s) = \mathcal{L}[f(t)] = \int_{0^-}^{\infty} f(t)\, e^{-st}\, dt ,
 $$ {#eq-laplace}
 
 where $s$ is a complex number.
-We write the transformed signal with the capital letter of the time signal, so $\mathcal{L}[x(t)] = X(s)$ and $\mathcal{L}[q(t)] = Q(s)$, and we call $F(s)$ the [s-domain]{.def} signal.
+We write the transformed signal with the capital letter of the time signal, so $\mathcal{L}[x(t)] = X(s)$ and $\mathcal{L}[q(t)] = Q(s)$.
+We call $F(s)$ the [s-domain]{.def} signal.
 The lower limit $0^-$ means a time infinitesimally before zero, $0^- = \lim_{\varepsilon \to 0^+} (-\varepsilon)$.
 It makes the integral include anything that happens exactly at $t = 0$, such as an impulse, which matters in @sec-impulse and @sec-differentiation.
 The transform ignores $f(t)$ for $t < 0$, so we assume throughout that signals start at $t = 0$.
@@ -243,7 +249,7 @@ In this course, we find inverse transforms from a table instead of from a formul
 ::: {.callout-note collapse="true"}
 ## More info: convergence and the inverse-transform integral
 The integral in @eq-laplace converges only when the real part of $s$ is large enough to make $f(t)e^{-st}$ decay.
-For the signals in this course, such values of $s$ exist, and we assume $s$ is one of them.
+For the signals in this course, such values of $s$ exist, so we assume $s$ is one of them.
 
 The inverse transform also has an integral formula,
 
@@ -359,7 +365,7 @@ print(f"table formula F(s):                {F(sval):.5f}")
 :::
 
 For a sine or cosine, the weighted signal takes both signs, so parts of the area cancel.
-For a ramp at small $s$, the weighted signal decays slowly, and the area grows like $1/s^2$.
+For a ramp at small $s$, the weighted signal decays slowly, so the area grows like $1/s^2$.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Pierre-Simon Laplace
@@ -441,7 +447,8 @@ $$ {#eq-lt-step}
 Steps model on-off events, such as pressing a button, opening a valve, or applying a constant force.
 
 The value of the step exactly at $t = 0$ is a convention.
-Engineers pick whichever value is convenient, and we use $\mathbf{1}(0) = 1$.
+Engineers pick whichever value is convenient.
+In this book, $\mathbf{1}(0) = 1$.
 Since the Laplace transform ignores what a signal does before $t = 0$, multiplying a signal by $\mathbf{1}(t)$ does not change its transform.
 We use the step to make explicit that a signal starts at zero, as in $f(t) = e^{-at}\,\mathbf{1}(t)$, which is zero for $t < 0$ and $e^{-at}$ afterward.
 If the step is omitted, assume it is there.
@@ -483,7 +490,7 @@ Poles off the real axis always mean oscillation, as @sec-poles shows.
 
 The [unit impulse]{.def aka="Dirac delta"}, or Dirac delta $\delta(t)$, models an instantaneous bump at $t = 0$, such as a hammer tap or a collision.
 Think of it as a rectangular pulse of width $\varepsilon$ and height $1/\varepsilon$, so that its area is 1, in the limit as $\varepsilon \to 0$.
-The limit is zero everywhere except $t = 0$, and its integral over any interval containing 0 is
+The limit is zero everywhere except $t = 0$, but its integral over any interval containing 0 is
 
 $$
 \int_{0^-}^{0^+} \delta(t)\, dt = 1 .
@@ -509,7 +516,8 @@ $$ {#eq-step-impulse}
 [Paul Dirac](https://en.wikipedia.org/wiki/Paul_Dirac) (1902–1984) was an English physicist and one of the founders of quantum mechanics.
 Before he turned to mathematics, he earned a degree in electrical engineering at the University of Bristol in 1921.
 He introduced the delta function in his 1930 book *The Principles of Quantum Mechanics*.
-His 1928 equation for the electron predicted antimatter, and he shared the 1933 Nobel Prize in Physics with Erwin Schrödinger.
+His 1928 equation for the electron predicted antimatter.
+He shared the 1933 Nobel Prize in Physics with Erwin Schrödinger.
 From 1932 to 1969 he held the Lucasian chair of mathematics at Cambridge, the post that Isaac Newton had held.
 He spoke so little that his Cambridge colleagues joked about a unit called the "dirac," one word per hour.
 :::
@@ -540,7 +548,7 @@ The most important is the differentiation property, which is what turns differen
 
 ### Linearity {#sec-lt-linearity}
 
-The Laplace transform is an integral, and integrals are linear (@sec-linear-examples).
+The Laplace transform is linear, because it is an integral and integrals are linear (@sec-linear-examples).
 For signals $f_1$ and $f_2$ and constants $a_1$ and $a_2$,
 
 $$
@@ -563,7 +571,8 @@ The shifted step $\mathbf{1}(t - \tau)$ is essential, since it makes $g$ zero un
 Without it, $f(t - \tau)$ would include a piece of $f$ from before its own start.
 
 For example, the exponential $f(t) = a e^{-bt}$ has $F(s) = a/(s + b)$.
-Delayed by $\tau$, it becomes $g(t) = a e^{-b(t - \tau)}\,\mathbf{1}(t - \tau)$, which is zero until $t = \tau$ and then decays from $a$, and its transform is $G(s) = e^{-s\tau} a/(s + b)$.
+Delayed by $\tau$, it becomes $g(t) = a e^{-b(t - \tau)}\,\mathbf{1}(t - \tau)$, which is zero until $t = \tau$ and then decays from $a$.
+Its transform is $G(s) = e^{-s\tau} a/(s + b)$.
 
 In the other direction, $G(s) = e^{-s\tau}/s$ is the transform of a unit step delayed by $\tau$, $g(t) = \mathbf{1}(t - \tau)$, which jumps from 0 to 1 at $t = \tau$.
 
@@ -607,7 +616,7 @@ $$
 \mathcal{L}\left[\frac{d}{dt}\cos\omega t\right] = s\,\frac{s}{s^2 + \omega^2} - 1 = \frac{-\omega^2}{s^2 + \omega^2} = \mathcal{L}[-\omega\sin\omega t] .
 $$
 
-If we instead treat the cosine as switched on at $t = 0$, as $\cos(\omega t)\,\mathbf{1}(t)$, then $f(0^-) = 0$, and the jump from 0 to 1 adds an impulse to the derivative.
+If we instead treat the cosine as switched on at $t = 0$, as $\cos(\omega t)\,\mathbf{1}(t)$, then $f(0^-) = 0$, so the jump from 0 to 1 adds an impulse to the derivative.
 @eq-lt-derivative then gives $s^2/(s^2 + \omega^2)$, which is the transform of $\delta(t) - \omega\sin\omega t$, so it is also correct.
 The two answers differ by the impulse, which is why the value just before zero matters.
 In a differential equation, $f(0^-)$ is the [initial condition]{.def}, the state of the system before any input arrives.
@@ -663,7 +672,7 @@ For $f(t) = \sin t$, $sF(s) = s/(s^2 + 1) \to 0$ as $s \to 0$, but $\sin t$ neve
 **Example.** Take $f(t) = e^{-at} + 1$ with $a > 0$.
 
 ::: {.realworld}
-A thermometer that starts at 2 °C and is dropped into a 1 °C water bath reads $f(t)$ degrees, and it approaches the bath's temperature with the time constant $1/a$.
+A thermometer that starts at 2 °C and is dropped into a 1 °C water bath reads $f(t)$ degrees and approaches the bath's temperature with the time constant $1/a$.
 :::
 
 ::: {.goal}
@@ -695,7 +704,8 @@ $$
 \lim_{s \to 0} \int_{0^-}^{\infty} \dot{f}(t)\, e^{-st}\, dt = \lim_{s \to 0} \big(sF(s) - f(0^-)\big) .
 $$
 
-On the left, $e^{-st} \to 1$, and if $f$ settles, the limit can be moved inside the integral, which gives $\int_{0^-}^{\infty} \dot{f}(t)\, dt = f(\infty) - f(0^-)$.
+On the left, $e^{-st} \to 1$.
+If $f$ settles, we can move the limit inside the integral, which gives $\int_{0^-}^{\infty} \dot{f}(t)\, dt = f(\infty) - f(0^-)$.
 Equating the two sides and cancelling $f(0^-)$ gives @eq-fvt.
 :::
 
@@ -724,7 +734,8 @@ Poles determine how a signal behaves in time.
 After partial fraction expansion (@sec-pfe), each real pole $s = -p$ contributes a term $e^{-pt}$, and each pair of complex poles $s = \sigma \pm j\omega$ contributes $e^{\sigma t}\cos\omega t$ and $e^{\sigma t}\sin\omega t$.
 This gives two rules:
 
-- If every pole has a negative real part, every term decays, and the further left the poles are, the faster the decay.
+- If every pole has a negative real part, every term decays.
+  The further left the poles are, the faster the decay.
 - If a pole has a nonzero imaginary part, the signal oscillates, at a frequency equal to the imaginary part.
 
 Real systems that do not blow up have poles with negative real parts, so most poles we meet lie in the left half of the $s$-plane.
@@ -858,9 +869,10 @@ Keep track of the subscripts, since the coefficient found without differentiatin
 The term $1/(s + p)^2$ inverts to $t\,e^{-pt}$, which you can check by applying the differentiation property to $F(s) = 1/(s + p)$ with respect to $s$, or by evaluating @eq-laplace directly.
 
 **Case 3, several repeated poles.** The approach is the same as Case 2, applied to each repeated pole.
-The algebra is long by hand, and we leave it to software (@sec-symbolic).
+The algebra is long by hand, so we leave it to software (@sec-symbolic).
 
-**Case 4, complex poles.** Complex poles come in conjugate pairs $\sigma \pm j\omega$, and they are distinct, so @eq-pfe-distinct still applies, with complex residues.
+**Case 4, complex poles.** Complex poles come in conjugate pairs $\sigma \pm j\omega$.
+The two poles of a pair are distinct, so @eq-pfe-distinct still applies, with complex residues.
 A shortcut avoids complex arithmetic.
 Complete the square in the quadratic factor, $s^2 + 2as + b = (s + a)^2 + \omega^2$ with $\omega^2 = b - a^2$, and match the two corresponding table entries, which combine into
 
@@ -1012,7 +1024,7 @@ plt.show()
 :::
 
 The pole closer to the origin gives the mode that lasts longer, so it dominates the response after the first moment.
-With $p_1 = 1$ and $p_2 = 4$, the $e^{-4t}$ mode is gone by $t = 1$ s, and $x(t)$ is almost exactly $A_1 e^{-t}$ from then on.
+With $p_1 = 1$ and $p_2 = 4$, the $e^{-4t}$ mode is gone by $t = 1$ s, so $x(t)$ is almost exactly $A_1 e^{-t}$ from then on.
 @sec-transient uses this idea to approximate complicated systems by their slowest poles.
 
 ### Example: Complex Poles {#sec-complex-example}
@@ -1026,7 +1038,8 @@ $$
 which is the response of $\ddot{f} + 2\dot{f} + 5f = 15\cdot\mathbf{1}(t)$ from rest, $f(0) = \dot{f}(0) = 0$.
 
 ::: {.realworld}
-This is the spring-mass-damper of @sec-smd with $m = 1$ kg, $b = 2$ N·s/m, and $k = 5$ N/m, pushed by a constant 15 N force that switches on at $t = 0$, and $f$ is the cart's position in meters.
+This is the spring-mass-damper of @sec-smd with $m = 1$ kg, $b = 2$ N·s/m, and $k = 5$ N/m, pushed by a constant 15 N force that switches on at $t = 0$.
+The signal $f$ is the cart's position in meters.
 :::
 
 ::: {.goal}
@@ -1153,7 +1166,8 @@ This is the volume at which the outflow $cq$ equals the inflow $r$.
 :::
 
 The same steps work for any inflow whose transform we know.
-A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$, and only the partial fraction expansion changes.
+A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$.
+Only the partial fraction expansion changes.
 
 ### Symbolic Software {#sec-symbolic}
 
@@ -1163,7 +1177,7 @@ The code tabs under Demo 2.5 use both.
 
 Declare time as positive.
 For example, MATLAB's `laplace(heaviside(t - tau))` gives the expected $e^{-s\tau}/s$ only if `t` and `tau` are declared with `syms t tau positive`.
-Without that, the software cannot assume the delay is in the future, and it returns a more general and less useful answer.
+Without that declaration, the software must allow for a negative delay, so it returns a more general and less useful answer.
 
 ## Signal Modeling {#sec-signals}
 
@@ -1252,7 +1266,8 @@ Integrating @eq-cam directly against $e^{-st}$, by parts, gives the same result 
 :::
 
 Move the sliders below to see how the three pieces add up to the follower's motion.
-You can also drag the cam to turn it by hand, and the cursor on the lift plot follows it.
+You can also drag the cam to turn it by hand.
+The cursor on the lift plot follows the cam.
 
 ::: {.demo}
 [Demo 2.6: a cam follower built from ramps and steps]{.demo-title}

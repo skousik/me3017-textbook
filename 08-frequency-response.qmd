@@ -42,7 +42,8 @@ This chapter studies how a linear system responds to an input that oscillates fo
 The answer has a simple form.
 When a stable linear system is driven by a sinusoid, its output settles to a sinusoid of the same frequency, scaled by a *gain* and shifted by a *phase*.
 Both numbers come straight from the transfer function, evaluated at $s = j\omega$.
-A *Bode plot* draws the gain and the phase against frequency, and engineers can sketch one by hand from the poles and zeros.
+A *Bode plot* shows the gain and the phase against frequency.
+We can sketch one by hand from the poles and zeros.
 
 In @sec-u8-intro, we measure a pendulum's response to shaking and define frequency response.
 @sec-u8-stf shows that the steady-state output is a sinusoid, and computes its gain and phase from the *sinusoidal transfer function* $G(j\omega)$.
@@ -65,7 +66,8 @@ By the end of this chapter, you should be able to:
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
 On most Bode plots, you can hover to read values, and on some you can click to choose a frequency.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `bode`, `nyquist`, `lsim`, `freqresp`).
 :::
@@ -381,7 +383,8 @@ with input $u(t) = \sin(\omega t)$, whose transform is $U(s) = \omega/(s^2 + \om
 We use a sine instead of a cosine, so that $U(s)$ has no $s$ in its numerator.
 
 ::: {.realworld}
-This is the RC low-pass filter of @eq-u6-rc with $R = 1$ MΩ and $C = 1$ µF, so that $RC = 1$ s, driven by a sinusoidal voltage, and $y$ is the voltage across the capacitor.
+This is the RC low-pass filter of @eq-u6-rc with $R = 1$ MΩ and $C = 1$ µF, so that $RC = 1$ s, driven by a sinusoidal voltage.
+The output $y$ is the voltage across the capacitor.
 :::
 
 ::: {.goal}
@@ -434,7 +437,8 @@ At high frequencies, the gain falls like $1/\omega$ and the output lags by almos
 :::
 
 Demo 8.3 drives three systems with a sinusoid.
-The orange dashed curve is the steady state that @eq-u8-ss predicts, and the output converges to it once the transient dies out.
+The orange dashed curve is the steady state predicted by @eq-u8-ss.
+The output converges to it once the transient dies out.
 The Bode plot below marks the gain and phase at the input frequency; click it to choose a frequency, or press *Sweep* to watch the marker move from low to high frequencies.
 
 ::: {.demo}
@@ -607,7 +611,7 @@ Its inverse transform is
 $$
 y(t) = a e^{-j\omega t} + \bar{a}e^{j\omega t} + \underbrace{b_1e^{-p_1 t} + \cdots + b_n e^{-p_n t}}_{\text{decays to } 0}.
 $$
-The system is stable, so every pole has a negative real part, and every term $b_i e^{-p_i t}$ decays to zero.
+Since the system is stable, every pole has a negative real part, so every term $b_i e^{-p_i t}$ decays to zero.
 What remains is the steady-state output.
 The cover-up method gives its coefficients,
 $$
@@ -625,12 +629,13 @@ Repeated poles add terms like $t^k e^{-p_i t}$, which also decay, so the result 
 :::
 
 The proof needs stability.
-If any pole has a nonnegative real part, its term does not decay, and the output never settles to the sinusoid of @eq-u8-ss.
+If any pole has a nonnegative real part, its term does not decay, so the output never settles to the sinusoid of @eq-u8-ss.
 A frequency response measured or computed for an unstable system does not describe a steady state that we can observe.
 
 ::: {.callout-important title="Key idea"}
 For a stable system, the steady-state response to $A\sin(\omega t)$ is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
-The poles of $G(s)$ only contribute transients, which decay, and the input's poles at $\pm j\omega$ leave a sinusoid scaled and shifted by $G(j\omega)$.
+The poles of $G(s)$ only contribute transients, which decay.
+The input's poles at $\pm j\omega$ leave a sinusoid scaled and shifted by $G(j\omega)$.
 :::
 
 ### Relationship to the Fourier Transform {#sec-u8-fourier}
@@ -654,14 +659,17 @@ For a signal that is zero before $t = 0$, and whose Laplace transform converges 
 :::
 
 Since the system is linear, superposition (@sec-linearity) tells us what happens to a sum of sinusoids.
-Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency, and the output is the sum of the results.
-This is why the frequency response tells us everything about a linear system, and we use it on a guitar note in @sec-u8-pedal.
+Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency.
+The output is the sum of these scaled and shifted sinusoids.
+So if we know a linear system's frequency response, we can predict its response to any input.
+In @sec-u8-pedal, we apply this idea to a guitar note.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Joseph Fourier
 [Joseph Fourier](https://en.wikipedia.org/wiki/Joseph_Fourier) (1768–1830) was a French mathematician who studied how heat flows through solid bodies.
 To solve his equation for heat flow, he wrote temperature profiles as sums of sinusoids, which is the idea behind the Fourier series above.
-He was the son of a tailor, and his birth as a commoner kept him out of the French army's scientific corps until the French Revolution.
+He was the son of a tailor.
+Because he was born a commoner, he could not join the French army's scientific corps until the French Revolution.
 He later joined Napoleon's expedition to Egypt and served as the prefect, or regional governor, of Isère.
 In 1824 he argued that the atmosphere keeps the Earth warm by trapping heat that would otherwise escape.
 This was one of the first descriptions of the greenhouse effect.
@@ -678,7 +686,8 @@ In this section, we learn to sketch Bode plots by hand, which tells us how each 
 ## History highlight: Hendrik Bode
 [Hendrik Bode](https://en.wikipedia.org/wiki/Hendrik_Wade_Bode) (1905–1982) was an American engineer of Dutch descent.
 He spent most of his career at Bell Laboratories, where he designed feedback amplifiers for long-distance telephone lines, and then taught systems engineering at Harvard.
-To design amplifiers that stay stable under feedback, he drew their gain and phase against frequency on logarithmic axes, and the plots now carry his name.
+To design amplifiers that stay stable under feedback, he drew their gain and phase against frequency on logarithmic axes.
+The plots now carry his name.
 During World War II he worked on gun directors, the analog computers that aimed antiaircraft guns, which helped defend England against German V-1 flying bombs.
 :::
 
@@ -690,7 +699,8 @@ $$
 $$
 @tbl-u8-db lists some common values.
 A gain above 1 is positive in decibels, and a gain below 1 is negative.
-Each factor of 10 in gain adds 20 dB, and the frequency axis is divided into [decades]{.def term="decade"}, each a factor of 10 in frequency.
+Each factor of 10 in gain adds 20 dB.
+The frequency axis is divided into [decades]{.def term="decade"}, each a factor of 10 in frequency.
 In acoustics, 1 dB is roughly the smallest change in loudness that a listener can notice.
 
 | gain $\lvert G \rvert$ | 0.01 | 0.1 | $1/\sqrt{2}$ | 1 | $\sqrt{2}$ | 2 | 10 | 100 |
@@ -765,12 +775,13 @@ When $\omega \ll \omega_\text{n}$, the gain is about 0 dB.
 When $\omega \gg \omega_\text{n}$, the gain is about $(\omega/\omega_\text{n})^{-2}$, which is $-40\log_{10}(\omega/\omega_\text{n})$ dB, a line falling at −40 dB/decade.
 The corner frequency is the natural frequency.
 The phase goes from $0°$ to $-180°$, passing $-90°$ at $\omega_\text{n}$.
-A rough sketch falls at −90°/decade from $0.1\,\omega_\text{n}$ to $10\,\omega_\text{n}$, and the exact phase changes faster near $\omega_\text{n}$ when the damping is light.
+A rough sketch falls at −90°/decade from $0.1\,\omega_\text{n}$ to $10\,\omega_\text{n}$.
+The exact phase changes faster near $\omega_\text{n}$ when the damping is light.
 
 ### Resonance {#sec-u8-resonance}
 
 Near the corner frequency, the second-order system's gain depends strongly on the damping ratio.
-At $\omega = \omega_\text{n}$, the real part of the denominator of $G(j\omega)$ vanishes, and $|G(j\omega_\text{n})| = 1/(2\zeta)$.
+At $\omega = \omega_\text{n}$, the real part of the denominator of $G(j\omega)$ vanishes, so $|G(j\omega_\text{n})| = 1/(2\zeta)$.
 When $\zeta < 1/\sqrt{2}$, the gain has a [resonance peak]{.def} above its low-frequency value of 1.
 The peak occurs at the [resonant frequency]{.def}, slightly below the natural frequency, with height $M_\text{r}$,
 $$
@@ -941,7 +952,7 @@ The factor $1/(10s+1)$ has its corner at $\omega = 0.1$ as well, where it starts
 **Step 2.** Add the asymptotes to sketch the gain and the phase.
 
 ::: {.answer}
-Above the corner, the two slopes cancel, and the total gain is flat at 0 dB.
+Above the corner, the two slopes cancel, so the total gain is flat at 0 dB.
 The phase starts at $+90°$ and falls at −45°/decade from $\omega = 0.01$ to $\omega = 1$, ending at $0°$.
 @fig-u8-ex1 shows the sketch next to the exact curve.
 This system passes high frequencies and blocks low ones, so it is a [high-pass filter]{.def}.
@@ -1394,7 +1405,8 @@ A knob feeds part of the output back to the input, which adds a resonant peak at
 ## Nyquist Plots {#sec-u8-nyquist}
 
 A Bode plot spreads the frequency response over two plots.
-A [Nyquist plot]{.def} draws it as a single curve in the complex plane, and @sec-u10-nyquist uses that curve to tell whether a feedback loop is stable.
+A [Nyquist plot]{.def} draws it as a single curve in the complex plane.
+In @sec-u10-nyquist, we use that curve to tell whether a feedback loop is stable.
 
 ### The Frequency Response in the Complex Plane {#sec-u8-polar}
 
@@ -1438,7 +1450,8 @@ With the numbers of Demo 8.2, the curve starts at 1.02 rad/(N·m) and crosses th
 
 In the demo below, change the pendulum's length and pivot friction, and choose a frequency.
 The left plot is the Nyquist plot of $G$, solid for positive frequencies and dashed for negative ones.
-The arrow from the origin points to $G(j\omega)$ at your frequency, and the Bode plot on the right marks the same frequency, so you can match the arrow's length to the gain and its angle to the phase.
+The arrow from the origin points to $G(j\omega)$ at your frequency.
+The Bode plot on the right marks the same frequency, so you can match the arrow's length to the gain and its angle to the phase.
 Hover over the Nyquist plot to move the marker along the curve.
 
 ::: {.demo}
@@ -1549,12 +1562,13 @@ Slide the frequency up from zero and watch the arrow.
 At low frequencies, it points right along the real axis, since the pendulum follows the torque in step.
 At the natural frequency, it points straight down, a lag of 90°, and it is longest when the friction is light.
 At high frequencies, it shrinks toward the origin from the left, as the swing turns opposite to the torque.
-Lower the friction, and the curve swells into nearly a circle, which is the resonance peak of the Bode plot seen from another angle.
+If you lower the friction, the curve swells into nearly a circle, which is the resonance peak of the Bode plot seen from another angle.
 A longer pendulum starts the curve closer to the origin, since $G(0) = 1/(mg\ell)$, but crosses the imaginary axis farther out, at $-j/(b\omega_\text{n})$, since its natural frequency $\omega_\text{n} = \sqrt{g/\ell}$ is lower.
 
 ::: {.callout-important title="Key idea"}
 A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane, with the gain as the distance from the origin and the phase as the angle.
-It holds the same information as a Bode plot, and @sec-u10-nyquist uses it to decide whether a feedback loop is stable.
+It holds the same information as a Bode plot.
+In @sec-u10-nyquist, we use it to decide whether a feedback loop is stable.
 :::
 
 ## Vibration Modes {#sec-u8-vibration}
@@ -1617,7 +1631,8 @@ $$
 $$
 At low frequencies, the gain is 1, since the body rides over slow hills with the wheel.
 Near $\omega_\text{n} = \sqrt{k/m}$, the gain peaks, and the body bounces more than the road.
-At high frequencies, the gain falls at −20 dB/decade, since the damper still passes some of the road's motion to the body, and the body stays nearly still.
+At high frequencies, the body stays nearly still.
+The gain falls at only −20 dB/decade, since the damper still passes some of the road's motion to the body.
 :::
 
 A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
@@ -1783,8 +1798,9 @@ plt.show()
 :::
 
 Driving slowly, the body rides up and down with the road.
-Near 16 km/h, the road shakes the car at its natural frequency, and the body bounces several times higher than the ripples when the damping is light.
-At highway speeds, the ripples come too fast for the body to follow, and the ride is smooth.
+Near 16 km/h, the road shakes the car at its natural frequency.
+If the damping is light, the body bounces several times higher than the ripples.
+At highway speeds, the ripples come too fast for the body to follow, so the ride is smooth.
 More damping lowers the peak but passes more of the fast ripples to the body, which is the basic trade-off in suspension design.
 
 ### Example: Two Masses and Three Springs {#sec-u8-two-dof}
@@ -1831,7 +1847,7 @@ $$
 (-mB\omega^2 + 2kB - kA)\sin(\omega t) &= 0.
 \end{aligned}
 $$
-These hold for all time, and $\sin(\omega t)$ is not always zero, so the coefficients must vanish,
+Since these hold for all time and $\sin(\omega t)$ is not always zero, the coefficients must vanish,
 $$
 \begin{bmatrix} -m\omega^2 + 2k & -k \\ -k & -m\omega^2 + 2k \end{bmatrix}
 \begin{bmatrix} A \\ B \end{bmatrix} = 0.
@@ -1865,8 +1881,10 @@ Substitute each $\omega^2$ back into the first row of the matrix equation.
 
 ::: {.answer}
 Substituting each frequency back into the first equation gives the ratio $B/A$, which is the [mode shape]{.def}.
-At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$, and the carts move together, with the middle spring never stretched.
-At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$, and the carts move in opposite directions, stretching the middle spring.
+At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$.
+The carts move together, with the middle spring never stretched.
+At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$.
+The carts move in opposite directions, stretching the middle spring.
 The second mode is stiffer, so its frequency is higher.
 :::
 

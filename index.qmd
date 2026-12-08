@@ -2,7 +2,8 @@
 
 This is the interactive textbook for ME 3017, System Dynamics.
 Each chapter follows one unit of the course and mixes the derivations from lecture with demos that you can change.
-Move a slider to change a mass, a spring, or a damper, and the plots and drawings redraw immediately, so you can see how a design choice changes the way a system moves.
+If you move a slider to change a mass, a spring, or a damper, the plots and drawings redraw immediately.
+You can see how a design choice changes the way a system moves.
 
 ## Python or MATLAB {.unnumbered}
 
@@ -32,6 +33,7 @@ Units 3 through 6 cover ways to model systems, from mechanical systems (@sec-ele
 Units 7 through 10 cover how we analyze systems, with transient response (@sec-transient), frequency response (@sec-freq), linearization (@sec-lin), and stability (@sec-stab).
 Unit 11 (@sec-control) ties the course to future courses in control that a student may take.
 Two of the demos are builders.
-In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit, and each one computes the transfer function of what you drew.
+In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit.
+Each builder computes the transfer function of your drawing.
 Georgia Tech students can find the courses that build on this one in the appendix [Georgia Tech Systems and Control Courses](gt-courses.qmd).
 Please report errors or confusing passages with the *Report an issue* link in the sidebar.

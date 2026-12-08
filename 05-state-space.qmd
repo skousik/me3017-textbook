@@ -57,7 +57,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`ss`, `lsim`, `tf`) and, for the symbolic examples, the Symbolic Math Toolbox.
 :::
@@ -87,10 +88,12 @@ ssGallery()
 ```
 
 You can fly the drone yourself in the demo below, seen from the side.
-Each arrow, on the keyboard or on the pad under the scene, tilts the drone or changes its thrust so that it accelerates at 4 m/s² in that direction, and the drone keeps its speed when you let go.
+Each arrow, on the keyboard or on the pad under the scene, tilts the drone or changes its thrust so that it accelerates at 4 m/s² in that direction.
+When you let go, the drone keeps its speed.
 Its state is $z = (x, y, v_x, v_y)$, its position and velocity, and its input $u = (u_x, u_y)$ is the acceleration that the arrows command.
 Below the scene, the state equation $\dot{z} = Az + Bu$ updates as you fly.
-The matrix $A$ says that position changes at the rate of the velocity, and the matrix $B$ says that the arrows change only the velocity.
+The first two rows of $A$ make the position change at the rate of the velocity.
+The matrix $B$ has zeros in its position rows, so the arrows change only the velocity.
 
 ::: {.demo .demo-collapsed}
 [Demo 5.1: fly through the hoops]{.demo-title}
@@ -114,7 +117,8 @@ Knowing the position and the velocity is enough, so the state is the pair $(x, \
 
 We can draw the state as a point in the [state plane]{.def}, with the position on the horizontal axis and the velocity on the vertical axis.
 At every point, the equation of motion gives the state's rate of change, $(\dot{x}, \ddot{x})$, which is an arrow in the plane.
-As time passes, the state moves along these arrows, and its path is called a [trajectory]{.def aka="trajectories"}.
+As time passes, the state moves along these arrows.
+Its path is called a [trajectory]{.def aka="trajectories"}.
 The demo below draws the arrows for a spring-mass-damper with $m = 1$ kg, with the position in meters and the velocity in meters per second.
 Click anywhere in the state plane, or use the sliders, to start the cart from a different state.
 
@@ -248,7 +252,7 @@ plt.show()
 
 Two trajectories never cross, because the arrow at a point is unique, so a state has exactly one future.
 With $b > 0$, every trajectory spirals or slides into the origin, where the cart rests.
-With $b = 0$, the trajectories are closed ellipses, and the cart oscillates forever.
+With $b = 0$, the trajectories are closed ellipses, so the cart oscillates forever.
 
 ::: {.callout-important title="Key idea"}
 A system's state is the information needed to predict its future, given its input.
@@ -275,8 +279,10 @@ The state equation is a first-order differential equation, even when the system 
 The vector form handles higher derivatives by giving each of them its own state, as the examples below show.
 
 The output equation describes what we measure, which is often less than the whole state.
-For example, a phone cannot measure its velocity directly, but it measures its position with GPS and its acceleration with an accelerometer, and it estimates its velocity from those measurements.
-The matrix $C$ picks out, or combines, the states that a sensor sees, and $D$ is nonzero only if the input reaches the sensor directly.
+For example, a phone cannot measure its velocity directly, but it measures its position with GPS and its acceleration with an accelerometer.
+It estimates its velocity from those two measurements.
+The matrix $C$ picks out, or combines, the states that a sensor measures.
+The matrix $D$ is nonzero only if the input reaches the sensor directly.
 
 **Example 1.** A cart of mass $m$, attached to a wall by a spring $k$ and a damper $b$, is pushed by a force $u$, and we measure its position $y$:
 
@@ -296,7 +302,8 @@ Each integration needs its own initial condition.
 :::
 
 ::: {.answer}
-The equation is second order, so to get the position we integrate twice, and we need two states, the position and the velocity:
+The equation is second order, so to get the position we integrate twice.
+Each integration needs an initial condition, so we need two states, the position and the velocity:
 
 $$
 x_1 = y, \qquad x_2 = \dot{y} .
@@ -453,7 +460,8 @@ $$
 $$
 :::
 
-The state vector is an abstract list of numbers, and the matrices $A$, $B$, $C$, and $D$ give each entry its physical meaning.
+On its own, the state vector is just a list of numbers.
+The matrices $A$, $B$, $C$, and $D$ give each entry its physical meaning.
 The demo below builds $A$ from the sliders and simulates a step force $F_0$ on cart 1.
 
 ::: {.demo}
@@ -640,8 +648,9 @@ What is the highest derivative of $x_2$, given that its mass is zero?
 :::
 
 ::: {.answer}
-The point $x_2$ has no mass, so the forces on it must balance, and its highest derivative in these equations is $\dot{x}_2$.
-It therefore needs only one state, $x_2$ itself, and the system needs five states, $(x_1, \dot{x}_1, x_2, x_3, \dot{x}_3)$.
+The point $x_2$ has no mass, so the forces on it must balance.
+Its highest derivative in these equations is therefore $\dot{x}_2$.
+It needs only one state, $x_2$ itself, so the system needs five states, $(x_1, \dot{x}_1, x_2, x_3, \dot{x}_3)$.
 :::
 
 **Step 3.** Solve each equation for its highest derivative, and write the state equation.
@@ -853,9 +862,10 @@ plt.show()
 :::
 
 With the default gains, every gap stays positive.
-Lower the speed gain $k_d$ to about 0.4, and car 3 crashes even though car 2 does not.
+If you lower the speed gain $k_d$ to about 0.4, car 3 crashes even though car 2 does not.
 Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called [string instability]{.def}.
-Designing gains that prevent it is a control problem, and state-space models are how engineers pose it.
+Designing gains that prevent it is a control problem.
+Engineers pose this problem with state-space models.
 
 ### The Homogeneous Solution {#sec-ss-homog}
 
@@ -1113,7 +1123,8 @@ first from rest, and then from $x(0) = (1, 0)$.
 
 ::: {.realworld}
 This is the state equation of a 1 kg cart on a spring with $k = 8$ N/m and a damper with $b = 6$ N·s/m.
-A 1 N force that switches on at $t = 0$ pushes the cart, $x_1$ is its position in meters, and $x_2$ is its velocity in m/s.
+A 1 N force that switches on at $t = 0$ pushes the cart.
+The state $x_1$ is its position in meters, and $x_2$ is its velocity in m/s.
 :::
 
 ::: {.goal}
@@ -1168,7 +1179,8 @@ The position settles at $1/8$ m, where the spring force $8 \cdot \tfrac{1}{8} = 
 **Step 3.** Find the full response from $x(0) = (1, 0)$.
 
 ::: {.hint}
-The zero-input response is $e^{At}x(0)$, and the response is linear, so you can add the two parts.
+The zero-input response is $e^{At}x(0)$.
+The state equation is linear, so you can add the two parts.
 Check that your answer satisfies $x_1(0) = 1$ and $x_2(0) = 0$.
 :::
 
@@ -1316,12 +1328,13 @@ $$
 G(s) = \frac{Y(s)}{U(s)} = C(sI - A)^{-1}B + D .
 $$ {#eq-ss-to-tf}
 
-The matrix $(sI - A)^{-1}$ is the Laplace transform of the state transition matrix $e^{At}$, and it is called the [resolvent]{.def}.
+The matrix $(sI - A)^{-1}$, called the [resolvent]{.def}, is the Laplace transform of the state transition matrix $e^{At}$.
 Its entries share the denominator $\det(sI - A)$, so the poles of $G(s)$ are eigenvalues of $A$.
 For the spring-mass-damper of @eq-ss-smd, @eq-ss-to-tf gives $G(s) = 1/(ms^2 + bs + k)$, as in @sec-bd-ode.
 
 **Example 4.** In @fig-five-state, two parallel springs $k$ attach cart $m_2$ to a wall, two more connect it to cart $m_1$, and a spring $k$ and a damper $b$ in series connect $m_1$ to a second wall.
-The force $u$ pushes $m_1$, and we want the transfer function from $u$ to $x_2$.
+The force $u$ pushes $m_1$.
+We want the transfer function from $u$ to $x_2$.
 
 ```{ojs}
 //| echo: false
@@ -1360,7 +1373,8 @@ Count the highest derivative of each position, as in Example 3.
 :::
 
 ::: {.answer}
-The point $x_3$ is massless, so it needs one state, and the state vector is $q = (x_1, \dot{x}_1, x_2, \dot{x}_2, x_3)$, with
+The point $x_3$ is massless, so it needs only one state.
+The state vector is $q = (x_1, \dot{x}_1, x_2, \dot{x}_2, x_3)$, with
 
 $$
 \dot{q} = \begin{bmatrix}
@@ -1376,7 +1390,8 @@ $$
 
 **Step 3.** Find $G(s)$ with $m_1 = 1$ kg, $m_2 = 10$ kg, $k = 1$ N/m, and $b = 5$ N·s/m.
 Before you look, predict the static gain $G(0)$.
-Under a constant force, the damper eventually stops moving, so it carries no force, and the series spring-damper drops out.
+Under a constant force, the damper eventually stops moving and carries no force.
+The series spring-damper then drops out.
 What steady $x_2$ does a 1 N force then produce?
 
 ::: {.hint}
@@ -1558,7 +1573,8 @@ For a matrix in this companion form, try an eigenvector of the form $v = (1, \la
 :::
 
 ::: {.answer}
-The eigenvalues solve $\det(\lambda I - A) = \lambda^2 + 3\lambda + 2 = 0$, so $\lambda_1 = -1$ and $\lambda_2 = -2$, and the system is stable.
+The eigenvalues solve $\det(\lambda I - A) = \lambda^2 + 3\lambda + 2 = 0$, so $\lambda_1 = -1$ and $\lambda_2 = -2$.
+Both are negative, so the system is stable.
 For a matrix in companion form, $v = (1, \lambda)$ is an eigenvector for each eigenvalue $\lambda$, so
 
 $$
@@ -1597,10 +1613,11 @@ $$
 Eigenvectors are only defined up to a scale factor, so other choices of $P$ give other, equally correct modal coordinates with the same $x(t)$.
 
 The demo below shows the modes in the state plane.
-Each eigenvector is a straight line through the origin, and a trajectory that starts on one stays on it, since only that mode is excited.
+Each eigenvector spans a straight line through the origin.
+A trajectory that starts on one of these lines stays on it, since only that mode is excited.
 Any other trajectory is a sum of the two modes.
 The fast mode dies out first, so the trajectory turns onto the slow mode's line as it approaches the origin.
-Increase $k$ or decrease $b$ until the eigenvalues become complex, and the straight lines disappear.
+If you increase $k$ or decrease $b$ until the eigenvalues become complex, the straight lines disappear.
 
 ::: {.demo}
 [Demo 5.7: modes in the state plane]{.demo-title}
@@ -1748,7 +1765,9 @@ plt.show()
 
 A state-space model $\dot{x} = Ax + Bu$, $y = Cx + Du$ describes a linear system of any size with one first-order matrix equation.
 The state holds what we need to know to predict the future, which for a mechanical system is a position and a velocity for each mass, and only a position for a massless point.
-The solution is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$, and we compute it with the Laplace transform, using $e^{At} = \mathcal{L}^{-1}[(sI - A)^{-1}]$.
+The solution is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$.
+We compute it with the Laplace transform, using $e^{At} = \mathcal{L}^{-1}[(sI - A)^{-1}]$.
 A state-space model gives the transfer function $G(s) = C(sI - A)^{-1}B + D$, and a strictly proper transfer function gives a state-space model in companion form.
-A change of coordinates $x = P\hat{x}$ gives another model of the same system, and choosing the eigenvectors as the columns of $P$ separates the system into independent modes.
+A change of coordinates $x = P\hat{x}$ gives another model of the same system.
+If we choose the eigenvectors as the columns of $P$, the system separates into independent modes.
 The system is stable exactly when every eigenvalue of $A$ has a negative real part.

@@ -48,7 +48,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`) and, for the symbolic examples, the Symbolic Math Toolbox.
 :::
@@ -97,7 +98,8 @@ A sensor's voltage usually carries fast, random noise on top of the slow signal 
 The simplest fix is a resistor and a capacitor, which together form a [low-pass filter]{.def}.
 The capacitor's voltage cannot jump, so it follows slow changes in the input and averages out fast ones.
 The demo below filters a noisy sensor signal.
-The filter's *time constant* $\tau = RC$ sets how fast its output can change, and we derive it in @sec-u6-rc.
+The filter's *time constant* $\tau = RC$ sets how fast its output can change.
+We derive it in @sec-u6-rc.
 
 ::: {.demo}
 [Demo 6.2: filtering a noisy sensor signal]{.demo-title}
@@ -148,7 +150,8 @@ timePlot({
 ```
 
 Try making $\tau$ very small, and then very large.
-A small time constant lets the noise through, and a large one removes the noise but also flattens and delays the true signal.
+A small time constant lets the noise through.
+A large one removes the noise, but it also flattens and delays the true signal.
 Choosing $\tau$ is a trade-off between the two, which we will study with frequency response in a later chapter.
 
 ::: {.panel-tabset group="language"}
@@ -246,7 +249,8 @@ An inductor's current cannot jump unless the voltage is infinite.
 
 ::: {.callout-important title="Key idea"}
 Each circuit element relates a voltage to a current, or to its derivative or integral, through a constant.
-So the equations of any circuit made of these elements are linear differential equations, and we can solve them with the Laplace transform.
+So the equations of any circuit made of these elements are linear differential equations.
+We can therefore solve them with the Laplace transform.
 :::
 
 ::: {.callout-note collapse="false"}
@@ -254,8 +258,8 @@ So the equations of any circuit made of these elements are linear differential e
 [Georg Ohm](https://en.wikipedia.org/wiki/Georg_Ohm) (1789–1854) was a German physicist who did his research while teaching mathematics and physics at a Jesuit school in Cologne.
 With equipment that he built himself, he found that the current through a wire is proportional to the voltage across it.
 He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeitet* (*The Galvanic Circuit Investigated Mathematically*).
-His school did not value the work, and he resigned his post.
-Recognition came later, and the Royal Society awarded him its Copley Medal in 1841.
+His school did not value the work, so he resigned his post.
+Recognition came later, when the Royal Society awarded him its Copley Medal in 1841.
 The unit of resistance has carried his name since 1881.
 :::
 
@@ -361,7 +365,8 @@ plt.show()
 ## History highlight: Otis Boykin
 [Otis Boykin](https://en.wikipedia.org/wiki/Otis_Boykin) (1920–1982) was an American inventor who held more than 25 patents for electronic parts.
 In 1959 he patented a wire precision resistor, whose resistance was accurate and which was cheap and easy to manufacture.
-Accurate, inexpensive resistors made it practical to build electronic controllers, and Boykin's were used in early IBM computers and guided missiles.
+Accurate, inexpensive resistors made it practical to build electronic controllers.
+Boykin's resistors were used in early IBM computers and guided missiles.
 He also designed a control unit for the artificial pacemaker.
 :::
 
@@ -381,7 +386,7 @@ figSources()
 
 ::: {.callout-note collapse="true"}
 ## More info: building a current source
-Both sources are idealizations, and a current source is the further of the two from what we can build.
+Both sources are idealizations, but a current source is harder to approximate with real parts.
 A battery, a generator, or a bench power supply holds its voltage nearly constant over the currents it is designed for, so a voltage source models each of them well.
 No physical part holds its current fixed in the same direct way.
 Instead, we build a current source from a voltage source, in one of two ways.
@@ -394,7 +399,8 @@ The cost is that $R_\text{s}$ turns most of the power into heat.
 
 The second way is active.
 A sensor measures the current, and a controller adjusts the voltage of a voltage source until the measured current equals the desired current.
-This is closed-loop control (@sec-intro-control), and many motor drivers in robots work this way.
+This is closed-loop control (@sec-intro-control).
+Many motor drivers in robots work this way.
 The sensor, the controller, and the source each take time to respond, so the current lags its command.
 A sudden change in the rest of the circuit also disturbs the current until the loop corrects it.
 In this book we treat current sources as ideal, which is accurate when the circuit changes slowly compared with this delay.
@@ -438,8 +444,10 @@ The differentiation rule of @sec-differentiation turns the inductor's derivative
 : Impedances of the circuit elements, with zero initial conditions. {#tbl-u6-impedance}
 
 Impedance generalizes resistance, so impedances combine like resistances.
-Elements in [series]{.def uses="no"} carry the same current, so their voltages add, and elements in [parallel]{.def uses="no"} share the same voltage, so their currents add.
-@fig-u6-series-parallel shows both connections, and their total impedances are
+Elements in [series]{.def uses="no"} carry the same current, so their voltages add.
+Elements in [parallel]{.def uses="no"} share the same voltage, so their currents add.
+@fig-u6-series-parallel shows both connections.
+Their total impedances are
 $$
 Z_\text{series} = Z_1 + Z_2,
 \qquad
@@ -458,7 +466,8 @@ The same current $I = V_\text{in}/(Z_1 + Z_2)$ flows through both, so the voltag
 $$
 \frac{V_2(s)}{V_\text{in}(s)} = \frac{Z_2}{Z_1 + Z_2}.
 $$ {#eq-u6-divider}
-In the same way, two impedances in parallel form a [current divider]{.def}, and the current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
+In the same way, two impedances in parallel form a [current divider]{.def}.
+The current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
 Notice that each branch's share of the current is set by the *other* branch's impedance.
 
 ::: {.callout-important title="Key idea"}
@@ -479,7 +488,8 @@ The unit step of @sec-step is named for him.
 ### Kirchhoff's Laws {#sec-u6-kirchhoff}
 
 Ohm's law, $v(t) = Ri(t)$ in time or $V(s) = RI(s)$ in the Laplace domain, describes one element.
-Two laws describe how the elements connect, and both hold in the time and Laplace domains.
+Two laws describe how the elements connect.
+Both hold in the time and Laplace domains.
 
 - **Node law ([Kirchhoff's current law]{.def aka="node law"}).** At every junction, the currents entering sum to the currents leaving, because charge does not pile up in a wire.
 - **Loop law ([Kirchhoff's voltage law]{.def aka="loop law"}).** Around any closed loop, the voltage rises sum to the voltage drops, because a charge that goes around the loop returns to the same energy.
@@ -500,11 +510,13 @@ He stated his two circuit laws in 1845, while he was still a student at the Univ
 At Heidelberg he worked with the chemist Robert Bunsen, and together they showed that each element gives off its own pattern of colors when heated, which founded spectroscopy.
 They used the method to discover two new elements, cesium and rubidium.
 He also coined the term *black body* in 1860.
-He asked how a black body's glow depends on its temperature, and Max Planck's answer in 1900 was the first quantum theory.
+He asked how a black body's glow depends on its temperature.
+Max Planck answered the question in 1900 with the first quantum theory.
 :::
 
 As a larger example, consider the circuit in @fig-u6-twoloop.
-The voltage source $V_\text{in}$ drives current through the inductor $L$ in the bottom wire, and the output $V_\text{out}$ is the voltage across $C_2$.
+The voltage source $V_\text{in}$ drives current through the inductor $L$ in the bottom wire.
+The output $V_\text{out}$ is the voltage across $C_2$.
 
 ```{ojs}
 //| echo: false
@@ -590,7 +602,7 @@ V_\text{o}(s) = \frac{1}{RCs + 1}\cdot\frac{1}{s} = \frac{1}{s} - \frac{1}{s + \
 v_\text{o}(t) = 1 - e^{-t/(RC)} \quad (t \ge 0).
 $$ {#eq-u6-rc-step}
 At first the capacitor is empty, so its voltage is zero and the whole input appears across the resistor, which drives the largest current.
-As the capacitor charges, its voltage rises toward the input, the voltage across the resistor falls, and the current dies away.
+As the capacitor charges, its voltage rises toward the input, so the voltage across the resistor falls and the current dies away.
 After about $5RC$, the capacitor blocks any further current.
 :::
 
@@ -776,9 +788,10 @@ $$
 $$ {#eq-u6-twoloop}
 
 The three checks catch most algebra mistakes.
-First, the circuit has three energy-storing elements, and the transfer function is third order.
+First, the transfer function is third order, which matches the three energy-storing elements.
 Second, at $s = 0$ no current flows, so $V_\text{out} = V_\text{in}$, which matches $G(0) = 1$.
-Third, no coefficient of the denominator is negative, and a negative coefficient would signal an algebra mistake.
+Third, no coefficient of the denominator is negative.
+A negative coefficient would signal an algebra mistake.
 All coefficients must be positive for a system to be stable, but for third- and higher-order systems that test alone does not guarantee stability.
 :::
 
@@ -878,11 +891,12 @@ $$
 which misses the term $R_1C_2s$.
 :::
 
-That term is the loading, and it makes the directly connected filter slower.
+That term is the loading.
+It makes the directly connected filter slower.
 
 An [isolating amplifier]{.def} removes the loading.
 Its input draws no current, and its output holds the voltage $V_2 = KV_1$ whatever current the next stage draws.
-With the amplifier between the stages, we can analyze each side on its own, and the transfer function is the product,
+With the amplifier between the stages, we can analyze each side on its own, so the transfer function is the product,
 $$
 \frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1C_1s + 1}\cdot K\cdot\frac{1}{R_2C_2s + 1}.
 $$ {#eq-u6-isolated}
@@ -942,7 +956,8 @@ html`<div class="me-readout">R₁C₁ = ${fmt(loading.a)} s, &nbsp; R₂C₂ = $
 ```
 
 Make $R_2$ large and $C_2$ small while keeping $R_2C_2$ fixed.
-The second stage then draws little current, the loading term shrinks, and the two responses merge.
+The second stage then draws little current, so the loading term shrinks.
+The two responses merge.
 This is why a measuring instrument should have a high input impedance.
 
 ::: {.panel-tabset group="language"}
@@ -1075,7 +1090,8 @@ It shows the transfer function with your values, and also in the part names when
 To build a circuit, pick a part in the toolbar and click the space between two neighboring dots, or click one dot and then a neighbor.
 Values accept the prefixes m (milli), u (micro), k (kilo), and M (mega), so `4.7k` is 4700 Ω.
 With *Select*, click a part to change its value or to choose it as the output, or click a dot to measure that node's voltage from ground.
-The source on the left drives the circuit, and its bottom terminal is ground.
+The source on the left drives the circuit.
+Its bottom terminal is ground.
 
 ::: {.demo}
 [Demo 6.6: a circuit builder]{.demo-title}
@@ -1237,7 +1253,7 @@ In 1947 the University of Texas at Austin made her a professor of electrical eng
 
 ## Analogous Systems {#sec-u6-analogs}
 
-Sometimes we want to study a system before we build it, and a mechanical prototype can be expensive or slow to change.
+Sometimes we want to study a system before we build it, but a mechanical prototype can be expensive or slow to change.
 If a circuit obeys the same differential equation, we can build the circuit instead and measure its voltages.
 Before digital computers, engineers solved differential equations this way with [analog computers]{.def term="analog computer"}, which were circuits built to match an equation.
 Today, the analogy is still useful in reverse, because it lets us read a circuit with our intuition about masses and springs.
@@ -1408,7 +1424,8 @@ plt.show()
 ::: {.callout-note collapse="true"}
 ## More info: the force-current analogy
 A second analogy uses a current source and elements in parallel, as in the right of @fig-u6-analogs.
-All three elements share the voltage $v$, and the node law says that their currents add up to the source current,
+All three elements share the voltage $v$.
+By the node law, their currents add up to the source current,
 $$
 i_R + i_L + i_C = i
 \quad\Longrightarrow\quad
@@ -1476,7 +1493,8 @@ $$ {#eq-u6-twomass}
 Each line is a loop law.
 The second line says that around one loop, the source voltage $V$ equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
 The first line says that around a second loop, the drop across that capacitor equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
-The shared capacitor plays the role of the spring between the carts, and the output $v_\text{o} = q_1/C$ is proportional to $x_1$.
+The shared capacitor plays the role of the spring between the carts.
+The output $v_\text{o} = q_1/C$ is proportional to $x_1$.
 
 ```{ojs}
 //| echo: false
@@ -1501,7 +1519,7 @@ Eliminating $Q_2$ this way gives
 $$
 \frac{V_\text{o}(s)}{V(s)} = \frac{1}{L^2C^2s^4 + 3LCs^2 + 1}.
 $$
-The circuit has four energy-storing elements, and the transfer function is fourth order, as expected.
+The transfer function is fourth order, as expected for a circuit with four energy-storing elements.
 :::
 
 The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H and $C = 1$ F.
@@ -1599,7 +1617,7 @@ The other two come from two time constants, an electrical one, $L_\text{a}/R_\te
 
 **A simpler model.**
 In most motors, the electrical time constant is much shorter than the mechanical one.
-Then the current settles almost at once, and we can set $L_\text{a} = 0$, which gives
+Then the current settles almost at once, so we can set $L_\text{a} = 0$, which gives
 $$
 \frac{\Theta(s)}{V_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
 $$ {#eq-u6-motor-simple}
@@ -1732,7 +1750,7 @@ tnowM = (replayM, motor, clock(motor.tEnd, motor.tEnd / 5))
 
 The animation plays in slow motion, so that five seconds of animation show the whole response.
 Raise $L_\text{a}$ until the electrical time constant approaches $T_\text{m}$.
-The full model then rises more slowly at first and can overshoot, and the simplified model no longer matches it.
+The full model then rises more slowly at first and can overshoot, so the simplified model no longer matches it.
 Notice also the large current at the start, when the motor is not yet turning and no back EMF opposes the source.
 
 ::: {.panel-tabset group="language"}
@@ -1789,7 +1807,8 @@ Writing the loop law for the circuit and Newton's law for the rotor, and elimina
 
 Resistors, capacitors, and inductors relate voltage and current through $v = Ri$, $i = C\,dv/dt$, and $v = L\,di/dt$, so circuit equations are linear differential equations.
 In the Laplace domain, each element becomes an impedance, $R$, $1/(Cs)$, or $Ls$, and impedances combine in series, in parallel, and in dividers just like resistances.
-Kirchhoff's node and loop laws give one linear equation per node and per loop, and eliminating every variable except the input and output gives the circuit's transfer function.
+Kirchhoff's node and loop laws give one linear equation per node and per loop.
+When we eliminate every variable except the input and output, we get the circuit's transfer function.
 Connecting two circuits multiplies their transfer functions only when the second draws no current from the first, which an isolating amplifier ensures.
 A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness, so circuits can simulate mechanical systems.
 A DC motor couples its armature circuit to its rotor through a torque proportional to current and a back EMF proportional to speed, which gives the transfer function $\Theta/V_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.

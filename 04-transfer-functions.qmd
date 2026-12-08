@@ -23,13 +23,15 @@ import { tfGallery, rotorSchematic, dragCarScene, ballSurface, seriesDiagram, lo
 
 In @sec-solving-odes, we solved differential equations by transforming them, solving for the output, and inverting.
 Every time, the output's transform came out as a product of two factors, one set by the system and one set by the input.
-The factor set by the system is called the *transfer function*, and it is the subject of this chapter.
+The factor set by the system is called the *transfer function*, the subject of this chapter.
 
-A transfer function describes a system once, independent of any particular input, and it answers the questions engineers ask most often.
+A transfer function describes a system once, independent of any particular input.
+From it, we can answer the questions engineers ask most often.
 It gives the response to any input, the value the response settles to, and whether the system is stable.
 Block diagrams then connect transfer functions into larger systems, such as a plant with a feedback controller.
 
-Engineers identify transfer functions for real machines, and @sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion.
+Engineers identify transfer functions for real machines.
+@sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion.
 A simple version of that model explains why a plane is bumpier at high speed.
 A vertical gust of speed $w$ tilts the airflow over the wing, which changes the lift in proportion to the airspeed $V$ and pushes the plane up or down.
 The plane then picks up vertical speed until it moves with the gust, so a steady gust stops being felt while a sudden one is felt fully.
@@ -43,7 +45,8 @@ A faster plane has a larger $r$, so the same gust shakes it harder.
 ::: {.demo .demo-collapsed}
 [Demo 4.1: fly through turbulence]{.demo-title}
 
-The plane flies for 30 s through turbulence of strength $\sigma$, and a cup of coffee in its cabin spills whenever the passengers feel more than 0.3 g.
+The plane flies for 30 s through turbulence of strength $\sigma$.
+A cup of coffee in the cabin spills whenever the passengers feel more than 0.3 g.
 Find a way to fly through moderate turbulence ($\sigma = 2$ m/s) without spilling the coffee.
 One way is to slow down, which pilots do in rough air.
 Another is to turn on gust alleviation, which senses the gust and moves the flaps to cancel part of the lift it adds.
@@ -59,7 +62,7 @@ turbulenceDemo()
 @sec-tf-def defines transfer functions and shows how to find them.
 @sec-tf-use uses them to compute outputs, final values, and stability.
 @sec-improper explains why a physical system's transfer function cannot have a numerator of higher degree than its denominator.
-@sec-bd introduces block diagrams, and @sec-bd-algebra reduces any block diagram to a single transfer function.
+The last two sections introduce block diagrams (@sec-bd) and reduce any block diagram to a single transfer function (@sec-bd-algebra).
 
 By the end of this chapter, you should be able to:
 
@@ -74,7 +77,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `feedback`) and, for the symbolic examples, the Symbolic Math Toolbox.
 :::
@@ -178,7 +182,8 @@ Find the transfer function from the force $u$ to the position $y = x$, find its 
 
 ::: {.hint}
 Transform the ODE with zero initial conditions, and solve for $X(s)/U(s)$.
-The poles are the roots of the denominator, and @sec-poles says what real and imaginary parts mean.
+The poles are the roots of the denominator.
+@sec-poles relates their real and imaginary parts to the motion.
 :::
 
 ::: {.answer}
@@ -229,7 +234,8 @@ We invert the product with partial fractions, as in @sec-solving.
 The input contributes poles of its own, so $y(t)$ contains terms from the system's poles, which describe how the system moves on its own, and terms from the input's poles, which describe the steady motion the input forces.
 
 **Example: motor armature.** The rotor of an electric motor has moment of inertia $J$ and spins in bearings with viscous damping $b$, as in @sec-rotor.
-An input torque $\tau$ drives it, and its output is the angular velocity $\omega$.
+An input torque $\tau$ drives it.
+We take its angular velocity $\omega$ as the output.
 
 ::: {.goal}
 Find the transfer function from $\tau$ to $\omega$, and then the rotor's speed $\omega(t)$ after a step of torque $\tau(t) = a\,\mathbf{1}(t)$ from rest.
@@ -242,7 +248,8 @@ Sum the torques on the rotor to get a first-order ODE in $\omega$, and transform
 :::
 
 ::: {.answer}
-Summing torques gives $J\dot{\omega} + b\omega = \tau$, and transforming with $\omega(0) = 0$ gives $(Js + b)\,\Omega(s) = T(s)$, so
+Summing torques gives $J\dot{\omega} + b\omega = \tau$.
+Transforming with $\omega(0) = 0$ gives $(Js + b)\,\Omega(s) = T(s)$, so
 
 $$
 G(s) = \frac{\Omega(s)}{T(s)} = \frac{1}{Js + b} .
@@ -574,7 +581,8 @@ For the car, $sX(s) = F_0/\big(s(ms + c)\big)$ still has a pole at $s = 0$, so t
 ### Checking Stability {#sec-tf-stability}
 
 A system is [stable]{.def} if every bounded input produces a bounded output.
-This definition is called [bounded-input, bounded-output (BIBO) stability]{.def term="BIBO stability" aka="BIBO stable"}, and @sec-stab studies it in depth.
+This definition is called [bounded-input, bounded-output (BIBO) stability]{.def term="BIBO stability" aka="BIBO stable"}.
+@sec-stab studies it in depth.
 For a system with a rational transfer function, it is equivalent to a test on the poles:
 
 ::: {.callout-important title="Key idea"}
@@ -582,7 +590,8 @@ A system is stable if and only if every pole of its transfer function has a nega
 :::
 
 Each pole contributes a term to every response.
-A pole with a negative real part contributes a decaying term, and a pole with a positive real part contributes a growing one, which no input can cancel.
+A pole with a negative real part contributes a decaying term.
+A pole with a positive real part contributes a growing term, which no input can cancel.
 
 A pole on the imaginary axis is a borderline case.
 The undamped spring-mass of @eq-tf-spring-mass has poles at $\pm j\sqrt{k/m}$.
@@ -633,10 +642,11 @@ $$
 and the $e^{t}$ term grows without bound, so the ball rolls off.
 :::
 
-The same ball in a bowl has the model $\ddot{x} + x = u$, with poles at $\pm j$, and it rocks back and forth instead.
+The same ball in a bowl has the model $\ddot{x} + x = u$, with poles at $\pm j$, so it rocks back and forth instead.
 
 The demo below generalizes both cases to $\ddot{x} + b\dot{x} + kx = u$.
-A positive curvature $k$ is a bowl and a negative one is a hill, and $b$ is rolling friction.
+A positive curvature $k$ is a bowl and a negative one is a hill.
+The coefficient $b$ is rolling friction.
 Press *Poke* to hit the ball with a unit impulse, and watch how the poles predict what it does.
 
 ::: {.demo}
@@ -755,9 +765,10 @@ plt.show()
 :::
 
 Three cases are worth finding.
-With $k > 0$ and $b > 0$, both poles are in the left half-plane, and the ball settles back to the bottom of the bowl.
-With $k > 0$ and $b = 0$, the poles sit on the imaginary axis, and the ball rocks forever.
-With $k < 0$, one pole is positive for every $b$, and the ball rolls away; friction slows it but cannot stop it.
+With $k > 0$ and $b > 0$, both poles are in the left half-plane, so the ball settles back to the bottom of the bowl.
+With $k > 0$ and $b = 0$, the poles sit on the imaginary axis, so the ball rocks forever.
+With $k < 0$, one pole is positive for every $b$, so the ball rolls away.
+Friction slows it but cannot stop it.
 
 ## Improper Transfer Functions {#sec-improper}
 
@@ -905,12 +916,14 @@ plt.show()
 :::
 
 A smaller $\tau$ makes the approximation closer to a true derivative, which reduces the lag but lets more noise through.
-Choosing $\tau$ is a trade-off between the two, and it is a decision engineers make whenever they design the derivative term of a controller in @sec-control.
+Choosing $\tau$ trades lag against noise.
+Engineers make this choice whenever they design the derivative term of a controller, as in @sec-control.
 
 ## Block Diagrams {#sec-bd}
 
 Block diagrams draw how signals flow through a system and its feedback loops.
-They are standard in control engineering, and graphical tools such as Simulink are built on them.
+They are standard in control engineering.
+Graphical tools such as Simulink are built on them.
 In this section, we define the notation and draw a block diagram of an ODE model.
 
 ### Notation {#sec-bd-notation}
@@ -937,8 +950,10 @@ seriesDiagram()
 
 A circle is a [summer]{.def}.
 Its output is the sum of its inputs, each multiplied by the sign written next to it, so a summer with inputs $A$ (marked $+$) and $B$ (marked $-$) outputs $A - B$.
-The arrows show only the direction in which signals flow, and the signs carry the arithmetic.
-A dot where a wire splits is a [branch point]{.def}, and both branches carry the same signal.
+The arrows show only the direction in which signals flow.
+The signs at each summer determine whether each input is added or subtracted.
+A dot where a wire splits is a [branch point]{.def}.
+Both branches carry the same signal.
 
 @fig-bd-loop combines these into a feedback loop.
 To find its transfer function, write one equation for each intermediate signal:
@@ -947,13 +962,15 @@ $$
 Y = G_1 A, \qquad B = G_2 Y, \qquad A = X - B .
 $$
 
-Substituting the last two into the first gives $Y = G_1(X - G_2 Y)$, and solving for $Y/X$ gives
+Substituting the last two into the first gives $Y = G_1(X - G_2 Y)$.
+Solving for $Y/X$ gives
 
 $$
 \frac{Y(s)}{X(s)} = \frac{G_1(s)}{1 + G_1(s)\,G_2(s)} .
 $$ {#eq-feedback-rule}
 
-This [feedback rule]{.def} is the most important formula for block diagrams, and it holds for any negative feedback loop with $G_1$ in the [forward path]{.def} and $G_2$ in the [feedback path]{.def}.
+This [feedback rule]{.def} is the most important formula for block diagrams.
+It holds for any negative feedback loop with $G_1$ in the [forward path]{.def} and $G_2$ in the [feedback path]{.def}.
 
 ```{ojs}
 //| echo: false
@@ -1091,7 +1108,7 @@ For the same reason, a step force cannot make a mass's position or velocity jump
 
 Two block diagrams are *equivalent* if they have the same transfer function from input to output, even if their intermediate signals differ.
 The goal of [block diagram algebra]{.def} is to replace a whole diagram with one equivalent block, which is the diagram's transfer function.
-We use two methods, and you can mix them freely:
+There are two methods, which you can mix freely:
 
 - [block diagram reduction]{.def}, which replaces parts of a diagram with equivalent, simpler parts, using the rules in @fig-bd-rules; and
 - **intermediate signals**, which writes one equation per block and summer and eliminates every signal except the input and the output.
@@ -1370,7 +1387,9 @@ else:
 A transfer function $G(s) = Y(s)/U(s)$ is the ratio of a system's output and input transforms with zero initial conditions.
 It is found from an ODE by transforming and solving, and it gives back the ODE by replacing each $s$ with a time derivative.
 Physical systems have proper transfer functions; an improper one contains pure derivatives, which amplify noise without bound.
-The output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$, the final value of a stable system's step response is $a\,G(0)$, and the system is stable exactly when every pole has a negative real part.
+The output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$.
+A stable system's response to a step of size $a$ settles to $a\,G(0)$.
+A system is stable exactly when every pole has a negative real part.
 Block diagrams draw systems as connected transfer functions.
 Blocks in series multiply, blocks in parallel add, and a negative feedback loop reduces to $G/(1 + GH)$.
 Any diagram reduces to a single transfer function, either by these rules or by naming and eliminating intermediate signals.

@@ -78,13 +78,15 @@ By the end of this chapter, you should be able to:
 3. build Routh's table and use it to find the range of a gain that keeps a system stable;
 4. sketch the root locus of a feedback loop and read from it how the closed-loop poles move with the gain;
 5. decide whether a state-space model is stable from its eigenvalues, and whether an equilibrium of a nonlinear system is stable from its linearization;
-6. decide whether a feedback loop is stable with the Nyquist criterion, and find its phase margin and gain margin from its Bode plot, and explain what they measure; and
-7. explain why marginal stability, cancelling an unstable pole, and time delay are dangerous in practice.
+6. decide whether a feedback loop is stable with the Nyquist criterion;
+7. find the phase margin and gain margin of a feedback loop from its Bode plot, and explain what they measure; and
+8. explain why marginal stability, cancelling an unstable pole, and time delay are dangerous in practice.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, `margin`, `rlocus`, `nyquist`) and, for Routh's table, the Symbolic Math Toolbox.
 :::
@@ -96,8 +98,9 @@ We start with why engineers care about stability, and then define it.
 ### Motivation {#sec-u10-motivation}
 
 @fig-u10-motivation shows the same pendulum in two positions.
-Hanging down, a small nudge makes it swing a little and settle back, so we can predict where it will be long after the nudge.
-Balanced upright, a small nudge grows until the pendulum falls, and the smallest uncertainty in the nudge changes where it lands.
+When the pendulum hangs down, a small nudge makes it swing a little and settle back, so we can predict where it will be long after the nudge.
+When it is balanced upright, a small nudge grows until the pendulum falls.
+Even a tiny uncertainty in the nudge changes where it lands.
 
 ```{ojs}
 //| echo: false
@@ -114,7 +117,8 @@ We also want our models to be physically plausible, so a model that predicts unb
 :::
 
 Instability is not only a property of textbook pendulums.
-A rocket stands on the thrust of its engine like a broom balanced on a fingertip, and without control it tips over and breaks apart.
+A rocket stands on the thrust of its engine like a broom balanced on a fingertip.
+Without control, it tips over and breaks apart.
 Its flight computer measures the tilt and swivels the engine nozzle to push the tail back under the nose, much as your hand chases the bottom of the broom.
 
 In the demo below, you are the controller.
@@ -146,8 +150,10 @@ $$ {#eq-u10-rocket}
 
 with $a = 4$ s^−2^ and $b = 10$ s^−2^.
 The term $a\theta$ is the unstable part, since gravity and drag push a tilted rocket further over.
-The nozzle angle $\delta$ comes from a controller with a proportional gain $k_p$ and a derivative gain $k_d$, and the controller sees the tilt $T$ seconds late, because sensing and computing take time.
-The rocket starts at a small tilt, and if the tilt passes 60°, the flight is lost.
+The nozzle angle $\delta$ comes from a controller with a proportional gain $k_p$ and a derivative gain $k_d$.
+The controller receives the tilt $T$ seconds late, because sensing and computing take time.
+The rocket starts at a small tilt.
+If the tilt passes 60°, the flight is lost.
 Start with the default gains and slide the delay $T$ to the right.
 
 ::: {.demo}
@@ -286,7 +292,8 @@ plt.show()
 :::
 
 With the default gains, the rocket rights itself for small delays, and the tilt dies out in about two seconds.
-Near $T = 0.24$ s, the tilt oscillates for a long time, and beyond that delay, each correction arrives late enough to push the rocket further over.
+Near $T = 0.24$ s, the tilt oscillates for a long time.
+Beyond that delay, each correction arrives late enough to push the rocket further over.
 Nothing about the rocket changed, only the timing of the controller.
 We come back to this effect in @sec-u10-delay.
 
@@ -297,7 +304,8 @@ A spacecraft's motion around the Earth is nonlinear, so its path has no general 
 Johnson computed the trajectory for Alan Shepard's 1961 flight, the first by an American in space.
 Before John Glenn's orbital flight in 1962, he asked that she check the electronic computer's orbit calculations by hand.
 Her [1960 report](https://ntrs.nasa.gov/citations/19980227091) with Ted Skopinski showed how to aim a rocket at burnout so that its satellite passes over a chosen point on the Earth.
-She received the Presidential Medal of Freedom in 2015, and the 2016 film *Hidden Figures* tells part of her story.
+She received the Presidential Medal of Freedom in 2015.
+The 2016 film *Hidden Figures* tells part of her story.
 :::
 
 ### Definitions {#sec-u10-definitions}
@@ -352,7 +360,8 @@ $$
 $$
 
 which oscillate inside the envelope $\pm e^{-at}$.
-Only the real part $-a$ decides whether the envelope shrinks or grows, and the imaginary part $\omega$ only sets how fast the term oscillates.
+The real part $-a$ alone determines whether the envelope shrinks or grows.
+The imaginary part $\omega$ sets only how fast the term oscillates.
 Demo 2.4 in @sec-poles lets you drag a pair of poles across the imaginary axis and watch the envelope switch from decaying to growing.
 Demo 4.4 in @sec-tf-stability shows the same switch for a ball in a bowl and a ball on a hill.
 
@@ -399,7 +408,8 @@ R_{ij} = \frac{R_{i-1,1}\,R_{i-2,j+1} - R_{i-2,1}\,R_{i-1,j+1}}{R_{i-1,1}} .
 $$ {#eq-u10-routh-entry}
 
 For example, $R_{31} = (a_{n-1}a_{n-2} - a_{n-3})/a_{n-1}$ and $R_{32} = (a_{n-1}a_{n-4} - a_{n-5})/a_{n-1}$.
-Each row has about one fewer nonzero entry than the row two above it, and the table ends with the $s^0$ row.
+Each row has about one fewer nonzero entry than the row two above it.
+The table ends with the $s^0$ row.
 
 ::: {.callout-important title="Key idea"}
 The number of roots of the characteristic equation in the right half-plane equals the number of sign changes in the first column of Routh's table.
@@ -459,8 +469,10 @@ At $K = 1$, the $s^1$ row is all zeros, which signals roots on the imaginary axi
   Replace the zero by a small positive number $\varepsilon$, finish the table, and count sign changes as $\varepsilon \to 0^+$.
 - *A whole row of zeros.* This happens when the polynomial has roots placed symmetrically about the origin, such as a pair $\pm j\omega$ or a pair $\pm\sigma$.
   The row above defines an [auxiliary polynomial]{.def} $A(s)$, with powers of $s$ that drop by two from the row's power.
-  Its roots are the symmetric roots, and we replace the zero row by the coefficients of $dA/ds$ and continue.
-  Sign changes still count roots in the right half-plane, and roots of $A(s)$ on the imaginary axis make the system at best marginally stable.
+  Its roots are the symmetric roots.
+  We replace the zero row by the coefficients of $dA/ds$ and continue.
+  Sign changes still count roots in the right half-plane.
+  If $A(s)$ has roots on the imaginary axis, the system is at best marginally stable.
 
 The demo below builds Routh's table for any polynomial you type, as coefficients separated by commas with the highest power first.
 A coefficient can contain the gain $K$, which the slider sets.
@@ -600,9 +612,11 @@ The example with only positive coefficients shows that the quick test is not eno
 He placed first in the 1854 Tripos examination, just ahead of James Clerk Maxwell.
 Between 1855 and 1888 he coached over 600 students, and 28 of them also placed first.
 In 1868, Maxwell asked how to tell from a governor's equations whether it is stable.
-Routh answered with the table in this section, and his essay on the stability of motion won the Adams Prize in 1877.
+Routh answered with the table in this section.
+His essay on the stability of motion won the Adams Prize in 1877.
 [Adolf Hurwitz](https://en.wikipedia.org/wiki/Adolf_Hurwitz) (1859–1919) was a German mathematician who mentored the young David Hilbert and Hermann Minkowski at Königsberg.
-At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a turbine's speed regulator, and in 1895 Hurwitz answered with the determinant test below, without knowing of Routh's work.
+At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a turbine's speed regulator.
+In 1895, Hurwitz answered with the determinant test below, without knowing of Routh's work.
 :::
 
 ### Hurwitz's Determinants {#sec-u10-hurwitz}
@@ -647,7 +661,8 @@ Positive coefficients require $K > -1$, so the range is again $-1 < K < 1$.
 
 Routh's table tells us which gains keep a loop stable, but not how the response changes as we turn the gain up.
 A [root locus]{.def aka="root loci"} draws the closed-loop poles for every gain at once, so we can watch them move.
-It is one of the main design tools of classical control, and ME 4452 uses it to choose controllers.
+It is one of the main design tools of classical control.
+In ME 4452, you will use it to choose controllers.
 
 ### Drawing a Root Locus {#sec-u10-rl-rules}
 
@@ -688,7 +703,8 @@ The [angle condition]{.def} leads to a few rules for sketching a root locus by h
 6. A branch crosses the imaginary axis where Routh's table has a row of zeros, which gives both the gain and the frequency of the crossing.
 
 ME 4452 adds rules for where branches leave the real axis and at what angles they leave complex poles.
-In practice, a computer draws the locus, for example with MATLAB's `rlocus`, and the rules help us check and interpret it.
+In practice, a computer draws the locus, for example with MATLAB's `rlocus`.
+We use the rules to check and interpret the result.
 
 **Example.** Take the motor speed loop of the Routh example in @sec-u10-routh, with
 
@@ -747,7 +763,8 @@ $$
 u_\text{c} = -K\big(\theta + \tau_\text{d}\,\dot{\theta}\big) .
 $$
 
-This is a [proportional-derivative (PD) controller]{.def term="PD controller" aka="proportional-derivative controller"} with derivative time $\tau_\text{d}$, and $\tau_\text{d} = 0$ gives a [proportional (P) controller]{.def term="P controller" aka="proportional controller"}.
+This is a [proportional-derivative (PD) controller]{.def term="PD controller" aka="proportional-derivative controller"} with derivative time $\tau_\text{d}$.
+Setting $\tau_\text{d} = 0$ gives a [proportional (P) controller]{.def term="P controller" aka="proportional controller"}.
 @sec-control returns to both.
 A real motor cannot change its torque instantly, so we model it as a first-order lag, $\tau_\text{m}\dot{u} + u = u_\text{c}$, with time constant $\tau_\text{m}$.
 The loop transfer function is then
@@ -942,19 +959,23 @@ plt.show()
 Start with the pendulum hanging down and a P controller.
 The motor's pole sits far to the left, at $-1/\tau_\text{m} = -20$, and the pendulum's lightly damped poles sit at $-0.4 \pm 4.41j$.
 With three poles and no zeros, two asymptotes point into the right half-plane at ±60°, so a large enough gain makes even a hanging pendulum unstable, here at $K \approx 0.87$ N·m/rad.
-Set $\tau_\text{m} = 0$, and the motor's pole disappears.
-The two remaining branches then run straight up and down along the line $\operatorname{Re} s = -0.4$, and no gain makes the loop unstable.
+If you set $\tau_\text{m} = 0$, the motor's pole disappears.
+The two remaining branches then run straight up and down along the line $\operatorname{Re} s = -0.4$, so no gain makes the loop unstable.
 
 Now choose the PD controller.
-Its zero at $-1/\tau_\text{d} = -5$ leaves only two branches that go to infinity, along vertical asymptotes at $\sigma_a = -7.9$, and every gain is stable.
+Its zero at $-1/\tau_\text{d} = -5$ leaves only two branches that go to infinity, along vertical asymptotes at $\sigma_a = -7.9$.
+Both asymptotes lie in the left half-plane, so every gain is stable.
 
 Finally, balance the pendulum upright.
 Gravity now puts a pole in the right half-plane, at $s = +4.05$.
 With P control, the branch from $+4.05$ moves left and meets the branch from $-4.85$ just to the right of the imaginary axis.
-The two then split into a complex pair that follows the ±60° asymptotes, so for every gain at least one pole stays in the right half-plane, and the pendulum falls.
+The two then split into a complex pair that follows the ±60° asymptotes.
+For every gain, at least one pole stays in the right half-plane, so the pendulum falls.
 With an ideal motor, $\tau_\text{m} = 0$, the same P controller balances the pendulum for every $K > mg\ell$, so the motor's lag is what defeats it.
 With PD control, the zero pulls both branches left.
-The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 0.98$ N·m/rad, where the motor's restoring torque per radian of tilt matches gravity's toppling torque, and every larger gain is stable.
+The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 0.98$ N·m/rad.
+At this gain, the motor's restoring torque per radian of tilt matches gravity's toppling torque.
+Every larger gain is stable.
 
 ::: {.callout-important title="Key idea"}
 A zero in the loop, such as the derivative action of a PD controller, bends the root locus to the left, toward stability.
@@ -965,7 +986,8 @@ An extra pole, such as the lag of a slow motor, bends it to the right, toward in
 ## History highlight: Walter Evans
 [Walter Evans](https://en.wikipedia.org/wiki/Walter_R._Evans) (1920–1999) was an American control engineer who studied electrical engineering at Washington University in St. Louis and UCLA.
 He invented the root locus method in 1948, along with the *Spirule*, a plastic disk and arm for adding up the angles in the angle condition by hand.
-He worked as an engineer at General Electric, Rockwell International, and Ford Aeronautic Company, and his 1954 textbook *Control System Dynamics* brought the method into control courses.
+He worked as an engineer at General Electric, Rockwell International, and Ford Aeronautic Company.
+His 1954 textbook *Control System Dynamics* brought the method into control courses.
 He received ASME's Rufus Oldenburger Medal in 1987 and the Richard E. Bellman Control Heritage Award in 1988.
 His grandmother, Eveline Allen Burgess, was the U.S. women's chess champion from 1907 to 1920, and she taught him to play.
 :::
@@ -1007,7 +1029,8 @@ where $J$ is the *Jacobian matrix* of $f$, the matrix of partial derivatives $J_
 
 - If every eigenvalue of $J$ has a negative real part, the equilibrium is stable, and every state that starts close enough to $x^\star$ returns to it.
 - If any eigenvalue of $J$ has a positive real part, the equilibrium is unstable.
-- If some eigenvalues lie on the imaginary axis and none has a positive real part, the method says nothing, and the neglected nonlinear terms decide.
+- If some eigenvalues lie on the imaginary axis and none has a positive real part, the method is inconclusive.
+  Stability then depends on the nonlinear terms that linearization drops.
 
 **Example: the pendulum.** The damped pendulum of @sec-pendulum, with $g/L = 4$ s^−2^ and a damping coefficient $c$, has the state $x = (\theta, \dot{\theta})$ and
 
@@ -1037,8 +1060,10 @@ The product of the two roots equals the constant term.
 :::
 
 ::: {.answer}
-At $\theta^\star = 0$, the eigenvalues solve $\lambda^2 + c\lambda + 4 = 0$, so both have negative real parts whenever $c > 0$, and the hanging pendulum is stable.
-At $\theta^\star = \pi$, they solve $\lambda^2 + c\lambda - 4 = 0$, whose roots have a negative product, so one is positive, and the upright pendulum is unstable for every $c$.
+At $\theta^\star = 0$, the eigenvalues solve $\lambda^2 + c\lambda + 4 = 0$.
+Both have negative real parts whenever $c > 0$, so the hanging pendulum is stable.
+At $\theta^\star = \pi$, they solve $\lambda^2 + c\lambda - 4 = 0$.
+The product of the roots is $-4$, so one root is positive, which makes the upright pendulum unstable for every $c$.
 This is @fig-u10-motivation in equations.
 :::
 
@@ -1193,7 +1218,8 @@ Released near $\theta = \pi$, both leave the equilibrium along the same directio
 Far from an equilibrium, the curves part ways.
 From a large swing, the linear model can even predict the wrong outcome, since the nonlinear pendulum may swing over the top and settle at $\theta = 2\pi$.
 Set $c = 0$ and release the pendulum near $\theta = 0$.
-The eigenvalues are $\pm 2j$, so Lyapunov's first method cannot decide, and the nonlinear pendulum swings forever without settling.
+The eigenvalues are $\pm 2j$, so Lyapunov's first method is inconclusive.
+The nonlinear pendulum swings forever without settling.
 
 ::: {.callout-important title="Key idea"}
 We can learn whether an equilibrium of a nonlinear system is stable by linearizing about it and checking the eigenvalues of the Jacobian.
@@ -1207,13 +1233,15 @@ Linearization does not say how far the state can stray from the equilibrium and 
 It also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
 [Lyapunov's second method]{.def} answers these questions with energy-like functions of the state.
-It is outside the scope of this course, and ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
+It is outside the scope of this course.
+ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
 :::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Aleksandr Lyapunov
 [Aleksandr Lyapunov](https://en.wikipedia.org/wiki/Aleksandr_Lyapunov) (1857–1918) was a Russian mathematician who studied under Pafnuty Chebyshev at St. Petersburg University.
-Chebyshev set him the problem of which shapes a rotating mass of fluid can hold, a question about how planets form, and it led Lyapunov to ask when any motion is stable.
+Chebyshev set him the problem of which shapes a rotating mass of fluid can hold, a question about how planets form.
+This problem led Lyapunov to ask when any motion is stable.
 His 1892 doctoral thesis, *The General Problem of the Stability of Motion*, introduced both of the methods named after him.
 Engineers paid little attention to it until the 1950s, when control researchers in the Soviet Union and then the United States used his second method to analyze nonlinear control systems.
 He also proved a general form of the central limit theorem of probability in 1901.
@@ -1233,7 +1261,8 @@ $$
 y(t) = |G(j\omega)|\,A\sin\big(\omega t + \varphi\big), \qquad \varphi = \angle G(j\omega) .
 $$
 
-For realistic systems, the phase $\varphi$ is negative, meaning the output lags the input, and the lag grows with frequency.
+For realistic systems, the phase $\varphi$ is negative, which means the output lags the input.
+This lag grows with frequency.
 At some frequency the lag reaches 180°, so the output is delayed by half a period and is upside down relative to the input.
 
 @fig-u10-loop shows *unity negative feedback* around a [loop transfer function]{.def} $L(s)$.
@@ -1391,7 +1420,8 @@ L(s) = \frac{K\,e^{-sT}}{Js^2 + bs + mg\ell} .
 $$ {#eq-u10-nyquist-loop}
 
 The pendulum is stable on its own, so $P = 0$.
-Without the delay, the phase of $L$ stays between 0° and −180°, so the curve for $\omega > 0$ stays below the real axis, and the Nyquist plot never circles $-1$ for any gain.
+Without the delay, the phase of $L$ stays between 0° and −180°, so the curve for $\omega > 0$ stays below the real axis.
+The Nyquist plot therefore never circles $-1$ for any gain.
 The delay adds a phase lag that grows with frequency, which twists the end of the curve into a spiral around the origin.
 A large enough gain stretches the spiral until it circles $-1$.
 
@@ -1571,16 +1601,20 @@ plt.show()
 :::
 
 With $T = 0$, raise $K$ as far as you like.
-The curve grows, but it stays below the real axis, and the pendulum always settles, though a large gain makes it ring.
+The curve grows, but it stays below the real axis.
+The pendulum always settles, though a large gain makes it ring.
 Now set $T = 0.1$ s.
-The spiral now crosses the negative real axis, and once $K$ pushes that crossing to the left of $-1$, near $K = 1.07$ N·m/rad, the curve circles $-1$ twice, once for the positive frequencies and once for the negative ones.
-Two closed-loop poles have crossed into the right half-plane, and the swing grows.
-More pivot friction raises the gain at which this happens, and a longer delay lowers it, while the length hardly matters.
+The spiral now crosses the negative real axis.
+Once $K$ pushes that crossing to the left of $-1$, near $K = 1.07$ N·m/rad, the curve circles $-1$ twice, once for the positive frequencies and once for the negative ones.
+Two closed-loop poles have crossed into the right half-plane, so the swing grows.
+More pivot friction raises the gain at which this happens, and a longer delay lowers it.
+The length hardly matters.
 Above its natural frequency, the pendulum acts almost like a bare inertia, whose phase sits just above −180° by an amount that the friction sets, so even a short delay can supply the rest.
 In fact, the critical gain comes out close to $b/T$.
 
 ::: {.callout-important title="Key idea"}
-For a feedback loop, the number of times the Nyquist plot of $L$ circles $-1$ counts the closed-loop poles in the right half-plane, and the closer the curve passes to $-1$, the closer the loop is to oscillating on its own.
+For a feedback loop, the number of times the Nyquist plot of $L$ circles $-1$ counts the closed-loop poles in the right half-plane.
+The closer the curve passes to $-1$, the closer the loop is to oscillating on its own.
 :::
 
 For loops where $L(s)$ is itself stable and its gain crosses 1 only once, such as the loops in the rest of this chapter, the phase-lag intuition and the criterion agree.
@@ -1603,7 +1637,8 @@ $$
 \text{PM} = 180° + \angle L(j\omega_c) .
 $$ {#eq-u10-pm}
 
-The phase margin should be positive for the closed loop to be stable, and the larger it is, the further the loop is from positive feedback.
+The phase margin should be positive for the closed loop to be stable.
+The larger it is, the further the loop is from positive feedback.
 A phase margin of zero means $L(j\omega_c) = -1$, so the closed loop has poles at $s = \pm j\omega_c$ and oscillates forever at $\omega_c$.
 On a Nyquist plot (@sec-u8-polar), the gain crossover is where the curve crosses the unit circle, and the phase margin is the angle from that point to the negative real axis.
 
@@ -1658,7 +1693,7 @@ Try to factor the polynomial by grouping its first two terms and its last two te
 :::
 
 ::: {.answer}
-The gain crossover is at $\omega_c = 4$ rad/s, the phase there is −180°, and the phase margin is 0°.
+The gain crossover is at $\omega_c = 4$ rad/s, where the phase is −180°, so the phase margin is 0°.
 The closed-loop characteristic polynomial is $s^3 + 4s^2 + 16s + 64 = (s + 4)(s^2 + 16)$, which has poles at $\pm 4j$.
 :::
 
@@ -1675,7 +1710,8 @@ It is the factor, in decibels, by which we could multiply the loop gain before t
 The gain margin should be positive for the closed loop to be stable.
 On a Nyquist plot, the phase crossover is where the curve crosses the negative real axis, and the gain margin measures how far inside $-1$ that crossing lies.
 
-For Example 1, the phase of a second-order system approaches −180° but never reaches it, so the gain margin is infinite, and no gain makes that loop unstable.
+For Example 1, the phase of a second-order system approaches −180° but never reaches it, so the gain margin is infinite.
+No gain makes that loop unstable.
 For Example 2, the phase reaches −180° at $\omega_{180} = 4$ rad/s, where the gain is exactly 1, so the gain margin is 0 dB.
 If we scale the loop by a gain $K$, the gain at 4 rad/s becomes $K$, and the gain margin becomes $-20\log_{10}K$, which is positive only for $K < 1$.
 This matches the Routh table of @tbl-u10-routh-example.
@@ -1797,7 +1833,8 @@ plt.show()
 :::
 
 For $G_2$, raising $K$ shifts the magnitude curve up without changing the phase curve.
-The gain margin shrinks by the same number of decibels, and at $K = 1$ both margins reach zero together, since the two crossovers meet at 4 rad/s.
+The gain margin shrinks by the same number of decibels.
+At $K = 1$, both margins reach zero together, since the two crossovers meet at 4 rad/s.
 For $G_1$, no gain drives the phase margin to zero, though a larger gain does reduce it and makes the step response ring longer.
 
 ::: {.callout-important title="Key idea"}
@@ -1814,7 +1851,7 @@ This section covers three situations where a stability analysis on paper can mis
 A linear system is *marginally stable* when it has simple, non-repeated poles on the imaginary axis and all its other poles have negative real parts.
 Its natural response neither decays nor grows, so it is not asymptotically stable.
 It is also not BIBO stable, because an input at the frequency of the imaginary-axis poles produces resonance, an output that grows without bound, as @sec-tf-stability showed for an undamped spring and mass.
-If an imaginary-axis pole is repeated, even the natural response grows, as $t\cos(\omega t)$, and the system is unstable.
+If an imaginary-axis pole is repeated, even the natural response grows, as $t\cos(\omega t)$, so the system is unstable.
 
 For example, take
 
@@ -1944,7 +1981,8 @@ plt.show()
 :::
 
 With $\zeta = 0$ and a sine at $\sqrt{2}$ rad/s, the output grows linearly in time, even though every input value lies between −1 and 1.
-A tiny positive $\zeta$ keeps the response bounded, though large, and a tiny negative $\zeta$ makes even the step response grow.
+A tiny positive $\zeta$ keeps the response bounded, though large.
+A tiny negative $\zeta$ makes even the step response grow.
 A marginally stable model is fragile, since any small error in the model can push its poles to either side of the axis.
 
 ### Unstable Pole-Zero Cancellation {#sec-u10-cancel}
@@ -2073,7 +2111,8 @@ Each factor of 100 in $\delta$ shortens that time by about $\ln 100 \approx 4.6$
 
 ::: {.callout-important title="Key idea"}
 Never cancel an unstable pole with a zero.
-The unstable mode stays inside the system, and model errors, initial conditions, or disturbances bring it back.
+The unstable mode stays inside the system.
+Model errors, initial conditions, or disturbances bring it back.
 Stabilize an unstable plant with feedback instead, which moves its poles.
 :::
 
@@ -2121,7 +2160,8 @@ Then use @eq-u10-delay-margin, with the phase margin in radians.
 
 ::: {.answer}
 The gain crossover solves $2/\sqrt{\omega^2 + 1} = 1$, so $\omega_c = \sqrt{3} \approx 1.73$ rad/s.
-Without delay, the phase there is $-\arctan\sqrt{3} = -60°$, so $\text{PM}_0 = 120°$, and the delay margin is $(2\pi/3)/\sqrt{3} \approx 1.21$ s.
+Without delay, the phase there is $-\arctan\sqrt{3} = -60°$, so $\text{PM}_0 = 120°$.
+The delay margin is $(2\pi/3)/\sqrt{3} \approx 1.21$ s.
 With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
 :::
 
@@ -2245,11 +2285,13 @@ plt.show()
 :::
 :::
 
-As $T$ grows, the phase curve tilts down faster while the magnitude curve stays put, and the phase margin shrinks until the step response rings and then grows.
+As $T$ grows, the phase curve tilts down faster while the magnitude curve stays put.
+The phase margin shrinks until the step response rings and then grows.
 A larger gain $K$ moves the crossover to a higher frequency, where the same delay costs more phase, so a fast loop tolerates less delay.
 The wrapped plot crosses −180° many times, but the crossing that matters is the one near the gain crossover.
 The problem is not that the closed loop becomes unstable for some input frequencies.
-Stability does not depend on the input at all, and the delay makes the whole closed loop unstable once it uses up the phase margin at $\omega_c$.
+Stability does not depend on the input at all.
+Once the delay uses up the phase margin at $\omega_c$, the whole closed loop is unstable.
 
 The rocket of Demo 10.2 failed the same way.
 Its closed-loop poles reach the imaginary axis at the delay $T^\star$ where $e^{-j\omega T^\star}$ cancels the phase lead of the controller at the crossover frequency.
@@ -2261,12 +2303,14 @@ A car or an airplane feels the air at its front before the same air reaches its 
 A human operator reacts about 0.2 s after seeing a change.
 
 ::: {.callout-important title="Key idea"}
-A time delay adds phase lag without changing the gain, so it reduces the phase margin at the crossover frequency, and enough delay makes any feedback loop with a gain crossover unstable.
+A time delay adds phase lag without changing the gain, so it reduces the phase margin at the crossover frequency.
+Enough delay makes any feedback loop with a gain crossover unstable.
 :::
 
 ## Summary {#sec-u10-summary}
 
-A system is BIBO stable if every bounded input gives a bounded output, and for a rational transfer function without cancelled poles this is the same as asymptotic stability, a natural response that decays to zero.
+A system is BIBO stable if every bounded input gives a bounded output.
+For a rational transfer function without cancelled poles, this is the same as asymptotic stability, a natural response that decays to zero.
 A transfer function is stable exactly when every pole has a negative real part, and a state-space model is stable exactly when every eigenvalue of $A$ has a negative real part.
 The Routh-Hurwitz criterion counts the roots in the right half-plane without solving for them, by counting sign changes in the first column of Routh's table, which makes it the tool for finding the range of a gain that keeps a loop stable.
 The root locus draws the closed-loop poles for every value of a gain, from the open-loop poles at zero gain to the open-loop zeros or the asymptotes at infinite gain, and shows that zeros bend it toward stability while extra poles bend it away.

@@ -37,7 +37,8 @@ function setInput(input, value) {
 
 When an input changes suddenly, a system does not jump to its new steady state.
 A car that drops into a pothole bounces before it settles, and a motor takes time to spin up after we switch it on.
-The part of the response that happens before the system settles is the [transient response]{.def}, and it is often what an engineer cares about most.
+The [transient response]{.def} is the part of the response before the system settles.
+It is often what an engineer cares about most.
 In @sec-tf, we found where a stable system ends up with the final value theorem.
 This chapter answers how it gets there, and how long it takes.
 
@@ -59,7 +60,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `lsim`, and `stepinfo`).
 :::
@@ -85,7 +87,8 @@ transientGallery()
 
 A rally car that lands a jump asks the same question as the pothole.
 In the air, the suspension extends and carries no load.
-At touchdown, the car's weight suddenly lands on the springs, which is a step input, and the car also hits the ground at the speed that it fell.
+At touchdown, the car's weight suddenly lands on the springs, which is a step input.
+The car also hits the ground at the speed that it fell.
 The springs and dampers then decide how far the suspension compresses, how hard the landing feels to the driver, and how long the car bounces before the next corner.
 The demo below describes the suspension by its natural frequency $\omega_n$ and damping ratio $\zeta$, which @sec-u7-second defines.
 A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger dampers.
@@ -95,7 +98,8 @@ A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger d
 
 The car lands every time you move a slider.
 Find a suspension that lands the default jump without hitting the bump stop, keeps the driver under 5 g, and settles in under a second, then try a bigger jump.
-The chart marks the final value, the peak, and the band within 2% of the final value, and the dashed line is your previous landing.
+The chart marks the final value, the peak, and the band within 2% of the final value.
+The dashed line is your previous landing.
 Soft springs bottom out, and stiff springs or strong dampers jolt the driver, so the clean landings lie in between.
 
 ```{ojs}
@@ -106,8 +110,10 @@ jumpDemo()
 
 The demo below drives a *quarter-car model* over a pothole.
 The model keeps one wheel and the quarter of the car's body that rests on it, joined by the suspension's spring and damper.
-We assume the wheel follows the road exactly, so the road moves the bottom of the suspension, and the body responds.
-The body's natural frequency is $\omega_n = 8$ rad/s, which is typical of a passenger car, and the suspension can compress at most 9 cm before it hits its bump stop.
+We assume the wheel follows the road exactly, so the road moves the bottom of the suspension.
+The body moves in response through the spring and damper.
+The body's natural frequency is $\omega_n = 8$ rad/s, which is typical of a passenger car.
+The suspension can compress at most 9 cm before it hits its bump stop.
 Try a deep pothole at low speed, and then change the damping ratio $\zeta$ to keep the suspension off its stop.
 
 ::: {.demo}
@@ -242,7 +248,8 @@ print(f"largest compression: {100 * comp.max():.2f} cm")
 :::
 
 At low speed, the wheel drops to the bottom of the pothole and the body follows it down.
-When the wheel hits the far edge, the suspension compresses sharply, and a lightly damped suspension compresses too far.
+When the wheel hits the far edge, the suspension compresses sharply.
+If the damping is light, it compresses too far.
 At high speed, the wheel crosses the pothole before the body has time to move, so the body barely notices it.
 Finding the largest compression, and how long the bouncing lasts, are transient-response questions.
 
@@ -294,7 +301,7 @@ The goal of this chapter is to predict the peak time, overshoot, and settling ti
 
 ## First-Order Systems {#sec-u7-first}
 
-A first-order system has one pole, and its responses are the simplest to predict.
+A first-order system has one pole, so its responses are the simplest to predict.
 
 ### Examples {#sec-u7-first-examples}
 
@@ -334,12 +341,14 @@ A heavier rotor, or a smaller bearing friction, makes the motor slower.
 Many other systems are first order, or close to it, such as a cup of coffee cooling on a desk, a tank draining through a pipe, a jet engine spooling up, and the resistor-capacitor circuits of @sec-elec.
 
 A first-order system can also be unstable.
-A population whose growth rate is proportional to its size obeys $\dot{x} = rx$ with $r > 0$, so its pole is at $s = r$ in the right half-plane, and it grows exponentially instead of settling.
+A population whose growth rate is proportional to its size obeys $\dot{x} = rx$ with $r > 0$, so its pole is at $s = r$ in the right half-plane.
+The population grows exponentially instead of settling.
 In this chapter, we focus on stable systems, whose transient responses die out.
 
 ### Step Response {#sec-u7-first-step}
 
-For a step input of size $a$, $U(s) = a/s$, and partial fractions give
+For a step input of size $a$, $U(s) = a/s$.
+Partial fractions give
 
 $$
 X(s) = \frac{1}{Ts + 1}\cdot\frac{a}{s} = a\left(\frac{1}{s} - \frac{T}{Ts + 1}\right) = a\left(\frac{1}{s} - \frac{1}{s + 1/T}\right),
@@ -672,7 +681,8 @@ Many systems instead overshoot and oscillate before they settle, which a single 
 Think again about the car in a pothole, the bungee jumper, or a person landing from a jump, whose knees bend and spring back.
 Each of these systems has a mass, something that stores energy like a spring, and something that dissipates energy like a damper.
 The mass carries momentum past the equilibrium, and the spring pulls it back, so the response can overshoot and oscillate.
-If we remove the spring from a spring-mass-damper, the equation $m\ddot{x} + b\dot{x} = u$ is first order in the velocity $\dot{x}$, and the velocity creeps up to its final value like the motor's.
+If we remove the spring from a spring-mass-damper, the equation $m\ddot{x} + b\dot{x} = u$ is first order in the velocity $\dot{x}$.
+So the velocity creeps up to its final value like the motor's.
 Second-order behavior needs two ways to store energy, here as kinetic energy in the mass and potential energy in the spring, that trade energy back and forth.
 
 ### Key Properties {#sec-u7-props}
@@ -714,7 +724,8 @@ The sign of the discriminant $b^2 - 4mk$, or equivalently whether $\zeta$ is les
 Each case has its own form of solution, which we find with partial fractions as in @sec-pfe.
 
 **Underdamped**, $0 < \zeta < 1$.
-The poles are the complex pair $-\zeta\omega_n \pm j\omega_d$, with the *damped natural frequency* $\omega_d = \omega_n\sqrt{1 - \zeta^2}$, and the free response is @eq-underdamped,
+The poles are the complex pair $-\zeta\omega_n \pm j\omega_d$, with the *damped natural frequency* $\omega_d = \omega_n\sqrt{1 - \zeta^2}$.
+The free response is @eq-underdamped,
 
 $$
 x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin(\omega_d t)\right).
@@ -726,7 +737,8 @@ Since $\omega_d < \omega_n$ whenever $\zeta > 0$, damping slows the oscillation 
 For light damping, the difference is small; for example, $\zeta = 0.2$ gives $\omega_d = 0.98\,\omega_n$.
 
 **Critically damped**, $\zeta = 1$.
-The poles are both at $-\omega_n$, so the denominator of @eq-u7-free is $(s + \omega_n)^2$, and partial fractions with a repeated pole give
+The poles are both at $-\omega_n$, so the denominator of @eq-u7-free is $(s + \omega_n)^2$.
+Partial fractions with a repeated pole give
 
 $$
 x(t) = e^{-\omega_n t}\big(x_0 + (\dot{x}_0 + \omega_n x_0)\,t\big) .
@@ -854,18 +866,21 @@ plt.show()
 
 As $\zeta$ grows from 0 to 1, the envelope $e^{-\zeta\omega_n t}$ shrinks faster, so the oscillation dies out sooner.
 The poles move along a circle of radius $\omega_n$ toward the real axis, and they meet at $-\omega_n$ when $\zeta = 1$.
-As $\zeta$ grows past 1, the poles split along the real axis, and the pole $p_+$ moves toward the origin, so the response gets slower again.
+As $\zeta$ grows past 1, the poles split along the real axis.
+The pole $p_+$ moves toward the origin, so the response gets slower again.
 
 ::: {.callout-important title="Key idea"}
 Up to $\zeta = 1$, more damping makes the free response die out faster, because the envelope $e^{-\zeta\omega_n t}$ shrinks faster.
 Beyond $\zeta = 1$, more damping makes the response slower, because one pole moves toward the origin.
-Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate, and a little less damping settles even faster if a small overshoot is acceptable.
+Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate.
+If a small overshoot is acceptable, a system with a little less damping settles even faster.
 :::
 
 ### Step Response {#sec-u7-step}
 
 Now we push the spring-mass-damper with a step force of size $a$, starting from rest.
-Its transfer function is $G(s) = X(s)/U(s) = 1/(ms^2 + bs + k)$, and the final value theorem of @sec-ivt-fvt gives
+Its transfer function is $G(s) = X(s)/U(s) = 1/(ms^2 + bs + k)$.
+The final value theorem of @sec-ivt-fvt gives
 
 $$
 \lim_{t\to\infty} x(t) = \lim_{s\to 0} s\cdot\frac{1}{ms^2 + bs + k}\cdot\frac{a}{s} = \frac{a}{k} ,
@@ -882,7 +897,8 @@ $$ {#eq-u7-std}
 whose response to a step of size $a$ settles at $a$.
 For the spring-mass-damper, this is the response to a step force of size $ka$, which settles at $x = a$.
 
-For a step of size $a$, $X(s) = \omega_n^2 a / \big(s(s^2 + 2\zeta\omega_n s + \omega_n^2)\big)$, and partial fractions give the step responses below.
+For a step of size $a$, $X(s) = \omega_n^2 a / \big(s(s^2 + 2\zeta\omega_n s + \omega_n^2)\big)$.
+Partial fractions give the step responses below.
 In the underdamped case, $0 < \zeta < 1$,
 
 $$
@@ -963,13 +979,15 @@ $$
 \zeta\omega_n t_s = -\ln\left(0.02\sqrt{1 - \zeta^2}\right) .
 $$
 
-The right side is 3.91 as $\zeta \to 0$ and 4.74 at $\zeta = 0.9$, and it is close to 4 for the damping ratios we use most.
+The right side is 3.91 as $\zeta \to 0$ and 4.74 at $\zeta = 0.9$.
+It is close to 4 for the damping ratios we use most.
 So $t_s \approx 4/(\zeta\omega_n)$, the same rule as $t_s = 4T$ for a first-order system, with the time constant $1/(\zeta\omega_n)$ of the envelope.
 
 ::: {.callout-note collapse="true"}
 ## More info: accuracy of the settling-time rule
 @fig-u7-ts compares this rule with the envelope's bound and with the true settling time.
-The true settling time is a little shorter than the envelope's bound, and it jumps, because the response itself enters the band near a peak or a trough, while the envelope enters it gradually.
+The true settling time is a little shorter than the envelope's bound.
+It also jumps, because the response itself enters the band near a peak or a trough, while the envelope enters it gradually.
 
 ```{ojs}
 //| echo: false
@@ -1144,7 +1162,8 @@ Each specification in @eq-u7-specs depends on one feature of this picture.
 * Poles on the same circle around the origin have the same natural frequency $\omega_n$.
 
 In the demo below, click anywhere in the $s$-plane to move the pole pair there, or use the sliders.
-The dashed lines through the pole show the four families above, and the gray curve is the response before your last move.
+The dashed lines through the pole show the four families above.
+The gray curve is the response before your last move.
 Try moving the poles along each dashed line, and check which specification stays the same.
 
 ::: {.demo}
@@ -1308,7 +1327,8 @@ For the spring and damper, match $ms^2 + bs + k$ to $m(s^2 + 2\zeta\omega_n s + 
 :::
 
 ::: {.answer}
-A quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets both, with $M_p = 9.5\%$ and $t_s \approx 0.83$ s, and it needs a spring with $k = m\omega_n^2 = 16\,000$ N/m and a damper with $b = 2\zeta\omega_n m = 2400$ N·s/m.
+A quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets both, with $M_p = 9.5\%$ and $t_s \approx 0.83$ s.
+It needs a spring with $k = m\omega_n^2 = 16\,000$ N/m and a damper with $b = 2\zeta\omega_n m = 2400$ N·s/m.
 :::
 
 In the demo below, set the three specifications and watch the allowed region, shaded green, change.
@@ -1463,7 +1483,7 @@ Together they define a region of the $s$-plane where the poles must lie.
 Real systems often have more than two poles.
 The formulas of @sec-u7-specs still apply approximately when a pair of complex poles is much closer to the imaginary axis than all the other poles.
 Each pole contributes a term like $e^{pt}$ to the response, and the terms from poles far to the left die out quickly.
-After a short time, only the slowest poles remain, and they decide the shape of the response, as @sec-poles first noted.
+After a short time, only the terms from the slowest poles remain, so these poles set the shape of the response, as we first saw in @sec-poles.
 We call them the [dominant poles]{.def term="dominant pole"}.
 
 Consider adding a real pole at $s = -p$ to the standard second-order system, scaled so that the DC gain stays 1,
@@ -1472,9 +1492,10 @@ $$
 G_3(s) = \frac{\omega_n^2\,p}{\left(s^2 + 2\zeta\omega_n s + \omega_n^2\right)(s + p)} .
 $$
 
-If $p$ is much larger than $\zeta\omega_n$, the extra factor $p/(s + p)$ is close to 1 for the slow part of the response, and $G_3$ behaves like the second-order system @eq-u7-std.
+If $p$ is much larger than $\zeta\omega_n$, the extra factor $p/(s + p)$ is close to 1 for the slow part of the response.
+So $G_3$ behaves like the second-order system @eq-u7-std.
 A common rule of thumb is that the approximation is good when the other poles are at least five times farther from the imaginary axis than the dominant pair.
-If $p$ is small, the real pole is the slowest, and the response looks like a sluggish first-order one.
+If $p$ is small, the real pole is the slowest, so the response looks like a sluggish first-order one.
 
 ::: {.demo}
 [Demo 7.9: dominant poles]{.demo-title}
@@ -1588,23 +1609,26 @@ plt.show()
 :::
 
 When the real pole is far to the left, the two curves are almost the same.
-As it moves toward the complex pair, the third-order response rises more slowly and overshoots less, and the second-order formulas stop being accurate.
-When the real pole is closer to the imaginary axis than the complex pair, it dominates, and the response looks first order.
+As it moves toward the complex pair, the third-order response rises more slowly and overshoots less.
+The second-order formulas then stop being accurate.
+When the real pole is closer to the imaginary axis than the complex pair, it dominates, so the response looks first order.
 Zeros of the transfer function also change the transient response, which we do not study here.
 
 ::: {.callout-important title="Key idea"}
 The poles closest to the imaginary axis decay most slowly and dominate the response.
-When the other poles are at least about five times farther to the left, a higher-order system behaves like its dominant pair, and we can use the second-order formulas.
+When the other poles are at least about five times farther to the left, a higher-order system behaves like its dominant pair, so we can use the second-order formulas.
 :::
 
 ## Summary {#sec-u7-summary}
 
-The transient response is the part of a system's response that dies out, and the system's poles set its shape and its speed.
+The transient response is the part of a system's response that dies out.
+The system's poles set its shape and its speed.
 We describe a step response by its peak time $t_p$, its maximum overshoot $M_p$, and its 2% settling time $t_s$.
 A first-order system $1/(Ts + 1)$ has a pole at $-1/T$, rises without overshoot to 63.2% of its final value at $t = T$, and settles at $t_s = 4T$.
 It follows a ramp $rt$ with a steady-state error of $rT$.
 A second-order system is undamped, underdamped, critically damped, or overdamped as $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, or $\zeta > 1$.
-Critical damping gives the fastest response without oscillation, and too much damping makes the response slow again.
+Critical damping gives the fastest response without oscillation.
+More damping than that makes the response slow again.
 An underdamped second-order system has $t_p = \pi/\omega_d$, $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and $t_s \approx 4/(\zeta\omega_n)$.
 In the $s$-plane, the real part of its poles sets the settling time, the imaginary part sets the peak time, and the angle sets the overshoot, so a set of specifications defines a region where the poles must lie.
 A higher-order system whose other poles lie far to the left behaves like its dominant pair of poles.

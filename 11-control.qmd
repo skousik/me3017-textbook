@@ -27,11 +27,14 @@ import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCa
 
 So far, we have modeled systems and predicted how they respond to a given input.
 This chapter asks the reverse question, which is how to choose the input so that a system does what we want.
-A rule that computes the input from what we know is called a *controller*, and designing one is the goal of control engineering.
+A rule that computes the input from what we know is called a *controller*.
+Designing controllers is the goal of control engineering.
 
 Consider landing on the Moon.
-The lander falls toward the surface, and its only input is the thrust of its engine, which burns fuel that cannot be replaced.
-Too little thrust and the lander crashes, and too much thrust wastes the fuel that it needs to land at all.
+The lander falls toward the surface.
+Its only input is the thrust of its engine, which burns fuel that cannot be replaced.
+With too little thrust, the lander crashes.
+With too much thrust, it wastes the fuel it needs to land at all.
 In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
 
 ::: {.demo .demo-collapsed}
@@ -56,7 +59,8 @@ The rest of the chapter surveys control methods in three levels of increasing mo
 @sec-u11-level1 covers on-off control, PID control and its tuning, gain scheduling, and pole placement.
 @sec-u11-level2 covers input shaping, feedback linearization, and optimal control.
 @sec-u11-level3 covers adaptive control, neural networks, and reinforcement learning.
-This chapter is a survey, so each section introduces a method through one interactive example, and later courses develop each method in depth.
+This chapter is a survey, so each section introduces a method through one interactive example.
+Later courses develop each method in depth.
 
 By the end of this chapter, you should be able to:
 
@@ -71,7 +75,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 Some of the MATLAB code in this chapter uses the Control System Toolbox (`tf`, `pid`, `place`, `lqr`).
 :::
@@ -96,7 +101,8 @@ motivationGallery()
 
 Control is a large field, and this chapter visits many of its methods.
 @fig-u11-map sorts them into three levels.
-Methods on the left need little knowledge of the system and little computation, and methods further right use more of both to do more.
+Methods on the left need little knowledge of the system and little computation.
+Methods further right use more of both, and in return they can handle harder systems.
 
 ```{ojs}
 //| echo: false
@@ -368,9 +374,10 @@ plt.show()
 :::
 
 When the true spring constant equals the model's, both carts reach the target before the disturbance starts.
-Change the true spring constant, and the open-loop cart settles at $\hat{k}a/k$ instead of $a$, while the closed-loop cart still reaches the target.
+If you change the true spring constant, the open-loop cart settles at $\hat{k}a/k$ instead of $a$, while the closed-loop cart still reaches the target.
 After $t = 10$ s, the disturbance moves the open-loop cart by $d_0/k$ for good, while the closed-loop cart returns to the target within a few seconds.
-The feedback controller never measures the disturbance or the spring constant, and it corrects both because it measures their effect on the output.
+The feedback controller never measures the disturbance or the spring constant.
+It corrects for both because it measures their effect on the output.
 
 ::: {.callout-important title="Key idea"}
 Open-loop control works only as well as the model and fails under unmeasured disturbances.
@@ -380,7 +387,8 @@ The price is a sensor, and the risk that feedback makes the system unstable.
 
 ## Level 1: Classical Control {#sec-u11-level1}
 
-The methods in this level need little or no model of the system, and they are the most widely used controllers in industry.
+The methods in this level need little or no model of the system.
+They are also the most widely used controllers in industry.
 
 ### On-Off Control {#sec-u11-bangbang}
 
@@ -395,7 +403,8 @@ On-off control also has drawbacks.
 It is like driving with the accelerator or the brake pressed fully and nothing in between, so the system can overshoot, oscillate forever, or even become unstable.
 It also wastes energy, since it pushes at full strength even when the error is small.
 
-The demo below turns a spacecraft about one axis with a pair of thrusters, so $J\ddot{\theta} = u$ with $J = 1$ kg·m², and the goal is $\theta = 0$.
+In the demo below, a pair of thrusters turns a spacecraft about one axis, so $J\ddot{\theta} = u$ with $J = 1$ kg·m².
+The goal is $\theta = 0$.
 Thrusters near the target turn off inside a deadband of 0.01 rad.
 The *error only* law is @eq-u11-bang-bang.
 The *error and rate* law switches on the sign of $e + \tau\dot{e}$ instead, which is an estimate of the error $\tau$ seconds in the future.
@@ -534,7 +543,8 @@ The thrusters push toward the target the whole way there, so the spacecraft arri
 The error-and-rate law starts braking before the target, so the angle settles.
 Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called [chattering]{.def}.
 The switch count is much higher, but the fuel used is much lower.
-Make $\tau$ small, and the law brakes too late; make it large, and the approach is slow.
+If $\tau$ is small, the law brakes too late.
+If $\tau$ is large, the approach is slow.
 Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u11-other.
 
 ### PID Control {#sec-u11-pid}
@@ -560,7 +570,8 @@ Each term looks at the error at a different time, as @tbl-u11-pid-terms summariz
 
 PID control is simple, can reject constant disturbances, and covers most practical control needs, which is why it is the most common controller in industry.
 Its gains are fixed, so it does not adapt when the system changes.
-Its gains are usually tuned by trial and error, and it is designed for systems with a single input and a single output.
+Its gains are usually tuned by trial and error.
+It is also designed for systems with a single input and a single output.
 
 #### Example: A Drone's Altitude {#sec-u11-ex-drone}
 
@@ -597,7 +608,7 @@ For the case without the integral term, set $k_i = 0$ and cancel the common fact
 ::: {.answer}
 With a step disturbance $D(s) = -mg/s$, the final value theorem gives $x \to 0$ from the disturbance, because of the $s$ in the numerator.
 That $s$ comes from the integral term.
-Without it ($k_i = 0$), the disturbance transfer function is $1/(ms^2 + k_d s + k_p)$, and the drone settles $mg/k_p$ below its target.
+Without it ($k_i = 0$), the disturbance transfer function is $1/(ms^2 + k_d s + k_p)$, so the drone settles $mg/k_p$ below its target.
 :::
 
 **Step 3.** Find the conditions on the gains for the closed loop to be stable.
@@ -612,12 +623,14 @@ By the Routh–Hurwitz criterion (@sec-stab), they are all in the left half-plan
 Too much integral gain, or too little derivative gain, makes the drone unstable.
 :::
 
-In the demo below, a person releases the drone at 1 m with its motors idle, and the controller climbs to a target altitude of 2 m.
+In the demo below, a person releases the drone at 1 m with its motors idle.
+The controller then flies it up to a target altitude of 2 m.
 The motors give between 0 and 40 N of thrust.
 Two details make the controller practical.
 The derivative term acts on the measured climb rate, $-k_d\dot{x}$, instead of on $\dot{e}$, which avoids a huge spike in thrust when the reference jumps.
 The integral stops growing while the thrust is at a limit, which prevents [integrator windup]{.def}.
-The payload slider changes the drone's true mass, and the gains were designed for $\hat{m} = 1$ kg.
+The payload slider changes the drone's true mass.
+The gains were designed for $\hat{m} = 1$ kg.
 
 ::: {.demo}
 [Demo 11.4: PID altitude control of a drone]{.demo-title}
@@ -784,10 +797,10 @@ print("closed-loop poles:", np.round(np.roots([massD, kd, kp, ki]), 2))
 :::
 :::
 
-Set $k_i = 0$ to use PD control, and the drone settles below the target by $mg/k_p$, which is about 0.49 m for the default $k_p$.
-Raise $k_p$, and the offset shrinks but never vanishes.
-Turn the integral back on, and the error goes to zero, at the cost of some overshoot.
-Set $k_d = 0$, and the drone oscillates with growing amplitude, since the poles cross into the right half-plane exactly as the Routh–Hurwitz condition predicts.
+If you set $k_i = 0$ to use PD control, the drone settles below the target by $mg/k_p$, which is about 0.49 m for the default $k_p$.
+Raising $k_p$ shrinks the offset but never removes it.
+If you turn the integral back on, the error goes to zero, at the cost of some overshoot.
+With $k_d = 0$, the drone oscillates with growing amplitude, since the poles cross into the right half-plane exactly as the Routh–Hurwitz condition predicts.
 @tbl-u11-pid-effects summarizes these trends.
 
 | Increase | Rise time | Overshoot | Settling time | Steady-state error | Stability |
@@ -961,7 +974,8 @@ With fixed gains, the heavier drone responds more slowly and with less damping.
 Turn on gain scheduling, which multiplies every gain by $m/\hat{m}$.
 Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response looks the same for every payload.
 
-Gain scheduling is a simple extension of fixed-gain controllers such as PID, and it is a simple form of the adaptive control in @sec-u11-mrac.
+Gain scheduling extends fixed-gain controllers such as PID.
+It is also a simple form of the adaptive control in @sec-u11-mrac.
 Its drawback is that we must know when to change the gains, which here means measuring or estimating the payload's mass.
 
 ### Pole Placement {#sec-u11-pole-placement}
@@ -1178,7 +1192,7 @@ plt.show()
 With the default poles, the demo reproduces $k = [17, 22, -16]$.
 To speed up, the rider must first lean forward, so the wheels first roll backward to tip the rider forward, and only then accelerate forward.
 Every controller for this system has this initial backward roll, because of the unstable pole that the model's physics puts there.
-Move the poles further left, and the scooter responds faster, but the lean and the wheel acceleration grow.
+If you move the poles further left, the scooter responds faster, but the lean and the wheel acceleration grow.
 Real motors cannot deliver unlimited acceleration, so pole placement trades speed against the size of the input.
 
 ::: {.callout-important title="Key idea"}
@@ -1194,13 +1208,14 @@ They can do more than Level 1 methods, but they work only as well as the model.
 ### Input Shaping {#sec-u11-shaping}
 
 An overhead crane carries a load on a rope.
-If the trolley starts and stops abruptly, the load swings, and the operator must wait for the swing to die out before setting the load down.
+If the trolley starts and stops abruptly, the load swings, so the operator must wait for the swing to die out before setting the load down.
 [Input shaping]{.def term="input shaping"} changes the command ahead of time so that the command itself cancels the oscillation it would cause.
 It needs no feedback and no sensors on the load, but it does need an accurate model of the oscillation.
 
 The idea is to split each acceleration command into two copies, each half as large, with the second delayed by half of the oscillation's period $T$.
 The first copy starts a swing, and the second copy starts an equal swing exactly half a period later.
-The two swings are opposite, so they cancel, and the load stops swinging as soon as the second copy ends.
+The two swings are opposite, so they cancel.
+The load stops swinging as soon as the second copy ends.
 This is a [zero-vibration]{.def term="zero-vibration shaper" aka="ZV shaper"} (ZV) shaper.
 For a load on a rope of length $L$, the period is $T = 2\pi\sqrt{L/g}$, so the delay is $T/2 = \pi\sqrt{L/g}$.
 The shaped move takes $T/2$ longer than the original, which is the price of removing the swing.
@@ -1316,7 +1331,7 @@ plt.show()
 :::
 
 With the true and design lengths equal, the shaped load arrives with no swing at all, while the unshaped load swings by about 20° for the default 2 m rope.
-Now change only the true rope length, and some swing returns, since the second half of the command no longer arrives exactly half a period after the first.
+If you change only the true rope length, some swing returns, since the second half of the command no longer arrives exactly half a period after the first.
 The shaped move is still much better than the unshaped one for small errors in $L$, but it depends on knowing the model.
 For some rope lengths, such as 4 m, the unshaped move also ends with almost no swing.
 There, the braking happens to start about one full period after the acceleration, so braking cancels the swing that accelerating started, which is the same idea that input shaping uses on purpose.
@@ -1352,7 +1367,7 @@ If we choose
 $$
 u = \frac{L}{\cos\theta}\left(v - \frac{g}{L}\sin\theta + c\,\dot{\theta}\right) ,
 $$ {#eq-u11-fl}
-the nonlinear terms cancel, and the pendulum obeys $\ddot{\theta} = v$, a [double integrator]{.def}.
+the nonlinear terms cancel, so the pendulum obeys $\ddot{\theta} = v$, a [double integrator]{.def}.
 The new input $v$ can come from any linear design, such as $v = -k_1\theta - k_2\dot{\theta}$.
 :::
 
@@ -1364,14 +1379,14 @@ Look for a division in your law.
 
 ::: {.answer}
 The law requires $\cos\theta \neq 0$, so it works only while the pendulum is above horizontal.
-At $\theta = \pm 90°$, the pendulum lies flat, and accelerating the cart no longer turns it.
+At $\theta = \pm 90°$, the pendulum lies flat, so accelerating the cart no longer turns it.
 :::
 
 ### Optimal Control and LQR {#sec-u11-lqr}
 
 Pole placement lets us put the poles anywhere, but it does not say where they should go.
 [Optimal control]{.def term="optimal control"} chooses the input that minimizes a cost, which states what we want in numbers.
-The optimal input is the best one for that cost, and the cost can include limits on the states and inputs.
+The optimization can also include limits on the states and inputs.
 The drawbacks are that the optimization can be expensive to solve, and that it needs an accurate model.
 
 The [linear-quadratic regulator]{.def aka="LQR"} (LQR) is the most common optimal controller.
@@ -1616,7 +1631,8 @@ $$
 \dot{\hat{k}}_r = -\gamma\, r\, e\, \operatorname{sgn}(b) ,
 $$ {#eq-u11-mrac}
 where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the [adaptation gain]{.def}.
-These laws are chosen so that the tracking error cannot grow, and it goes to zero over time.
+We choose these laws so that the tracking error cannot grow.
+The error also goes to zero over time.
 
 ::: {.callout-note collapse="true"}
 ## More info: where the adaptive update laws come from
@@ -1739,7 +1755,8 @@ plt.show()
 :::
 :::
 
-With $\gamma = 0$, the controller never adapts, and for $a > 0$ the plant is unstable and drifts away from the reference model.
+With $\gamma = 0$, the controller never adapts.
+For $a > 0$, the plant is then unstable and drifts away from the reference model.
 With adaptation on, the plant's state quickly matches the reference model, and the gains move toward their ideal values without the controller ever knowing $a$.
 When the plant changes at $t = 30$ s, the error jumps, and the gains adapt to the new plant within a few cycles.
 A larger $\gamma$ adapts faster, but in practice a very large $\gamma$ makes the controller sensitive to sensor noise and unmodeled dynamics.
@@ -1750,7 +1767,8 @@ With a constant reference, the error still goes to zero, but the gains can settl
 
 Two other methods in @fig-u11-map deserve a brief mention.
 [Sliding mode control]{.def term="sliding mode control" aka="sliding mode controller"} drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
-The error-and-rate law in Demo 11.3 is a sliding mode controller, and its chattering is the method's main drawback.
+The error-and-rate law in Demo 11.3 is a sliding mode controller.
+Its chattering shows the method's main drawback.
 Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
 [Fuzzy logic control]{.def term="fuzzy logic control"} writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
 It is useful when an expert operator can describe what to do but no one has a good model.
@@ -1786,7 +1804,8 @@ This was the first application of Markov chains to real data.
 The policy is usually a [neural network]{.def}, built from many copies of one simple unit, the [neuron]{.def} (@fig-u11-nn).
 A neuron multiplies each input by a *weight*, adds a [bias]{.def uses="no"}, and passes the sum through an [activation function]{.def} $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
 The activation function's nonlinearity is what lets a network represent nonlinear functions.
-A network arranges neurons in layers, and each layer's outputs are the next layer's inputs, so deeper layers can represent more complex features.
+A network arranges neurons in layers.
+Each layer's outputs are the next layer's inputs, so deeper layers can represent more complex features.
 
 ```{ojs}
 //| echo: false
@@ -1919,8 +1938,9 @@ plt.show()
 :::
 
 With a small learning rate, the loss falls steadily and the line settles onto the data.
-Raise the learning rate, and the loss falls faster, until for the line data it suddenly grows without bound above $\alpha = 1$.
-Gradient descent is itself a discrete-time dynamical system, $w^+ = w - \alpha\,\partial\mathcal{L}/\partial w$, and too large a step makes it unstable.
+If you raise the learning rate, the loss falls faster, until for the line data it suddenly grows without bound above $\alpha = 1$.
+Gradient descent is itself a discrete-time dynamical system, $w^+ = w - \alpha\,\partial\mathcal{L}/\partial w$.
+Too large a step makes it unstable.
 For the line data, each step multiplies the bias's distance from its best value by $1 - 2\alpha$, so the iteration diverges when $|1 - 2\alpha| > 1$, which is when $\alpha > 1$.
 The S-curve data, whose sigmoid flattens the loss, tolerates much larger learning rates.
 
@@ -1933,11 +1953,14 @@ Learning-based controllers learn a whole policy from data by gradient descent, w
 
 A controller chooses a system's input so that it is stable, responds as we want, and keeps doing so despite disturbances and model errors.
 Open-loop control computes the input from a model alone, so model errors and disturbances pass straight to the output.
-Closed-loop control acts on the measured error, and with unity feedback the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and ignore the disturbance.
+Closed-loop control acts on the measured error.
+With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and ignore the disturbance.
 
 Level 1 methods need little model.
 On-off control switches between full inputs and tends to oscillate unless it also uses the error's rate.
-PID control combines the present error, its integral, and its rate, where the integral removes steady-state error and the derivative adds damping, and its gains are tuned by hand or with the Ziegler–Nichols rules.
+PID control combines the present error, its integral, and its rate.
+The integral removes steady-state error, and the derivative adds damping.
+Its gains are tuned by hand or with the Ziegler–Nichols rules.
 Gain scheduling switches gains as the system changes, and pole placement uses full state feedback to put the closed-loop poles anywhere.
 
 Level 2 methods use a model in the control law.

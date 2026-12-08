@@ -64,7 +64,8 @@ In @sec-u9-motivation, we linearize a car's drag and see how well the linear mod
 @sec-u9-functions linearizes functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
 @sec-u9-ss applies the same idea to nonlinear state-space models, using the Jacobian matrix, and finds the linear model of a system near each of its equilibria.
 The last two sections use linearization in two other ways.
-@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method, and @sec-u9-regression fits a line to measured data, which is [linear regression]{.def}.
+@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method.
+@sec-u9-regression fits a line to measured data, which is [linear regression]{.def}.
 
 By the end of this chapter, you should be able to:
 
@@ -77,7 +78,8 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
 The Python code for the pendulum uses SymPy to compute a Jacobian symbolically, and the MATLAB version of that example uses the Symbolic Math Toolbox.
 :::
@@ -92,7 +94,7 @@ m\ddot{x} = f - c_d\,\dot{x}^2 ,
 $$ {#eq-u9-car}
 
 where $x$ is the car's position and $c_d$ is a drag constant.
-The term $c_d\dot{x}^2$ makes this differential equation nonlinear, and none of the methods of @sec-solving-odes apply to it.
+The term $c_d\dot{x}^2$ makes this differential equation nonlinear, so none of the methods of @sec-solving-odes apply to it.
 
 Suppose the driving force tries to keep the car moving at 10 m/s, at the position $10t$ of a target point that moves at that speed.
 A simple controller pushes in proportion to the speed error and to the position error,
@@ -120,7 +122,7 @@ The drag is large, so that the speed settles within a few seconds.
 ::: {.demo .demo-collapsed}
 [Demo 9.1: race the linear model]{.demo-title}
 
-Launch both cars at 10 m/s with $v^* = 10$ m/s, and the model matches the real car exactly.
+If you launch both cars at 10 m/s with $v^* = 10$ m/s, the model matches the real car exactly.
 Then launch them at 25 m/s, or from a standstill, and watch the model finish early.
 The right plot shows why: the tangent line lies below the drag curve everywhere except at $v^*$, so the model always underestimates the drag.
 For a launch at 25 m/s, find the $v^*$ that makes the model finish closest to the real car, and explain why it is not 10 m/s.
@@ -275,12 +277,14 @@ print(f"x - 10t at t = 8 s: nonlinear {nl.y[0, -1] - 80:.2f} m, linearized {li.y
 :::
 
 With $v^* = 10$ m/s and $\dot{x}(0) = 11$ m/s, the two models disagree at first.
-The car starts at the target point, so the position term of the controller is zero, and a drag of more than 100 N slows the car sharply.
+The car starts at the target point, so the position term of the controller is zero.
+A drag of more than 100 N then slows the car sharply.
 At those low speeds the tangent line underestimates the drag, so the linearized car slows less.
-Within a few seconds, the controller brings the speed back near 10 m/s, where the tangent line is accurate, and the two models agree.
+Within a few seconds, the controller brings the speed back near 10 m/s, where the tangent line is accurate, so the two models agree.
 
 Both cars settle about 10 m behind the target.
-At the steady state the speed is 10 m/s, so the speed term of the controller is zero, and the position term alone must supply the drag of $c_d \cdot 10^2 = 100$ N.
+At the steady state the speed is 10 m/s, so the speed term of the controller is zero.
+The position term alone must then supply the drag of $c_d \cdot 10^2 = 100$ N.
 That takes a position error of $100/k_2 = 10$ m.
 The linearized model predicts this lag correctly only when $v^* = 10$ m/s, because the lag is the value of the tangent line at 10 m/s, divided by $k_2$.
 Linearizing about the wrong speed gives a model that is accurate somewhere the car never goes.
@@ -451,7 +455,8 @@ It is linear in the deviation $t - t'$, and its error grows with the square of t
 ### Functions of Two Variables {#sec-u9-bivariate}
 
 A function $f(x, y)$ of two variables is a surface over the $x$-$y$ plane.
-Its linearization at an operating point $(x_0, y_0)$ is the tangent plane there, and the steps are the same as for one variable, with a partial derivative for each variable:
+Its linearization at an operating point $(x_0, y_0)$ is the tangent plane there.
+We find it with the same steps as for one variable, using a partial derivative for each variable:
 
 $$
 f(x, y) \approx f(x_0, y_0)
@@ -478,7 +483,8 @@ Before you compute, predict which of the two test points the approximation handl
 :::
 
 ::: {.answer}
-The partial derivatives are $\partial f/\partial x = 2x$ and $\partial f/\partial y = 2y$, which equal 4 and 6 at the operating point, and $f(2, 3) = 16$.
+The partial derivatives are $\partial f/\partial x = 2x$ and $\partial f/\partial y = 2y$, which equal 4 and 6 at the operating point.
+The function value there is $f(2, 3) = 16$.
 So
 
 $$
@@ -596,7 +602,7 @@ plt.show()
 :::
 
 Rotate the view until you look along the tangent plane's edge.
-Near the operating point, the plane and the surface are hard to tell apart, and they separate at the plane's corners.
+Near the operating point, the plane and the surface are hard to tell apart, but they separate at the plane's corners.
 For $2\sin x\cos y$ at $(\pi/2, 0)$, a peak of the surface, both partial derivatives are zero, so the tangent plane is flat.
 
 ### Functions of Many Variables {#sec-u9-gradient}
@@ -629,7 +635,8 @@ Find the gradient of $f$ at $x'$, and write the linear approximation of $f$ ther
 :::
 
 ::: {.answer}
-The gradient is $[2x_1x_2,\ x_1^2,\ \cos x_3]^\top$, which equals $[4, 1, 1]^\top$ at $x'$, and $f(x') = 2$.
+The gradient is $[2x_1x_2,\ x_1^2,\ \cos x_3]^\top$, which equals $[4, 1, 1]^\top$ at $x'$.
+The function value there is $f(x') = 2$.
 So $f(x) \approx 2 + 4(x_1 - 1) + (x_2 - 2) + x_3$.
 :::
 
@@ -687,7 +694,8 @@ $A$ is $n \times n$ and $B$ is $n \times m$, the same shapes as in @eq-ss.
 ::: {.callout-note collapse="false"}
 ## History highlight: Carl Gustav Jacob Jacobi
 [Carl Gustav Jacob Jacobi](https://en.wikipedia.org/wiki/Carl_Gustav_Jacob_Jacobi) (1804–1851) was a German mathematician who taught at the University of Königsberg from 1826 to 1842.
-In 1841 he published a long study of determinants built from partial derivatives, and the matrix of partial derivatives now carries his name.
+In 1841 he published a long study of determinants built from partial derivatives.
+The matrix of partial derivatives is named after him for this work.
 He developed the theory of elliptic functions, which give the exact swing of a pendulum, and he extended Hamilton's mechanics into the Hamilton–Jacobi theory.
 He told his students that "one must always invert," advice to attack a hard problem by turning it around.
 He died of smallpox in Berlin in 1851.
@@ -842,7 +850,7 @@ For $\theta^* = \pi$, find the eigenvalues of $A$.
 :::
 
 ::: {.answer}
-At $\theta^* = 0$, $\cos\theta^* = 1$, and the linear model is a spring-mass-damper, which with $b = 0$ is @eq-pendulum-linear.
+At $\theta^* = 0$, $\cos\theta^* = 1$, so the linear model is a spring-mass-damper, which with $b = 0$ is @eq-pendulum-linear.
 At $\theta^* = \pi$, $\cos\theta^* = -1$, so the "spring" term has the wrong sign and pushes the pendulum away from the equilibrium.
 The eigenvalues of $A$ are then $-b/2 \pm \sqrt{b^2/4 + g/L}$, one positive and one negative, so by @sec-ss-stability the upright pendulum is unstable.
 :::
@@ -999,7 +1007,7 @@ plt.show()
 :::
 :::
 
-Near the hanging equilibrium, the two curves almost coincide, and they separate as the starting angle grows, as in Demo 3.8 of @sec-pendulum.
+Near the hanging equilibrium, the two curves almost coincide, but they separate as the starting angle grows, as in Demo 3.8 of @sec-pendulum.
 Started near the upright equilibrium, both models leave it, which confirms that it is unstable.
 They leave the same way at first, along the unstable eigenvector.
 Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model only knows about the neighborhood of the upright point.
@@ -1136,20 +1144,24 @@ plt.show()
 :::
 
 With $\Delta t = 0.2$ s, Euler's method lags the accurate solution, because the slope at the start of each step is steeper than the average slope over the step.
-Halve the step to $0.1$ s, and the error at $t = 1$ s roughly halves, from $0.38$ to $0.18$ m/s.
+If you halve the step to $0.1$ s, the error at $t = 1$ s roughly halves, from $0.38$ to $0.18$ m/s.
 Euler's method is [first order]{.def term="first-order method"}, which means that its error is proportional to $\Delta t$.
 
 Now raise $\Delta t$ past $0.3$ s.
 The first step overshoots the terminal speed, and past $0.45$ s it even reverses the car.
 Linearization predicts these limits roughly.
-Near a speed $v$, a small deviation from the solution obeys $\delta\dot{v} = a\,\delta v$, with $a = -2c_d v$, and one Euler step multiplies the deviation by $1 + a\Delta t$.
-At 10 m/s, $a = -5$ 1/s, so a step longer than $0.2$ s overshoots, since it makes $1 + a\Delta t$ negative, and a step longer than $0.4$ s makes the deviation grow, since it makes $|1 + a\Delta t| > 1$.
+Near a speed $v$, a small deviation from the solution obeys $\delta\dot{v} = a\,\delta v$, with $a = -2c_d v$.
+One Euler step multiplies the deviation by $1 + a\Delta t$.
+At 10 m/s, $a = -5$ 1/s.
+A step longer than $0.2$ s makes $1 + a\Delta t$ negative, so the step overshoots.
+A step longer than $0.4$ s makes $|1 + a\Delta t| > 1$, so the deviation grows.
 Near the terminal speed, $a \approx -1.73$ 1/s, so steps up to $2/1.73 \approx 1.15$ s are stable there.
 Between these limits, the outcome depends on the path.
-For steps up to about $0.84$ s, each overshoot lands at a slower speed, where $|a|$ is smaller, and the method recovers.
+For steps up to about $0.84$ s, each overshoot lands at a slower speed, where $|a|$ is smaller, so the method recovers.
 For longer steps, the overshoots grow without bound.
 
-`solve_ivp` and `ode45` use higher-order [Runge–Kutta methods]{.def term="Runge–Kutta method"}, which sample the slope several times within each step, and they adjust $\Delta t$ as they go to keep the error below a tolerance.
+`solve_ivp` and `ode45` use higher-order [Runge–Kutta methods]{.def term="Runge–Kutta method"}, which sample the slope several times within each step.
+They also adjust $\Delta t$ as they go to keep the error below a tolerance.
 The demos in this book use a fourth-order Runge–Kutta method with a fixed small step.
 
 ::: {.callout-important title="Key idea"}
@@ -1166,13 +1178,15 @@ In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turn
 He published this method in his *Institutiones calculi integralis* (1768–1770), a textbook of integral calculus.
 He had published Euler's formula, @eq-euler, in 1748.
 Much of the notation in this book is his, including $f(x)$ for a function, $e$ for the base of the natural logarithm, $i$ for $\sqrt{-1}$ (which engineers write as $j$), and $\Sigma$ for a sum.
-He founded graph theory by solving the puzzle of the seven bridges of Königsberg, and he kept working after he lost his sight by dictating his results.
+He founded graph theory by solving the puzzle of the seven bridges of Königsberg.
+After he lost his sight, he kept working by dictating his results.
 :::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Carl Runge and Martin Kutta
 [Carl Runge](https://en.wikipedia.org/wiki/Carl_David_Tolm%C3%A9_Runge) (1856–1927) was a German mathematician and physicist who also measured the spectral lines of the elements.
-In 1895 he proposed sampling the slope several times within each step, and [Martin Kutta](https://en.wikipedia.org/wiki/Martin_Kutta) (1867–1944) extended the idea in 1901, including the fourth-order method that this book's demos use.
+In 1895 he proposed sampling the slope several times within each step.
+[Martin Kutta](https://en.wikipedia.org/wiki/Martin_Kutta) (1867–1944) extended the idea in 1901, including the fourth-order method that this book's demos use.
 In 1904, at the invitation of Felix Klein, Runge became professor of applied mathematics at the University of Göttingen.
 Kutta is also known in aerodynamics, where the Kutta–Joukowski theorem gives the lift on an airfoil.
 :::
@@ -1442,6 +1456,8 @@ Fitted to measurements near an operating point, it estimates the system's linear
 Linearization approximates a nonlinear function near an operating point by its tangent line, plane, or hyperplane, using the derivative, the partial derivatives, or the gradient.
 The approximation is linear in the deviations from the operating point, and its error grows with the square of their size.
 A nonlinear state equation $\dot{x} = f(x, u)$ linearizes about an equilibrium, where $f(x^*, u^*) = 0$, to $\delta\dot{x} = A\,\delta x + B\,\delta u$, with the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ evaluated at the equilibrium.
-Each equilibrium has its own linearization, and the eigenvalues of its $A$ describe the motion nearby, including whether the equilibrium is stable.
-Euler's method solves a differential equation by following its tangent line for one time step at a time; its error is proportional to the step, and too long a step makes it unstable.
+Each equilibrium has its own linearization.
+The eigenvalues of its $A$ describe the motion nearby, including whether the equilibrium is stable.
+Euler's method solves a differential equation by following its tangent line for one time step at a time.
+Its error is proportional to the step, and too long a step makes it unstable.
 Least squares fits a line to data by minimizing the sum of squared residuals, and it can identify a system's linearization from measurements.

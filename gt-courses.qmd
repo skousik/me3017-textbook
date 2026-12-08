@@ -22,7 +22,8 @@ The descriptions are paraphrased from the catalog, which does not say how often 
   You will use both exact solutions and approximate methods.
 * **ME 4405, Fundamentals of Mechatronics.**
   This course builds the sensors, motors, and circuits of @sec-elec in hardware and controls them with a microcontroller.
-  Lectures cover microcontrollers, analog and digital electronics, sensors, and actuators, and you apply them in lab exercises.
+  Lectures cover microcontrollers, analog and digital electronics, sensors, and actuators.
+  You apply these topics in lab exercises.
   You cannot receive credit for both ME 4405 and ME 6405.
 * **ME 4451, Robotics.**
   This course applies the modeling, simulation, and feedback of this book to robots.

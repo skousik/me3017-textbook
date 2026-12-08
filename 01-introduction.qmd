@@ -42,9 +42,11 @@ By the end of this chapter, you should be able to:
 ::: {.callout-tip}
 ## How to use the demos in this chapter
 Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider; edit it and press *Run Code* to try your own ideas.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
 The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The first Python run downloads a Python environment, which takes a few seconds; the sliders work while it loads.
+The first Python run downloads a Python environment, which takes a few seconds.
+The sliders work while it loads.
 :::
 
 ## Systems Around Us {#sec-motivation}
@@ -66,10 +68,11 @@ Its flight controller measures the drone's position and tilt hundreds of times p
 ::: {.demo .demo-collapsed}
 [Demo 1.1: fly a drone to a point]{.demo-title}
 
-Click anywhere in the sky, and the drone plans a path to that point and flies it.
+If you click anywhere in the sky, the drone plans a path to that point and flies it.
 The dashed blue curve is the plan, which changes the drone's acceleration as smoothly as possible, using the closed-form solution of [Mueller, Hehn, and D'Andrea (2013)](https://hiperlab.berkeley.edu/wp-content/uploads/2018/05/2013_AComputationallyEfficientAlgorithmforState-To-StateQuadrocopterTrajectoryGenerationAndFeasibilityVerification.pdf).
 The planner picks the shortest flight time that keeps the thrust and tilt within the drone's limits.
-A feedback controller then tilts the drone to follow the plan, and the arrows above the rotors show their thrusts.
+A feedback controller then tilts the drone to follow the plan.
+The arrows above the rotors show their thrusts.
 Click again in mid-flight to change the goal, or press *Gust of wind* and watch the controller bring the drone back.
 
 ```{ojs}
@@ -78,9 +81,11 @@ droneDemo()
 ```
 :::
 
-A car is commanded by its throttle, brake, and steering angle, and its path is the result.
-Autonomous cars plan a path and then track it, and to track it they need a model that predicts how the car responds to steering at each speed.
-Near the limit of grip, the tires slide sideways, and the car responds to steering very differently.
+We command a car with its throttle, brake, and steering angle.
+Its path results from these inputs.
+Autonomous cars plan a path and then track it.
+To track the path, an autonomous car needs a model that predicts how it responds to steering at each speed.
+Near the limit of grip, the tires slide sideways, so the car responds to steering very differently.
 Stunt drivers use this sliding to *drift-park*, swinging a car sideways into a parallel-parking spot not much longer than the car.
 Robotics research has used a model of the sliding tires to plan drift-parking maneuvers that provably reach the spot without hitting the cars around it ([Chung et al., 2024](https://arxiv.org/abs/2402.15604); [Chung et al., 2025](https://arxiv.org/abs/2409.13195)).
 
@@ -149,7 +154,7 @@ Fast, accurate motion therefore needs a model of how the joints interact.
 ::: {.demo .demo-collapsed}
 [Demo 1.3: pick and place with a robot arm]{.demo-title}
 
-Click a point, and the gripper moves there along the dashed path.
+If you click a point, the gripper moves there along the dashed path.
 Move the gripper onto the orange box, press *Close gripper*, carry the box above the basket on the table, and press *Open gripper* to drop it in.
 The controller computes the joint torques from a model of the arm, including how each link pushes on the other.
 Uncheck the box next to the buttons to switch to a controller that treats each joint on its own, then make some fast moves and compare the tracking error.
@@ -161,7 +166,8 @@ armDemo()
 :::
 
 All three machines share a structure.
-We choose inputs (thrusts, steering, torques), the machine's state evolves according to physics, and we observe outputs (position, path, hand location).
+We choose inputs (thrusts, steering, torques), and the machine's state evolves according to physics.
+We observe outputs (position, path, hand location).
 The rest of this course builds the tools to model that evolution and to choose the inputs.
 
 ### What You Should Get out of This Course {#sec-course-goals}
@@ -173,7 +179,8 @@ First, many different systems share the same linear differential equation.
 A car suspension, a circuit with a resistor, inductor, and capacitor, and water flowing between two tanks can all be modeled by the same second-order equation, so one analysis covers all of them.
 
 Second, you have already solved these equations in a differential equations course.
-First- and second-order linear [ordinary differential equations]{.def term="ordinary differential equation" aka="ODE"} (ODEs) in one variable are the core of this course, and here we put them to engineering use.
+First- and second-order linear [ordinary differential equations]{.def term="ordinary differential equation" aka="ODE"} (ODEs) in one variable are the core of this course.
+Here we put them to engineering use.
 
 Third, MATLAB and Python make it easy to automate the analysis and control of linear systems.
 Most demos in this book come with code in both languages, which you can run, edit, and reuse.
@@ -214,7 +221,8 @@ Systems split into two kinds by how their outputs depend on their inputs.
 A system is [static]{.def term="static system"} if its present output depends only on its present input.
 A system is [dynamic]{.def term="dynamic system"} if its present output depends on its past input as well.
 
-A dynamic system has memory, and ordinary differential equations are how we model memory.
+A dynamic system has memory.
+We model memory with ordinary differential equations.
 We will often write a dynamic system's model in the form
 
 $$
@@ -237,12 +245,14 @@ A system that moves is not necessarily dynamic.
 Consider a bar that turns on a pin with an angular velocity $u$ that we command, and a dot fixed to the bar a distance $r = 1$ m from the pin (@fig-crank).
 The dot's speed is $v = ru$, which depends only on the present input, so the map from $u$ to $v$ is static.
 The dot's height above the pin is $h = r\sin\theta$, where the bar's angle $\theta$ obeys $\dot{\theta} = u$.
-The height depends on the angle, and the angle is the integral of every past input, so the map from $u$ to $h$ is dynamic.
+The height depends on the angle.
+The angle is the integral of every past input, so the map from $u$ to $h$ is dynamic.
 
 The demo below runs this bar live.
 Move the slider while it runs, and watch the two plots.
 The speed plot jumps the moment you move the slider, because speed depends only on the present input.
-The height plot cannot jump, and when you set $u = 0$ the bar stops wherever its history has left it.
+The height plot cannot jump.
+When you set $u = 0$, the bar stops at whatever angle it has reached.
 
 ::: {.demo}
 [Demo 1.4: static and dynamic outputs of one system]{.demo-title}
@@ -310,7 +320,8 @@ In this course, models are mathematical, usually a set of differential equations
 A model lets us test an idea about a system without experimenting on the system itself, which is cheaper and safer than building a drone and watching it crash.
 
 The word *dynamic* means changing, and *dynamical* means the same thing.
-Engineers usually say [dynamical system]{.def}, and if something moves or changes over time, it is likely a dynamical system.
+Engineers usually say [dynamical system]{.def}.
+If something moves or changes over time, it is likely a dynamical system.
 
 A model leaves things out on purpose.
 Consider a ball that rolls off a cliff with horizontal speed $\dot{x}(0) = 10$ m/s from the origin $x(0) = y(0) = 0$, with $y$ measured upward.
@@ -467,7 +478,7 @@ Let a system map an input $u(t)$ to an output $y(t)$.
 The system is time-invariant if, for every delay $\delta$, the input $u(t - \delta)$ produces the output $y(t - \delta)$.
 For a system that has no input, such as $\dot{x} = f(x)$, the test is whether a delayed solution $x(t - \delta)$ still satisfies the same ODE.
 An ODE in which time appears only through $x$ and its derivatives passes this test.
-An ODE in which $t$ appears on its own fails it, and the model is time-varying.
+An ODE in which $t$ appears on its own fails the test, so the model is time-varying.
 
 **Example.** Is $\dot{x}(t) = 2t\,x(t)^2$ time-invariant?
 
@@ -486,7 +497,8 @@ Compute $\dot{z}(t)$ with the chain rule, and ask whether $z$ satisfies the orig
 
 ::: {.answer}
 Let $x(t)$ be a solution and let $z(t) = x(t - \delta)$ be the same solution delayed by $\delta$.
-By the chain rule, $\dot{z}(t) = \dot{x}(t - \delta)$, and evaluating the ODE at time $t - \delta$ gives
+By the chain rule, $\dot{z}(t) = \dot{x}(t - \delta)$.
+Evaluating the ODE at time $t - \delta$ gives
 
 $$
 \dot{z}(t) = 2(t - \delta)\,x(t - \delta)^2 = 2(t - \delta)\,z(t)^2 .
@@ -559,7 +571,8 @@ blockDiagram("open")
 In [closed-loop control]{.def aka="closed loop, closed-loop controller"} (@fig-closed-loop), the input depends on the output.
 A sensor measures the output and feeds it back, and the controller acts on the [error]{.def}, the difference between the reference and the measured output.
 Cruise control and a home thermostat are closed loop.
-A closed-loop controller can also use a model of the plant, and because it reacts to the error, it can compensate for disturbances that it cannot measure directly.
+A closed-loop controller can also use a model of the plant.
+Because it acts on the error, it can compensate for disturbances that it cannot measure directly.
 
 ```{ojs}
 //| echo: false
@@ -611,11 +624,13 @@ $$ {#eq-cruise-closed}
 where $k > 0$ is a feedback gain with units of 1/s.
 The first term cancels the drag at the present speed.
 The second term is a [proportional controller]{.def}.
-When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle, and when it is too fast, the controller removes it.
+When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle.
+When the car is too fast, the controller removes throttle.
 The sign matters, since with $k(v - v_\text{des})$ instead, the controller would push the car further from the desired speed.
 :::
 
-In the demo below, both cars start at $v_\text{des} = 20$ m/s with $\hat{c} = 6 \times 10^{-4}$ 1/m, and the road climbs a hill between 500 m and 800 m.
+In the demo below, both cars start at $v_\text{des} = 20$ m/s with $\hat{c} = 6 \times 10^{-4}$ 1/m.
+The road climbs a hill between 500 m and 800 m.
 The hill adds a disturbance $-g\sin\varphi$ to the car's acceleration, where $\varphi$ is the road's angle.
 The engine and brakes limit $u$ to between $-5$ and $3$ m/s².
 
@@ -762,14 +777,16 @@ A closed-loop controller measures the output and corrects the error, so it can r
 
 #### Modeling, Analysis, and Control
 
-Controlling a dynamic system takes three steps, and the units of this course follow them.
+Controlling a dynamic system takes three steps.
+The units of this course follow them.
 
 1. [Modeling]{.def term="modeling" uses="no"} derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
 2. [Analysis]{.def term="analysis" uses="no"} derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
 3. *Control* chooses inputs that give the system the properties we want, which @sec-control covers.
 
 For a static system, control is comparatively easy, since the present output depends only on the present input, so we choose the input that gives the output we want now.
-For a dynamic system, today's input affects tomorrow's output, and the analysis tools of this course tell us how.
+For a dynamic system, today's input affects tomorrow's output.
+We use the analysis tools of this course to predict that effect.
 
 ## Linearity {#sec-linearity}
 
@@ -818,7 +835,8 @@ The course does this in three ways:
 - in the frequency domain, with sinusoidal inputs (@sec-freq).
 
 Nonlinear systems do not have these tools, but most of them can be approximated by linear systems near an operating point.
-Unit 3 shows this with the pendulum in @sec-pendulum, and @sec-lin develops the method, which is called linearization.
+Unit 3 shows this with the pendulum in @sec-pendulum.
+@sec-lin develops the method, which is called linearization.
 
 The demo below tests superposition and time invariance on four first-order models, each started from $x(0) = 0$.
 The input is the sum of a step $u_1(t) = A_1 \cdot 1(t - 1)$, which switches on at $t = 1$ s, and a sine $u_2(t) = A_2 \sin(2(t - 3)) \cdot 1(t - 3)$, which switches on at $t = 3$ s, where $1(t)$ is the unit step.
@@ -989,17 +1007,20 @@ The four models pass and fail different tests.
 The LTI model passes both.
 The model with a constant term $0.5$ is time-invariant, but it fails superposition, because the constant drives $x$ away from zero even with no input; it is affine, like $mx + b$.
 The time-varying model satisfies superposition but fails time invariance, because the coefficient $\cos t$ makes the response depend on when the input arrives.
-The nonlinear model is time-invariant, and it nearly passes superposition for small $A_1$ and $A_2$, where the $x^3$ term is negligible; raise them to see it fail.
+The nonlinear model is time-invariant.
+It nearly passes superposition for small $A_1$ and $A_2$, where the $x^3$ term is negligible.
+Raise $A_1$ and $A_2$ to see it fail.
 That last observation is the basis of linearization, which approximates a nonlinear model by a linear one for small motions.
 
 ::: {.callout-important title="Key idea"}
 A system is linear if superposition holds: the response to a sum of scaled inputs is the same sum of scaled responses.
-Linearity and time invariance are separate properties, and the LTI systems that this course focuses on have both.
+Linearity and time invariance are separate properties, but the LTI systems that this course focuses on have both.
 :::
 
 ### Examples of Linear Operations {#sec-linear-examples}
 
-Several operations that we use constantly are linear, and checking @eq-linearity for each is a good exercise.
+Several operations that we use constantly are linear.
+Checking @eq-linearity for each is a good exercise.
 
 ::: {.realworld}
 A drone's flight computer uses all three operations below, since it integrates its gyroscope's readings to track its tilt, estimates its climb rate from the rate of change of its altitude, and mixes its thrust and torque commands into four motor commands with a fixed linear combination.
@@ -1042,7 +1063,8 @@ $$
 :::
 
 Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output.
-The Laplace transform in @sec-solving-odes is an integral, so it is linear too, and that is what lets it turn linear ODEs into algebra.
+The Laplace transform in @sec-solving-odes is an integral, so it is linear too.
+Because of this linearity, the transform turns linear ODEs into algebra.
 
 ## Review: Math Notation {#sec-math-review}
 
@@ -1198,7 +1220,8 @@ $$
 Each dot product needs a row and a column of the same length.
 So the product $XY$ exists only when the number of *columns* of $X$ equals the number of *rows* of $Y$.
 For $X \in \mathbb{R}^{n \times m}$ and $Y \in \mathbb{R}^{m \times p}$, the product $XY$ is in $\mathbb{R}^{n \times p}$.
-The product $YX$ exists only if $p = n$, and even then it usually differs from $XY$, so the order of a matrix product matters.
+The product $YX$ exists only if $p = n$.
+Even then, it usually differs from $XY$, so the order of a matrix product matters.
 For the matrices in @eq-math-matrices, $AB$ does not exist, because $A$ has 3 columns and $B$ has 2 rows.
 The product $A^\top B$ does exist, and it is in $\mathbb{R}^{3 \times 2}$.
 
@@ -1234,7 +1257,8 @@ $$ {#eq-complex-rect}
 
 where $a$ and $b$ are real numbers.
 We call $a = \operatorname{Re}(z)$ the [real part]{.def} and $b = \operatorname{Im}(z)$ the [imaginary part]{.def}.
-@eq-complex-rect is the [rectangular form]{.def}, and it plots $z$ as the point $(a, b)$ on the [complex plane]{.def}, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
+@eq-complex-rect is the [rectangular form]{.def}.
+In this form, we plot $z$ as the point $(a, b)$ on the [complex plane]{.def}, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
 
 The same point can be given by its distance from the origin and its angle from the positive real axis.
 The [magnitude]{.def} and [phase angle]{.def} of $z$ are
@@ -1381,9 +1405,12 @@ for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
 
 A system turns inputs into outputs.
 It is static if its output depends only on the present input, and dynamic if the output also depends on past inputs, in which case we model it with an ODE.
-Models are approximations, and a good model is accurate enough for the decision at hand.
+Models are approximations.
+A good model is accurate enough for the decision at hand.
 LTI models have constant coefficients, LTV models have coefficients that change with time, and nonlinear models have the dependent variable or its derivatives appear nonlinearly.
 Open-loop control computes the input from the reference alone, while closed-loop control feeds the measured output back, which lets it reject disturbances and tolerate model errors.
-A linear system satisfies superposition, and that property is what makes the Laplace transform of @sec-solving-odes work.
-Vectors and matrices add entry by entry, and a matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
+A linear system satisfies superposition.
+The Laplace transform of @sec-solving-odes relies on superposition.
+Vectors and matrices add entry by entry.
+A matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
 Complex numbers are added in rectangular form and multiplied or divided most easily in polar form.
