@@ -28,11 +28,12 @@ And thank you to the innumerable students who have caught so many errors in the 
 
 ## Draft status {.unnumbered}
 
-This draft contains all eleven units of the course.
+This draft contains all twelve units of the course.
 Units 1 and 2 introduce the key concepts and techniques of the course (@sec-intro and @sec-solving-odes).
 Units 3 through 6 cover ways to model systems, from mechanical systems (@sec-elements through @sec-free-vibration) to transfer functions and block diagrams (@sec-tf), state-space models (@sec-ss), and electrical and electromechanical systems (@sec-elec).
 Units 7 through 10 cover how we analyze systems, with transient response (@sec-transient), frequency response (@sec-freq), linearization (@sec-lin), and stability (@sec-stab).
-Unit 11 (@sec-control) ties the course to future courses in control that a student may take.
+Unit 11 models thermal and fluid systems (@sec-thermal) with the resistance and capacitance of electrical circuits.
+Unit 12 (@sec-control) ties the course to future courses in control that a student may take.
 Two of the demos are builders.
 In @sec-bd-builder you draw a block diagram, and in @sec-u6-builder you draw a circuit.
 Each builder computes the transfer function of your drawing.

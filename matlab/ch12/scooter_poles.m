@@ -1,6 +1,6 @@
 % Pole placement for a self-balancing scooter (dimensionless units).
 % theta'' = theta + u, v' = u, u = -k1*theta - k2*theta' - k3*(v - vd).
-% ME 3017, Unit 11. Uses the Control System Toolbox.
+% ME 3017, Unit 12. Uses the Control System Toolbox.
 addpath(fullfile(fileparts(mfilename("fullpath")), "..", ".."));
 c = me3017_style("data");
 

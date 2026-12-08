@@ -162,6 +162,11 @@ A [rotational damper]{.def}, such as viscous friction in a bearing, produces a t
 
 ![Symbol for an ideal damper with damping constant $b$.](assets/img/ch03-damper.png){#fig-damper width=30%}
 
+::: {#key-u3-elements .callout-important title="Key idea"}
+Masses and inertias store kinetic energy, springs store potential energy, and dampers dissipate energy.
+An ideal element's force is proportional to an acceleration, a displacement, or a velocity, so a model built from these elements is a linear ODE.
+:::
+
 ### Gear Trains {#sec-gears}
 
 A pair of meshing gears relates the speeds and torques of two shafts by fixed ratios.
@@ -545,6 +550,11 @@ The procedure has five steps:
 4. Substitute the element laws (@eq-hooke, @eq-damper, @eq-gear-speed) so that every force is written in terms of the coordinates and inputs.
 5. Collect terms so that the unknown coordinate and its derivatives sit on the left and the inputs sit on the right.
 
+::: {#key-u3-fbd .callout-important title="Key idea"}
+The FBD method applies Newton's second law to each body on its own diagram.
+A force between two bodies appears on both diagrams, equal and opposite, and the element laws write every force in terms of the coordinates.
+:::
+
 ::: {.callout-note collapse="false"}
 ## History highlight: Isaac Newton
 [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton) (1642–1727) was an English mathematician and physicist.
@@ -900,6 +910,11 @@ The mass oscillates about the equilibrium position exactly as a horizontal sprin
 The same cancellation works for any constant force acting on a linear system, which is why we usually measure coordinates from equilibrium.
 A bungee jumper is a familiar example, as long as the cord stays taut.
 
+::: {#key-u3-equilibrium .callout-important title="Key idea"}
+If we measure a linear system's position from static equilibrium, constant forces such as gravity drop out of the DEOM.
+They only shift the point that the system oscillates about.
+:::
+
 ::: {.demo}
 [Demo 3.6: the same motion in two coordinates]{.demo-title}
 
@@ -1182,6 +1197,11 @@ Nonlinear DEOMs in general do not obey superposition.
 The linear model predicts the period $2\pi\sqrt{L/g}$ for every release angle.
 The period of the nonlinear pendulum grows with the release angle, to about 0.2% longer than the linear prediction at 10°, 7% longer at 60°, and 18% longer at 90°.
 
+::: {#key-u3-pendulum .callout-important title="Key idea"}
+The small-angle approximation $\sin\theta \approx \theta$ turns the pendulum's nonlinear DEOM into a linear one.
+The linear model is accurate for small swings, and its error grows with the size of the swing.
+:::
+
 The panel below releases both models from rest at the same angle $\theta_0$, with $L = 1$ m, and animates them side by side.
 At $\theta_0 = 10°$ the two pendulums stay together for the whole run.
 At $90°$ the nonlinear pendulum falls behind by almost a fifth of a cycle every period, and near $180°$ it lingers at the top of each swing.
@@ -1405,6 +1425,11 @@ $$ {#eq-energy-rate}
 which is a [power balance]{.def}: each term is a rate of energy flow in watts.
 Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 
+::: {#key-u3-energy .callout-important title="Key idea"}
+The energy method writes a balance of stored energy, dissipated energy, and input work, and differentiates it in time.
+Dividing the resulting power balance by the velocity gives the same DEOM as the FBD method, without free body diagrams.
+:::
+
 The panel below animates the spring-mass-damper of @sec-smd and tracks each term of @eq-energy-balance as the cart moves.
 The bar shows how the energy is split at the current instant, and the plot shows each term over time.
 With $b = 0$, energy moves back and forth between $T$ and $V$, and $T$ peaks each time the cart passes $x = 0$.
@@ -1601,6 +1626,15 @@ He also invented quaternions, which now represent the rotations of drones and sp
 When the idea came to him in 1843, he carved their defining formula into a bridge in Dublin.
 :::
 
+::: {.callout-note collapse="false"}
+## History highlight: Emmy Noether
+[Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
+Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
+[Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity.
+For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
+The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
+:::
+
 ## Free Vibration {#sec-free-vibration}
 
 The [free response]{.def} of a system is its motion with zero input, driven only by its initial position and velocity.
@@ -1667,6 +1701,11 @@ where $\omega_d$ is the [damped natural frequency]{.def}.
 This formula holds only for $\zeta < 1$, since $\omega_d$ is not real otherwise; @sec-transient derives the critically damped and overdamped responses.
 Setting $\zeta = 0$ recovers @eq-undamped-solution.
 The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays inside.
+
+::: {#key-u3-damping .callout-important title="Key idea"}
+Every spring-mass-damper fits the standard form $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$.
+The natural frequency $\omega_n = \sqrt{k/m}$ sets the time scale, and the damping ratio $\zeta = b/(2\sqrt{mk})$ sets whether the free response oscillates.
+:::
 
 ::: {.demo}
 [Demo 3.10: damping ratio explorer]{.demo-title}
@@ -1749,6 +1788,20 @@ plt.show()
 
 ## Summary {#sec-ch3-summary}
 
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [Masses store kinetic energy, springs store potential energy, and dampers dissipate energy](#key-u3-elements).
+  Their forces are proportional to an acceleration, a displacement, and a velocity, so models built from them are linear ODEs.
+- [The FBD method applies Newton's second law to each body on its own diagram](#key-u3-fbd).
+  A force between two bodies appears on both diagrams, equal and opposite.
+- [If we measure position from static equilibrium, constant forces such as gravity drop out](#key-u3-equilibrium) of a linear DEOM.
+- [The small-angle approximation $\sin\theta \approx \theta$ makes the pendulum linear](#key-u3-pendulum), and the linear model is accurate for small swings.
+- [The energy method differentiates a balance of stored energy, dissipated energy, and input work](#key-u3-energy), and gives the same DEOM as the FBD method.
+- [Every spring-mass-damper fits the standard form $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$](#key-u3-damping).
+  The natural frequency $\omega_n$ sets the time scale, and the damping ratio $\zeta$ sets whether the free response oscillates.
+
+@tbl-ch3-summary collects the element laws and models of this chapter.
+
 | Element or idea | Relation | Units of the parameter |
 |---|---|---|
 | Inertia (translation) | $m\ddot{x} = \sum f_x$ | $m$ in kg |
@@ -1763,12 +1816,3 @@ plt.show()
 | Pendulum (linear, small $\theta$) | $\ddot{\theta} + (g/L)\theta = 0$ | $\omega_n = \sqrt{g/L}$ in rad/s |
 
 : Key relations from this chapter {#tbl-ch3-summary}
-
-::: {.callout-note collapse="false"}
-## History highlight: Emmy Noether
-[Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
-Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
-[Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity.
-For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
-The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
-:::

@@ -1,5 +1,5 @@
 % Training one neuron with gradient descent on a mean squared error.
-% ME 3017, Unit 11.
+% ME 3017, Unit 12.
 addpath(fullfile(fileparts(mfilename("fullpath")), "..", ".."));
 c = me3017_style("data");
 

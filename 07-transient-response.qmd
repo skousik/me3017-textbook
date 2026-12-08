@@ -294,7 +294,7 @@ These numbers are trade-offs.
 A fast response, with a short peak time, tends to overshoot more, and a response with no overshoot tends to be slow.
 A designer writes specifications such as "overshoot less than 10% and settling time less than 1 s," and then chooses the system's parameters, or a controller, to meet them.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-transient .callout-important title="Key idea"}
 The transient response is the part of a system's response that dies out, and it comes from the system's poles.
 The goal of this chapter is to predict the peak time, overshoot, and settling time from the transfer function, without solving the differential equation.
 :::
@@ -502,7 +502,7 @@ print(f"T = {T:.3f} s, settling time 4T = {4 * T:.3f} s")
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-first-step .callout-important title="Key idea"}
 The step response of a first-order system rises without overshoot, with the shape $1 - e^{-t/T}$.
 It reaches 63.2% of its final value at $t = T$ and settles within 2% at $t_s = 4T$.
 The pole is at $s = -1/T$, so a pole farther to the left gives a faster response.
@@ -666,7 +666,7 @@ print(f"final error: {u[-1] - theta[-1]:.2f} deg; rT = {r7 * T7:.2f} deg")
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-ramp .callout-important title="Key idea"}
 A first-order system with unit DC gain follows a ramp $u = rt$ with a constant lag.
 After the transient, the output trails the input by $T$ seconds, so the steady-state error is $rT$.
 :::
@@ -869,7 +869,7 @@ The poles move along a circle of radius $\omega_n$ toward the real axis, and the
 As $\zeta$ grows past 1, the poles split along the real axis.
 The pole $p_+$ moves toward the origin, so the response gets slower again.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-damping .callout-important title="Key idea"}
 Up to $\zeta = 1$, more damping makes the free response die out faster, because the envelope $e^{-\zeta\omega_n t}$ shrinks faster.
 Beyond $\zeta = 1$, more damping makes the response slower, because one pole moves toward the origin.
 Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate.
@@ -1126,7 +1126,7 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-specs .callout-important title="Key idea"}
 For an underdamped second-order system, the peak time is $t_p = \pi/\omega_d$, the maximum overshoot is $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and the 2% settling time is about $4/(\zeta\omega_n)$.
 The overshoot depends only on the damping ratio.
 :::
@@ -1283,7 +1283,7 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-pole-moves .callout-important title="Key idea"}
 Moving a pair of poles to the left shortens the settling time.
 Moving them away from the real axis makes the response oscillate faster and peak sooner.
 Rotating them toward the imaginary axis lowers the damping ratio and raises the overshoot.
@@ -1472,7 +1472,7 @@ A shorter settling time pushes the vertical line to the left, and a smaller over
 Poles far to the left are fast, but they need stiff springs and strong dampers, or large actuator forces in a controlled system, so a designer usually picks poles just inside the region.
 Choosing a controller that places the poles inside such a region is the subject of @sec-control.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-region .callout-important title="Key idea"}
 Each time-domain specification limits one feature of the poles.
 The overshoot limits the damping ratio, the settling time limits the real part, and the peak time limits the imaginary part.
 Together they define a region of the $s$-plane where the poles must lie.
@@ -1614,21 +1614,28 @@ The second-order formulas then stop being accurate.
 When the real pole is closer to the imaginary axis than the complex pair, it dominates, so the response looks first order.
 Zeros of the transfer function also change the transient response, which we do not study here.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u7-dominant .callout-important title="Key idea"}
 The poles closest to the imaginary axis decay most slowly and dominate the response.
 When the other poles are at least about five times farther to the left, a higher-order system behaves like its dominant pair, so we can use the second-order formulas.
 :::
 
 ## Summary {#sec-u7-summary}
 
-The transient response is the part of a system's response that dies out.
-The system's poles set its shape and its speed.
-We describe a step response by its peak time $t_p$, its maximum overshoot $M_p$, and its 2% settling time $t_s$.
-A first-order system $1/(Ts + 1)$ has a pole at $-1/T$, rises without overshoot to 63.2% of its final value at $t = T$, and settles at $t_s = 4T$.
-It follows a ramp $rt$ with a steady-state error of $rT$.
-A second-order system is undamped, underdamped, critically damped, or overdamped as $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, or $\zeta > 1$.
-Critical damping gives the fastest response without oscillation.
-More damping than that makes the response slow again.
-An underdamped second-order system has $t_p = \pi/\omega_d$, $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and $t_s \approx 4/(\zeta\omega_n)$.
-In the $s$-plane, the real part of its poles sets the settling time, the imaginary part sets the peak time, and the angle sets the overshoot, so a set of specifications defines a region where the poles must lie.
-A higher-order system whose other poles lie far to the left behaves like its dominant pair of poles.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [The transient response is the part of a system's response that dies out](#key-u7-transient), and the system's poles set its shape and speed.
+- [A first-order system's step response rises without overshoot](#key-u7-first-step).
+  It reaches 63.2% of its final value at $t = T$ and settles at $t_s = 4T$.
+- [A first-order system follows a ramp $rt$ with a constant lag](#key-u7-ramp), so its steady-state error is $rT$.
+- [Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate](#key-u7-damping).
+  More damping than that makes the response slower.
+- [The specifications of an underdamped second-order system](#key-u7-specs) are $t_p = \pi/\omega_d$, $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and $t_s \approx 4/(\zeta\omega_n)$.
+- [Moving a pair of poles changes the response in predictable ways](#key-u7-pole-moves).
+  Moving them left shortens the settling time, and rotating them toward the imaginary axis raises the overshoot.
+- [Each time-domain specification limits one feature of the poles](#key-u7-region), so a set of specifications defines a region of the $s$-plane where the poles must lie.
+- [The poles closest to the imaginary axis dominate the response](#key-u7-dominant).
+  When the other poles are at least about five times farther left, a higher-order system behaves like its dominant pair.
+
+The chapter also gave these results.
+
+- A second-order system is undamped, underdamped, critically damped, or overdamped as $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, or $\zeta > 1$.

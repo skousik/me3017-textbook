@@ -133,7 +133,7 @@ The expression $e(t)/u(t)$ is not one, because it contains functions of time.
 Neither is $(\dot{x}(t) + 2)/(s^2 + 3)$, which mixes a time derivative with $s$.
 An equation such as $F(s) = (2F(s) + 3)/(G(s) + s)$ defines $F$ only implicitly; solving it for $F(s)$ gives a transfer function.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u4-descriptions .callout-important title="Key idea"}
 A transfer function, a linear ODE, a state-space model (@sec-ss), and a block diagram are four descriptions of the same linear time-invariant system.
 Each makes some questions easier.
 Transfer functions make it easy to find a response's final value and to check stability.
@@ -585,7 +585,7 @@ This definition is called [bounded-input, bounded-output (BIBO) stability]{.def 
 @sec-stab studies it in depth.
 For a system with a rational transfer function, it is equivalent to a test on the poles:
 
-::: {.callout-important title="Key idea"}
+::: {#key-u4-stability .callout-important title="Key idea"}
 A system is stable if and only if every pole of its transfer function has a negative real part.
 :::
 
@@ -1297,7 +1297,7 @@ print("poles:", sp.solve(sp.denom(G), s))
 Notice that step 1 of the reduction put a block $s$, which is improper, into the diagram.
 That is fine as an intermediate step of the algebra, since the final transfer function is proper.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u4-reduction .callout-important title="Key idea"}
 Block diagram reduction and intermediate signals always give the same transfer function.
 When loops overlap, move a branch point or a summer to separate them, or name the signals and eliminate them algebraically.
 :::
@@ -1384,12 +1384,17 @@ else:
 
 ## Summary {#sec-tf-summary}
 
-A transfer function $G(s) = Y(s)/U(s)$ is the ratio of a system's output and input transforms with zero initial conditions.
-It is found from an ODE by transforming and solving, and it gives back the ODE by replacing each $s$ with a time derivative.
-Physical systems have proper transfer functions; an improper one contains pure derivatives, which amplify noise without bound.
-The output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$.
-A stable system's response to a step of size $a$ settles to $a\,G(0)$.
-A system is stable exactly when every pole has a negative real part.
-Block diagrams draw systems as connected transfer functions.
-Blocks in series multiply, blocks in parallel add, and a negative feedback loop reduces to $G/(1 + GH)$.
-Any diagram reduces to a single transfer function, either by these rules or by naming and eliminating intermediate signals.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [A transfer function, an ODE, a state-space model, and a block diagram describe the same LTI system](#key-u4-descriptions), and each makes some questions easier.
+- [A system is stable if and only if every pole of its transfer function has a negative real part](#key-u4-stability).
+- [Block diagram reduction and eliminating intermediate signals give the same transfer function](#key-u4-reduction).
+  When loops overlap, we move a branch point or a summer to separate them, or name the signals and eliminate them algebraically.
+
+The chapter also gave these results.
+
+- A transfer function $G(s) = Y(s)/U(s)$ is the ratio of the output and input transforms with zero initial conditions, and the output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$.
+- A stable system's response to a step of size $a$ settles to $a\,G(0)$.
+- Physical systems have proper transfer functions.
+  An improper transfer function contains pure derivatives, which amplify noise without bound.
+- Blocks in series multiply, blocks in parallel add, and a negative feedback loop reduces to $G/(1 + GH)$.

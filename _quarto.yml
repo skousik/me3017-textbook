@@ -2,6 +2,7 @@ project:
   type: book
   output-dir: _book
   resources:
+    - 11-control.html
     - me3017style.py
     - me3017_style.m
     - matlab/
@@ -18,7 +19,8 @@ project:
     - 08-frequency-response.qmd
     - 09-linearization.qmd
     - 10-stability.qmd
-    - 11-control.qmd
+    - 11-thermal-fluid.qmd
+    - 12-control.qmd
     - gt-courses.qmd
     - keyword-index.qmd
 
@@ -43,7 +45,8 @@ book:
     - 08-frequency-response.qmd
     - 09-linearization.qmd
     - 10-stability.qmd
-    - 11-control.qmd
+    - 11-thermal-fluid.qmd
+    - 12-control.qmd
   appendices:
     - gt-courses.qmd
     - keyword-index.qmd

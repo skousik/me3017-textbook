@@ -289,7 +289,7 @@ That takes a position error of $100/k_2 = 10$ m.
 The linearized model predicts this lag correctly only when $v^* = 10$ m/s, because the lag is the value of the tangent line at 10 m/s, divided by $k_2$.
 Linearizing about the wrong speed gives a model that is accurate somewhere the car never goes.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-tangent .callout-important title="Key idea"}
 Linearization replaces a nonlinear term by its tangent line at an operating point.
 The linear model is accurate while the system stays near that point, so we choose the operating point where we expect the system to spend its time.
 :::
@@ -447,7 +447,7 @@ The error grows with the square of the distance from the operating point, since 
 A function that curves sharply, such as $\sqrt{h}$ near $h = 0$, has a narrow interval of accuracy.
 A function with zero curvature at the operating point, such as $\sin\theta$ at $\theta' = 0$, has a wide one.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-one-var .callout-important title="Key idea"}
 The linearization of $f(t)$ about $t'$ is its tangent line, $f(t') + \frac{df}{dt}\big|_{t'}(t - t')$.
 It is linear in the deviation $t - t'$, and its error grows with the square of that deviation, at a rate set by the curvature of $f$.
 :::
@@ -727,7 +727,7 @@ When we write a linearized model as $\dot{x} = Ax + Bu$, we mean @eq-u9-lin-ss, 
 An output equation $y = h(x, u)$ linearizes in the same way, to $\delta y \approx C\,\delta x + D\,\delta u$ with $C = \partial h/\partial x$ and $D = \partial h/\partial u$ at the equilibrium.
 The static-equilibrium coordinates of @sec-equilibrium were an example of deviation variables.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-ss .callout-important title="Key idea"}
 To linearize $\dot{x} = f(x, u)$, find an equilibrium with $f(x^*, u^*) = 0$, compute the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ there, and write $\delta\dot{x} = A\,\delta x + B\,\delta u$ in the deviations $\delta x = x - x^*$ and $\delta u = u - u^*$.
 :::
 
@@ -1015,7 +1015,7 @@ Now start on the other purple line, the stable eigenvector, for example at $\the
 The linearized pendulum slides into the upright equilibrium and balances there.
 The nonlinear pendulum creeps over the top at less than 0.2 rad/s and falls down the other side, because its own path into the upright point curves away from the straight eigenvector line.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-equilibria .callout-important title="Key idea"}
 A nonlinear system can have several equilibria, and each has its own linearization.
 The eigenvalues of each linearization describe the motion near that equilibrium, including whether it is stable, but they do not describe motion far from it.
 :::
@@ -1164,7 +1164,7 @@ For longer steps, the overshoots grow without bound.
 They also adjust $\Delta t$ as they go to keep the error below a tolerance.
 The demos in this book use a fourth-order Runge–Kutta method with a fixed small step.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-euler .callout-important title="Key idea"}
 Euler's method linearizes the solution over each time step, with $x_{n+1} = x_n + \Delta t\, f(t_n, x_n)$.
 Its error shrinks in proportion to $\Delta t$, and it becomes unstable when $\Delta t$ exceeds $2/|a|$ for the fastest local rate $a$ of the linearized system.
 :::
@@ -1446,18 +1446,25 @@ With a wide band, the slope is still close to $-20$ 1/s, but the line drops belo
 The fitted model then predicts the wrong equilibrium speed.
 Like the operating point in Demo 9.2, the band of data should cover the conditions in which we will use the model, and no wider.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u9-least-squares .callout-important title="Key idea"}
 Least squares fits a linear model $y \approx ax + b$ to data by minimizing the sum of squared residuals, with the solution $\theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y$.
 Fitted to measurements near an operating point, it estimates the system's linearization without its equations.
 :::
 
 ## Summary {#sec-u9-summary}
 
-Linearization approximates a nonlinear function near an operating point by its tangent line, plane, or hyperplane, using the derivative, the partial derivatives, or the gradient.
-The approximation is linear in the deviations from the operating point, and its error grows with the square of their size.
-A nonlinear state equation $\dot{x} = f(x, u)$ linearizes about an equilibrium, where $f(x^*, u^*) = 0$, to $\delta\dot{x} = A\,\delta x + B\,\delta u$, with the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ evaluated at the equilibrium.
-Each equilibrium has its own linearization.
-The eigenvalues of its $A$ describe the motion nearby, including whether the equilibrium is stable.
-Euler's method solves a differential equation by following its tangent line for one time step at a time.
-Its error is proportional to the step, and too long a step makes it unstable.
-Least squares fits a line to data by minimizing the sum of squared residuals, and it can identify a system's linearization from measurements.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [Linearization replaces a nonlinear term by its tangent line at an operating point](#key-u9-tangent), so we choose the operating point where we expect the system to spend its time.
+- [The linearization of $f(t)$ about $t'$ is its tangent line](#key-u9-one-var), and its error grows with the square of the deviation $t - t'$.
+- [To linearize $\dot{x} = f(x, u)$](#key-u9-ss), we find an equilibrium where $f(x^*, u^*) = 0$, evaluate the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ there, and write $\delta\dot{x} = A\,\delta x + B\,\delta u$.
+- [Each equilibrium of a nonlinear system has its own linearization](#key-u9-equilibria).
+  Its eigenvalues describe the motion near that equilibrium, but not far from it.
+- [Euler's method follows the tangent line for one time step at a time](#key-u9-euler).
+  Its error is proportional to the step, and too long a step makes it unstable.
+- [Least squares fits a linear model to data by minimizing the sum of squared residuals](#key-u9-least-squares).
+  Fitted to measurements near an operating point, it estimates a system's linearization.
+
+The chapter also gave these results.
+
+- A function of several variables linearizes to a tangent plane or hyperplane, through its partial derivatives or its gradient.

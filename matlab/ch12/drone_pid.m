@@ -1,5 +1,5 @@
 % PID altitude control of a drone: m x'' = u - m g, thrust limited to [0, 40] N.
-% ME 3017, Unit 11.
+% ME 3017, Unit 12.
 addpath(fullfile(fileparts(mfilename("fullpath")), "..", ".."));
 c = me3017_style("data");
 

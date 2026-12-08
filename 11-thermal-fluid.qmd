@@ -1,0 +1,1101 @@
+---
+engine: markdown
+pyodide:
+  packages:
+    - numpy
+    - scipy
+    - matplotlib
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
+import { houseNightDemo } from "./assets/js/ch11-play.js"
+import { figElements, figOrifice, tankScene, figPneumatic, figHouseCircuit, simTank, simTankPipe, simVessel, simHouse } from "./assets/js/ch11.js"
+```
+
+# Thermal and Fluid Systems {#sec-thermal}
+
+::: {.epigraph}
+“Heat, like gravity, penetrates every substance of the universe, its rays occupy all parts of space.”
+
+[Joseph Fourier]{.epigraph-author}
+:::
+
+Water flows from a tower to the faucets of a town, oil drives the arm of an excavator, compressed air works the brakes of a truck, and a furnace keeps a house warm through the winter.
+Each of these systems stores something, such as a volume of water, a mass of air, or heat.
+Each one also pushes what it stores through parts that resist the flow, such as valves, pipes, and walls.
+This chapter models such systems with the ideas of @sec-elec.
+A tank stores water as a capacitor stores charge, and a valve resists the flow of water as a resistor resists current.
+The water in a long pipe also resists changes in its flow, as an inductor resists changes in current.
+So the models in this chapter are the first-order and second-order equations of @sec-u7-first and @sec-u7-second, with new names for the variables.
+
+In @sec-u11-intro, we keep a house warm through a cold night and explain when one temperature or one pressure can describe a whole region.
+@sec-u11-analogs defines resistance, capacitance, and inertance in every domain at once.
+@sec-u11-liquid models tanks, valves, and pipes of water, and @sec-u11-pneumatic models vessels of air.
+@sec-u11-thermal models the flow of heat in a thermometer and in a house.
+
+By the end of this chapter, you should be able to:
+
+1. explain when a lumped-parameter model of a fluid or thermal system is reasonable;
+2. define resistance, capacitance, and inertance for liquid, pneumatic, and thermal systems, with their units;
+3. linearize a nonlinear resistance, such as an orifice, about an operating point;
+4. write the differential equations of tanks, pipes, gas vessels, and thermal masses from conservation of volume, mass, or energy;
+5. find the transfer function and the time constant of a first-order fluid or thermal system;
+6. explain why the inertance of a fluid can make a response overshoot, while a passive thermal system cannot; and
+7. draw the circuit that is analogous to a fluid or thermal system.
+
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses `ode45` and, for the long pipe, the Control System Toolbox (`tf`, `step`).
+:::
+
+## Introduction {#sec-u11-intro}
+
+### Motivation {#sec-u11-motivation}
+
+Fluid and thermal systems are everywhere in mechanical engineering.
+A water tower holds water high above a town, so that the height of its surface sets the pressure at every faucet below it.
+The tower also stores water, so the pumps that fill it can run steadily while the demand rises and falls through the day.
+A hydraulic excavator moves its arm with oil pumped into cylinders through long hoses, and the oil in a hose resists sudden changes in its flow.
+The air brakes of a truck work by filling a chamber with compressed air from a reservoir, and the time that the chamber takes to fill is part of the truck's stopping distance.
+Soft robots move by inflating chambers in a flexible body in the same way.
+Heat flows through every machine as well.
+A building's heating system must replace the heat that leaks through its walls, and the battery of an electric car and the processor of a laptop must shed the heat they make before they overheat.
+
+The demo below puts you in charge of the furnace of a house on a cold night.
+The house loses heat to the outdoors through its walls and through leaks around its windows and doors.
+The air inside warms and cools within minutes, while the heavy walls take hours.
+The night speeds by at 480 times real time.
+
+::: {.demo}
+[Demo 11.1: keep the house warm overnight]{.demo-title}
+
+Press *Start the night*, and switch the furnace on and off to keep the indoor air between 19 and 22 °C until 6 am.
+The outdoor temperature falls all night, and a cold front arrives around 1 am.
+Watch the dashed wall temperature as well as the air temperature.
+As the walls cool, the air loses heat to them faster, so the furnace must run longer to hold the same air temperature.
+Notice that when you switch the furnace off, the air starts to cool at once, without coasting past the temperature where you switched it.
+Then check the thermostat box, which turns the furnace on below 20 °C and off above 21 °C, and compare its score and its energy with yours.
+@sec-u11-house builds the model behind this demo.
+
+```{ojs}
+//| echo: false
+houseNightDemo()
+```
+:::
+
+### Lumped-Parameter Models {#sec-u11-lumped}
+
+The temperature inside a real wall changes from point to point, from warm on the inside face to cold on the outside face.
+The pressure along a pipe changes from point to point as well.
+Some models track how a variable changes with position as well as with time.
+Such a model is a [distributed-parameter model]{.def}.
+Its equations are partial differential equations, such as the heat equation, which are beyond the scope of this course.
+
+A [lumped-parameter model]{.def} instead describes each region of a system with a single value, such as one temperature for the air in a room or one pressure for the air in a tank.
+Each region then needs only an ordinary differential equation in time, which is what we know how to solve.
+We made the same kind of choice in @sec-elements, when we treated a spring as massless and a mass as rigid.
+
+A lumped model works when the variable is nearly uniform within each region.
+This holds when the variable evens out inside a region much faster than the region exchanges heat or fluid with its surroundings.
+The air in a room is stirred by drafts and fans, so one temperature describes it well.
+A thick concrete wall is not uniform, but we can still split it into a few layers and give each layer its own temperature.
+
+::: {#key-u11-lumped .callout-important title="Key idea"}
+A lumped-parameter model gives each region of a system one temperature, pressure, or level, which turns partial differential equations into ordinary ones.
+It is accurate when the variable is nearly uniform within each region.
+When it is not, we split the region into smaller ones.
+:::
+
+::: {.callout-note collapse="true"}
+## More info: the heat equation and the Biot number
+In a solid with thermal conductivity $k$, density $\rho$, and specific heat $c$, the temperature $\theta(x, t)$ along one direction obeys the heat equation,
+$$
+\frac{\partial \theta}{\partial t} = \frac{k}{\rho c}\,\frac{\partial^2 \theta}{\partial x^2}.
+$$
+If we split the solid into $N$ thin slices and replace the second derivative by differences between neighboring slices, we get $N$ coupled first-order ODEs, one per slice.
+This is a lumped model with $N$ nodes, and it approaches the heat equation as $N$ grows.
+The two-node house of @sec-u11-house is the smallest step in this direction.
+
+For a solid body cooled by a fluid, the [Biot number]{.def} $\text{Bi} = h_\text{c} L_\text{c}/k$ compares the resistance to conduction inside the body with the resistance to convection at its surface.
+Here $h_\text{c}$ is the convection coefficient of @sec-u11-thermal-rc, and $L_\text{c}$ is the body's volume divided by its surface area.
+A common rule of thumb is that one temperature describes the body well when $\text{Bi} < 0.1$, because then the inside of the body stays nearly uniform while heat crosses its surface.
+:::
+
+## Resistance, Capacitance, and Inertance {#sec-u11-analogs}
+
+In @sec-u6-elements, we described circuits with two kinds of variables, a voltage across each element and a current through it.
+Fluid and thermal systems have the same two kinds.
+An [effort variable]{.def aka="across variable"} differs between the two ends of an element and drives the flow, like voltage.
+A [flow variable]{.def aka="through variable"} passes through an element, like current.
+In a liquid system, the effort is a pressure or a height of liquid, and the flow is a volume per second.
+In a pneumatic system, the effort is a gas pressure, and the flow is a mass per second.
+In a thermal system, the effort is a temperature, and the flow is heat per second.
+
+Three kinds of element relate these variables, as @fig-u11-elements shows.
+Let $e$ be the effort, $\Delta e$ the drop in effort across an element, and $q$ the flow.
+
+- A *resistance* dissipates energy, and its effort drop grows with the flow, $\Delta e = Rq$.
+  When the relation is nonlinear, $R$ is the slope $d(\Delta e)/dq$ at an operating point.
+- A *capacitance* stores the flowing quantity, such as a volume, a mass, or heat, and its effort rises as it fills, $C\,de/dt = q_\text{in} - q_\text{out}$.
+  So $C$ is the amount stored per unit of effort.
+- An *inertance* resists changes in the flow, $\Delta e = I\,dq/dt$, because the fluid in it has mass that must be accelerated.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-elements
+//| fig-cap: "The lumped elements of this chapter. A valve resists the flow $q$ between the heads $h_1$ and $h_2$ (a). A tank of area $A$ stores water, with a level $h$ (b). The water in a long pipe of length $L$ and area $A_\\text{p}$ must be accelerated to change the flow (c). A wall resists the heat flow $q$ between the temperatures $\\theta_1$ and $\\theta_2$ (d). A solid block of mass $m$ and specific heat $c$ stores heat at a uniform temperature $\\theta$ (e)."
+figElements()
+```
+
+@tbl-u11-analogs lists these elements in each domain, with the electrical elements of @sec-elec for comparison.
+We derive each entry in the sections that follow.
+
+| | Electrical | Liquid | Pneumatic | Thermal |
+|:--|:--|:--|:--|:--|
+| effort | voltage $v$ (V) | head $h$ (m) | pressure $p$ (Pa) | temperature $\theta$ (K) |
+| flow | current $i$ (A) | volume flow $q$ (m³/s) | mass flow $q$ (kg/s) | heat flow $q$ (W) |
+| stored quantity | charge (C) | volume (m³) | mass (kg) | heat (J) |
+| resistance | $R = dv/di$ (Ω) | $R = dh/dq$ (s/m²) | $R = d(\Delta p)/dq$ (Pa·s/kg) | $R = d(\Delta\theta)/dq$ (K/W) |
+| capacitance | $C = dQ/dv$ (F) | $C = A$ (m²) | $C = V/(nR_\text{g}T)$ (kg/Pa) | $C = mc$ (J/K) |
+| inertance | $L$ (H) | $I = L/(gA_\text{p})$ (s²/m²) | usually negligible | none |
+
+: Analogous quantities in electrical, liquid, pneumatic, and thermal systems. The liquid column measures pressure as a head of liquid, which @sec-u11-liquid explains. {#tbl-u11-analogs}
+
+::: {#key-u11-analogy .callout-important title="Key idea"}
+Liquid, pneumatic, and thermal systems each have an effort and a flow, like voltage and current.
+Their resistances, capacitances, and inertances relate the effort and the flow in the same way as resistors, capacitors, and inductors.
+So their models are the same linear differential equations as circuits, and the same tools solve them.
+:::
+
+The thermal column of @tbl-u11-analogs has no inertance.
+Heat has no mass to accelerate, so a heat flow responds at once to a temperature difference.
+@sec-u11-thermal-rc shows that this keeps a passive thermal system from oscillating.
+The thermal analogy also differs in one more way.
+The product of voltage and current is a power, but the product of a temperature and a heat flow is not, since the heat flow is already a power.
+So the thermal analogy matches the equations of a circuit, but not its energy.
+
+## Liquid-Level Systems {#sec-u11-liquid}
+
+Water and oil barely compress, so in a liquid system the volume of liquid is conserved.
+In a liquid of density $\rho$, the pressure at a depth $h$ below the free surface, above the pressure of the air, is
+$$
+p = \rho g h.
+$$ {#eq-u11-hydrostatic}
+Engineers often measure a pressure by this height, which is called the [head]{.def term="head" uses="no"}.
+A head of 1 m of water is a pressure of about 9.81 kPa.
+Head is convenient for tanks open to the air, because the head at the bottom of a tank is just the level of the liquid.
+In this section, we write efforts as heads $h$ and flows as volume flows $q$.
+
+### Fluid Resistance {#sec-u11-fluid-r}
+
+A valve, a narrow tube, or a long pipe needs a difference in head to push liquid through it.
+The [fluid resistance]{.def} is the change in that difference per change in flow,
+$$
+R = \frac{d(\Delta h)}{dq},
+$$ {#eq-u11-fluid-r}
+measured in s/m² when $h$ is in meters and $q$ is in m³/s.
+
+When the liquid moves slowly through a narrow tube, it flows in smooth layers.
+This is [laminar flow]{.def}, and the head drop is proportional to the flow.
+For a tube of length $L$ and diameter $D$, carrying a liquid of viscosity $\mu$, the [Hagen–Poiseuille law]{.def aka="Hagen-Poiseuille law, Poiseuille's law"} gives the constant resistance
+$$
+R = \frac{128\,\mu L}{\pi \rho g D^4}.
+$$
+The fourth power of the diameter matters a great deal.
+Halving the diameter of a tube multiplies its resistance by 16.
+
+When the liquid moves fast, or leaves a tank through a sharp-edged hole called an orifice, the flow becomes [turbulent]{.def term="turbulent flow"}.
+Then the flow grows only with the square root of the head,
+$$
+q = k\sqrt{h},
+$$ {#eq-u11-orifice}
+where the constant $k$ depends on the size and shape of the orifice.
+The square root comes from the speed of the jet, $\sqrt{2gh}$, which is the speed of a drop that falls from the surface to the orifice.
+
+The orifice law is nonlinear, so we linearize it about an operating point $(\bar{q}, \bar{h})$, as in @sec-u9-univariate.
+Solving @eq-u11-orifice for the head gives $h = q^2/k^2$, whose slope at $\bar{q}$ is
+$$
+R = \frac{dh}{dq}\bigg|_{\bar{q}} = \frac{2\bar{q}}{k^2} = \frac{2\bar{h}}{\bar{q}}.
+$$ {#eq-u11-orifice-r}
+For small deviations $\delta h = h - \bar{h}$ and $\delta q = q - \bar{q}$, the orifice then behaves like a linear resistance, $\delta h \approx R\,\delta q$.
+@fig-u11-orifice shows that this slope is twice the ratio $\bar{h}/\bar{q}$ of the operating point itself.
+The resistance also depends on the operating point, so an orifice resists more at a higher flow.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-orifice
+//| fig-cap: "The head $h$ that pushes a flow $q$ through an orifice (blue). Near the operating point $(\\bar{q}, \\bar{h})$, the tangent line (orange) approximates the curve, and its slope is the linearized resistance $R = 2\\bar{h}/\\bar{q}$. The line from the origin (dashed) has half that slope."
+figOrifice()
+```
+
+::: {.callout-note collapse="false"}
+## History highlight: Jean Poiseuille
+[Jean Léonard Marie Poiseuille](https://en.wikipedia.org/wiki/Jean_L%C3%A9onard_Marie_Poiseuille) (1797–1869) was a French physicist and physiologist who studied how blood flows through narrow vessels.
+To measure blood pressure in the arteries of horses and dogs, he invented the U-tube mercury manometer.
+He then studied the flow of liquids through narrow tubes, and in 1838 he found the law of laminar flow by experiment.
+The German engineer Gotthilf Hagen found the same law independently and published it in 1839, a year before Poiseuille, so it now carries both of their names.
+The *poise*, a unit of viscosity, is named after Poiseuille.
+:::
+
+### Fluid Capacitance {#sec-u11-fluid-c}
+
+A tank stores liquid, and its level rises as it fills.
+The [fluid capacitance]{.def} of a tank is the change in stored volume $V$ per change in head,
+$$
+C = \frac{dV}{dh} = A(h),
+$$ {#eq-u11-fluid-c}
+where $A(h)$ is the area of the liquid's surface at the level $h$.
+A tank with vertical walls has a constant area $A$, so its capacitance is $C = A$, in m².
+A tank whose area changes with height, such as a cone, has a capacitance that changes with the level.
+Its model is then nonlinear, and we would linearize it about an operating level.
+
+Since the liquid does not compress, the volume in the tank changes at the rate at which liquid flows in minus the rate at which it flows out,
+$$
+C\frac{dh}{dt} = q_\text{i} - q_\text{o}.
+$$ {#eq-u11-tank-balance}
+This is the liquid version of a capacitor's law, $C\,dv/dt = i$.
+If we measure efforts as pressures instead of heads, @eq-u11-hydrostatic gives the capacitance $A/(\rho g)$, in m³/Pa.
+
+### Example: A Single Tank {#sec-u11-tank}
+
+::: {.goal}
+A tank of area $A$ is filled by an inflow $q_\text{i}$ and drains through a valve of resistance $R$ to the open air.
+Find the transfer function from $q_\text{i}$ to the level $h$, and find its time constant.
+Then find the time constant and the new level for a tank with $A = 1$ m² and an orifice with $k = 0.002$ m^2.5^/s, operating at $\bar{q} = 2$ L/s, after the inflow rises by 1 L/s.
+:::
+
+**Step 1.** Write the volume balance of the tank and the law of the valve, and combine them into one ODE in $h$.
+
+::: {.hint}
+The valve drains to the open air, so the head across it is the level $h$.
+Use @eq-u11-tank-balance with $C = A$.
+:::
+
+::: {.answer}
+The valve gives $q_\text{o} = h/R$, and the volume balance gives $A\,\dot{h} = q_\text{i} - q_\text{o}$.
+Substituting the first into the second and multiplying by $R$ gives
+$$
+RA\,\dot{h} + h = R\,q_\text{i}.
+$$ {#eq-u11-tank}
+:::
+
+**Step 2.** Find the transfer functions $H(s)/Q_\text{i}(s)$ and $Q_\text{o}(s)/Q_\text{i}(s)$, and the time constant.
+
+::: {.answer}
+Transforming @eq-u11-tank with zero initial conditions gives
+$$
+\frac{H(s)}{Q_\text{i}(s)} = \frac{R}{RAs + 1},
+\qquad
+\frac{Q_\text{o}(s)}{Q_\text{i}(s)} = \frac{1}{RAs + 1}.
+$$
+This is a first-order system with the time constant $\tau = RA$, like the RC filter of @sec-u6-rc.
+A larger tank or a more restrictive valve makes the level respond more slowly.
+For a step in the inflow, the level settles at $R$ times the step, and the outflow settles at the new inflow.
+:::
+
+**Step 3.** Find the operating level, the linearized resistance, and the time constant for the numbers given.
+Then predict the new level from the linear model.
+
+::: {.hint}
+At the operating point, the outflow equals the inflow, so $k\sqrt{\bar{h}} = \bar{q}$.
+Then use @eq-u11-orifice-r.
+:::
+
+::: {.answer}
+The operating level is $\bar{h} = (\bar{q}/k)^2 = (0.002/0.002)^2 = 1$ m.
+The linearized resistance is $R = 2\bar{h}/\bar{q} = 2/0.002 = 1000$ s/m², so the time constant is $\tau = RA = 1000$ s, or about 17 minutes.
+The linear model predicts that the level rises by $R\,\delta q = 1000 \times 0.001 = 1$ m, to 2 m.
+The nonlinear model settles where $k\sqrt{h} = 0.003$ m³/s, which is $h = 2.25$ m.
+The linear model underestimates the rise, because the orifice resists less at higher flows than its tangent line predicts.
+:::
+
+The demo below compares the nonlinear tank with its linearization.
+
+::: {.demo}
+[Demo 11.2: a tank with an orifice]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof A11 = Inputs.range([0.2, 2], { value: 1, step: 0.05, label: "tank area A (m²)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof dq11 = Inputs.range([-1, 2.5], { value: 1, step: 0.1, label: "change in inflow δq (L/s)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+tank11 = {
+  const r = simTank({ A: A11, dq: dq11 / 1000, tEnd: 7200, dt: 4 });
+  return { ...r, tMin: Array.from(r.t, (x) => x / 60) };
+}
+```
+
+```{ojs}
+//| echo: false
+tankFig11 = tankScene({ hMax: 5.5, qMax: 0.005 })
+```
+
+```{ojs}
+//| echo: false
+tankPlot11 = timePlot({
+  series: [
+    { t: tank11.tMin, y: tank11.h, name: "nonlinear model", color: C.blue },
+    { t: tank11.tMin, y: tank11.hLin, name: "linearized model", color: C.orange, dash: "6,4" },
+  ],
+  xlabel: "time t (min)", ylabel: "level h (m)", height: 240, yDomain: [0, 5.5], xTip: (v) => `t = ${fmt(v)} min`,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">operating point h̄ = 1 m, q̄ = 2 L/s &nbsp;·&nbsp; R = 2h̄/q̄ = ${fmt(tank11.R)} s/m² &nbsp;·&nbsp; τ = RA = ${fmt(tank11.tau / 60)} min &nbsp;·&nbsp; final level: nonlinear ${fmt(tank11.hEnd)} m, linearized ${fmt(tank11.hEndLin)} m</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replay11 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnow11 = (replay11, tank11, clock(120, 15))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  const i = Math.min(tank11.h.length - 1, Math.round((tnow11 * 60) / 4));
+  tankFig11.update({ h: tank11.h[i], qi: tank11.qi, qo: tank11.qo[i] });
+  tankPlot11.setCursor(tnow11);
+}
+```
+
+Try small changes in the inflow first, and then large ones.
+For a change of a few tenths of a liter per second, the two curves nearly match.
+For large changes, the linear model misses the final level, and the nonlinear tank also fills and drains at different speeds.
+Notice that a larger tank slows the response but does not change where the level settles.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - A11
+#|   - dq11
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# A11 (m^2) and dq11 (L/s) come from the sliders above.
+k, qbar = 0.002, 0.002             # orifice coefficient (m^2.5/s) and operating inflow (m^3/s)
+hbar = (qbar / k) ** 2             # operating level (m)
+R = 2 * hbar / qbar                # linearized resistance (s/m^2)
+qi = qbar + dq11 / 1000
+tau = R * A11
+
+t = np.linspace(0, 7200, 1201)
+sol = solve_ivp(lambda t, h: (qi - k * np.sqrt(max(h[0], 0))) / A11, (0, 7200), [hbar], t_eval=t)
+h_lin = hbar + R * (dq11 / 1000) * (1 - np.exp(-t / tau))
+
+plt.plot(t / 60, sol.y[0], label="nonlinear model")
+plt.plot(t / 60, h_lin, "--", color=me.ORANGE, label="linearized model")
+plt.xlabel("time $t$ (min)")
+plt.ylabel("level $h$ (m)")
+plt.legend()
+plt.show()
+print(f"tau = RA = {tau / 60:.3g} min")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/tank_orifice.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/tank_orifice.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {#key-u11-tank .callout-important title="Key idea"}
+A tank that drains through a resistance is a first-order system with the time constant $\tau = RC$, where $C$ is the tank's area.
+When the resistance is nonlinear, as for an orifice, we use its slope at the operating point, which is $R = 2\bar{h}/\bar{q}$ for an orifice.
+The linear model is accurate for small changes about that point.
+:::
+
+### Fluid Inertance {#sec-u11-inertance}
+
+The liquid in a pipe has mass, so a difference in pressure is needed to speed up or slow down its flow.
+Consider a pipe of length $L$ and cross-sectional area $A_\text{p}$, full of liquid of density $\rho$.
+The liquid in the pipe has mass $\rho A_\text{p} L$, and it moves with speed $q/A_\text{p}$.
+If the pressures at the two ends differ by $\Delta p$, Newton's second law for the liquid gives
+$$
+\Delta p\,A_\text{p} = \rho A_\text{p} L\,\frac{d}{dt}\left(\frac{q}{A_\text{p}}\right),
+\qquad\text{so}\qquad
+\Delta p = \frac{\rho L}{A_\text{p}}\,\frac{dq}{dt}.
+$$
+Dividing by $\rho g$ turns the pressure into a head, $\Delta h = I\,dq/dt$, with the [inertance]{.def}
+$$
+I = \frac{L}{gA_\text{p}},
+$$ {#eq-u11-inertance}
+in s²/m².
+In pressure units, the inertance is $\rho L/A_\text{p}$.
+This is the liquid version of an inductor's law, $v = L\,di/dt$.
+Long, thin pipes have the most inertance, since they hold a long column of liquid that moves fast for a given flow.
+In short pipes and tanks, the inertance is usually small enough to neglect.
+
+### Example: A Tank with a Long Pipe {#sec-u11-pipe}
+
+::: {.goal}
+A tank of capacitance $C$ is filled by an inflow $q_\text{i}$.
+It drains through a long pipe of inertance $I$, which ends in a valve of resistance $R$ that opens to the air.
+Find the ODE that relates the outflow $q_\text{o}$ to the inflow $q_\text{i}$, and find when the outflow overshoots after a step in the inflow.
+:::
+
+**Step 1.** Write one equation for each element, using the level $h_\text{c}$ in the tank and the head $h_\text{o}$ just before the valve.
+
+::: {.answer}
+The tank, the pipe, and the valve give
+$$
+C\,\dot{h}_\text{c} = q_\text{i} - q_\text{o},
+\qquad
+I\,\dot{q}_\text{o} = h_\text{c} - h_\text{o},
+\qquad
+h_\text{o} = R\,q_\text{o}.
+$$
+The same flow $q_\text{o}$ passes through the pipe and the valve.
+:::
+
+**Step 2.** Eliminate $h_\text{c}$ and $h_\text{o}$ to get one ODE in $q_\text{o}$.
+
+::: {.hint}
+Solve the pipe equation for $h_\text{c}$, differentiate it, and substitute it into the tank equation.
+:::
+
+::: {.answer}
+The pipe and valve equations give $h_\text{c} = I\dot{q}_\text{o} + Rq_\text{o}$, so $\dot{h}_\text{c} = I\ddot{q}_\text{o} + R\dot{q}_\text{o}$.
+Substituting into the tank equation gives
+$$
+IC\,\ddot{q}_\text{o} + RC\,\dot{q}_\text{o} + q_\text{o} = q_\text{i}.
+$$ {#eq-u11-tank-pipe}
+This has the form of the spring-mass-damper of @sec-smd and of the series RLC circuit of @sec-u6-fv, with the inertance playing the part of the mass or the inductance.
+:::
+
+**Step 3.** Find the natural frequency and the damping ratio, and the condition for the outflow to overshoot.
+
+::: {.answer}
+Dividing @eq-u11-tank-pipe by $IC$ and matching it to the standard form of @sec-u7-props, $\ddot{q} + 2\zeta\omega_n\dot{q} + \omega_n^2 q$, gives
+$$
+\omega_n = \frac{1}{\sqrt{IC}},
+\qquad
+\zeta = \frac{R}{2}\sqrt{\frac{C}{I}}.
+$$
+The outflow overshoots when the system is underdamped, $\zeta < 1$, which happens when $R < 2\sqrt{I/C}$.
+A longer pipe raises $I$, which lowers both the natural frequency and the damping ratio.
+After a step in the inflow, the water in the pipe speeds up, overshoots the new inflow, and drains the tank below its final level before the flow settles.
+:::
+
+For example, a tank with $C = 0.5$ m² that drains through 50 m of pipe with a diameter of 5 cm has $A_\text{p} = 1.96 \times 10^{-3}$ m² and $I = 50/(9.81 \times 1.96 \times 10^{-3}) \approx 2600$ s²/m².
+With a valve of $R = 40$ s/m², the damping ratio is $\zeta = 20\sqrt{0.5/2600} \approx 0.28$, so the outflow overshoots the inflow by about 40%.
+
+::: {.demo}
+[Demo 11.3: a tank that drains through a long pipe]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof L11 = Inputs.range([0, 100], { value: 50, step: 1, label: "pipe length L (m)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof R11 = Inputs.range([10, 200], { value: 40, step: 1, label: "valve resistance R (s/m²)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+pipe11 = {
+  const r = simTankPipe({ L: L11, R: R11 });
+  let hTop = 0;
+  for (const x of r.h) hTop = Math.max(hTop, x);
+  return { ...r, qoL: Array.from(r.qo, (x) => 1000 * x), qiL: Array.from(r.t, () => 10), hTop, tEnd: r.t[r.t.length - 1] };
+}
+```
+
+```{ojs}
+//| echo: false
+pipeFig11 = tankScene({ pipe: true, hMax: Math.max(0.5, 1.15 * pipe11.hTop), qMax: 0.02 })
+```
+
+```{ojs}
+//| echo: false
+qPlot11 = timePlot({
+  series: [
+    { t: pipe11.t, y: pipe11.qiL, name: "inflow", color: C.gray, dash: "6,4" },
+    { t: pipe11.t, y: pipe11.qoL, name: "outflow", color: C.blue },
+  ],
+  ylabel: "flow (L/s)", height: 210, yDomain: [0, 20], directLabels: false,
+})
+```
+
+```{ojs}
+//| echo: false
+hPlot11 = timePlot({ series: [{ t: pipe11.t, y: pipe11.h, name: "tank level", color: C.orange }], ylabel: "tank level (m)", height: 170, legend: false, directLabels: false, yDomain: [0, Math.max(0.5, 1.1 * pipe11.hTop)] })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">inertance I = L/(gA<sub>p</sub>) = ${fmt(pipe11.I)} s²/m² &nbsp;·&nbsp; ${L11 > 0 ? html`ω<sub>n</sub> = ${fmt(pipe11.wn)} rad/s &nbsp;·&nbsp; ζ = ${fmt(pipe11.zeta)} &nbsp;·&nbsp; 2√(I/C) = ${fmt(2 * Math.sqrt(pipe11.I / 0.5))} s/m² &nbsp;·&nbsp; ` : ""}overshoot of the outflow ${fmt(100 * pipe11.overshoot, 2)}% &nbsp;·&nbsp; final level Rq<sub>i</sub> = ${fmt(pipe11.hEnd)} m</div>`
+```
+
+```{ojs}
+//| echo: false
+viewof replayP11 = Inputs.button("Replay animation")
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+tnowP11 = (replayP11, pipe11, clock(pipe11.tEnd, pipe11.tEnd / 10))
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  pipeFig11.update({ h: at(pipe11.t, pipe11.h, tnowP11), qi: 0.01, qo: at(pipe11.t, pipe11.qo, tnowP11) });
+  qPlot11.setCursor(tnowP11);
+  hPlot11.setCursor(tnowP11);
+}
+```
+
+The tank is empty at first, with no flow, and the inflow steps to 10 L/s at $t = 0$.
+With no pipe, $L = 0$, the outflow rises smoothly toward the inflow, like the single tank of Demo 11.2.
+Lengthen the pipe and watch the outflow overshoot, while the tank level rises and then falls back.
+Then raise the valve resistance until the overshoot disappears, and compare that value with $2\sqrt{I/C}$.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - L11
+#|   - R11
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# L11 (m) and R11 (s/m^2) come from the sliders above.
+g, D, Cap, qi = 9.81, 0.05, 0.5, 0.01
+Ap = np.pi * D**2 / 4
+I = L11 / (g * Ap)                     # inertance (s^2/m^2)
+t = np.linspace(0, 900, 1801)
+
+if I > 0:
+    # States (h_c, q_o): C h_c' = q_i - q_o and I q_o' = h_c - R q_o.
+    f = lambda t, x: [(qi - x[1]) / Cap, (x[0] - R11 * x[1]) / I]
+    sol = solve_ivp(f, (0, 900), [0, 0], t_eval=t, max_step=1)
+    h, qo = sol.y
+    print(f"I = {I:.4g} s^2/m^2, zeta = {R11 / 2 * np.sqrt(Cap / I):.3g}")
+else:
+    h = R11 * qi * (1 - np.exp(-t / (R11 * Cap)))
+    qo = h / R11
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, 1000 * qo, label="outflow")
+ax1.axhline(1000 * qi, ls="--", color=me.GRAY, label="inflow")
+ax1.set_ylabel("flow (L/s)")
+ax1.legend()
+ax2.plot(t, h, color=me.ORANGE)
+ax2.set_ylabel("tank level $h_c$ (m)")
+ax2.set_xlabel("time $t$ (s)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/tank_pipe.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/tank_pipe.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {#key-u11-inertance .callout-important title="Key idea"}
+Inertance and capacitance store energy in two different forms, like an inductor and a capacitor, or a mass and a spring.
+A system with both is second order, and it can overshoot and oscillate when its resistance is small.
+A tank that drains through a long pipe is underdamped when $R < 2\sqrt{I/C}$.
+:::
+
+::: {.callout-note collapse="true"}
+## More info: water hammer
+Closing a valve quickly stops the water in the pipe behind it, and the inertance turns that sudden change in flow into a large pressure.
+In the lumped model, the rise in head is $\Delta h = I\,dq/dt$.
+Stopping 10 L/s in half a second in the 50 m pipe above, with $I \approx 2600$ s²/m², raises the head by about $2600 \times 0.01/0.5 = 52$ m, which is about 5 bar.
+This surge is called *water hammer*, and it is the bang that you sometimes hear when a faucet or a washing machine shuts off.
+The lumped model holds only when the valve closes slowly compared with the time $2L/a$ that a pressure wave takes to travel down the pipe and back, where $a$ is the speed of sound in the water, roughly 1,000 to 1,400 m/s depending on how stiff the pipe is.
+For faster closures, the pipe must be modeled as a distributed system.
+:::
+
+## Pneumatic Systems {#sec-u11-pneumatic}
+
+A gas compresses, so a rigid vessel can hold more gas as its pressure rises.
+Pneumatic systems use this to store energy in compressed air, which drives tools, brakes, and actuators.
+Because the mass of a gas changes with its pressure, we measure the flow in a pneumatic system as a mass flow $q$, in kg/s.
+The density of a gas is low, so the inertance of a pneumatic line is usually small enough to neglect.
+
+### Pneumatic Capacitance and Resistance {#sec-u11-gas}
+
+The [pneumatic capacitance]{.def} of a vessel is the change in the mass $m$ of gas that it holds per change in pressure,
+$$
+C = \frac{dm}{dp},
+$$
+in kg/Pa.
+For a rigid vessel of volume $V$, the ideal gas law $pV = mR_\text{g}T$ relates the pressure $p$, the mass $m$, and the temperature $T$, where $R_\text{g}$ is the gas constant of the gas, 287 J/(kg·K) for air.
+If the vessel fills slowly, the gas stays at the temperature of its surroundings, and the capacitance is $C = V/(R_\text{g}T)$.
+If it fills quickly, the gas heats as it is compressed.
+A common model for the two cases is
+$$
+C = \frac{V}{nR_\text{g}T},
+$$ {#eq-u11-gas-c}
+where $n = 1$ for slow, isothermal filling and $n \approx 1.4$ for fast, adiabatic filling of air.
+
+The [pneumatic resistance]{.def} of a valve, an orifice, or a line is the change in the pressure difference across it per change in mass flow,
+$$
+R = \frac{d(\Delta p)}{dq},
+$$
+in Pa·s/kg.
+Gas flow through a valve is strongly nonlinear, much like the orifice of @sec-u11-fluid-r.
+So $R$ is the slope of the pressure-flow curve at an operating point, and the model holds for small changes in pressure and flow about that point.
+
+### Example: Filling an Air Tank {#sec-u11-vessel}
+
+@fig-u11-pneumatic shows an air supply that feeds a rigid vessel through a valve.
+At steady state, the supply and the vessel are both at the pressure $\bar{P}$, and no air flows.
+We then raise the supply pressure by a small amount $p_\text{i}$ and follow the small change $p_\text{o}$ in the vessel's pressure.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-pneumatic
+//| fig-cap: "An air supply at pressure $p_\\text{i}$ fills a vessel of capacitance $C$ through a valve of resistance $R$. The analogous circuit charges a capacitor through a resistor, with pressure as voltage and mass flow as current."
+figPneumatic()
+```
+
+The valve passes the mass flow $q = (p_\text{i} - p_\text{o})/R$, and the vessel stores it, $C\,dp_\text{o}/dt = q$.
+Combining the two gives
+$$
+RC\,\frac{dp_\text{o}}{dt} + p_\text{o} = p_\text{i},
+$$ {#eq-u11-vessel}
+which is the equation of the RC filter of @sec-u6-rc, with pressure in place of voltage and mass flow in place of current.
+After a step in the supply pressure, the vessel's pressure rises toward it with the time constant $\tau = RC$.
+
+For example, a 20 L air tank at room temperature, $T = 293$ K, filled slowly, has $C = 0.02/(287 \times 293) \approx 2.4 \times 10^{-7}$ kg/Pa.
+Through a valve with $R = 2 \times 10^7$ Pa·s/kg, its time constant is about 4.8 s.
+
+::: {.demo}
+[Demo 11.4: filling an air tank]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof V11 = Inputs.range([5, 100], { value: 20, step: 1, label: "vessel volume V (L)" })
+```
+```{ojs}
+//| echo: false
+viewof Rv11 = Inputs.range([5, 100], { value: 20, step: 1, label: "valve resistance R (MPa·s/kg)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof dp11 = Inputs.range([0.1, 1], { value: 0.5, step: 0.05, label: "rise in supply pressure (bar)" })
+```
+```{ojs}
+//| echo: false
+viewof proc11 = Inputs.radio(["slow, isothermal (n = 1)", "fast, adiabatic (n = 1.4)"], { value: "slow, isothermal (n = 1)", label: "filling" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+n11 = proc11.startsWith("fast") ? 1.4 : 1
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+vessel11 = {
+  const r = simVessel({ V: V11 / 1000, R: Rv11 * 1e6, n: n11, dp: dp11 * 1e5, tEnd: 60 });
+  return { ...r, pBar: r.p.map((x) => x / 1e5), qG: r.q.map((x) => 1000 * x) };
+}
+```
+
+```{ojs}
+//| echo: false
+timePlot({ series: [{ t: vessel11.t, y: vessel11.pBar, name: "p_o", color: C.blue }], ylabel: "rise in vessel pressure (bar)", height: 200, legend: false, directLabels: false, yDomain: [0, 1.05] })
+```
+
+```{ojs}
+//| echo: false
+timePlot({ series: [{ t: vessel11.t, y: vessel11.qG, name: "q", color: C.orange }], ylabel: "mass flow q (g/s)", height: 160, legend: false, directLabels: false, yDomain: [0, 1.05 * dp11 * 1e5 / (5e6) * 1000] })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">C = V/(nR<sub>g</sub>T) = ${fmt(vessel11.C)} kg/Pa &nbsp;·&nbsp; τ = RC = ${fmt(vessel11.tau)} s &nbsp;·&nbsp; initial mass flow Δp/R = ${fmt(dp11 * 1e5 / (Rv11 * 1e6) * 1000)} g/s</div>`
+```
+
+A larger vessel or a tighter valve fills more slowly, exactly as a larger capacitor or a larger resistor slows an RC circuit.
+The pressure rise does not change the time constant, only the size of the response, because the model is linear.
+Fast filling heats the air, which pushes back on the incoming flow, so the same vessel acts as a smaller capacitance.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - V11
+#|   - Rv11
+#|   - dp11
+#|   - n11
+import numpy as np
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# V11 (L), Rv11 (MPa s/kg), dp11 (bar), and n11 come from the controls above.
+Rgas, T = 287, 293
+Cg = (V11 / 1000) / (n11 * Rgas * T)     # pneumatic capacitance (kg/Pa)
+R = Rv11 * 1e6                            # valve resistance (Pa s/kg)
+tau = R * Cg
+t = np.linspace(0, 60, 1201)
+p = dp11 * 1e5 * (1 - np.exp(-t / tau))   # RC p_o' + p_o = p_i, in deviations (Pa)
+q = (dp11 * 1e5 - p) / R                  # mass flow (kg/s)
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t, p / 1e5)
+ax1.set_ylabel("pressure rise (bar)")
+ax2.plot(t, 1000 * q, color=me.ORANGE)
+ax2.set_ylabel("mass flow (g/s)")
+ax2.set_xlabel("time $t$ (s)")
+plt.show()
+print(f"C = {Cg:.3g} kg/Pa, tau = RC = {tau:.3g} s")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/air_vessel.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/air_vessel.m){.matlab-online target="_blank"}
+:::
+:::
+
+::: {#key-u11-pneumatic .callout-important title="Key idea"}
+A rigid vessel of gas is a capacitance, $C = V/(nR_\text{g}T)$, because it holds more mass at a higher pressure.
+Filling it through a valve is a first-order system with the time constant $RC$, just like charging a capacitor through a resistor.
+:::
+
+## Thermal Systems {#sec-u11-thermal}
+
+Heat flows from hot regions to cold ones, through solids by conduction and from surfaces into moving air or water by convection.
+In this section, the effort is a temperature, which we write as $\theta$ since $T$ already stands for a time constant.
+The flow is the [heat flow rate]{.def}, which we also write as $q$, measured in watts.
+
+### Thermal Resistance and Capacitance {#sec-u11-thermal-rc}
+
+The [thermal resistance]{.def} of a wall, a layer, or a surface is the change in the temperature difference across it per change in heat flow,
+$$
+R = \frac{d(\Delta\theta)}{dq},
+$$
+in K/W.
+When the heat flow is proportional to the temperature difference, $\Delta\theta = Rq$, which is the thermal version of Ohm's law.
+
+Two mechanisms give nearly linear resistances.
+In [conduction]{.def}, heat passes through a solid, and a slab of thickness $L$, area $A$, and [thermal conductivity]{.def} $k$ has the resistance
+$$
+R = \frac{L}{kA}.
+$$
+In [convection]{.def}, a moving fluid carries heat away from a surface of area $A$, and the resistance is
+$$
+R = \frac{1}{h_\text{c}A},
+$$
+where the [convection coefficient]{.def aka="heat transfer coefficient"} $h_\text{c}$, in W/(m²·K), grows with the speed of the fluid.
+Resistances in series add, and resistances in parallel combine like parallel resistors, just as in @sec-u6-impedance.
+For example, 100 m² of wall with 10 cm of insulation, $k = 0.04$ W/(m·K), has a conduction resistance of $0.1/(0.04 \times 100) = 0.025$ K/W.
+The air films on its two faces, with $h_\text{c} \approx 8$ W/(m²·K) inside and 25 W/(m²·K) outside, add only $0.00125 + 0.0004$ K/W, so the insulation sets nearly all of the wall's resistance.
+Heat also leaves hot surfaces by radiation, which grows with the fourth power of the absolute temperature.
+For small temperature changes, we linearize it into one more resistance.
+
+The [thermal capacitance]{.def} of a body is the heat it stores per degree of temperature rise,
+$$
+C = mc,
+$$
+in J/K, where $m$ is its mass and $c$ is its [specific heat]{.def}.
+Water has a high specific heat, about 4,190 J/(kg·K), and air has about 1,005 J/(kg·K).
+A body at a uniform temperature $\theta$ stores heat at the rate at which heat flows in minus the rate at which it flows out,
+$$
+C\frac{d\theta}{dt} = q_\text{in} - q_\text{out}.
+$$ {#eq-u11-thermal-balance}
+
+Thermal systems have no inertance, since heat has no mass to accelerate.
+A thermal network built from resistances and capacitances therefore stores energy in only one form.
+The state matrix of such a network is similar to a symmetric matrix, so its poles are real, and they are negative when the network loses heat to its surroundings.
+So a passive thermal system never oscillates or overshoots on its own, which is why the air in Demo 11.1 started to cool the moment the furnace switched off.
+Thermal systems can still oscillate under feedback, such as the thermostat of Demo 11.1, whose switching makes the temperature rise and fall in a regular cycle.
+
+::: {#key-u11-thermal .callout-important title="Key idea"}
+A thermal system has resistance, $R = L/(kA)$ for conduction or $1/(h_\text{c}A)$ for convection, and capacitance, $C = mc$, but no inertance.
+Each body at a uniform temperature adds one first-order equation, $C\dot{\theta} = q_\text{in} - q_\text{out}$.
+The poles of a passive thermal network are real and negative, so its response never overshoots.
+:::
+
+### Example: A Thermometer in a Bath {#sec-u11-thermometer}
+
+A thermometer whose bulb starts at room temperature is dipped into a bath at the temperature $\theta_\text{b}$.
+Heat flows from the bath into the bulb through a thin film of liquid on its surface, with thermal resistance $R$.
+The bulb and its liquid have the thermal capacitance $C$, and we take the bulb to be at a uniform temperature $\theta$.
+
+::: {.goal}
+Find the ODE and the time constant of the thermometer.
+Then find how long a thermometer with $\tau = 8$ s takes to read within 1 °C of a bath at 80 °C after starting at 20 °C, and how far it lags a bath that warms at 0.5 °C/s.
+:::
+
+**Step 1.** Write the energy balance of the bulb, and find the time constant.
+
+::: {.answer}
+The heat flow into the bulb is $q = (\theta_\text{b} - \theta)/R$, so @eq-u11-thermal-balance gives
+$$
+C\dot{\theta} = \frac{\theta_\text{b} - \theta}{R}
+\qquad\Longrightarrow\qquad
+RC\,\dot{\theta} + \theta = \theta_\text{b}.
+$$
+This is first order with the time constant $\tau = RC$, and the transfer function from the bath's temperature to the reading is $1/(\tau s + 1)$.
+A small bulb with a thin glass wall has a small $C$, and a stirred bath has a small $R$, so both make the thermometer faster.
+:::
+
+**Step 2.** Find the time to read within 1 °C of the bath.
+
+::: {.answer}
+After the step, $\theta(t) = 80 - 60e^{-t/\tau}$ °C, as in @sec-u7-first-step.
+The error $60e^{-t/\tau}$ falls to 1 °C when $t = \tau\ln 60 \approx 4.1\tau$, which is about 33 s.
+:::
+
+**Step 3.** Find the lag when the bath warms steadily at $r = 0.5$ °C/s.
+
+::: {.hint}
+A bath that warms at a steady rate is a ramp input.
+Use the ramp response of a first-order system from @sec-u7-ramp.
+:::
+
+::: {.answer}
+After the transient, a first-order system with unit DC gain trails a ramp $rt$ by $\tau$ seconds, so the reading is low by $r\tau = 0.5 \times 8 = 4$ °C.
+This is why a slow thermometer reads low in a liquid that is heating up.
+:::
+
+### Example: Heating a House {#sec-u11-house}
+
+The simplest model of a house treats the whole house as one thermal capacitance $C$ at the indoor temperature $\theta$.
+Heat leaves through the walls, roof, windows, and leaks to the outdoor air at $\theta_\text{a}$, through a total resistance $R$.
+A heater adds the heat flow $q_\text{h}$.
+The energy balance is
+$$
+C\dot{\theta} = q_\text{h} - \frac{\theta - \theta_\text{a}}{R}
+\qquad\Longrightarrow\qquad
+RC\,\dot{\theta} + \theta = Rq_\text{h} + \theta_\text{a}.
+$$ {#eq-u11-house}
+With a constant heater and outdoor temperature, the house settles at $\theta = \theta_\text{a} + Rq_\text{h}$, with the time constant $RC$.
+A house that loses 200 W per degree of difference has $R = 0.005$ K/W, so a 4 kW heater holds it 20 °C above the outdoor air.
+If its thermal capacitance is $10^7$ J/K, its time constant is $RC = 5 \times 10^4$ s, or about 14 hours.
+In summer, the same model describes cooling, with the sun and the outdoor air adding heat and an air conditioner removing it, so that $q_\text{h} < 0$.
+
+The air and the furniture warm much faster than the walls and the floor.
+A two-node model gives the air the capacitance $C_\text{a}$ at the temperature $\theta$, and the walls the capacitance $C_\text{w}$ at the temperature $\theta_\text{w}$.
+Heat flows from the air to the walls through $R_1$, and from the walls to the outdoors through $R_2$, as @fig-u11-house-circuit shows.
+The energy balances of the two nodes are
+$$
+C_\text{a}\dot{\theta} = q_\text{h} - \frac{\theta - \theta_\text{w}}{R_1},
+\qquad
+C_\text{w}\dot{\theta}_\text{w} = \frac{\theta - \theta_\text{w}}{R_1} - \frac{\theta_\text{w} - \theta_\text{a}}{R_2}.
+$$ {#eq-u11-house-two}
+This is a second-order state-space model, as in @sec-ss, with two real poles.
+One pole is fast and describes how the air warms to match the walls.
+The other is slow and describes how the whole house warms.
+Demo 11.1 used a model like this one, with a third path for leaks from the air straight to the outdoors.
+
+```{ojs}
+//| echo: false
+//| label: fig-u11-house-circuit
+//| fig-cap: "Thermal circuits of a house. With one node, the heater's heat flow $q_\\text{h}$ warms the capacitance $C$, which loses heat through $R$ to the outdoor temperature $\\theta_\\text{a}$. With two nodes, the heater warms the air $C_\\text{a}$, which passes heat through $R_1$ to the walls $C_\\text{w}$, which lose it through $R_2$. A heat flow source looks like a current source, and a fixed temperature looks like a voltage source."
+figHouseCircuit()
+```
+
+::: {.demo}
+[Demo 11.5: heating a cold house]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof UA11 = Inputs.range([50, 400], { value: 200, step: 10, label: "heat loss 1/R (W/K)" })
+```
+```{ojs}
+//| echo: false
+viewof C11 = Inputs.range([2, 40], { value: 10, step: 1, label: "thermal capacitance C (MJ/K)" })
+```
+```{ojs}
+//| echo: false
+viewof two11 = Inputs.toggle({ label: "two nodes (air and walls)", value: false })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof qh11 = Inputs.range([0, 12], { value: 4, step: 0.5, label: "heater power (kW)" })
+```
+```{ojs}
+//| echo: false
+viewof thA11 = Inputs.range([-15, 15], { value: 0, step: 1, label: "outdoor temperature (°C)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+house11 = simHouse({ R: 1 / UA11, Cap: C11 * 1e6, qh: qh11 * 1000, thA: thA11, twoNode: two11 })
+```
+
+```{ojs}
+//| echo: false
+timePlot({
+  series: [{ t: house11.t, y: house11.th, name: "indoor air", color: C.orange }].concat(two11 ? [{ t: house11.t, y: house11.tw, name: "walls", color: C.gray, dash: "6,4" }] : []),
+  xlabel: "time t (h)", ylabel: "temperature (°C)", height: 260, yDomain: [Math.min(-15, thA11), Math.max(30, house11.thEnd + 2)], xTip: (v) => `t = ${fmt(v)} h`,
+})
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">final temperature θ<sub>a</sub> + Rq<sub>h</sub> = ${fmt(house11.thEnd)} °C &nbsp;·&nbsp; ${two11 ? `poles ${house11.poles.map((p) => fmt(p * 3600)).join(" and ")} 1/h, time constants ${house11.poles.map((p) => fmt(-1 / (p * 3600))).join(" and ")} h` : `pole −1/(RC) = ${fmt(house11.poles[0] * 3600)} 1/h, time constant RC = ${fmt(house11.tauH)} h`}</div>`
+```
+
+The house starts at the outdoor temperature, and the heater turns on at $t = 0$.
+In the one-node model, the temperature rises along a single exponential.
+With two nodes, the air jumps up within the first hour, as the heater warms it faster than the walls can absorb the heat, and then follows the walls slowly toward the same final temperature.
+Notice that better insulation, a smaller $1/R$, raises the final temperature and also slows the response, since it raises $RC$.
+In either model, the temperature never overshoots its final value, because both poles are real.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - UA11
+#|   - C11
+#|   - qh11
+#|   - thA11
+#|   - two11
+import numpy as np
+from scipy.integrate import solve_ivp
+import matplotlib.pyplot as plt
+import me3017style as me
+me.use("data")
+
+# UA11 (W/K), C11 (MJ/K), qh11 (kW), thA11 (deg C), and two11 come from the controls above.
+R, Cap, qh, thA = 1 / UA11, C11 * 1e6, qh11 * 1000, thA11
+t = np.linspace(0, 48 * 3600, 1201)
+
+if two11:
+    # The air holds 10% of C and the walls 90%, with R1 = 0.2 R and R2 = 0.8 R.
+    Ca, Cw, R1, R2 = 0.1 * Cap, 0.9 * Cap, 0.2 * R, 0.8 * R
+    A = np.array([[-1 / (R1 * Ca), 1 / (R1 * Ca)],
+                  [1 / (R1 * Cw), -1 / (R1 * Cw) - 1 / (R2 * Cw)]])
+    b = np.array([qh / Ca, thA / (R2 * Cw)])
+    sol = solve_ivp(lambda t, x: A @ x + b, (t[0], t[-1]), [thA, thA], t_eval=t)
+    plt.plot(t / 3600, sol.y[0], color=me.ORANGE, label="indoor air")
+    plt.plot(t / 3600, sol.y[1], "--", color=me.GRAY, label="walls")
+    plt.legend()
+    print("poles (1/h):", np.round(3600 * np.linalg.eigvals(A), 3))
+else:
+    th = thA + R * qh * (1 - np.exp(-t / (R * Cap)))
+    plt.plot(t / 3600, th, color=me.ORANGE)
+    print(f"tau = RC = {R * Cap / 3600:.3g} h")
+
+plt.xlabel("time $t$ (h)")
+plt.ylabel("temperature (°C)")
+plt.show()
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/ch11/house_heating.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/house_heating.m){.matlab-online target="_blank"}
+:::
+:::
+
+A real heating system rarely runs at a constant power.
+A thermostat switches the furnace on and off to hold the temperature near a setpoint, which is the on-off control of @sec-u12-bangbang.
+The thermal model of this section is the plant that such a controller acts on.
+
+::: {.callout-note collapse="false"}
+## History highlight: Alice H. Parker
+[Alice H. Parker](https://en.wikipedia.org/wiki/Alice_H._Parker) (1895–1920) was an African American inventor from Morristown, New Jersey, who attended the Howard University Academy in Washington, D.C.
+In 1919, she received a patent for a heating furnace that burned natural gas instead of wood or coal.
+Its burners heated air that ducts carried to different parts of a building, and each burner could be controlled on its own, so that different rooms could be heated by different amounts.
+The design never went into production, because of safety concerns about regulating its heat flow with the technology of the time.
+Its ideas of central heating with natural gas, forced air in ducts, and separate zones are now standard in heating systems.
+Little else is known of her life, and photographs often said to show her are of other people.
+:::
+
+## Summary {#sec-u11-summary}
+
+The key ideas of this chapter are below, each linked to where it appears.
+
+- A [lumped-parameter model](#key-u11-lumped) gives each region one temperature, pressure, or level, which turns partial differential equations into ordinary ones.
+  It is accurate when the variable is nearly uniform within each region.
+- Liquid, pneumatic, and thermal systems each have [an effort and a flow](#key-u11-analogy), and their resistances, capacitances, and inertances obey the same laws as resistors, capacitors, and inductors.
+- A [tank that drains through a resistance](#key-u11-tank) is first order with the time constant $RC$, where $C$ is the tank's area.
+  An orifice is nonlinear, and its linearized resistance is $R = 2\bar{h}/\bar{q}$.
+- A [long pipe adds inertance](#key-u11-inertance), so a tank that drains through it is second order and underdamped when $R < 2\sqrt{I/C}$.
+- A [rigid vessel of gas](#key-u11-pneumatic) is a capacitance $V/(nR_\text{g}T)$, so it fills through a valve like a capacitor through a resistor.
+- A [thermal system has no inertance](#key-u11-thermal), so a passive thermal network has real poles and never overshoots.
+
+The chapter also gave these results.
+
+- Conservation of volume, mass, or energy at each capacitance gives one first-order equation, $C\dot{e} = q_\text{in} - q_\text{out}$.
+- Conduction through a slab has $R = L/(kA)$, convection from a surface has $R = 1/(h_\text{c}A)$, and a body of mass $m$ has $C = mc$.
+- A thermometer is a first-order system with $\tau = RC$, so it trails a warming bath by $r\tau$.
+- A house with a heater settles at $\theta_\text{a} + Rq_\text{h}$, and a model with separate air and wall temperatures has one fast pole and one slow pole.

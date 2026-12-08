@@ -454,7 +454,7 @@ Whether that error matters depends on the question.
 To decide whether the ball clears a 5 m ditch at the bottom of the cliff, the simple model is good enough; to land it in a 1 m bucket, it is not.
 A model is useful when its errors are small compared with what the decision needs, which is what Box meant.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u1-model .callout-important title="Key idea"}
 A model is a deliberate simplification.
 Judge a model by whether its predictions are accurate enough for the decision you need to make, not by whether it includes every effect.
 :::
@@ -770,7 +770,7 @@ Raising $k$ shrinks this error.
 Setting the drag ratio away from 1 makes the model wrong, which shifts the open-loop car's steady speed on flat ground but barely affects the closed-loop car.
 Feedback lets a controller work with an imperfect model.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u1-feedback .callout-important title="Key idea"}
 An open-loop controller relies entirely on its model of the plant.
 A closed-loop controller measures the output and corrects the error, so it can reject disturbances and tolerate model errors that an open-loop controller cannot.
 :::
@@ -1012,7 +1012,7 @@ It nearly passes superposition for small $A_1$ and $A_2$, where the $x^3$ term i
 Raise $A_1$ and $A_2$ to see it fail.
 That last observation is the basis of linearization, which approximates a nonlinear model by a linear one for small motions.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u1-linearity .callout-important title="Key idea"}
 A system is linear if superposition holds: the response to a sum of scaled inputs is the same sum of scaled responses.
 Linearity and time invariance are separate properties, but the LTI systems that this course focuses on have both.
 :::
@@ -1072,7 +1072,7 @@ One way to think of this course is as applied differential equations for enginee
 Before we use that math, we review the notation for numbers, vectors, and matrices that every later chapter uses.
 Vectors and matrices matter most in @sec-ss, which writes a whole system as one matrix equation.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u1-notation .callout-important title="Key idea"}
 Math letters and symbols, such as $t$, $x$, $y$, $\alpha$, and $\beta$, have no meaning of their own.
 They mean only what we define them to mean.
 Instead of the "$x$ axis" of a plot, it is better to say the *horizontal axis*, or to name the axis after the variable it actually represents.
@@ -1403,14 +1403,20 @@ for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
 
 ## Summary {#sec-intro-summary}
 
-A system turns inputs into outputs.
-It is static if its output depends only on the present input, and dynamic if the output also depends on past inputs, in which case we model it with an ODE.
-Models are approximations.
-A good model is accurate enough for the decision at hand.
-LTI models have constant coefficients, LTV models have coefficients that change with time, and nonlinear models have the dependent variable or its derivatives appear nonlinearly.
-Open-loop control computes the input from the reference alone, while closed-loop control feeds the measured output back, which lets it reject disturbances and tolerate model errors.
-A linear system satisfies superposition.
-The Laplace transform of @sec-solving-odes relies on superposition.
-Vectors and matrices add entry by entry.
-A matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
-Complex numbers are added in rectangular form and multiplied or divided most easily in polar form.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [A model is a deliberate simplification](#key-u1-model), and we judge it by whether its predictions are accurate enough for the decision at hand.
+- [A closed-loop controller measures the output and corrects the error](#key-u1-feedback), so it can reject disturbances and tolerate model errors.
+  An open-loop controller relies entirely on its model.
+- [A system is linear if superposition holds](#key-u1-linearity).
+  The LTI systems of this course are both linear and time-invariant.
+- [Math symbols mean only what we define them to mean](#key-u1-notation), so name each axis of a plot after the variable it shows.
+
+The chapter also gave these results.
+
+- A system turns inputs into outputs.
+  It is static if its output depends only on the present input, and dynamic if the output also depends on past inputs, in which case we model it with an ODE.
+- LTI models have constant coefficients, and LTV models have coefficients that change with time.
+  Nonlinear models contain nonlinear functions of the dependent variable or its derivatives.
+- A matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
+- Complex numbers add most easily in rectangular form, and multiply or divide most easily in polar form.

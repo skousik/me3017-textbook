@@ -1,5 +1,5 @@
 % Open-loop and closed-loop position control of a spring-mass-damper.
-% ME 3017, Unit 11.
+% ME 3017, Unit 12.
 addpath(fullfile(fileparts(mfilename("fullpath")), "..", ".."));
 c = me3017_style("data");
 

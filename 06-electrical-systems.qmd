@@ -247,7 +247,7 @@ $$ {#eq-u6-inductor}
 where the [inductance]{.def} $L$ is measured in henries (H).
 An inductor's current cannot jump unless the voltage is infinite.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u6-elements .callout-important title="Key idea"}
 Each circuit element relates a voltage to a current, or to its derivative or integral, through a constant.
 So the equations of any circuit made of these elements are linear differential equations.
 We can therefore solve them with the Laplace transform.
@@ -472,7 +472,7 @@ In the same way, two impedances in parallel form a [current divider]{.def}.
 The current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
 Notice that each branch's share of the current is set by the *other* branch's impedance.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u6-impedance .callout-important title="Key idea"}
 Impedance makes every element look like a resistor.
 In the Laplace domain, we can combine resistors, capacitors, and inductors with the series, parallel, and divider rules that we know for resistors.
 :::
@@ -547,7 +547,7 @@ $$
 $$ {#eq-u6-loop}
 Both sets describe the same circuit, with $I_\text{a} = I_1$, $I_\text{c} = I_2$, and $I_\text{b} = I_1 - I_2$.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u6-kirchhoff .callout-important title="Key idea"}
 Kirchhoff's laws give linear equations in the Laplace-domain currents and voltages, just like the linear ODEs of mechanical systems.
 Solving them for the output in terms of the input gives a transfer function.
 :::
@@ -1001,7 +1001,7 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u6-loading .callout-important title="Key idea"}
 The transfer function of two circuits in a row is the product of their transfer functions only if the second draws no current from the first.
 An isolating amplifier, or any stage with a high input impedance, makes this true.
 :::
@@ -1800,17 +1800,24 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u6-motor .callout-important title="Key idea"}
 A DC motor couples a circuit and a rotor through two linear laws, torque proportional to current and back EMF proportional to speed.
 Writing the loop law for the circuit and Newton's law for the rotor, and eliminating the current, gives its transfer function.
 :::
 
 ## Summary {#sec-u6-summary}
 
-Resistors, capacitors, and inductors relate voltage and current through $v = Ri$, $i = C\,dv/dt$, and $v = L\,di/dt$, so circuit equations are linear differential equations.
-In the Laplace domain, each element becomes an impedance, $R$, $1/(Cs)$, or $Ls$, and impedances combine in series, in parallel, and in dividers just like resistances.
-Kirchhoff's node and loop laws give one linear equation per node and per loop.
-When we eliminate every variable except the input and output, we get the circuit's transfer function.
-Connecting two circuits multiplies their transfer functions only when the second draws no current from the first, which an isolating amplifier ensures.
-A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness, so circuits can simulate mechanical systems.
-A DC motor couples its armature circuit to its rotor through a torque proportional to current and a back EMF proportional to speed, which gives the transfer function $\Theta/V_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [Each circuit element relates a voltage to a current, or to its derivative or integral](#key-u6-elements), through $v = Ri$, $i = C\,dv/dt$, or $v = L\,di/dt$.
+  So circuit equations are linear ODEs.
+- [Impedance makes every element look like a resistor](#key-u6-impedance).
+  The impedances $R$, $1/(Cs)$, and $Ls$ combine by the series, parallel, and divider rules for resistors.
+- [Kirchhoff's node and loop laws give linear equations](#key-u6-kirchhoff) in the Laplace-domain currents and voltages, and solving them for the output gives a transfer function.
+- [Two circuits in a row multiply their transfer functions only if the second draws no current from the first](#key-u6-loading), which an isolating amplifier ensures.
+- [A DC motor couples a circuit and a rotor](#key-u6-motor) through a torque proportional to current and a back EMF proportional to speed.
+
+The chapter also gave these results.
+
+- A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness.
+- The DC motor's transfer function is $\Theta/V_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.

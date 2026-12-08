@@ -789,7 +789,7 @@ ${omega > 0 ? html`oscillation period 2π/ω = ${fmt((2 * Math.PI) / omega)} s` 
 ```
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u2-poles .callout-important title="Key idea"}
 From the poles of a transform, you can tell how the signal behaves without inverting it.
 The real part of a pole sets how fast its term decays (negative) or grows (positive), and the imaginary part sets how fast it oscillates.
 :::
@@ -1418,16 +1418,26 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u2-signals .callout-important title="Key idea"}
 Any signal made of straight pieces and jumps can be written as a sum of shifted steps and ramps.
 Linearity and the time-shift property then give its transform term by term, with a factor $e^{-\tau s}$ for each piece that starts at $t = \tau$.
 :::
 
 ## Summary {#sec-solving-summary}
 
-The Laplace transform turns a linear differential equation with constant coefficients into an algebraic equation.
-To solve a differential equation, we transform it, solve for the unknown transform, expand the result in partial fractions, and invert each term with a table.
-The properties below do most of the work.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [From the poles of a transform, we can tell how the signal behaves](#key-u2-poles) without inverting it.
+  The real part of a pole sets how fast its term decays or grows, and the imaginary part sets how fast it oscillates.
+- [Any signal made of straight pieces and jumps is a sum of shifted steps and ramps](#key-u2-signals).
+  Its transform follows term by term, with a factor $e^{-\tau s}$ for each piece that starts at $t = \tau$.
+
+The chapter also gave these results.
+
+- The Laplace transform turns a linear differential equation with constant coefficients into an algebraic equation.
+- To solve a differential equation, we transform it, solve for the unknown transform, expand the result in partial fractions, and invert each term with a table.
+- Poles in the left half-plane give decaying terms, poles off the real axis give oscillation, and the pole nearest the imaginary axis gives the slowest term.
+- The properties in @tbl-lt-properties do most of the work.
 
 | Property | Time domain | $s$-domain |
 |:---|:---|:---|
@@ -1440,7 +1450,3 @@ The properties below do most of the work.
 | Final value, if $f$ settles | $f(\infty)$ | $\lim_{s\to 0} sF(s)$ |
 
 : Properties of the Laplace transform. {#tbl-lt-properties}
-
-The poles of a transform predict the signal's behavior.
-Poles in the left half-plane give decaying terms, poles off the real axis give oscillation, and the pole nearest the imaginary axis gives the slowest term.
-Unit 3 applies these tools to mechanical systems, and Unit 4 uses the $s$-domain to model whole systems with transfer functions.

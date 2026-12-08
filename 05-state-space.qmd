@@ -254,7 +254,7 @@ Two trajectories never cross, because the arrow at a point is unique, so a state
 With $b > 0$, every trajectory spirals or slides into the origin, where the cart rests.
 With $b = 0$, the trajectories are closed ellipses, so the cart oscillates forever.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u5-state .callout-important title="Key idea"}
 A system's state is the information needed to predict its future, given its input.
 A second-order mechanical system needs a position and a velocity for each independent mass, because its equation of motion gives the acceleration but not the velocity or the position.
 :::
@@ -342,7 +342,7 @@ $$ {#eq-ss-smd}
 The first row of $A$ only defines the velocity as the derivative of the position.
 The second row is the equation of motion.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u5-ss-model .callout-important title="Key idea"}
 A state-space model collects a set of first-order linear equations into one matrix equation.
 Each row of the state equation gives the derivative of one state.
 :::
@@ -1298,7 +1298,7 @@ print("x2(t) =", sp.simplify(x[1]))
 The total response is the sum of the two parts, for any initial state and any step size, because the state equation is linear.
 The zero-input response depends only on $x(0)$, and the zero-state response depends only on the input.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u5-solution .callout-important title="Key idea"}
 The state at time $t$ is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$.
 In practice, we find it as $X(s) = (sI - A)^{-1}\big(x(0) + BU(s)\big)$ and invert each entry with partial fractions.
 :::
@@ -1538,7 +1538,7 @@ With no input, each mode evolves as $\hat{x}_i(t) = e^{\lambda_i t}\hat{x}_i(0)$
 Every mode decays, for every initial state, exactly when every eigenvalue has a negative real part.
 This holds for every matrix $A$, even one that cannot be diagonalized.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u5-stability .callout-important title="Key idea"}
 The state-space model $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
 The eigenvalues of $A$ are the poles of the transfer function, so this is the same test as in @sec-tf-stability.
 :::
@@ -1763,11 +1763,17 @@ plt.show()
 
 ## Summary {#sec-ss-summary}
 
-A state-space model $\dot{x} = Ax + Bu$, $y = Cx + Du$ describes a linear system of any size with one first-order matrix equation.
-The state holds what we need to know to predict the future, which for a mechanical system is a position and a velocity for each mass, and only a position for a massless point.
-The solution is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$.
-We compute it with the Laplace transform, using $e^{At} = \mathcal{L}^{-1}[(sI - A)^{-1}]$.
-A state-space model gives the transfer function $G(s) = C(sI - A)^{-1}B + D$, and a strictly proper transfer function gives a state-space model in companion form.
-A change of coordinates $x = P\hat{x}$ gives another model of the same system.
-If we choose the eigenvectors as the columns of $P$, the system separates into independent modes.
-The system is stable exactly when every eigenvalue of $A$ has a negative real part.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [A system's state is the information needed to predict its future](#key-u5-state), given its input.
+  A mechanical system needs a position and a velocity for each independent mass.
+- [A state-space model collects first-order linear equations into one matrix equation](#key-u5-ss-model), $\dot{x} = Ax + Bu$ with output $y = Cx + Du$.
+- [The solution of a state equation](#key-u5-solution) is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$, which we compute as $X(s) = (sI - A)^{-1}\big(x(0) + BU(s)\big)$.
+- [A state-space model is stable if and only if every eigenvalue of $A$ has a negative real part](#key-u5-stability).
+  The eigenvalues of $A$ are the poles of the transfer function.
+
+The chapter also gave these results.
+
+- A state-space model gives the transfer function $G(s) = C(sI - A)^{-1}B + D$, and a strictly proper transfer function gives a state-space model in companion form.
+- A change of coordinates $x = P\hat{x}$ gives another model of the same system.
+  With the eigenvectors as the columns of $P$, the system separates into independent modes.

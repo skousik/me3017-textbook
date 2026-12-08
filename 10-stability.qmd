@@ -111,7 +111,7 @@ motivationFigure()
 
 Two ideas guide this chapter.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-why .callout-important title="Key idea"}
 We want the systems we model or control to behave predictably, which means that small disturbances should stay small.
 We also want our models to be physically plausible, so a model that predicts unbounded growth is either describing a real failure or is wrong.
 :::
@@ -340,7 +340,7 @@ $$
 
 so its poles are $s = -p_1, \ldots, -p_n$.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-poles .callout-important title="Key idea"}
 A system with transfer function $G(s)$ is stable if and only if every pole has a negative real part, that is, $\operatorname{Re}(-p_i) < 0$ for every $i$.
 Equivalently, every pole lies in the open left half of the $s$-plane.
 :::
@@ -411,7 +411,7 @@ For example, $R_{31} = (a_{n-1}a_{n-2} - a_{n-3})/a_{n-1}$ and $R_{32} = (a_{n-1
 Each row has about one fewer nonzero entry than the row two above it.
 The table ends with the $s^0$ row.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-routh .callout-important title="Key idea"}
 The number of roots of the characteristic equation in the right half-plane equals the number of sign changes in the first column of Routh's table.
 So the system is stable if and only if every coefficient $a_i$ is positive and every entry in the first column is positive.
 :::
@@ -683,7 +683,7 @@ $$
 \angle G(s) = 180° + q \cdot 360° \text{ for an integer } q , \qquad K = \frac{1}{|G(s)|} .
 $$ {#eq-u10-rl-conditions}
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-angle .callout-important title="Key idea"}
 A point $s$ lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°.
 The [magnitude condition]{.def} then gives the gain $K = 1/|G(s)|$ that puts a closed-loop pole at that point.
 :::
@@ -977,7 +977,7 @@ The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 
 At this gain, the motor's restoring torque per radian of tilt matches gravity's toppling torque.
 Every larger gain is stable.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-zeros .callout-important title="Key idea"}
 A zero in the loop, such as the derivative action of a PD controller, bends the root locus to the left, toward stability.
 An extra pole, such as the lag of a slow motor, bends it to the right, toward instability.
 :::
@@ -1007,7 +1007,7 @@ $$
 As @sec-ss-stability showed, each mode of $e^{At}$ evolves as $e^{\lambda_i t}$, where $\lambda_i$ is an eigenvalue of $A$.
 If any eigenvalue has a positive real part, its mode grows exponentially from almost every initial state.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-eig .callout-important title="Key idea"}
 The linear system $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
 The eigenvalues of $A$ are the poles of the transfer function, so this is the pole test of @sec-u10-poles in another form.
 :::
@@ -1221,7 +1221,7 @@ Set $c = 0$ and release the pendulum near $\theta = 0$.
 The eigenvalues are $\pm 2j$, so Lyapunov's first method is inconclusive.
 The nonlinear pendulum swings forever without settling.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-nonlinear .callout-important title="Key idea"}
 We can learn whether an equilibrium of a nonlinear system is stable by linearizing about it and checking the eigenvalues of the Jacobian.
 :::
 
@@ -1375,7 +1375,7 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-phase-lag .callout-important title="Key idea"}
 At the frequency where the loop's phase lag reaches 180°, negative feedback acts like positive feedback.
 For the loop to be stable, the loop gain at that frequency must be less than 1, which is negative in decibels.
 :::
@@ -1388,7 +1388,7 @@ The precise statement is the [Nyquist stability criterion]{.def aka="Nyquist cri
 By @eq-u10-closed-loop, the closed-loop poles are the roots of $1 + L(s) = 0$.
 In 1932, Harry Nyquist showed how to count the roots in the right half-plane from the Nyquist plot of $L$ alone, the curve of $L(j\omega)$ in the complex plane that @sec-u8-nyquist introduces.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-nyquist .callout-important title="Key idea"}
 Let $P$ be the number of poles of $L(s)$ in the right half-plane.
 Let $N$ be the number of times the Nyquist plot of $L$, for $\omega$ from $-\infty$ to $\infty$, circles the point $-1$ clockwise, with counterclockwise circles counted as negative.
 Then the closed loop has $Z = N + P$ poles in the right half-plane.
@@ -1612,7 +1612,7 @@ The length hardly matters.
 Above its natural frequency, the pendulum acts almost like a bare inertia, whose phase sits just above −180° by an amount that the friction sets, so even a short delay can supply the rest.
 In fact, the critical gain comes out close to $b/T$.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-nyquist-count .callout-important title="Key idea"}
 For a feedback loop, the number of times the Nyquist plot of $L$ circles $-1$ counts the closed-loop poles in the right half-plane.
 The closer the curve passes to $-1$, the closer the loop is to oscillating on its own.
 :::
@@ -1837,7 +1837,7 @@ The gain margin shrinks by the same number of decibels.
 At $K = 1$, both margins reach zero together, since the two crossovers meet at 4 rad/s.
 For $G_1$, no gain drives the phase margin to zero, though a larger gain does reduce it and makes the step response ring longer.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-margins .callout-important title="Key idea"}
 The phase margin and the gain margin measure how far a feedback loop is from the point $L(j\omega) = -1$, where it would oscillate forever.
 The phase margin is the extra phase lag the loop can tolerate, and the gain margin is the extra gain it can tolerate, before the closed loop becomes unstable.
 :::
@@ -2109,7 +2109,7 @@ plt.show()
 With $\delta = 10^{-6}$, the output follows the design for about 15 seconds and then runs away.
 Each factor of 100 in $\delta$ shortens that time by about $\ln 100 \approx 4.6$ seconds, since the unstable term has to grow from $\delta/18$ to the size of the output.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-cancel .callout-important title="Key idea"}
 Never cancel an unstable pole with a zero.
 The unstable mode stays inside the system.
 Model errors, initial conditions, or disturbances bring it back.
@@ -2302,21 +2302,33 @@ A digital controller needs time to sample, compute, and send its command.
 Air reaches the front of a car or an airplane before it reaches the rear surfaces.
 A human operator reacts about 0.2 s after seeing a change.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u10-delay .callout-important title="Key idea"}
 A time delay adds phase lag without changing the gain, so it reduces the phase margin at the crossover frequency.
 Enough delay makes any feedback loop with a gain crossover unstable.
 :::
 
 ## Summary {#sec-u10-summary}
 
-A system is BIBO stable if every bounded input gives a bounded output.
-For a rational transfer function without cancelled poles, this is the same as asymptotic stability, a natural response that decays to zero.
-A transfer function is stable exactly when every pole has a negative real part, and a state-space model is stable exactly when every eigenvalue of $A$ has a negative real part.
-The Routh-Hurwitz criterion counts the roots in the right half-plane without solving for them, by counting sign changes in the first column of Routh's table, which makes it the tool for finding the range of a gain that keeps a loop stable.
-The root locus draws the closed-loop poles for every value of a gain, from the open-loop poles at zero gain to the open-loop zeros or the asymptotes at infinite gain, and shows that zeros bend it toward stability while extra poles bend it away.
-An equilibrium of a nonlinear system is stable if every eigenvalue of its Jacobian has a negative real part, and unstable if any has a positive real part, but this test only describes a neighborhood of the equilibrium.
-In a feedback loop, a phase lag of 180° turns negative feedback into positive feedback.
-The Nyquist criterion makes this precise, since the closed loop has $Z = N + P$ poles in the right half-plane, where $N$ counts the clockwise circles of the Nyquist plot of $L$ around $-1$ and $P$ counts the poles of $L$ in the right half-plane.
-The phase margin and the gain margin measure how far the loop is from the point $-1$.
-Three practical cases need care.
-A marginally stable system resonates, an unstable pole cannot be cancelled by a zero, and a time delay erodes the phase margin until the loop goes unstable.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [Small disturbances should stay small](#key-u10-why), and a model that predicts unbounded growth either describes a real failure or is wrong.
+- [A transfer function is stable if and only if every pole lies in the open left half-plane](#key-u10-poles).
+- [The number of sign changes in the first column of Routh's table](#key-u10-routh) equals the number of roots in the right half-plane, which gives the range of gains that keep a loop stable.
+- [A point lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°](#key-u10-angle), and the magnitude condition gives the gain that puts a pole there.
+- [A zero in the loop bends the root locus toward stability](#key-u10-zeros), and an extra pole bends it toward instability.
+- [A state-space model is stable if and only if every eigenvalue of $A$ has a negative real part](#key-u10-eig).
+- [We can check whether an equilibrium of a nonlinear system is stable](#key-u10-nonlinear) from the eigenvalues of its Jacobian.
+- [Where the loop's phase lag reaches 180°, negative feedback acts like positive feedback](#key-u10-phase-lag), so the loop gain there must be less than 1.
+- [The Nyquist criterion counts the closed-loop poles in the right half-plane](#key-u10-nyquist) as $Z = N + P$.
+  Here $N$ counts the clockwise circles of $-1$ by the Nyquist plot of $L$, and $P$ counts the poles of $L$ in the right half-plane.
+- [The closer the Nyquist plot passes to $-1$](#key-u10-nyquist-count), the closer the loop is to oscillating on its own.
+- [The phase margin and the gain margin measure how far a loop is from $L(j\omega) = -1$](#key-u10-margins), as the extra phase lag or gain the loop can tolerate before it becomes unstable.
+- [Never cancel an unstable pole with a zero](#key-u10-cancel).
+  Stabilize an unstable plant with feedback instead.
+- [A time delay adds phase lag without changing the gain](#key-u10-delay), so enough delay makes any loop with a gain crossover unstable.
+
+The chapter also gave these results.
+
+- A system is BIBO stable if every bounded input gives a bounded output.
+  For a rational transfer function without cancelled poles, this is the same as asymptotic stability.
+- A marginally stable system resonates.

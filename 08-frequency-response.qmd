@@ -339,7 +339,7 @@ Notice that the gain is a ratio of amplitudes, not a difference, so a gain of 2 
 }
 ```
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-freq-resp .callout-important title="Key idea"}
 When a stable linear system is driven by a sinusoid, its steady-state output is a sinusoid at the same frequency.
 The frequency response gives the *gain*, the ratio of output amplitude to input amplitude, and the *phase*, the shift of the output relative to the input, at every frequency.
 :::
@@ -632,7 +632,7 @@ The proof needs stability.
 If any pole has a nonnegative real part, its term does not decay, so the output never settles to the sinusoid of @eq-u8-ss.
 A frequency response measured or computed for an unstable system does not describe a steady state that we can observe.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-steady-state .callout-important title="Key idea"}
 For a stable system, the steady-state response to $A\sin(\omega t)$ is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
 The poles of $G(s)$ only contribute transients, which decay.
 The input's poles at $\pm j\omega$ leave a sinusoid scaled and shifted by $G(j\omega)$.
@@ -714,7 +714,7 @@ In @sec-tf, we composed systems in series by multiplying their transfer function
 On a Bode plot, the gains of systems in series add in decibels, and their phases add too, since $\angle(G_1G_2) = \angle G_1 + \angle G_2$.
 So we can build the Bode plot of a complicated transfer function by adding the plots of simple pieces.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-bode .callout-important title="Key idea"}
 A Bode plot shows how much a system amplifies a sinusoid (the gain, in dB) and how much it delays it (the phase), at every input frequency.
 Because the gain is logarithmic, the plots of factors that multiply add together.
 :::
@@ -889,7 +889,7 @@ plt.show()
 :::
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-resonance .callout-important title="Key idea"}
 A lightly damped second-order system amplifies inputs near its natural frequency.
 Its gain peaks at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$ when $\zeta < 1/\sqrt{2}$, and the peak grows like $1/(2\zeta)$ as the damping shrinks.
 :::
@@ -1565,7 +1565,7 @@ At high frequencies, it shrinks toward the origin from the left, as the swing tu
 If you lower the friction, the curve swells into nearly a circle, which is the resonance peak of the Bode plot seen from another angle.
 A longer pendulum starts the curve closer to the origin, since $G(0) = 1/(mg\ell)$, but crosses the imaginary axis farther out, at $-j/(b\omega_\text{n})$, since its natural frequency $\omega_\text{n} = \sqrt{g/\ell}$ is lower.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-nyquist .callout-important title="Key idea"}
 A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane, with the gain as the distance from the origin and the phase as the angle.
 It holds the same information as a Bode plot.
 In @sec-u10-nyquist, we use it to decide whether a feedback loop is stable.
@@ -2059,19 +2059,26 @@ Cart 2 pushes back on cart 1 through the middle spring and cancels the applied f
 This effect is the basis of the [tuned vibration absorber]{.def}, a small mass on a spring that engineers attach to a machine or a building to cancel vibration at one frequency.
 :::
 
-::: {.callout-important title="Key idea"}
+::: {#key-u8-modes .callout-important title="Key idea"}
 A system with $n$ degrees of freedom has $n$ natural frequencies, each with its own mode shape.
 Its free motion is a sum of the modes, and its frequency response can peak at each natural frequency.
 :::
 
 ## Summary {#sec-u8-summary}
 
-A stable linear system driven by $A\sin(\omega t)$ settles to the steady-state output $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
-The gain $|G(j\omega)|$ and the phase $\angle G(j\omega)$ make up the frequency response, and they follow from the transfer function by substituting $s = j\omega$.
-Because many signals are sums of sinusoids, and the system treats each one separately, the frequency response describes the system's response to any input.
-A Bode plot draws the gain in decibels, $20\log_{10}|G(j\omega)|$, and the phase against a logarithmic frequency axis.
-On a Bode plot, the gains and phases of factors in series add, so we sketch a transfer function's plot from the straight-line asymptotes of its basic factors.
-An integrator falls at −20 dB/decade, each real pole adds −20 dB/decade after its corner, each real zero adds +20 dB/decade, and a pole pair adds −40 dB/decade after its natural frequency.
-A lightly damped pole pair adds a resonance peak near its natural frequency, at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$.
-A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane, with the gain as the distance from the origin and the phase as the angle.
-A mechanical system with several degrees of freedom has one natural frequency and one mode shape per degree of freedom, and its frequency response can peak at each of them.
+The key ideas of this chapter are below, each linked to where it appears.
+
+- [A stable linear system driven by a sinusoid settles to a sinusoid at the same frequency](#key-u8-freq-resp).
+  The frequency response gives its gain and phase at every frequency.
+- [For a stable system, the steady-state response to $A\sin(\omega t)$](#key-u8-steady-state) is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$, since the poles of $G(s)$ only contribute transients.
+- [A Bode plot shows the gain in decibels and the phase at every frequency](#key-u8-bode), and the plots of factors in series add.
+- [A lightly damped second-order system amplifies inputs near its natural frequency](#key-u8-resonance).
+  Its gain peaks at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$, and the peak grows like $1/(2\zeta)$.
+- [A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane](#key-u8-nyquist), and it holds the same information as a Bode plot.
+- [A system with $n$ degrees of freedom has $n$ natural frequencies](#key-u8-modes), each with its own mode shape, and its frequency response can peak at each one.
+
+The chapter also gave these results.
+
+- Many signals are sums of sinusoids, and a linear system treats each sinusoid separately, so the frequency response describes the response to any input.
+- We sketch a Bode plot from the straight-line asymptotes of its basic factors.
+  An integrator falls at −20 dB/decade, each real pole adds −20 dB/decade after its corner, each real zero adds +20 dB/decade, and a pole pair adds −40 dB/decade after its natural frequency.

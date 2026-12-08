@@ -1,5 +1,5 @@
 % Model reference adaptive control of x' = a x + b u with unknown a.
-% ME 3017, Unit 11.
+% ME 3017, Unit 12.
 addpath(fullfile(fileparts(mfilename("fullpath")), "..", ".."));
 c = me3017_style("data");
 

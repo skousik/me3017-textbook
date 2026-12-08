@@ -11,10 +11,10 @@ pyodide:
 ```{ojs}
 //| echo: false
 //| output: false
-import { landerDemo } from "./assets/js/ch11-play.js"
+import { landerDemo } from "./assets/js/ch12-play.js"
 import { timePlot, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { drawDiagram } from "./assets/js/ch04.js"
-import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCartScene, spacecraftScene, droneScene, scooterScene, craneScene, cartPendulumScene, fitPlot, simOpenClosed, simBangBang, simDrone, stepMetrics, simProcess, oscillation, zieglerNichols, scooterGains, simScooter, simCrane, simCartPendulum, lqrDoubleIntegrator, simMRAC, trainNeuron } from "./assets/js/ch11.js"
+import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCartScene, spacecraftScene, droneScene, scooterScene, craneScene, cartPendulumScene, fitPlot, simOpenClosed, simBangBang, simDrone, stepMetrics, simProcess, oscillation, zieglerNichols, scooterGains, simScooter, simCrane, simCartPendulum, lqrDoubleIntegrator, simMRAC, trainNeuron } from "./assets/js/ch12.js"
 ```
 
 # Feedback Control {#sec-control}
@@ -38,14 +38,14 @@ With too much thrust, it wastes the fuel it needs to land at all.
 In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
 
 ::: {.demo}
-[Demo 11.1: land on the Moon]{.demo-title}
+[Demo 12.1: land on the Moon]{.demo-title}
 
 The lander starts 60 m above the pad, falling at 6 m/s, with enough fuel for 10 s of full thrust.
 Touch down slower than 2 m/s to land safely.
 In *Fly it yourself* mode, press and hold *Fire engine* to fire the engine, or click the demo and hold the space bar or the up arrow.
 In *Autopilot* mode, a controller sets the thrust to $-k_p h - k_d v$ from the altitude $h$ and the vertical velocity $v$, clipped between zero and the engine's maximum.
 Tune the two gains to land softly with fuel to spare, and compare each attempt with your last landing, which stays on the chart as a dashed line.
-This rule is a proportional-derivative (PD) controller, which @sec-u11-pid develops.
+This rule is a proportional-derivative (PD) controller, which @sec-u12-pid develops.
 
 ```{ojs}
 //| echo: false
@@ -68,12 +68,12 @@ In control terms, Armstrong took over the outer loop, choosing where to land fro
 The landing took great skill and a little luck.
 :::
 
-@sec-u11-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.
-@sec-u11-prelim writes open-loop and closed-loop control with transfer functions.
+@sec-u12-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.
+@sec-u12-prelim writes open-loop and closed-loop control with transfer functions.
 The rest of the chapter surveys control methods in three levels of increasing model knowledge and computation.
-@sec-u11-level1 covers on-off control, PID control and its tuning, gain scheduling, and pole placement.
-@sec-u11-level2 covers input shaping, feedback linearization, and optimal control.
-@sec-u11-level3 covers adaptive control, neural networks, and reinforcement learning.
+@sec-u12-level1 covers on-off control, PID control and its tuning, gain scheduling, and pole placement.
+@sec-u12-level2 covers input shaping, feedback linearization, and optimal control.
+@sec-u12-level3 covers adaptive control, neural networks, and reinforcement learning.
 This chapter is a survey, so each section introduces a method through one interactive example.
 Later courses develop each method in depth.
 
@@ -96,32 +96,32 @@ The **MATLAB** tab holds the same computation for MATLAB, which you can copy or 
 Some of the MATLAB code in this chapter uses the Control System Toolbox (`tf`, `pid`, `place`, `lqr`).
 :::
 
-## Introduction {#sec-u11-intro}
+## Introduction {#sec-u12-intro}
 
-### Motivation {#sec-u11-motivation}
+### Motivation {#sec-u12-motivation}
 
 We have studied how a system's output depends on its input, but not how to choose the input.
 Choosing the input is how we make a system do what we want.
 For example, what thrust should a rocket's engine give so that the rocket lands upright on a pad?
 What pedal and steering inputs keep a bicycle from falling over?
 A humanoid robot can have dozens of motors, so what command should each motor receive at every instant for the robot to walk?
-In each case, the system falls over or drifts away unless a controller keeps adjusting the input (@fig-u11-motivation).
+In each case, the system falls over or drifts away unless a controller keeps adjusting the input (@fig-u12-motivation).
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-motivation
+//| label: fig-u12-motivation
 //| fig-cap: "Three systems that need a controller. A landing rocket tilts its engine to stay upright, a bicycle rider steers into a fall, and a humanoid robot shifts its weight to keep its center of mass over its foot."
 motivationGallery()
 ```
 
 Control is a large field, and this chapter visits many of its methods.
-@fig-u11-map sorts them into three levels.
+@fig-u12-map sorts them into three levels.
 Methods on the left need little knowledge of the system and little computation.
 Methods further right use more of both, and in return they can handle harder systems.
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-map
+//| label: fig-u12-map
 //| fig-cap: "The control methods in this chapter, sorted by how much they rely on a model of the system and on computation."
 controlMap()
 ```
@@ -133,7 +133,7 @@ controlMap()
 - MATLAB's [Control System Toolbox](https://www.mathworks.com/products/control.html) is the standard library for designing and simulating controllers.
 :::
 
-### Objectives {#sec-u11-objectives}
+### Objectives {#sec-u12-objectives}
 
 A controller has three objectives.
 
@@ -148,11 +148,11 @@ Robustness matters because every model is wrong in some way, which is the point 
 The mass we use in a model is never exactly the real mass, and no model includes every force.
 A useful controller must work for the real system, not only for its model.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-goals .callout-important title="Key idea"}
 A controller must keep the system stable, make it respond as we want, and keep doing both when the real system differs from its model.
 :::
 
-### A Simple Example {#sec-u11-simple}
+### A Simple Example {#sec-u12-simple}
 
 Consider a spring-mass-damper with transfer function
 $$
@@ -193,18 +193,18 @@ First, the spring constant we use must equal the real one.
 Second, no other force can act on the mass.
 :::
 
-Demo 11.2 in @sec-u11-loops tests both assumptions.
+Demo 12.2 in @sec-u12-loops tests both assumptions.
 
-## Preliminaries {#sec-u11-prelim}
+## Preliminaries {#sec-u12-prelim}
 
-### Regulation and Tracking {#sec-u11-regtrack}
+### Regulation and Tracking {#sec-u12-regtrack}
 
 Control problems come in two kinds.
 In a [regulation]{.def} problem, the goal is to bring the state to a constant value and hold it there, such as holding a room at 21 °C or holding a drone at a fixed altitude.
 In a [tracking]{.def} problem, the goal is to make the output follow a reference that changes with time, such as a robot arm following a welding path.
 A regulation problem is a tracking problem whose reference is constant, so the methods in this chapter apply to both.
 
-### Open-Loop and Closed-Loop Control {#sec-u11-loops}
+### Open-Loop and Closed-Loop Control {#sec-u12-loops}
 
 @sec-intro introduced open-loop and closed-loop control.
 An *open-loop* controller computes the plant's input from a reference and what it knows about the plant ahead of time, without measuring the output.
@@ -213,13 +213,13 @@ A *closed-loop* controller, also called a feedback controller, measures the outp
 A cruise controller measures the car's speed, and an air conditioner measures the room's temperature.
 We now write both loops with transfer functions.
 
-@fig-u11-open-loop shows an open-loop controller $K(s)$ driving a plant $P(s)$.
+@fig-u12-open-loop shows an open-loop controller $K(s)$ driving a plant $P(s)$.
 A disturbance $D(s)$, such as friction or a gust of wind, adds to the plant's input.
 The output is $Y(s) = P(s)K(s)R(s) + P(s)D(s)$, so the disturbance reaches the output unchecked.
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-open-loop
+//| label: fig-u12-open-loop
 //| fig-cap: "Open-loop control. The controller K(s) turns the reference R(s) into the plant's input, and the disturbance D(s) adds to that input."
 drawDiagram({
   width: 640, height: 120, title: "Open-loop control: R(s) enters K(s); its output plus the disturbance D(s) enters P(s), which outputs Y(s)",
@@ -231,12 +231,12 @@ drawDiagram({
 })
 ```
 
-@fig-u11-closed-loop shows the closed loop.
+@fig-u12-closed-loop shows the closed loop.
 The controller now acts on the *error* $E(s) = R(s) - Y(s)$ between the reference and the measured output.
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-closed-loop
+//| label: fig-u12-closed-loop
 //| fig-cap: "Closed-loop control with unity feedback. The output is measured and subtracted from the reference, and the controller K(s) acts on the error E(s)."
 drawDiagram({
   width: 640, height: 164, title: "Closed-loop control: the error R(s) minus Y(s) enters K(s); its output plus D(s) enters P(s), whose output Y(s) is fed back to the first summing junction",
@@ -254,26 +254,26 @@ From the diagram, $Y = P(U + D)$ and $U = K(R - Y)$.
 Substituting the second equation into the first and solving for $Y$ gives
 $$
 Y(s) = \underbrace{\frac{K(s)P(s)}{1 + K(s)P(s)}}_{\text{from the reference}}\,R(s) + \underbrace{\frac{P(s)}{1 + K(s)P(s)}}_{\text{from the disturbance}}\,D(s) .
-$$ {#eq-u11-closed-loop}
+$$ {#eq-u12-closed-loop}
 Both transfer functions share the denominator $1 + K(s)P(s)$, so the controller sets the poles of the closed loop.
 A large loop gain $K(s)P(s)$ makes the first transfer function close to 1 and the second close to 0, so the output follows the reference and ignores the disturbance.
 The error is
 $$
 E(s) = \frac{1}{1 + K(s)P(s)}\,R(s) - \frac{P(s)}{1 + K(s)P(s)}\,D(s) .
-$$ {#eq-u11-error}
+$$ {#eq-u12-error}
 
-The loop in @fig-u11-closed-loop has [unity feedback]{.def}, which means the sensor's transfer function is 1 and the controller sees the output itself.
+The loop in @fig-u12-closed-loop has [unity feedback]{.def}, which means the sensor's transfer function is 1 and the controller sees the output itself.
 A real sensor has its own dynamics $H(s)$, which replace the 1 in the feedback path and change the denominator to $1 + K(s)P(s)H(s)$.
 In this chapter we assume a perfect sensor.
 
-The demo below returns to the spring-mass-damper of @sec-u11-simple, with $m = 1$ kg, $b = 1.5$ N·s/m, and a target position $a = 1$ m.
+The demo below returns to the spring-mass-damper of @sec-u12-simple, with $m = 1$ kg, $b = 1.5$ N·s/m, and a target position $a = 1$ m.
 The open-loop controller applies $u = \hat{k}a$, where $\hat{k} = 2$ N/m is the spring constant in our model.
-The closed-loop controller is a PI controller, $u = 6e + 4\int_0^t e\,d\tau$ with $e = a - x$, which we explain in @sec-u11-pid.
+The closed-loop controller is a PI controller, $u = 6e + 4\int_0^t e\,d\tau$ with $e = a - x$, which we explain in @sec-u12-pid.
 At $t = 10$ s, a constant disturbance force $d_0$ starts to push on each cart.
 Demo 1.6 in @sec-intro made the same comparison for a car's cruise control on a hill.
 
 ::: {.demo}
-[Demo 11.2: open-loop and closed-loop position control]{.demo-title}
+[Demo 12.2: open-loop and closed-loop position control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -381,10 +381,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/open_closed.m >}}
+{{< include matlab/ch12/open_closed.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/open_closed.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/open_closed.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -394,24 +394,24 @@ After $t = 10$ s, the disturbance moves the open-loop cart by $d_0/k$ for good, 
 The feedback controller never measures the disturbance or the spring constant.
 It corrects for both because it measures their effect on the output.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-feedback .callout-important title="Key idea"}
 Open-loop control works only as well as the model and fails under unmeasured disturbances.
 Closed-loop control measures the output and acts on the error, so it corrects for model errors and disturbances it never measures.
 The price is a sensor, and the risk that feedback makes the system unstable.
 :::
 
-## Level 1: Classical Control {#sec-u11-level1}
+## Level 1: Classical Control {#sec-u12-level1}
 
 The methods in this level need little or no model of the system.
 They are also the most widely used controllers in industry.
 
-### On-Off Control {#sec-u11-bangbang}
+### On-Off Control {#sec-u12-bangbang}
 
 The simplest controller is fully on or fully off.
 An [on-off]{.def term="on-off control" aka="on-off controller"} controller, also called a [bang-bang]{.def term="bang-bang control" aka="bang-bang controller"} controller, applies the largest input $u_\text{max}$ in one direction or the other, depending on the sign of the error $e = r - y$:
 $$
 u = \begin{cases} u_\text{max}, & e > 0 , \\ -u_\text{max}, & e < 0 . \end{cases}
-$$ {#eq-u11-bang-bang}
+$$ {#eq-u12-bang-bang}
 On-off control is simple and needs only an actuator that switches.
 A home furnace is either on or off, and a spacecraft's attitude thrusters either fire or do not.
 On-off control also has drawbacks.
@@ -421,11 +421,11 @@ It also wastes energy, since it pushes at full strength even when the error is s
 In the demo below, a pair of thrusters turns a spacecraft about one axis, so $J\ddot{\theta} = u$ with $J = 1$ kg·m².
 The goal is $\theta = 0$.
 Thrusters near the target turn off inside a deadband of 0.01 rad.
-The *error only* law is @eq-u11-bang-bang.
+The *error only* law is @eq-u12-bang-bang.
 The *error and rate* law switches on the sign of $e + \tau\dot{e}$ instead, which is an estimate of the error $\tau$ seconds in the future.
 
 ::: {.demo}
-[Demo 11.3: on-off attitude control of a spacecraft]{.demo-title}
+[Demo 12.3: on-off attitude control of a spacecraft]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -546,10 +546,10 @@ print("fuel used:", round(np.sum(np.abs(u)) * dt, 2), "N m s")
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/bang_bang.m >}}
+{{< include matlab/ch12/bang_bang.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/bang_bang.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/bang_bang.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -560,20 +560,20 @@ Near the target, the thrusters switch many times per second to hold the spacecra
 The switch count is much higher, but the fuel used is much lower.
 If $\tau$ is small, the law brakes too late.
 If $\tau$ is large, the approach is slow.
-Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u11-other.
+Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u12-other.
 
-### PID Control {#sec-u11-pid}
+### PID Control {#sec-u12-pid}
 
 A [PID controller]{.def aka="PID control"} computes the input from the error, its integral, and its derivative:
 $$
 u(t) = k_p\,e(t) + k_i\int_0^t e(\tau)\,d\tau + k_d\,\dot{e}(t) .
-$$ {#eq-u11-pid}
+$$ {#eq-u12-pid}
 Its transfer function from the error to the input is
 $$
 K(s) = \frac{U(s)}{E(s)} = k_p + \frac{k_i}{s} + k_d s .
-$$ {#eq-u11-pid-tf}
+$$ {#eq-u12-pid-tf}
 The three gains $k_p$, $k_i$, and $k_d$ are the proportional, integral, and derivative gains.
-Each term looks at the error at a different time, as @tbl-u11-pid-terms summarizes.
+Each term looks at the error at a different time, as @tbl-u12-pid-terms summarizes.
 
 | Term | Acts on | Effect |
 |:-----|:--------|:-------|
@@ -581,14 +581,14 @@ Each term looks at the error at a different time, as @tbl-u11-pid-terms summariz
 | integral, $k_i\int e\,d\tau$ | the error accumulated in the past | keeps pushing until the error is zero, which removes steady-state error |
 | derivative, $k_d\dot{e}$ | the error's rate, a prediction of the future error | resists fast changes, like a damper |
 
-: What each term of a PID controller does. {#tbl-u11-pid-terms}
+: What each term of a PID controller does. {#tbl-u12-pid-terms}
 
 PID control is simple, can reject constant disturbances, and covers most practical control needs, which is why it is the most common controller in industry.
 Its gains are fixed, so it does not adapt when the system changes.
 Its gains are usually tuned by trial and error.
 It is also designed for systems with a single input and a single output.
 
-#### Example: A Drone's Altitude {#sec-u11-ex-drone}
+#### Example: A Drone's Altitude {#sec-u12-ex-drone}
 
 A drone of mass $m$ hovers with thrust $u$, so $m\ddot{x} = u - mg$, where $x$ is its altitude.
 Gravity is a constant disturbance $d = -mg$, and the plant is $P(s) = 1/(ms^2)$.
@@ -600,16 +600,16 @@ Close a PID loop around the drone, show that it holds the target altitude despit
 **Step 1.** Find the closed-loop transfer functions from the reference $R$ and from the disturbance $D$ to the altitude $X$.
 
 ::: {.hint}
-Substitute $P(s) = 1/(ms^2)$ and the PID controller of @eq-u11-pid-tf into @eq-u11-closed-loop.
+Substitute $P(s) = 1/(ms^2)$ and the PID controller of @eq-u12-pid-tf into @eq-u12-closed-loop.
 Multiply the numerator and the denominator by $ms^3$ to clear the fractions.
 :::
 
 ::: {.answer}
-With the PID controller of @eq-u11-pid-tf, @eq-u11-closed-loop gives the closed-loop transfer functions
+With the PID controller of @eq-u12-pid-tf, @eq-u12-closed-loop gives the closed-loop transfer functions
 $$
 \frac{X(s)}{R(s)} = \frac{k_d s^2 + k_p s + k_i}{ms^3 + k_d s^2 + k_p s + k_i}, \qquad
 \frac{X(s)}{D(s)} = \frac{s}{ms^3 + k_d s^2 + k_p s + k_i} .
-$$ {#eq-u11-drone-cl}
+$$ {#eq-u12-drone-cl}
 :::
 
 **Step 2.** Gravity is a step disturbance $D(s) = -mg/s$.
@@ -648,7 +648,7 @@ The payload slider changes the drone's true mass.
 The gains were designed for $\hat{m} = 1$ kg.
 
 ::: {.demo}
-[Demo 11.4: PID altitude control of a drone]{.demo-title}
+[Demo 12.4: PID altitude control of a drone]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -805,10 +805,10 @@ print("closed-loop poles:", np.round(np.roots([massD, kd, kp, ki]), 2))
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/drone_pid.m >}}
+{{< include matlab/ch12/drone_pid.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/drone_pid.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/drone_pid.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -816,7 +816,7 @@ If you set $k_i = 0$ to use PD control, the drone settles below the target by $m
 Raising $k_p$ shrinks the offset but never removes it.
 If you turn the integral back on, the error goes to zero, at the cost of some overshoot.
 With $k_d = 0$, the drone oscillates with growing amplitude, since the poles cross into the right half-plane exactly as the Routh–Hurwitz condition predicts.
-@tbl-u11-pid-effects summarizes these trends.
+@tbl-u12-pid-effects summarizes these trends.
 
 | Increase | Rise time | Overshoot | Settling time | Steady-state error | Stability |
 |:---------|:----------|:----------|:--------------|:-------------------|:----------|
@@ -824,17 +824,17 @@ With $k_d = 0$, the drone oscillates with growing amplitude, since the poles cro
 | $k_i$ | decreases | increases | increases | goes to zero | degrades |
 | $k_d$ | small change | decreases | decreases | no effect | improves, if $k_d$ is not too large |
 
-: Typical effects of raising one PID gain at a time. These are rules of thumb, and a particular system can behave differently. {#tbl-u11-pid-effects}
+: Typical effects of raising one PID gain at a time. These are rules of thumb, and a particular system can behave differently. {#tbl-u12-pid-effects}
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-pid .callout-important title="Key idea"}
 The proportional term corrects the present error, the integral term removes the error that remains in steady state, and the derivative term damps the response.
 Every PID design must be checked for stability, since too much integral gain or too little damping makes the closed loop unstable.
 :::
 
-### Tuning a PID Controller {#sec-u11-tuning}
+### Tuning a PID Controller {#sec-u12-tuning}
 
 In practice, engineers rarely model a system well enough to compute the best gains.
-Instead, they tune the gains on the real system until it responds as desired, guided by @tbl-u11-pid-effects.
+Instead, they tune the gains on the real system until it responds as desired, guided by @tbl-u12-pid-effects.
 A common recipe is to raise $k_p$ until the response is fast, add $k_d$ to reduce the overshoot, and then add a small $k_i$ to remove the steady-state error.
 
 The [Ziegler–Nichols method]{.def aka="Ziegler–Nichols"} gives a systematic starting point.
@@ -842,7 +842,7 @@ The [Ziegler–Nichols method]{.def aka="Ziegler–Nichols"} gives a systematic 
 1. Set $k_i = k_d = 0$.
 2. Raise $k_p$ until the output oscillates with a constant amplitude, which means the closed loop is marginally stable.
 3. Record this gain, the [ultimate gain]{.def} $K_u$, and the period of the oscillation, the [ultimate period]{.def} $T_u$.
-4. Set the gains from @tbl-u11-zn.
+4. Set the gains from @tbl-u12-zn.
 
 | Controller | $k_p$ | $k_i$ | $k_d$ |
 |:-----------|:------|:------|:------|
@@ -850,14 +850,14 @@ The [Ziegler–Nichols method]{.def aka="Ziegler–Nichols"} gives a systematic 
 | PI | $0.45K_u$ | $k_p/T_i$, with $T_i = T_u/1.2$ | 0 |
 | PID | $0.6K_u$ | $k_p/T_i$, with $T_i = T_u/2$ | $k_pT_d$, with $T_d = T_u/8$ |
 
-: Ziegler–Nichols gains from the ultimate gain $K_u$ and the ultimate period $T_u$. {#tbl-u11-zn}
+: Ziegler–Nichols gains from the ultimate gain $K_u$ and the ultimate period $T_u$. {#tbl-u12-zn}
 
 The demo below tunes a controller for the process $P(s) = 1/(s + 1)^3$, such as three tanks in a row or three thermal masses, with a unit step reference.
 Move the gain slider until the left plot oscillates steadily.
 The right plot then shows the Ziegler–Nichols controller built from that gain and the measured period.
 
 ::: {.demo}
-[Demo 11.5: Ziegler–Nichols tuning]{.demo-title}
+[Demo 12.5: Ziegler–Nichols tuning]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -957,17 +957,17 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/ziegler_nichols.m >}}
+{{< include matlab/ch12/ziegler_nichols.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/ziegler_nichols.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/ziegler_nichols.m){.matlab-online target="_blank"}
 :::
 :::
 
 The oscillation becomes steady at $k_p = 8$ with a period of about 3.63 s.
 We can check this with the Routh–Hurwitz criterion, since the closed-loop characteristic polynomial $s^3 + 3s^2 + 3s + 1 + k_p$ is marginally stable when $3\cdot 3 = 1 + k_p$, at $s = \pm j\sqrt{3}$.
 The Ziegler–Nichols gains give a fast response with large overshoot, so engineers treat them as a starting point and then refine them by hand.
-The Python cell computes the closed loop with the error derivative $k_d\dot{e}$, as in @eq-u11-pid, while the demo differentiates the measured output, so the two overshoots differ.
+The Python cell computes the closed loop with the error derivative $k_d\dot{e}$, as in @eq-u12-pid, while the demo differentiates the measured output, so the two overshoots differ.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: John Ziegler and Nathaniel Nichols
@@ -978,22 +978,22 @@ His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph P
 Nichols later served as president of the IEEE Control Systems Society in 1968.
 :::
 
-### Gain Scheduling {#sec-u11-gain-scheduling}
+### Gain Scheduling {#sec-u12-gain-scheduling}
 
 A fixed set of gains works well only near the conditions it was tuned for.
 [Gain scheduling]{.def term="gain scheduling"} stores several sets of gains and switches between them as the system's parameters or operating point change.
 For example, an airplane's autopilot uses different gains at different speeds and altitudes, and a drone could change its gains when it picks up a payload.
 
-Return to Demo 11.4 and raise the payload mass to 2 kg.
+Return to Demo 12.4 and raise the payload mass to 2 kg.
 With fixed gains, the heavier drone responds more slowly and with less damping.
 Turn on gain scheduling, which multiplies every gain by $m/\hat{m}$.
 Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response looks the same for every payload.
 
 Gain scheduling extends fixed-gain controllers such as PID.
-It is also a simple form of the adaptive control in @sec-u11-mrac.
+It is also a simple form of the adaptive control in @sec-u12-mrac.
 Its drawback is that we must know when to change the gains, which here means measuring or estimating the payload's mass.
 
-### Pole Placement {#sec-u11-pole-placement}
+### Pole Placement {#sec-u12-pole-placement}
 
 For a state-space model $\dot{x} = Ax + Bu$ (@sec-ss), we can feed back every state instead of one error.
 The [state feedback]{.def} law $u = -kx$, with a row of gains $k$, gives the closed loop
@@ -1003,14 +1003,14 @@ $$
 whose poles are the eigenvalues of $A - Bk$.
 [Pole placement]{.def term="pole placement"} chooses the gains so that these eigenvalues land where we want them.
 
-#### Example: A Self-Balancing Scooter {#sec-u11-ex-scooter}
+#### Example: A Self-Balancing Scooter {#sec-u12-ex-scooter}
 
 A rider stands on a two-wheeled self-balancing scooter.
 Let $\theta$ be the rider's lean, positive backward, let $v$ be the scooter's speed, and let the input $u$ be the wheels' acceleration.
 In scaled units, a linearized model is
 $$
 \ddot{\theta} = \theta + u, \qquad \dot{v} = u .
-$$ {#eq-u11-scooter}
+$$ {#eq-u12-scooter}
 Gravity tips the rider further in whatever direction they lean, and accelerating the wheels forward tips the rider backward.
 There is no desired lean, so the controller should drive $\theta$ and $\dot{\theta}$ to zero and drive $v$ to a desired speed $v_d$.
 
@@ -1021,7 +1021,7 @@ Design a state-feedback controller $u = -k_1\theta - k_2\dot{\theta} - k_3(v - v
 **Step 1.** Choose the states $x = (\theta, \dot{\theta}, v)$, and write the state-space model.
 
 ::: {.hint}
-Two of the state equations come from @eq-u11-scooter, and the third defines $\dot{\theta}$ as the derivative of $\theta$.
+Two of the state equations come from @eq-u12-scooter, and the third defines $\dot{\theta}$ as the derivative of $\theta$.
 :::
 
 ::: {.answer}
@@ -1068,7 +1068,7 @@ For a large system, MATLAB's `place` or `acker` and SciPy's `place_poles` do Ste
 In the demo below, choose the poles and watch the scooter start from rest and reach the speed $v_d = 1$.
 
 ::: {.demo}
-[Demo 11.6: pole placement for a self-balancing scooter]{.demo-title}
+[Demo 12.6: pole placement for a self-balancing scooter]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1197,10 +1197,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/scooter_poles.m >}}
+{{< include matlab/ch12/scooter_poles.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/scooter_poles.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/scooter_poles.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -1210,17 +1210,17 @@ Every controller for this system has this initial backward roll, because the sco
 If you move the poles further left, the scooter responds faster, but the lean and the wheel acceleration grow.
 Real motors cannot deliver unlimited acceleration, so pole placement trades speed against the size of the input.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-pole-placement .callout-important title="Key idea"}
 With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$, and we can choose the gains to place them anywhere.
 Faster poles need larger inputs.
 :::
 
-## Level 2: Model-Based Control {#sec-u11-level2}
+## Level 2: Model-Based Control {#sec-u12-level2}
 
 The methods in this level use a model of the system directly in the control law.
 They can do more than Level 1 methods, but they work only as well as the model.
 
-### Input Shaping {#sec-u11-shaping}
+### Input Shaping {#sec-u12-shaping}
 
 An overhead crane carries a load on a rope.
 If the trolley starts and stops abruptly, the load swings, so the operator must wait for the swing to die out before setting the load down.
@@ -1240,7 +1240,7 @@ In the demo below, both cranes move the load 4 m, accelerating at 1 m/s² for 1 
 The shaper is designed for the rope length $L_\text{design}$, which can differ from the true rope length $L$.
 
 ::: {.demo}
-[Demo 11.7: input shaping for an overhead crane]{.demo-title}
+[Demo 12.7: input shaping for an overhead crane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1338,10 +1338,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/input_shaping.m >}}
+{{< include matlab/ch12/input_shaping.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/input_shaping.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/input_shaping.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -1351,20 +1351,20 @@ The shaped move is still much better than the unshaped one for small errors in $
 For some rope lengths, such as 4 m, the unshaped move also ends with almost no swing.
 There, the braking happens to start about one full period after the acceleration, so braking cancels the swing that accelerating started, which is the same idea that input shaping uses on purpose.
 
-### Feedback Linearization {#sec-u11-fl}
+### Feedback Linearization {#sec-u12-fl}
 
 Many systems are nonlinear, but most of our design tools, such as pole placement, are for linear systems.
 [Feedback linearization]{.def term="feedback linearization"} uses the input to cancel a system's nonlinear terms, so that the remaining system is linear and easy to control.
 It is simple when it applies, but it needs an accurate model, since any error in the modeled nonlinear terms is left uncancelled.
 
-#### Example: An Inverted Pendulum on a Cart {#sec-u11-ex-pendulum}
+#### Example: An Inverted Pendulum on a Cart {#sec-u12-ex-pendulum}
 
 A pendulum of length $L$ is balanced upright on a cart, with $\theta$ its angle from vertical.
 Take the input $u$ to be the cart's acceleration, which a motor with its own fast speed controller can set.
 The pendulum's equation of motion is then
 $$
 \ddot{\theta} = \frac{g}{L}\sin\theta - c\,\dot{\theta} + \frac{\cos\theta}{L}\,u ,
-$$ {#eq-u11-cart-pendulum}
+$$ {#eq-u12-cart-pendulum}
 where $c = b/(m_pL)$ comes from friction at the pivot.
 
 ::: {.goal}
@@ -1374,14 +1374,14 @@ Choose the cart's acceleration $u$ as a function of $\theta$, $\dot{\theta}$, an
 **Step 1.** Find the feedback linearizing law for $u$.
 
 ::: {.hint}
-Set the right side of @eq-u11-cart-pendulum equal to $v$, and solve for $u$.
+Set the right side of @eq-u12-cart-pendulum equal to $v$, and solve for $u$.
 :::
 
 ::: {.answer}
 If we choose
 $$
 u = \frac{L}{\cos\theta}\left(v - \frac{g}{L}\sin\theta + c\,\dot{\theta}\right) ,
-$$ {#eq-u11-fl}
+$$ {#eq-u12-fl}
 the nonlinear terms cancel, so the pendulum obeys $\ddot{\theta} = v$, a [double integrator]{.def}.
 The new input $v$ can come from any linear design, such as $v = -k_1\theta - k_2\dot{\theta}$.
 :::
@@ -1397,7 +1397,7 @@ The law requires $\cos\theta \neq 0$, so it works only while the pendulum is abo
 At $\theta = \pm 90°$, the pendulum lies flat, so accelerating the cart no longer turns it.
 :::
 
-### Optimal Control and LQR {#sec-u11-lqr}
+### Optimal Control and LQR {#sec-u12-lqr}
 
 Pole placement lets us put the poles anywhere, but it gives no rule for where they should go.
 [Optimal control]{.def term="optimal control"} chooses the input that minimizes a cost, which is a number that measures how far the system's behavior is from what we want.
@@ -1408,39 +1408,39 @@ The [linear-quadratic regulator]{.def aka="LQR"} (LQR) is the most common optima
 For a linear model $\dot{x} = Ax + Bu$, it minimizes
 $$
 J = \int_0^\infty \left( x^\top Q x + u^\top R u \right) dt ,
-$$ {#eq-u11-lqr-cost}
+$$ {#eq-u12-lqr-cost}
 where the weights $Q$ and $R$ are matrices that we choose, with $Q$ positive semidefinite and $R$ positive definite.
 A large $Q$ penalizes the state's error, and a large $R$ penalizes the input's size.
 The optimal input is the state feedback $u = -Kx$ with $K = R^{-1}B^\top P$, where $P$ is the positive definite solution of the [algebraic Riccati equation]{.def aka="Riccati equation"}
 $$
 A^\top P + PA - PBR^{-1}B^\top P + Q = 0 .
-$$ {#eq-u11-riccati}
-MATLAB's `lqr` and SciPy's `solve_continuous_are` solve @eq-u11-riccati numerically.
+$$ {#eq-u12-riccati}
+MATLAB's `lqr` and SciPy's `solve_continuous_are` solve @eq-u12-riccati numerically.
 For the double integrator $\ddot{\theta} = v$ with $Q = \text{diag}(q, 0)$ and $R = r$, the solution has the closed form
 $$
 k_1 = \sqrt{q/r}, \qquad k_2 = \sqrt{2k_1} .
-$$ {#eq-u11-lqr-di}
+$$ {#eq-u12-lqr-di}
 Raising $q/r$ makes the controller faster and more aggressive.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Jacopo Riccati
 [Jacopo Riccati](https://en.wikipedia.org/wiki/Jacopo_Riccati) (1676–1754) was a mathematician from the Republic of Venice who trained in law at the University of Padua.
 In the 1720s he studied a first-order differential equation with a squared term, which now carries his name.
-The algebraic Riccati equation @eq-u11-riccati is the steady state of a matrix version of that equation.
+The algebraic Riccati equation @eq-u12-riccati is the steady state of a matrix version of that equation.
 He turned down academic posts, including Peter the Great's invitation to lead the St. Petersburg Academy of Sciences, and worked on his own at his home in Treviso.
 Two of his sons, Vincenzo and Giordano, also became mathematicians.
 :::
 
-### Combining Feedback Linearization and LQR {#sec-u11-combined}
+### Combining Feedback Linearization and LQR {#sec-u12-combined}
 
 The demo below balances the cart-pendulum with $L = 0.5$ m and $c = 0.2$ 1/s.
-The outer law $v = -k_1\theta - k_2\dot{\theta}$ uses the LQR gains of @eq-u11-lqr-di.
-The *feedback linearization* option uses the exact law of @eq-u11-fl.
+The outer law $v = -k_1\theta - k_2\dot{\theta}$ uses the LQR gains of @eq-u12-lqr-di.
+The *feedback linearization* option uses the exact law of @eq-u12-fl.
 The *linearized model* option builds the same law from the small-angle model, $u = L\left(v - (g/L)\theta + c\dot{\theta}\right)$, which is what we would get from linear design alone.
 The motor limits the cart's acceleration to $\pm u_\text{max}$.
 
 ::: {.demo}
-[Demo 11.8: balancing an inverted pendulum]{.demo-title}
+[Demo 12.8: balancing an inverted pendulum]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1583,10 +1583,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/pendulum_lqr.m >}}
+{{< include matlab/ch12/pendulum_lqr.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/pendulum_lqr.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/pendulum_lqr.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -1595,25 +1595,25 @@ At the default 50°, the law built from the linearized model lets the pendulum f
 Feedback linearization fails too once the cart cannot accelerate hard enough, so lower the acceleration limit to find where.
 Raising $q$ or lowering $r$ catches the pendulum faster, with larger cart accelerations.
 The cart keeps rolling after the pendulum is upright, because this controller ignores the cart's position.
-A complete design adds the cart's position and velocity to the state, as the scooter in @sec-u11-pole-placement does with its speed.
+A complete design adds the cart's position and velocity to the state, as the scooter in @sec-u12-pole-placement does with its speed.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-model-based .callout-important title="Key idea"}
 Feedback linearization cancels a system's nonlinear terms with the input, so a linear design method can do the rest.
 LQR chooses state feedback gains by minimizing a cost that trades state error against input size.
 Both need an accurate model, and neither can exceed what the actuator can deliver.
 :::
 
-## Level 3: Adaptive and Learning Control {#sec-u11-level3}
+## Level 3: Adaptive and Learning Control {#sec-u12-level3}
 
 The methods in this level change themselves while the system runs, to handle systems that are uncertain, change over time, or are too complex to model by hand.
 
-### Adaptive Control {#sec-u11-mrac}
+### Adaptive Control {#sec-u12-mrac}
 
 An [adaptive]{.def term="adaptive control" aka="adaptive controller"} controller adjusts its own gains to compensate for modeling errors and disturbances.
 It is robust to changes in the system, but it needs to know the model's structure, such as its order and the sign of its input gain, even when it does not know the parameters.
 [Model reference adaptive control]{.def term="model reference adaptive control" aka="MRAC"} (MRAC) makes the plant's state track a [reference model]{.def}, an ideal system that responds the way we want, whatever the plant's actual parameters are.
 
-#### Example: A First-Order Plant {#sec-u11-ex-mrac}
+#### Example: A First-Order Plant {#sec-u12-ex-mrac}
 
 Consider the plant $\dot{x} = ax + bu$, where $a$ is unknown and $b$ is unknown except for its sign.
 We want $x$ to behave like the reference model
@@ -1644,7 +1644,7 @@ Since we do not, the controller updates its estimates with
 $$
 \dot{\hat{k}}_x = -\gamma\, x\, e\, \operatorname{sgn}(b), \qquad
 \dot{\hat{k}}_r = -\gamma\, r\, e\, \operatorname{sgn}(b) ,
-$$ {#eq-u11-mrac}
+$$ {#eq-u12-mrac}
 where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the [adaptation gain]{.def}.
 We choose these laws so that the tracking error cannot grow.
 The error also goes to zero over time.
@@ -1660,7 +1660,7 @@ The controller starts with $\hat{k}_x = \hat{k}_r = 0$.
 With the plant-change option on, $a$ increases by 2 at $t = 30$ s, as if the plant had been damaged.
 
 ::: {.demo}
-[Demo 11.9: model reference adaptive control]{.demo-title}
+[Demo 12.9: model reference adaptive control]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1763,10 +1763,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/mrac.m >}}
+{{< include matlab/ch12/mrac.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/mrac.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/mrac.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -1778,17 +1778,17 @@ A larger $\gamma$ adapts faster, but in practice a very large $\gamma$ makes the
 The gains converge to their ideal values here because the square wave keeps exciting the plant.
 With a constant reference, the error still goes to zero, but the gains can settle at other values.
 
-### Other Level 3 Methods {#sec-u11-other}
+### Other Level 3 Methods {#sec-u12-other}
 
-Two other methods in @fig-u11-map deserve a brief mention.
+Two other methods in @fig-u12-map deserve a brief mention.
 [Sliding mode control]{.def term="sliding mode control" aka="sliding mode controller"} drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
-The error-and-rate law in Demo 11.3 is a sliding mode controller.
+The error-and-rate law in Demo 12.3 is a sliding mode controller.
 Its chattering shows the method's main drawback.
 Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
 [Fuzzy logic control]{.def term="fuzzy logic control"} writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
 It is useful when an expert operator can describe what to do but no one has a good model.
 
-### Neural Networks and Reinforcement Learning {#sec-u11-rl}
+### Neural Networks and Reinforcement Learning {#sec-u12-rl}
 
 The methods so far all start from a model or a structure that a person chose.
 A [learning-based]{.def term="learning-based control" aka="learning-based controller"} controller instead learns a [policy]{.def uses="no"}, a map from the state to the input, from data.
@@ -1796,14 +1796,14 @@ One learned policy can control a very large and complex system, and it can gener
 This is how many groups hope to build general-purpose robots.
 The drawbacks are that the policy is a black box, so it is hard to tell why it acts as it does, and that it is hard to guarantee that it is safe.
 
-[Reinforcement learning]{.def term="reinforcement learning"} poses control as a [Markov decision process]{.def} (@fig-u11-mdp).
+[Reinforcement learning]{.def term="reinforcement learning"} poses control as a [Markov decision process]{.def} (@fig-u12-mdp).
 An [agent]{.def uses="no"} (the controller) chooses an action $a_t$ (the input), and the *environment* (the system) returns its next state $s_{t+1}$ and a [reward]{.def uses="no"} $r_{t+1}$ that scores the result.
 The process is [Markov]{.def term="Markov property"} because the next state depends only on the current state and action, not on the earlier history, just as a state-space model's future depends only on its present state (@sec-ss).
 The agent learns a policy $\pi(a\mid s)$ that maximizes the total reward over time, which is an optimal control problem with a reward in place of a cost.
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-mdp
+//| label: fig-u12-mdp
 //| fig-cap: "Reinforcement learning as a feedback loop. The agent plays the role of the controller, and the environment plays the role of the system."
 mdpFigure()
 ```
@@ -1816,7 +1816,7 @@ In 1913 he tested the idea on the first 20,000 letters of Alexander Pushkin's no
 This was the first application of Markov chains to real data.
 :::
 
-The policy is usually a [neural network]{.def}, built from many copies of one simple unit, the [neuron]{.def} (@fig-u11-nn).
+The policy is usually a [neural network]{.def}, built from many copies of one simple unit, the [neuron]{.def} (@fig-u12-nn).
 A neuron multiplies each input by a *weight*, adds a [bias]{.def uses="no"}, and passes the sum through an [activation function]{.def} $\sigma$, such as $\sigma(z) = 1/(1 + e^{-z})$.
 The activation function's nonlinearity is what lets a network represent nonlinear functions.
 A network arranges neurons in layers.
@@ -1824,7 +1824,7 @@ Each layer's outputs are the next layer's inputs, so deeper layers can represent
 
 ```{ojs}
 //| echo: false
-//| label: fig-u11-nn
+//| label: fig-u12-nn
 //| fig-cap: "Left: one neuron computes a weighted sum of its inputs plus a bias and passes it through an activation function. Right: a network with two hidden layers."
 neuronFigure()
 ```
@@ -1833,7 +1833,7 @@ Training a network means choosing its weights to make a [loss]{.def uses="no"} $
 [Gradient descent]{.def term="gradient descent"} updates every weight by a step against the loss's gradient,
 $$
 w^+ = w - \alpha\,\frac{\partial \mathcal{L}}{\partial w} ,
-$$ {#eq-u11-gd}
+$$ {#eq-u12-gd}
 where $\alpha$ is the [learning rate]{.def}.
 The minus sign moves each weight downhill on the loss.
 For a network with many layers, [backpropagation]{.def} computes all the derivatives $\partial\mathcal{L}/\partial w$ at once with the chain rule.
@@ -1843,7 +1843,7 @@ For the *line* data, the activation is the identity, $\sigma(z) = z$, so the neu
 For the *S-curve* data, the activation is the [sigmoid]{.def}.
 
 ::: {.demo}
-[Demo 11.10: training a neuron with gradient descent]{.demo-title}
+[Demo 12.10: training a neuron with gradient descent]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1945,10 +1945,10 @@ plt.show()
 ## MATLAB
 
 ```matlab
-{{< include matlab/ch11/neuron.m >}}
+{{< include matlab/ch12/neuron.m >}}
 ```
 
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch11/neuron.m){.matlab-online target="_blank"}
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch12/neuron.m){.matlab-online target="_blank"}
 :::
 :::
 
@@ -1959,28 +1959,30 @@ Too large a step makes it unstable.
 For the line data, each step multiplies the bias's distance from its best value by $1 - 2\alpha$, so the iteration diverges when $|1 - 2\alpha| > 1$, which is when $\alpha > 1$.
 For the S-curve data, the sigmoid flattens the loss, so the iteration still converges at much larger learning rates.
 
-::: {.callout-important title="Key idea"}
+::: {#key-u12-adaptive .callout-important title="Key idea"}
 Adaptive controllers update their own gains while the system runs, so they tolerate unknown or changing parameters if the model's structure is right.
 Learning-based controllers learn a whole policy from data by gradient descent, which handles very complex systems but makes the result hard to verify.
 :::
 
-## Summary {#sec-u11-summary}
+## Summary {#sec-u12-summary}
 
-A controller chooses a system's input so that it is stable, responds as we want, and keeps doing so despite disturbances and model errors.
-Open-loop control computes the input from a model alone, so model errors and disturbances pass straight to the output.
-Closed-loop control acts on the measured error.
-With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and ignore the disturbance.
+The key ideas of this chapter are below, each linked to where it appears.
 
-Level 1 methods need little model.
-On-off control switches between full inputs and tends to oscillate unless it also uses the error's rate.
-PID control combines the present error, its integral, and its rate.
-The integral removes steady-state error, and the derivative adds damping.
-Its gains are tuned by hand or with the Ziegler–Nichols rules.
-Gain scheduling switches gains as the system changes, and pole placement uses full state feedback to put the closed-loop poles anywhere.
+- [A controller must keep the system stable and make it respond as we want](#key-u12-goals), even when the real system differs from its model.
+- [Closed-loop control measures the output and acts on the error](#key-u12-feedback), so it corrects for model errors and unmeasured disturbances.
+  The price is a sensor, and the risk that feedback makes the system unstable.
+- [In a PID controller](#key-u12-pid), the proportional term corrects the present error, the integral term removes steady-state error, and the derivative term damps the response.
+- [With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$](#key-u12-pole-placement), and we can place them anywhere, but faster poles need larger inputs.
+- [Feedback linearization and LQR use a model in the control law](#key-u12-model-based).
+  Both need an accurate model, and neither can exceed what the actuator can deliver.
+- [Adaptive controllers update their own gains while the system runs](#key-u12-adaptive), and learning-based controllers learn a whole policy from data, which makes the result hard to verify.
 
-Level 2 methods use a model in the control law.
-Input shaping splits a command into delayed copies that cancel an oscillation, feedback linearization cancels a system's nonlinear terms, and LQR chooses state feedback gains that minimize a quadratic cost through the Riccati equation.
+The chapter also gave these results.
 
-Level 3 methods change while the system runs.
-Model reference adaptive control updates its gains so that the plant tracks a reference model, with update laws that come from a Lyapunov function.
-Reinforcement learning trains a policy, usually a neural network, by gradient descent, which is itself a dynamical system that is unstable if its learning rate is too large.
+- With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and reject the disturbance.
+- The Level 1 methods of @sec-u12-level1, such as on-off control, PID control, gain scheduling, and pole placement, need little or no model of the system.
+  The Ziegler–Nichols rules give a first set of PID gains from a simple experiment.
+- The Level 2 methods of @sec-u12-level2 use a model in the control law.
+  Input shaping splits a command into delayed copies that cancel an oscillation, and LQR finds its gains from the Riccati equation.
+- The Level 3 methods of @sec-u12-level3 change while the system runs.
+  Model reference adaptive control takes its update laws from a Lyapunov function, and reinforcement learning trains a policy by gradient descent, which is unstable if the learning rate is too large.
