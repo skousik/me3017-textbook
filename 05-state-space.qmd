@@ -339,7 +339,7 @@ y = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{C} \begin{bmatrix} x_1 \\ 
 $$ {#eq-ss-smd}
 :::
 
-The first row of $A$ says only that the velocity is the derivative of the position.
+The first row of $A$ only defines the velocity as the derivative of the position.
 The second row is the equation of motion.
 
 ::: {.callout-important title="Key idea"}
@@ -679,7 +679,7 @@ $$
 \ddot{x}_1 = \frac{k_2}{m_1}\left(x_3 - x_2\right) ,
 $$
 
-which says that the force on $m_1$ is the force in the spring $k_2$, as it must be, since the massless point passes that force straight through.
+so the force on $m_1$ equals the force in the spring $k_2$, as it must, since the massless point passes that force straight through.
 The state-space model is
 
 $$
@@ -1454,13 +1454,13 @@ $$
 
 has a state-space model in [companion form]{.def}.
 Split $G$ into two blocks in series, $1/D(s)$ followed by $N(s)$, and call the signal between them $v$.
-The first block says that $D(s)V(s) = U(s)$, which is the ODE
+The first block gives $D(s)V(s) = U(s)$, which is the ODE
 
 $$
 v^{(n)} = -a_{n-1}v^{(n-1)} - \cdots - a_1\dot{v} - a_0 v + u ,
 $$
 
-and the second says that $Y(s) = N(s)V(s)$, or $y = b_{n-1}v^{(n-1)} + \cdots + b_1\dot{v} + b_0 v$.
+and the second gives $Y(s) = N(s)V(s)$, or $y = b_{n-1}v^{(n-1)} + \cdots + b_1\dot{v} + b_0 v$.
 With the state $z = \left(v, \dot{v}, \ldots, v^{(n-1)}\right)$, these become
 
 $$

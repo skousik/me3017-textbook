@@ -1021,7 +1021,7 @@ Design a state-feedback controller $u = -k_1\theta - k_2\dot{\theta} - k_3(v - v
 **Step 1.** Choose the states $x = (\theta, \dot{\theta}, v)$, and write the state-space model.
 
 ::: {.hint}
-Two of the state equations come from @eq-u11-scooter, and the third says that the derivative of $\theta$ is $\dot{\theta}$.
+Two of the state equations come from @eq-u11-scooter, and the third defines $\dot{\theta}$ as the derivative of $\theta$.
 :::
 
 ::: {.answer}
@@ -1206,7 +1206,7 @@ plt.show()
 
 With the default poles, the demo reproduces $k = [17, 22, -16]$.
 To speed up, the rider must first lean forward, so the wheels first roll backward to tip the rider forward, and only then accelerate forward.
-Every controller for this system has this initial backward roll, because of the unstable pole that the model's physics puts there.
+Every controller for this system has this initial backward roll, because the scooter's own dynamics have an unstable pole.
 If you move the poles further left, the scooter responds faster, but the lean and the wheel acceleration grow.
 Real motors cannot deliver unlimited acceleration, so pole placement trades speed against the size of the input.
 
@@ -1355,7 +1355,7 @@ There, the braking happens to start about one full period after the acceleration
 
 Many systems are nonlinear, but most of our design tools, such as pole placement, are for linear systems.
 [Feedback linearization]{.def term="feedback linearization"} uses the input to cancel a system's nonlinear terms, so that the remaining system is linear and easy to control.
-It is simple when it applies, but it needs an accurate model, since any nonlinear term it gets wrong is not cancelled.
+It is simple when it applies, but it needs an accurate model, since any error in the modeled nonlinear terms is left uncancelled.
 
 #### Example: An Inverted Pendulum on a Cart {#sec-u11-ex-pendulum}
 
@@ -1399,8 +1399,8 @@ At $\theta = \pm 90°$, the pendulum lies flat, so accelerating the cart no long
 
 ### Optimal Control and LQR {#sec-u11-lqr}
 
-Pole placement lets us put the poles anywhere, but it does not say where they should go.
-[Optimal control]{.def term="optimal control"} chooses the input that minimizes a cost, which states what we want in numbers.
+Pole placement lets us put the poles anywhere, but it gives no rule for where they should go.
+[Optimal control]{.def term="optimal control"} chooses the input that minimizes a cost, which is a number that measures how far the system's behavior is from what we want.
 The optimization can also include limits on the states and inputs.
 The drawbacks are that the optimization can be expensive to solve, and that it needs an accurate model.
 
@@ -1957,7 +1957,7 @@ If you raise the learning rate, the loss falls faster, until for the line data i
 Gradient descent is itself a discrete-time dynamical system, $w^+ = w - \alpha\,\partial\mathcal{L}/\partial w$.
 Too large a step makes it unstable.
 For the line data, each step multiplies the bias's distance from its best value by $1 - 2\alpha$, so the iteration diverges when $|1 - 2\alpha| > 1$, which is when $\alpha > 1$.
-The S-curve data, whose sigmoid flattens the loss, tolerates much larger learning rates.
+For the S-curve data, the sigmoid flattens the loss, so the iteration still converges at much larger learning rates.
 
 ::: {.callout-important title="Key idea"}
 Adaptive controllers update their own gains while the system runs, so they tolerate unknown or changing parameters if the model's structure is right.

@@ -316,7 +316,7 @@ $$ {#eq-u9-lin1}
 The right side is the tangent line to $f$ at $t'$.
 Strictly, it is *affine* in $t$, because it has the constant term $f(t')$, so it fails the superposition test of @sec-linear-def.
 It is linear in the *deviations* from the operating point, though.
-With $\delta t = t - t'$ and $\delta f = f(t) - f(t')$, @eq-u9-lin1 says that $\delta f \approx \frac{df}{dt}\big|_{t'}\,\delta t$, which is a constant times $\delta t$.
+With $\delta t = t - t'$ and $\delta f = f(t) - f(t')$, @eq-u9-lin1 becomes $\delta f \approx \frac{df}{dt}\big|_{t'}\,\delta t$, which is a constant times $\delta t$.
 
 For example, the pendulum's $\sin\theta$ has the derivative $\cos\theta$.
 At $\theta' = 0$, @eq-u9-lin1 gives $\sin\theta \approx \theta$, which is the small-angle approximation of @eq-pendulum-linear.
@@ -1010,14 +1010,14 @@ plt.show()
 Near the hanging equilibrium, the two curves almost coincide, but they separate as the starting angle grows, as in Demo 3.8 of @sec-pendulum.
 Started near the upright equilibrium, both models leave it, which confirms that it is unstable.
 They leave the same way at first, along the unstable eigenvector.
-Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model only knows about the neighborhood of the upright point.
+Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model is accurate only near the upright point.
 Now start on the other purple line, the stable eigenvector, for example at $\theta(0) = 2.64$ rad and $\dot{\theta}(0) = 1.7$ rad/s with $b = 0.5$ 1/s.
 The linearized pendulum slides into the upright equilibrium and balances there.
 The nonlinear pendulum creeps over the top at less than 0.2 rad/s and falls down the other side, because its own path into the upright point curves away from the straight eigenvector line.
 
 ::: {.callout-important title="Key idea"}
 A nonlinear system can have several equilibria, and each has its own linearization.
-The eigenvalues of each linearization describe the motion near that equilibrium, including whether it is stable, but they say nothing about motion far from it.
+The eigenvalues of each linearization describe the motion near that equilibrium, including whether it is stable, but they do not describe motion far from it.
 :::
 
 ## Euler Integration {#sec-u9-euler}

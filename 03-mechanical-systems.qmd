@@ -210,7 +210,7 @@ $$
 $$ {#eq-gear-reflected}
 
 Seen from the input shaft, the load acts like an inertia $(n_1/n_2)^2 J$, which is called the [reflected inertia]{.def}.
-A [reduction gear]{.def} with $n_2 > n_1$ shrinks the inertia that the input feels by the square of the ratio, which is one reason electric motors drive heavy loads through gearboxes.
+A [reduction gear]{.def} with $n_2 > n_1$ reduces the reflected inertia by the square of the ratio, which is one reason electric motors drive heavy loads through gearboxes.
 
 ::: {.demo}
 [Demo 3.2: a gear train spinning up a load]{.demo-title}

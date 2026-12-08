@@ -1493,8 +1493,8 @@ L\ddot{q}_2 &= -\frac{1}{C}(q_2 - q_1) + V.
 \end{aligned}
 $$ {#eq-u6-twomass}
 Each line is a loop law.
-The second line says that around one loop, the source voltage $V$ equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
-The first line says that around a second loop, the drop across that capacitor equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
+In the second line, the source voltage $V$ around one loop equals the drop across an inductor carrying $i_2 = \dot{q}_2$ plus the drop across a capacitor that holds the charge $q_2 - q_1$.
+In the first line, the drop across that capacitor around a second loop equals the drop across another inductor carrying $i_1$ plus the drop across a second capacitor holding $q_1$.
 The shared capacitor plays the role of the spring between the carts.
 The output $v_\text{o} = q_1/C$ is proportional to $x_1$.
 

@@ -218,7 +218,7 @@ A zero in the transfer function means that the output responds to the input's de
 
 ## Using a Transfer Function {#sec-tf-use}
 
-A transfer function answers three common questions about a system.
+With a transfer function, we can answer three common questions about a system.
 In this section, we use it to compute the output for a given input, to find the value the output settles to, and to check whether the system is stable.
 
 ### Computing the Output {#sec-tf-output}

@@ -551,7 +551,7 @@ For example, a car's speed is an output that we control with the throttle and br
 
 Instead of choosing the input signal $u(t)$ directly, we usually design a [control law]{.def}, a rule that computes $u$ from what we know.
 The system we want to control is called the [plant]{.def}.
-A [controller]{.def aka="compensator"}, also called a compensator, computes the input to the plant, usually from a [reference]{.def} signal that says what the output should be.
+A [controller]{.def aka="compensator"}, also called a compensator, computes the input to the plant, usually from a [reference]{.def} signal that gives the desired output.
 
 #### Open-Loop and Closed-Loop Control
 
@@ -764,7 +764,7 @@ plt.show()
 :::
 :::
 
-The open-loop car slows on the hill and recovers slowly afterward, because nothing in its controller notices that the speed has dropped.
+The open-loop car slows on the hill and recovers slowly afterward, because its controller does not measure the speed.
 The closed-loop car loses about $g\sin\varphi / k$ of speed on the hill, since that is the error at which the feedback term balances the hill.
 Raising $k$ shrinks this error.
 Setting the drag ratio away from 1 makes the model wrong, which shifts the open-loop car's steady speed on flat ground but barely affects the closed-loop car.

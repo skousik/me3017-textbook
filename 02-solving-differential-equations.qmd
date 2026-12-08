@@ -790,7 +790,7 @@ ${omega > 0 ? html`oscillation period 2π/ω = ${fmt((2 * Math.PI) / omega)} s` 
 :::
 
 ::: {.callout-important title="Key idea"}
-The poles of a transform tell you how the signal behaves without inverting it.
+From the poles of a transform, you can tell how the signal behaves without inverting it.
 The real part of a pole sets how fast its term decays (negative) or grows (positive), and the imaginary part sets how fast it oscillates.
 :::
 
@@ -1043,7 +1043,7 @@ The signal $f$ is the cart's position in meters.
 :::
 
 ::: {.goal}
-Find $f(t)$ by partial fractions, and check that it settles where the final value theorem says it should.
+Find $f(t)$ by partial fractions, and check that it settles at the value the final value theorem gives.
 :::
 
 **Step 1.** Find the poles of $F$, and write the form of its partial fraction expansion.

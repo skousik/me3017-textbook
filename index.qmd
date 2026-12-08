@@ -8,7 +8,8 @@ You can see how a design choice changes the way a system moves.
 ## Python or MATLAB {.unnumbered}
 
 Every demo comes with code in both Python and MATLAB.
-Pick a language with the tabs below a demo; the book remembers your choice on every page.
+Pick a language with the tabs below a demo.
+Every page then shows code in that language.
 
 * **Python** runs in your browser, with nothing to install.
   The code cells are linked to the sliders above them, so moving a slider reruns the code with the new values.

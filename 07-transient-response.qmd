@@ -250,7 +250,7 @@ print(f"largest compression: {100 * comp.max():.2f} cm")
 At low speed, the wheel drops to the bottom of the pothole and the body follows it down.
 When the wheel hits the far edge, the suspension compresses sharply.
 If the damping is light, it compresses too far.
-At high speed, the wheel crosses the pothole before the body has time to move, so the body barely notices it.
+At high speed, the wheel crosses the pothole before the body has time to move, so the body barely moves.
 Finding the largest compression, and how long the bouncing lasts, are transient-response questions.
 
 ### What Is the Transient Response? {#sec-u7-def}
@@ -264,7 +264,7 @@ $$
 $$
 
 The transient part comes from the poles of the transfer function, and the steady-state part comes from the poles of the input.
-That is why the poles of a system tell us so much about its transient response.
+That is why we can learn so much about a system's transient response from its poles.
 
 We describe a transient response by a few numbers, which we can measure on a plot or compute from a model.
 We usually test a system with a unit step input, from rest, because a step is easy to apply and sudden enough to excite the transient fully.
@@ -510,8 +510,8 @@ The pole is at $s = -1/T$, so a pole farther to the left gives a faster response
 
 ### Ramp Response {#sec-u7-ramp}
 
-A step input asks a system to move to a new value.
-A *ramp* input, $u(t) = rt$ for $t \ge 0$, asks it to follow a target that moves at a constant rate $r$, as in @sec-ramp.
+A step input sets a new target value for a system.
+A *ramp* input, $u(t) = rt$ for $t \ge 0$, is a target that moves at a constant rate $r$, as in @sec-ramp.
 For example, a radar dish turns to point at an airplane that crosses the sky at a constant angular rate.
 Suppose the dish's angle $\theta$ follows the commanded angle $u$ through the first-order transfer function $\Theta(s)/U(s) = 1/(Ts + 1)$.
 

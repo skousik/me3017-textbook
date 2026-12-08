@@ -658,7 +658,7 @@ This is the Laplace transform with $s = j\omega$, except that the integral start
 For a signal that is zero before $t = 0$, and whose Laplace transform converges on the imaginary axis, the two agree.
 :::
 
-Since the system is linear, superposition (@sec-linearity) tells us what happens to a sum of sinusoids.
+Since the system is linear, we can find its response to a sum of sinusoids by superposition (@sec-linearity).
 Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency.
 The output is the sum of these scaled and shifted sinusoids.
 So if we know a linear system's frequency response, we can predict its response to any input.
@@ -680,7 +680,7 @@ This was one of the first descriptions of the greenhouse effect.
 A [Bode plot]{.def} shows a system's gain and phase against frequency, on logarithmic frequency axes.
 It shows at a glance how strong and how delayed the output gets as the input frequency changes.
 Demo 8.3 already drew one for each system.
-In this section, we learn to sketch Bode plots by hand, which tells us how each pole and zero shapes the response.
+In this section, we learn to sketch Bode plots by hand, to see how each pole and zero shapes the response.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Hendrik Bode

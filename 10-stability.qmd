@@ -133,7 +133,7 @@ The extra delay holds back the hand, as if your reactions were slower.
 Press *Start*, then move the mouse left and right to keep the broom from falling past 60°.
 Once you can balance the 3 m broom, shorten it, or add delay, and find where you can no longer keep it up.
 Your own reaction time adds to the delay.
-For a broom of length $L$, theory says that no controller that reacts in proportion to the tilt and its rate can balance it once the total delay exceeds $\sqrt{2}/p$, where $p$ is the unstable pole.
+For a broom of length $L$, no controller that reacts in proportion to the tilt and its rate can balance it once the total delay exceeds $\sqrt{2}/p$, where $p$ is the unstable pole.
 @sec-u10-delay returns to time delay, with the tools of this chapter.
 
 ```{ojs}
@@ -323,12 +323,12 @@ For a system described by a rational transfer function with no cancelled poles, 
 
 These definitions apply to mathematical models.
 No real signal is unbounded, since a real system saturates, breaks, or runs out of energy first.
-When a model predicts unbounded growth, it tells us that the real system leaves the range where the model is valid, which in practice is often a failure.
+When a model predicts unbounded growth, the real system will leave the range where the model is valid, which in practice often means a failure.
 So we use the stability of a model to predict whether the real system stays near the operating point where we designed it.
 
 ## Stability of Transfer Functions {#sec-u10-tf}
 
-We start with linear systems described by transfer functions, where poles answer the question completely.
+We start with linear systems described by transfer functions, whose poles alone determine stability.
 
 ### Poles Determine Stability {#sec-u10-poles}
 
@@ -659,7 +659,7 @@ Positive coefficients require $K > -1$, so the range is again $-1 < K < 1$.
 
 ## Root Locus {#sec-u10-rlocus}
 
-Routh's table tells us which gains keep a loop stable, but not how the response changes as we turn the gain up.
+From Routh's table, we learn which gains keep a loop stable, but not how the response changes as we turn the gain up.
 A [root locus]{.def aka="root loci"} draws the closed-loop poles for every gain at once, so we can watch them move.
 It is one of the main design tools of classical control.
 In ME 4452, you will use it to choose controllers.
@@ -1229,10 +1229,10 @@ This test only describes a region around the equilibrium, which can be small.
 
 ::: {.callout-note collapse="true"}
 ## More info: limits of linearization and Lyapunov's second method
-Linearization does not say how far the state can stray from the equilibrium and still return.
+From a linearization, we cannot tell how far the state can stray from the equilibrium and still return.
 It also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
-[Lyapunov's second method]{.def} answers these questions with energy-like functions of the state.
+With [Lyapunov's second method]{.def}, we can answer these questions using energy-like functions of the state.
 It is outside the scope of this course.
 ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
 :::
@@ -2129,7 +2129,7 @@ $$
 so a delay leaves the gain unchanged and adds a phase lag that grows in proportion to the frequency, without bound.
 MATLAB's `bode` draws this lag either unwrapped, as one curve that falls forever, or wrapped back into the range from −180° to 180°, where it appears as a sawtooth that jumps every time the lag passes another 360°.
 
-A delay attacks the phase margin directly.
+A delay reduces the phase margin directly.
 It does not change the crossover frequency $\omega_c$, since it does not change the gain, but it adds $\omega_c T$ radians of lag there, so
 
 $$
@@ -2299,7 +2299,7 @@ For the default gains, that frequency is about 3.1 rad/s and $T^\star \approx 0.
 
 Delays are everywhere in engineered systems.
 A digital controller needs time to sample, compute, and send its command.
-A car or an airplane feels the air at its front before the same air reaches its rear surfaces.
+Air reaches the front of a car or an airplane before it reaches the rear surfaces.
 A human operator reacts about 0.2 s after seeing a change.
 
 ::: {.callout-important title="Key idea"}
