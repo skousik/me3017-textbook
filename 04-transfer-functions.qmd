@@ -1384,7 +1384,7 @@ else:
 
 ## Summary {#sec-tf-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [A transfer function, an ODE, a state-space model, and a block diagram describe the same LTI system](#key-u4-descriptions), and each makes some questions easier.
 - [A system is stable if and only if every pole of its transfer function has a negative real part](#key-u4-stability).

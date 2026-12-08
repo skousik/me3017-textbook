@@ -1763,7 +1763,7 @@ plt.show()
 
 ## Summary {#sec-ss-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [A system's state is the information needed to predict its future](#key-u5-state), given its input.
   A mechanical system needs a position and a velocity for each independent mass.

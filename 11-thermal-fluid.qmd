@@ -18,9 +18,9 @@ import { figElements, figOrifice, tankScene, figPneumatic, figHouseCircuit, simT
 # Thermal and Fluid Systems {#sec-thermal}
 
 ::: {.epigraph}
-“Heat, like gravity, penetrates every substance of the universe, its rays occupy all parts of space.”
+“Yes, it made sense, and was so absurdly simple that it would take a genius to think of it. And, perhaps, someone who did not expect to do it himself.”
 
-[Joseph Fourier]{.epigraph-author}
+[Arthur C. Clarke]{.epigraph-author}
 :::
 
 Water flows from a tower to the faucets of a town, oil drives the arm of an excavator, compressed air works the brakes of a truck, and a furnace keeps a house warm through the winter.
@@ -30,6 +30,12 @@ This chapter models such systems with the ideas of @sec-elec.
 A tank stores water as a capacitor stores charge, and a valve resists the flow of water as a resistor resists current.
 The water in a long pipe also resists changes in its flow, as an inductor resists changes in current.
 So the models in this chapter are the first-order and second-order equations of @sec-u7-first and @sec-u7-second, with new names for the variables.
+
+::: {#key-u11-same-math .callout-important title="Key idea"}
+The tools that we built for linear first-order and second-order ODEs in the previous chapters also apply to thermal and fluid systems, as long as we check that a lumped, linear model fits the system.
+This is the point of the whole course.
+If you can solve and analyze first-order and second-order linear ODEs, you can model a huge variety of real-world systems.
+:::
 
 In @sec-u11-intro, we keep a house warm through a cold night and explain when one temperature or one pressure can describe a whole region.
 @sec-u11-analogs defines resistance, capacitance, and inertance in every domain at once.
@@ -357,7 +363,7 @@ tankPlot11 = timePlot({
     { t: tank11.tMin, y: tank11.h, name: "nonlinear model", color: C.blue },
     { t: tank11.tMin, y: tank11.hLin, name: "linearized model", color: C.orange, dash: "6,4" },
   ],
-  xlabel: "time t (min)", ylabel: "level h (m)", height: 240, yDomain: [0, 5.5], xTip: (v) => `t = ${fmt(v)} min`,
+  xlabel: "time t (min)", ylabel: "level h (m)", height: 240, yDomain: [0, 5.5], directLabels: false, xTip: (v) => `t = ${fmt(v)} min`,
 })
 ```
 
@@ -1082,8 +1088,10 @@ Little else is known of her life, and photographs often said to show her are of 
 
 ## Summary {#sec-u11-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
+- [The math of linear first-order and second-order ODEs from the previous chapters also models thermal and fluid systems](#key-u11-same-math), as long as a lumped, linear model fits.
+  If you can solve and analyze these ODEs, you can model a huge variety of real-world systems.
 - A [lumped-parameter model](#key-u11-lumped) gives each region one temperature, pressure, or level, which turns partial differential equations into ordinary ones.
   It is accurate when the variable is nearly uniform within each region.
 - Liquid, pneumatic, and thermal systems each have [an effort and a flow](#key-u11-analogy), and their resistances, capacitances, and inertances obey the same laws as resistors, capacitors, and inductors.

@@ -1621,7 +1621,7 @@ When the other poles are at least about five times farther to the left, a higher
 
 ## Summary {#sec-u7-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [The transient response is the part of a system's response that dies out](#key-u7-transient), and the system's poles set its shape and speed.
 - [A first-order system's step response rises without overshoot](#key-u7-first-step).

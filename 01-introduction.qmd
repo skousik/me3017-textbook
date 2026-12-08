@@ -1403,7 +1403,7 @@ for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
 
 ## Summary {#sec-intro-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [A model is a deliberate simplification](#key-u1-model), and we judge it by whether its predictions are accurate enough for the decision at hand.
 - [A closed-loop controller measures the output and corrects the error](#key-u1-feedback), so it can reject disturbances and tolerate model errors.

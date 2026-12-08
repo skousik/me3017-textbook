@@ -2309,7 +2309,7 @@ Enough delay makes any feedback loop with a gain crossover unstable.
 
 ## Summary {#sec-u10-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [Small disturbances should stay small](#key-u10-why), and a model that predicts unbounded growth either describes a real failure or is wrong.
 - [A transfer function is stable if and only if every pole lies in the open left half-plane](#key-u10-poles).

@@ -1,7 +1,7 @@
 // Chapter 11 (Thermal and Fluid Systems): simulations and drawings for the demos.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, el, mathText, sansText, arrowMarker, nextId, simulateODE } from "./me3017.js";
+import { C, el, mathText, sansText, arrowMarker, nextId, hatch, simulateODE } from "./me3017.js";
 import { schematic, label } from "./ch06.js";
 
 const G = 9.81;          // gravitational acceleration (m/s^2)
@@ -50,7 +50,9 @@ export function figElements() {
   // (a) Valve in a pipe, with the head on each side.
   const pa = el("g", { transform: "translate(20,0)" }, svg);
   const y = 110;
-  el("rect", { x: 20, y: y - 8, width: 120, height: 16, fill: WATER, "fill-opacity": 0.35, stroke: INK, "stroke-width": 1.2 }, pa);
+  for (const [x0, x1] of [[20, 67], [93, 140]]) {
+    el("rect", { x: x0, y: y - 8, width: x1 - x0, height: 16, fill: WATER, "fill-opacity": 0.35, stroke: INK, "stroke-width": 1.2 }, pa);
+  }
   valve(pa, 80, y, { size: 13 });
   label(pa, 40, y - 34, "h_{1}", { size: 17 });
   label(pa, 120, y - 34, "h_{2}", { size: 17 });
@@ -69,8 +71,9 @@ export function figElements() {
   const hd = arrowMarker(pb, nextId("dim"), INK);
   el("line", { x1: tx + tw + 14, y1: tBot, x2: tx + tw + 14, y2: lev + 2, stroke: INK, "stroke-width": 1.2, "marker-end": hd }, pb);
   mathText(pb, tx + tw + 22, (lev + tBot) / 2, "h", { size: 17, anchor: "start" });
-  el("ellipse", { cx: tx + tw / 2, cy: lev, rx: tw / 2 - 6, ry: 6, fill: "none", stroke: INK, "stroke-width": 1, "stroke-dasharray": "3,3" }, pb);
-  mathText(pb, tx + tw / 2, lev - 16, "A", { size: 17 });
+  const yA = lev + 48;
+  el("ellipse", { cx: tx + tw / 2, cy: yA, rx: tw / 2 - 4, ry: 7, fill: "none", stroke: INK, "stroke-width": 1, "stroke-dasharray": "3,3" }, pb);
+  mathText(pb, tx + tw / 2, yA - 20, "A", { size: 17 });
   sansText(pb, tx + tw / 2, ySub, "tank of area A", { anchor: "middle", size: 12.5 });
   sansText(pb, tx + tw / 2, yLab, "(b) fluid capacitance", { anchor: "middle", size: 12.5, weight: 700 });
 
@@ -117,42 +120,56 @@ export function figElements() {
 }
 
 /**
- * A tank fed from the top, draining through a valve (pipe = false) or through a long pipe and a valve (pipe = true).
- * update({ h, qi, qo }) redraws the level (m) and the flow arrows (m^3/s), scaled by hMax and qMax.
+ * A tank on legs, filled by a pipe that ends over its left wall, as in the tank of Chapter 2.
+ * It drains through a valve at its base (pipe = false) or through a long pipe and a valve (pipe = true).
+ * update({ h, qi, qo }) redraws the level (m) and the streams of water (m^3/s), scaled by hMax and qMax.
  */
 export function tankScene({ width = 560, pipe = false, hMax = 2, qMax = 0.01 } = {}) {
-  const height = 230;
+  const height = 250;
   const svg = canvas(width, height, pipe
-    ? "A tank fed from above that drains through a long horizontal pipe ending in a valve"
-    : "A tank fed from above that drains through a valve at its base");
-  const tx = 120, tw = 150, tTop = 40, tBot = 190, base = tBot;
-  const Y = (h) => base - ((tBot - tTop - 10) * Math.max(0, Math.min(h, hMax))) / hMax;
+    ? "A tank on legs, filled by a pipe over its left wall, that drains through a long horizontal pipe ending in a valve"
+    : "A tank on legs, filled by a pipe over its left wall, that drains through a valve at its base");
+  const tx = 170, tw = 150, tTop = 66, tBot = 214, yG = tBot + 12;
+  const Y = (h) => tBot - ((tBot - tTop - 6) * Math.max(0, Math.min(h, hMax))) / hMax;
   const water = el("rect", { x: tx, width: tw, fill: WATER, "fill-opacity": 0.35 }, svg);
   const surf = el("line", { x1: tx, x2: tx + tw, stroke: WATER, "stroke-width": 2 }, svg);
-  el("path", { d: `M${tx},${tTop}V${tBot}H${tx + tw}V${tTop}`, fill: "none", stroke: INK, "stroke-width": 2.2 }, svg);
-  // Supply pipe from above.
-  el("path", { d: `M${tx + 30},10V${tTop - 8}`, stroke: INK, "stroke-width": 10, "stroke-linecap": "butt" }, svg);
-  el("path", { d: `M${tx + 30},10V${tTop - 8}`, stroke: WATER, "stroke-width": 6, "stroke-opacity": 0.6 }, svg);
+  const inStream = el("rect", { fill: WATER, "fill-opacity": 0.6 }, svg);
+  const outStream = el("path", { fill: "none", stroke: WATER, "stroke-opacity": 0.6, "stroke-linecap": "butt" }, svg);
+  // Tank walls and floor, on two legs over the ground.
+  el("path", { d: `M${tx},${tTop - 16}V${tBot}H${tx + tw}V${tTop - 16}`, fill: "none", stroke: INK, "stroke-width": 2.2 }, svg);
+  for (const x of [tx + 20, tx + tw - 20]) el("line", { x1: x, x2: x, y1: tBot, y2: yG, stroke: INK, "stroke-width": 3 }, svg);
+  const g = el("g", {}, svg);
+  hatch(g, tx - 40, yG, width - 20, yG, "below");
+  for (const ln of g.querySelectorAll("line")) ln.setAttribute("stroke", INK);
+  // Inflow pipe, ending over the left wall.
+  const yP = 26, xP = tx + 28;
+  el("rect", { x: 40, y: yP, width: xP - 40, height: 14, fill: WATER, "fill-opacity": 0.35, stroke: INK, "stroke-width": 1.2 }, svg);
   const inArrow = flowArrow(svg, C.orange);
-  const inLab = sansText(svg, tx + 44, 22, "", { size: 12.5 });
-  // Outlet.
-  const yO = tBot - 9;
-  const x1 = pipe ? width - 110 : tx + tw + 50;
+  setLine(inArrow, 50, yP - 10, 96, yP - 10, 2);
+  const inLab = sansText(svg, 104, yP - 6, "", { size: 12.5 });
+  // Outlet pipe, valve, and a short spout.
+  const yO = tBot - 14;
+  const x1 = pipe ? width - 140 : tx + tw + 50;
   el("rect", { x: tx + tw, y: yO - 6, width: x1 - tx - tw, height: 12, fill: WATER, "fill-opacity": 0.35, stroke: INK, "stroke-width": 1.2 }, svg);
   valve(svg, x1 + 12, yO, { size: 11 });
-  const outArrow = flowArrow(svg, C.orange);
-  const outLab = sansText(svg, x1 + 30, yO - 24, "", { size: 12.5 });
-  const hLab = sansText(svg, tx - 10, 0, "", { anchor: "end", size: 12.5 });
-  if (pipe) sansText(svg, (tx + tw + x1) / 2, yO + 22, "long pipe", { anchor: "middle", size: 12.5 });
-  const qW = (q) => (Math.abs(q) / qMax) * 7;
+  const xS = x1 + 44;
+  el("rect", { x: x1 + 23, y: yO - 6, width: xS - x1 - 23, height: 12, fill: WATER, "fill-opacity": 0.35, stroke: INK, "stroke-width": 1.2 }, svg);
+  const outLab = sansText(svg, xS + 12, yO - 22, "", { size: 12.5 });
+  const hLab = sansText(svg, tx - 12, 0, "", { anchor: "end", size: 12.5 });
+  if (pipe) sansText(svg, (tx + tw + x1) / 2, yO - 14, "long pipe", { anchor: "middle", size: 12.5 });
+  const qW = (q) => (q > qMax * 1e-3 ? 2 + 10 * Math.min(1, q / qMax) : 0);
   svg.update = ({ h = 0, qi = 0, qo = 0 } = {}) => {
     const ys = Y(h);
-    water.setAttribute("y", ys); water.setAttribute("height", Math.max(0, base - ys));
+    water.setAttribute("y", ys); water.setAttribute("height", Math.max(0, tBot - ys));
     surf.setAttribute("y1", ys); surf.setAttribute("y2", ys);
-    hLab.setAttribute("y", ys); hLab.textContent = `h = ${h.toFixed(2)} m`;
-    setLine(inArrow, tx + 30, tTop - 4, tx + 30, tTop + 28, qW(qi));
+    surf.setAttribute("visibility", h > 1e-4 ? "visible" : "hidden");
+    hLab.setAttribute("y", ys + 4); hLab.textContent = `h = ${h.toFixed(2)} m`;
+    const wIn = qW(qi);
+    inStream.setAttribute("x", xP - 10 - wIn / 2); inStream.setAttribute("width", wIn);
+    inStream.setAttribute("y", yP + 14); inStream.setAttribute("height", Math.max(0, ys - yP - 14));
     inLab.textContent = `in ${(qi * 1000).toFixed(1)} L/s`;
-    setLine(outArrow, x1 + 26, yO, x1 + 74, yO, qW(qo));
+    outStream.setAttribute("d", `M${xS},${yO} Q${xS + 20},${yO} ${xS + 26},${yG}`);
+    outStream.setAttribute("stroke-width", qW(qo));
     outLab.textContent = `out ${(qo * 1000).toFixed(1)} L/s`;
   };
   svg.update({});

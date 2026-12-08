@@ -1966,7 +1966,7 @@ Learning-based controllers learn a whole policy from data by gradient descent, w
 
 ## Summary {#sec-u12-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [A controller must keep the system stable and make it respond as we want](#key-u12-goals), even when the real system differs from its model.
 - [Closed-loop control measures the output and acts on the error](#key-u12-feedback), so it corrects for model errors and unmeasured disturbances.

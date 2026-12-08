@@ -2066,7 +2066,7 @@ Its free motion is a sum of the modes, and its frequency response can peak at ea
 
 ## Summary {#sec-u8-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [A stable linear system driven by a sinusoid settles to a sinusoid at the same frequency](#key-u8-freq-resp).
   The frequency response gives its gain and phase at every frequency.

@@ -1453,7 +1453,7 @@ Fitted to measurements near an operating point, it estimates the system's linear
 
 ## Summary {#sec-u9-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [Linearization replaces a nonlinear term by its tangent line at an operating point](#key-u9-tangent), so we choose the operating point where we expect the system to spend its time.
 - [The linearization of $f(t)$ about $t'$ is its tangent line](#key-u9-one-var), and its error grows with the square of the deviation $t - t'$.

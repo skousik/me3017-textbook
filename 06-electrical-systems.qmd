@@ -1807,7 +1807,7 @@ Writing the loop law for the circuit and Newton's law for the rotor, and elimina
 
 ## Summary {#sec-u6-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [Each circuit element relates a voltage to a current, or to its derivative or integral](#key-u6-elements), through $v = Ri$, $i = C\,dv/dt$, or $v = L\,di/dt$.
   So circuit equations are linear ODEs.

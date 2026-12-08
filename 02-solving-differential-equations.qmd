@@ -1425,7 +1425,7 @@ Linearity and the time-shift property then give its transform term by term, with
 
 ## Summary {#sec-solving-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [From the poles of a transform, we can tell how the signal behaves](#key-u2-poles) without inverting it.
   The real part of a pole sets how fast its term decays or grows, and the imaginary part sets how fast it oscillates.

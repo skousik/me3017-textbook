@@ -1788,7 +1788,7 @@ plt.show()
 
 ## Summary {#sec-ch3-summary}
 
-The key ideas of this chapter are below, each linked to where it appears.
+Key Ideas:
 
 - [Masses store kinetic energy, springs store potential energy, and dampers dissipate energy](#key-u3-elements).
   Their forces are proportional to an acceleration, a displacement, and a velocity, so models built from them are linear ODEs.
