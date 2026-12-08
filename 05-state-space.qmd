@@ -95,7 +95,7 @@ Below the scene, the state equation $\dot{z} = Az + Bu$ updates as you fly.
 The first two rows of $A$ make the position change at the rate of the velocity.
 The matrix $B$ has zeros in its position rows, so the arrows change only the velocity.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 5.1: fly through the hoops]{.demo-title}
 
 Fly through the four hoops in order and land on the pad, as fast as you can without crashing.

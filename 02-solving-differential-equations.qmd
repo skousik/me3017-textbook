@@ -82,7 +82,7 @@ The chart then splits the volume into three pieces, one from the water that was 
 Each piece is an exponential, and the volume is their sum.
 The Laplace transform finds pieces like these for any input built from steps, ramps, and exponentials.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 2.1: fill the tank to the line]{.demo-title}
 
 Fill the tank to the line and keep it within 3 L of the line for 5 s.

@@ -42,7 +42,7 @@ $$
 where $\rho$ is the air density, $S$ is the wing area, $C_{L\alpha}$ is the slope of the wing's lift curve, and $m$ is the plane's mass.
 A faster plane has a larger $r$, so the same gust shakes it harder.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 4.1: fly through turbulence]{.demo-title}
 
 The plane flies for 30 s through turbulence of strength $\sigma$.

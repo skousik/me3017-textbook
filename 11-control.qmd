@@ -37,7 +37,7 @@ With too little thrust, the lander crashes.
 With too much thrust, it wastes the fuel it needs to land at all.
 In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 11.1: land on the Moon]{.demo-title}
 
 The lander starts 60 m above the pad, falling at 6 m/s, with enough fuel for 10 s of full thrust.
@@ -51,6 +51,21 @@ This rule is a proportional-derivative (PD) controller, which @sec-u11-pid devel
 //| echo: false
 landerDemo()
 ```
+:::
+
+::: {.callout-note collapse="false"}
+## History highlight: the Apollo 11 landing
+On July 20, 1969, the [Apollo 11](https://en.wikipedia.org/wiki/Apollo_11) lunar module *Eagle* descended toward the Moon under the control of its guidance computer.
+About five minutes into the descent, the computer began to raise "1201" and "1202" program alarms, because it had more tasks than it had time to run.
+Each time, it dropped its low-priority tasks and kept the guidance running.
+Engineers in mission control recognized the alarms as warnings and told the crew to continue.
+Near the surface, Neil Armstrong saw that the computer was steering them into a boulder field next to a large crater, so he took semi-automatic control.
+He steered with a hand controller whose commands still passed through the computer, looking for clear ground while Buzz Aldrin called out their altitude and speed.
+Dust kicked up by the engine hid the surface, so Armstrong judged their motion from rocks that stuck out of the dust.
+When *Eagle* touched down, the crew's displays showed only about 25 seconds of powered flight left before an abort would have become unsafe.
+Later analysis put the true margin closer to 50 seconds, since propellant sloshing in the tanks had set off the low-fuel warning early.
+In control terms, Armstrong took over the outer loop, choosing where to land from what he saw, while the computer still fired the thrusters that carried out his commands.
+The landing took great skill and a little luck.
 :::
 
 @sec-u11-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.

@@ -76,7 +76,7 @@ Lamps wired straight to the generator flicker at that rate.
 A capacitor across the lamps stores charge at each peak and releases it between peaks, which smooths the voltage.
 The current that the lamps draw also brakes the generator, so turning on more lamps slows the rotor.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 6.1: keep the lights steady]{.demo-title}
 
 Raise the capacitor slider, with the capacitor in parallel with the lamps, until the lights stop flickering.
@@ -258,9 +258,11 @@ We can therefore solve them with the Laplace transform.
 [Georg Ohm](https://en.wikipedia.org/wiki/Georg_Ohm) (1789–1854) was a German physicist who did his research while teaching mathematics and physics at a Jesuit school in Cologne.
 With equipment that he built himself, he found that the current through a wire is proportional to the voltage across it.
 He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeitet* (*The Galvanic Circuit Investigated Mathematically*).
-His school did not value the work, so he resigned his post.
+His school did not value the work.
+He resigned his post and in 1833 moved to the Polytechnic School of Nuremberg.
 Recognition came later, when the Royal Society awarded him its Copley Medal in 1841.
-The unit of resistance has carried his name since 1881.
+In 1861, British engineers proposed naming a unit of resistance after him.
+The International Electrical Congress adopted the ohm as an international unit in 1881.
 :::
 
 The demo below drives each element with the current $i(t) = \sin\omega t$ A and plots the voltage across it once any transient has died out.

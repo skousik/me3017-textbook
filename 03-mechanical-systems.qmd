@@ -29,7 +29,7 @@ A crate sitting loose on the bed shows what the passengers would feel.
 The crate stays on the bed as long as the bed pushes up on it.
 When the bed drops faster than the crate can fall, which means that the bed accelerates downward at more than 1 g, the crate leaves the bed.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 3.1: deliver the crate]{.demo-title}
 
 Choose the spring stiffness $k$ and the damping $b$ at each axle, and the truck's speed, to carry the crate 100 m over the rocks in 10 s or less.

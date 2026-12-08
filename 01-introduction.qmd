@@ -65,7 +65,7 @@ A quadrotor drone stays in the air by adjusting the thrust of each rotor.
 If the left rotor pushes harder than the right one, the drone tilts and accelerates sideways, so the drone's horizontal position depends on the history of the thrust difference, not only on its present value.
 Its flight controller measures the drone's position and tilt hundreds of times per second and corrects the thrusts, so the drone holds its position even when wind pushes it.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 1.1: fly a drone to a point]{.demo-title}
 
 If you click anywhere in the sky, the drone plans a path to that point and flies it.
@@ -89,7 +89,7 @@ Near the limit of grip, the tires slide sideways, so the car responds to steerin
 Stunt drivers use this sliding to *drift-park*, swinging a car sideways into a parallel-parking spot not much longer than the car.
 Robotics research has used a model of the sliding tires to plan drift-parking maneuvers that provably reach the spot without hitting the cars around it ([Chung et al., 2024](https://arxiv.org/abs/2402.15604); [Chung et al., 2025](https://arxiv.org/abs/2409.13195)).
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 1.2: drift-park a car]{.demo-title}
 
 The car drives down the street at the initial speed.
@@ -151,7 +151,7 @@ A robot arm moves its hand by applying a torque at each joint.
 Each torque accelerates the links, but the links also push on each other, so a torque at the shoulder also moves the elbow.
 Fast, accurate motion therefore needs a model of how the joints interact.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 1.3: pick and place with a robot arm]{.demo-title}
 
 If you click a point, the gripper moves there along the dashed path.

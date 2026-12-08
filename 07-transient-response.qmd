@@ -93,7 +93,7 @@ The springs and dampers then decide how far the suspension compresses, how hard 
 The demo below describes the suspension by its natural frequency $\omega_n$ and damping ratio $\zeta$, which @sec-u7-second defines.
 A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger dampers.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 7.1: land the jump]{.demo-title}
 
 The car lands every time you move a slider.

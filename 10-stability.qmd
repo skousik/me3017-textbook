@@ -127,7 +127,7 @@ Linearized about upright, the broom's tilt has a pole at $s = +\sqrt{3g/2L}$, wh
 A longer broom has a slower unstable pole, which gives you more time to react.
 The extra delay holds back the hand, as if your reactions were slower.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 10.1: balance a broom]{.demo-title}
 
 Press *Start*, then move the mouse left and right to keep the broom from falling past 60°.

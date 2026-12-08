@@ -103,7 +103,7 @@ As the deck began to move, walkers fell into step with it, which pushed it furth
 Engineers fixed the bridge by adding dampers.
 The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by [flutter]{.def}, in which the wind's force on a bridge depends on the bridge's own motion.
 
-::: {.demo .demo-collapsed}
+::: {.demo}
 [Demo 8.1: shake the footbridge]{.demo-title}
 
 A crowd of 24 people crosses a footbridge whose deck sways freely about once per second.
