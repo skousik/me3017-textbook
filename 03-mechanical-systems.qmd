@@ -89,7 +89,13 @@ In @fig-notation, $x$ is zero at the vertical line on the left edge of the mass 
 Fixed surfaces drawn with hatching are attached to an inertial frame.
 A [pin joint]{.def} exerts reaction forces but no reaction torque.
 
-![Coordinates are defined by a zero line and a direction arrow. The symbols $x$ and $\theta$ mean only what the schematic defines them to mean.](assets/img/ch03-notation.png){#fig-notation width=95%}
+::: {#fig-notation}
+```{=html}
+{{< include assets/fig/ch03-notation.svg >}}
+```
+
+Coordinates are defined by a zero line and a direction arrow. The symbols $x$ and $\theta$ mean only what the schematic defines them to mean.
+:::
 
 Symbols have no meaning beyond what we define in each problem.
 The letter $x$ is a translation in one example and might be a stretch or an angle in another, so always read the schematic before reading the equations.
@@ -117,7 +123,13 @@ $$ {#eq-newton-rotation}
 
 where $J$ is the [moment of inertia]{.def} about that axis and each torque is positive if it acts in the direction of increasing $\theta$ (@fig-inertia).
 
-![A translating mass $m$ and a rotating inertia $J$. Forces $f_1, f_2$ and torques $\tau_1, \tau_2$ act on them.](assets/img/ch03-inertia.png){#fig-inertia width=40%}
+::: {#fig-inertia}
+```{=html}
+{{< include assets/fig/ch03-inertia.svg >}}
+```
+
+A translating mass $m$ and a rotating inertia $J$. Forces $f_1, f_2$ and torques $\tau_1, \tau_2$ act on them.
+:::
 
 ### Springs {#sec-springs}
 
@@ -133,7 +145,13 @@ The force acts on whatever is attached to the spring's ends, and it points back 
 A [torsional spring]{.def} obeys the same law with a twist angle $\theta$ and torque $\tau_k = k\theta$, where now $k$ has units of N·m/rad.
 We usually define $\theta = 0$ at the spring's neutral twist (@fig-springs, right).
 
-![A translational spring at its neutral length $\ell$ and stretched by $x$ (left); the red arrow is the restoring force $f_k = kx$ on the right end. A torsional spring with twist angle $\theta$ (right) applies a restoring torque $\tau_k = k\theta$.](assets/img/ch03-springs.png){#fig-springs width=75%}
+::: {#fig-springs}
+```{=html}
+{{< include assets/fig/ch03-springs.svg >}}
+```
+
+A translational spring at its neutral length $\ell$ and stretched by $x$ (left); the orange arrow is the restoring force $f_k = kx$ on the right end. A torsional spring with twist angle $\theta$ (right) applies a restoring torque $\tau_k = k\theta$.
+:::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Robert Hooke
@@ -160,7 +178,13 @@ with [damping constant]{.def} $b$ in N·s/m.
 A [rotational damper]{.def}, such as viscous friction in a bearing, produces a torque $\tau_b = b\dot{\theta}$ with $b$ in N·m·s/rad.
 @fig-damper shows the symbol we use for both.
 
-![Symbol for an ideal damper with damping constant $b$.](assets/img/ch03-damper.png){#fig-damper width=30%}
+::: {#fig-damper}
+```{=html}
+{{< include assets/fig/ch03-damper.svg >}}
+```
+
+Symbol for an ideal damper with damping constant $b$.
+:::
 
 ::: {#key-u3-elements .callout-important title="Key idea"}
 Masses and inertias store kinetic energy, springs store potential energy, and dampers dissipate energy.
@@ -999,7 +1023,13 @@ We make four simplifying assumptions:
 3. the mass moves only vertically; and
 4. the lever and rod are massless, so only the mass $m$ stores kinetic energy.
 
-![Lever with a spring. Here $a$ and $b$ are lengths along the lever, not the damping constant.](assets/img/ch03-lever.png){#fig-lever width=45%}
+::: {#fig-lever}
+```{=html}
+{{< include assets/fig/ch03-lever.svg >}}
+```
+
+Lever with a spring. Here $a$ and $b$ are lengths along the lever, not the damping constant.
+:::
 
 ::: {.goal}
 Derive the linearized DEOM for the lever angle $\theta$, and find the lever's natural frequency $\omega_n$.

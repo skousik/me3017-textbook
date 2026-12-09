@@ -56,14 +56,58 @@ $callout-color-warning: $me-orange;
   }
 }
 
-// Dark mode only: figures cropped from the slides and matplotlib plots are drawn
-// for a white page, so they sit on a white card instead of the dark background.
+// Dark mode only: raster images are drawn for a white page, so they sit on a
+// white card instead of the dark background. Schematics should be inline SVG
+// (assets/fig/), which follows the theme; Python plots follow it on their own.
 @if $me-mode == dark {
-  main img:not(.me-no-card), .exercise-cell img, .cell-output-display img {
+  main img:not(.me-no-card) {
     background: #FFFFFF;
     padding: 6px;
     border-radius: 4px;
   }
+}
+
+// Inline SVG schematics (assets/fig/*.svg, included into the page so their
+// colors follow the light/dark theme). Classes follow the drawing rules in the
+// style guide: 2 px black line art, light-gold bodies, italic serif math.
+svg.me-fig {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: "Roboto", "Helvetica Neue", Arial, sans-serif;
+
+  .ln, .thick, .dim, .note-ln, .emph, .accent, .zero {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .ln { stroke: var(--me-black); stroke-width: 2; }
+  .thick { stroke: var(--me-black); stroke-width: 3.5; }
+  .body { fill: var(--me-gold-light); stroke: var(--me-black); stroke-width: 2; stroke-linejoin: round; }
+  .face { fill: var(--me-gold-pale); stroke: var(--me-black); stroke-width: 2; }
+  .pin { fill: var(--me-white); stroke: var(--me-black); stroke-width: 2; }
+  .hatch { stroke: var(--me-black); stroke-width: 1.5; }
+  .dim { stroke: var(--me-gray); stroke-width: 2; }
+  .zero { stroke: var(--me-gray); stroke-width: 1.5; }
+  .note-ln { stroke: var(--me-gold-dark); stroke-width: 1.5; }
+  .emph { stroke: var(--me-emphasis); stroke-width: 3; }
+  .accent { stroke: var(--me-blue); stroke-width: 2; }
+  .head-ln { fill: var(--me-black); }
+  .head-dim { fill: var(--me-gray); }
+  .head-note { fill: var(--me-gold-dark); }
+  .head-emph { fill: var(--me-emphasis); }
+  .head-accent { fill: var(--me-blue); }
+  .math {
+    font-family: "Latin Modern Math", "STIX Two Math", "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
+    fill: var(--me-black);
+  }
+  .math .up { font-style: normal; }
+  .label { fill: var(--me-navy); }
+  .note { fill: var(--me-gold-dark); }
+  .note b, .note .b { font-weight: 700; }
 }
 
 // Chapter titles carry a Tech Gold rule, like the section slides.

@@ -72,6 +72,12 @@ def rgb(h):
 def block_python():
     lines = [f'{n.upper()} = "{h}"' for n, h in colors()]
     lines.append("SERIES = [" + ", ".join(f'"{h}"' for h in series()) + "]")
+    dark = dict(dark_colors())
+    lines.append("# Dark-mode values, swapped in by use() when the page is dark.")
+    lines.append("DARK = {")
+    lines += [f'    "{n.upper()}": "{dark[n]}",' for n, _ in colors()]
+    lines.append('    "SERIES": [' + ", ".join(f'"{dark[n]}"' for n in series_names()) + "],")
+    lines.append("}")
     lines.append(f"CURVE_WIDTH = {PALETTE['line']['curve_width_px']}")
     lines.append(f"SCHEMATIC_WIDTH = {PALETTE['line']['schematic_width_px']}")
     return lines

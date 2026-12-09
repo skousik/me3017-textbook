@@ -1,0 +1,29 @@
+<script>
+// me_theme: an OJS variable that is "light" or "dark" and follows the page's
+// light/dark toggle. filters/theme-input.lua adds it to every Python cell's
+// inputs, so the Python plots redraw in the matching palette (me3017style.use).
+(function () {
+  const get = () => (document.body.classList.contains("quarto-dark") ? "dark" : "light");
+  function define(module) {
+    module.define("me_theme", ["Generators"], (Generators) =>
+      Generators.observe((notify) => {
+        let last = get();
+        notify(last);
+        const obs = new MutationObserver(() => {
+          const now = get();
+          if (now !== last) { last = now; notify(now); }
+        });
+        obs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+        return () => obs.disconnect();
+      })
+    );
+  }
+  // The OJS runtime loads as a module after this script, so wait for it.
+  let tries = 0;
+  const timer = setInterval(() => {
+    const module = window._ojs && window._ojs.ojsConnector && window._ojs.ojsConnector.mainModule;
+    if (module) { clearInterval(timer); define(module); }
+    else if (++tries > 400) clearInterval(timer);
+  }, 25);
+})();
+</script>

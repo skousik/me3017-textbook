@@ -989,7 +989,7 @@ keep = np.all(np.abs(li.y) < [[20], [40]], axis=0)   # drop the part that runs o
 
 plt.plot(nl.y[0], nl.y[1], label="nonlinear model")
 plt.plot(li.y[0, keep] + th_star, li.y[1, keep], "--", label="linearized model")
-plt.plot(*z0, "o", mfc="white")
+plt.plot(*z0, "o", mfc=me.WHITE)
 plt.xlim(-3.5, 7); plt.ylim(-8, 8)
 plt.xlabel(r"angle $\theta$ (rad)")
 plt.ylabel(r"angular velocity $\dot\theta$ (rad/s)")

@@ -46,7 +46,8 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | `assets/js/chNN.js` | Drawings and models used by one chapter's demos |
 | `assets/js/tf.js` | Polynomial roots, transfer-function text, and step responses |
 | `assets/js/bdbuilder.js` | The block-diagram builder in Chapter 4 |
-| `assets/img/` | Figures cropped from the lecture slides |
+| `assets/fig/` | Schematics as SVG, included inline so they follow the light/dark theme |
+| `assets/theme-ojs.html`, `filters/theme-input.lua` | Pass the page's light/dark theme to the Python cells |
 | `matlab/chNN/` | The MATLAB version of each demo's code |
 | `me3017style.py`, `me3017_style.m` | Plot style files for students, in Python and MATLAB |
 | `style/` | The palette and the script that generates the style files |

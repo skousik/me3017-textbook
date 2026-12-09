@@ -929,7 +929,7 @@ a1.plot(locus.real, locus.imag, ".", color=me.BLUE, ms=1.5)
 a1.plot(np.roots(D).real, np.roots(D).imag, "x", color=me.NAVY, ms=10, mew=2.5)
 if tauD > 0:
     a1.plot(-1 / tauD, 0, "o", mfc="none", color=me.NAVY, ms=10, mew=2.5)
-a1.plot(cl.real, cl.imag, "o", color=me.GOLD, mec="k", ms=8)
+a1.plot(cl.real, cl.imag, "o", color=me.GOLD, mec=me.BLACK, ms=8)
 a1.axhline(0, color=me.GRAY, lw=0.8)
 a1.axvline(0, color=me.GRAY, lw=0.8)
 a1.set_xlim(-24, 8)

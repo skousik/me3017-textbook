@@ -1,0 +1,5 @@
+<svg class="me-fig" viewBox="0 0 190 150" style="width:30%" role="img" aria-label="Damper symbol: a rod with a piston inside an open cylinder, labeled b, damping constant">
+  <path class="ln" d="M8,45 H92 M92,18 V72 M64,14 H108 V76 H64 M108,45 H182"/>
+  <text class="math" x="98" y="108" font-size="28" text-anchor="middle">b</text>
+  <text class="label" x="98" y="138" font-size="15" text-anchor="middle">damping constant</text>
+</svg>

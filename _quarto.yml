@@ -25,6 +25,8 @@ project:
     - keyword-index.qmd
 
 filters:
+  - path: filters/theme-input.lua
+    at: pre-ast
   - filters/keywords.lua
 
 book:
@@ -75,6 +77,7 @@ format:
       - assets/exercises.html
       - assets/demo-fold.html
       - assets/callout-open.html
+      - assets/theme-ojs.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

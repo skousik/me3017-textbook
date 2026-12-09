@@ -8,9 +8,16 @@ the course colors, line widths, and fonts. Two registers are available:
   origin and no ticks, for concept figures. Call ``sketch_axes(ax)`` on each
   axes after plotting.
 
+On the course website, ``use()`` also follows the page's light/dark toggle: in
+dark mode it swaps the color constants below (``BLUE``, ``NAVY``, ...) for their
+dark-mode values, so code that uses them needs no changes. Elsewhere, such as a
+local Jupyter notebook, plots are light unless you call ``use(theme="dark")``.
+
 The color constants below are generated from ``style/palette.json``; edit that
 file and run ``python3 style/build_style.py`` instead of editing them here.
 """
+
+import sys
 
 import matplotlib as mpl
 import matplotlib.pyplot as plt
@@ -34,21 +41,64 @@ SERIES_GOLD = "#9E7C00"
 EMPHASIS = "#D9531E"
 CORRECT = "#2E7D32"
 SERIES = ["#006AC1", "#D9531E", "#7A4FD6", "#9E7C00"]
+# Dark-mode values, swapped in by use() when the page is dark.
+DARK = {
+    "NAVY": "#DDE4EC",
+    "GOLD": "#B3A369",
+    "GOLD_LIGHT": "#4A4330",
+    "GOLD_DARK": "#CFC08A",
+    "GOLD_PALE": "#252318",
+    "GRAY": "#A2A9AE",
+    "GRAY_LIGHT": "#39434E",
+    "CREAM": "#1F1D14",
+    "BUZZ_GOLD": "#EAAA00",
+    "BLACK": "#E6E8EA",
+    "WHITE": "#121A23",
+    "BLUE": "#3A8EE0",
+    "ORANGE": "#E3683A",
+    "PURPLE": "#9479E8",
+    "SERIES_GOLD": "#B08C14",
+    "EMPHASIS": "#E3683A",
+    "CORRECT": "#5DBB63",
+    "SERIES": ["#3A8EE0", "#E3683A", "#9479E8", "#B08C14"],
+}
 CURVE_WIDTH = 2.5
 SCHEMATIC_WIDTH = 2
 # END GENERATED PALETTE
 
+LIGHT = {name: value for name, value in globals().items()
+         if name.isupper() and name not in ("DARK", "CURVE_WIDTH", "SCHEMATIC_WIDTH")}
 
-def use(register="data"):
+
+def _page_theme():
+    """Return "dark" or "light". On the website every Python cell gets a hidden
+    input, me_theme, that follows the page's toggle (filters/theme-input.lua)."""
+    frame = sys._getframe(1)
+    while frame is not None:
+        theme = frame.f_globals.get("me_theme")
+        if theme in ("light", "dark"):
+            return theme
+        frame = frame.f_back
+    return "light"
+
+
+def use(register="data", theme=None):
     """Apply the ME 3017 style to all later matplotlib figures.
 
     Parameters
     ----------
     register : {"data", "sketch"}
         "data" keeps ticks and a light grid; "sketch" matches the slides.
+    theme : {"light", "dark"}, optional
+        The color theme. By default it follows the website's light/dark toggle,
+        and is "light" anywhere else.
     """
     if register not in ("data", "sketch"):
         raise ValueError('register must be "data" or "sketch"')
+    theme = theme or _page_theme()
+    if theme not in ("light", "dark"):
+        raise ValueError('theme must be "light" or "dark"')
+    globals().update(DARK if theme == "dark" else LIGHT)
     rc = {
         "axes.prop_cycle": mpl.cycler(color=SERIES),
         "lines.linewidth": CURVE_WIDTH,
@@ -67,6 +117,11 @@ def use(register="data"):
         "axes.spines.right": False,
         "xtick.color": NAVY,
         "ytick.color": NAVY,
+        "figure.facecolor": WHITE,
+        "axes.facecolor": WHITE,
+        "savefig.facecolor": WHITE,
+        "legend.labelcolor": NAVY,
+        "patch.edgecolor": BLACK,
         "legend.frameon": False,
         "figure.figsize": (6.4, 3.6),
         "figure.dpi": 110,
