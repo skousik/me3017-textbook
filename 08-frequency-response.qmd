@@ -2077,7 +2077,7 @@ Key Ideas:
 - [A Nyquist plot draws $G(j\omega)$ as one curve in the complex plane](#key-u8-nyquist), and it holds the same information as a Bode plot.
 - [A system with $n$ degrees of freedom has $n$ natural frequencies](#key-u8-modes), each with its own mode shape, and its frequency response can peak at each one.
 
-The chapter also gave these results.
+Other results:
 
 - Many signals are sums of sinusoids, and a linear system treats each sinusoid separately, so the frequency response describes the response to any input.
 - We sketch a Bode plot from the straight-line asymptotes of its basic factors.

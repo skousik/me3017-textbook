@@ -1391,7 +1391,7 @@ Key Ideas:
 - [Block diagram reduction and eliminating intermediate signals give the same transfer function](#key-u4-reduction).
   When loops overlap, we move a branch point or a summer to separate them, or name the signals and eliminate them algebraically.
 
-The chapter also gave these results.
+Other results:
 
 - A transfer function $G(s) = Y(s)/U(s)$ is the ratio of the output and input transforms with zero initial conditions, and the output for any input is $\mathcal{L}^{-1}[G(s)U(s)]$.
 - A stable system's response to a step of size $a$ settles to $a\,G(0)$.

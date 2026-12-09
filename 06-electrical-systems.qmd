@@ -1817,7 +1817,7 @@ Key Ideas:
 - [Two circuits in a row multiply their transfer functions only if the second draws no current from the first](#key-u6-loading), which an isolating amplifier ensures.
 - [A DC motor couples a circuit and a rotor](#key-u6-motor) through a torque proportional to current and a back EMF proportional to speed.
 
-The chapter also gave these results.
+Other results:
 
 - A series RLC circuit obeys the same equation as a spring-mass-damper, with inductance as mass, resistance as damping, and inverse capacitance as stiffness.
 - The DC motor's transfer function is $\Theta/V_\text{a} = K/\big(s((L_\text{a}s + R_\text{a})(Js + b) + KK_\text{b})\big)$, or $K_\text{m}/(s(T_\text{m}s + 1))$ when the armature inductance is small.

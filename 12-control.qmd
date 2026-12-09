@@ -1977,7 +1977,7 @@ Key Ideas:
   Both need an accurate model, and neither can exceed what the actuator can deliver.
 - [Adaptive controllers update their own gains while the system runs](#key-u12-adaptive), and learning-based controllers learn a whole policy from data, which makes the result hard to verify.
 
-The chapter also gave these results.
+Other results:
 
 - With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and reject the disturbance.
 - The Level 1 methods of @sec-u12-level1, such as on-off control, PID control, gain scheduling, and pole placement, need little or no model of the system.

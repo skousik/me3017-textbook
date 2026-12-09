@@ -1101,7 +1101,7 @@ Key Ideas:
 - A [rigid vessel of gas](#key-u11-pneumatic) is a capacitance $V/(nR_\text{g}T)$, so it fills through a valve like a capacitor through a resistor.
 - A [thermal system has no inertance](#key-u11-thermal), so a passive thermal network has real poles and never overshoots.
 
-The chapter also gave these results.
+Other results:
 
 - Conservation of volume, mass, or energy at each capacitance gives one first-order equation, $C\dot{e} = q_\text{in} - q_\text{out}$.
 - Conduction through a slab has $R = L/(kA)$, convection from a surface has $R = 1/(h_\text{c}A)$, and a body of mass $m$ has $C = mc$.

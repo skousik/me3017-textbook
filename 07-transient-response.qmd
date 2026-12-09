@@ -1636,6 +1636,6 @@ Key Ideas:
 - [The poles closest to the imaginary axis dominate the response](#key-u7-dominant).
   When the other poles are at least about five times farther left, a higher-order system behaves like its dominant pair.
 
-The chapter also gave these results.
+Other results:
 
 - A second-order system is undamped, underdamped, critically damped, or overdamped as $\zeta = 0$, $0 < \zeta < 1$, $\zeta = 1$, or $\zeta > 1$.

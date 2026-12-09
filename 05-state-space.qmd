@@ -1772,7 +1772,7 @@ Key Ideas:
 - [A state-space model is stable if and only if every eigenvalue of $A$ has a negative real part](#key-u5-stability).
   The eigenvalues of $A$ are the poles of the transfer function.
 
-The chapter also gave these results.
+Other results:
 
 - A state-space model gives the transfer function $G(s) = C(sI - A)^{-1}B + D$, and a strictly proper transfer function gives a state-space model in companion form.
 - A change of coordinates $x = P\hat{x}$ gives another model of the same system.

@@ -1432,7 +1432,7 @@ Key Ideas:
 - [Any signal made of straight pieces and jumps is a sum of shifted steps and ramps](#key-u2-signals).
   Its transform follows term by term, with a factor $e^{-\tau s}$ for each piece that starts at $t = \tau$.
 
-The chapter also gave these results.
+Other results:
 
 - The Laplace transform turns a linear differential equation with constant coefficients into an algebraic equation.
 - To solve a differential equation, we transform it, solve for the unknown transform, expand the result in partial fractions, and invert each term with a table.

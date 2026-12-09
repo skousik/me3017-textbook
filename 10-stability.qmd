@@ -2327,7 +2327,7 @@ Key Ideas:
   Stabilize an unstable plant with feedback instead.
 - [A time delay adds phase lag without changing the gain](#key-u10-delay), so enough delay makes any loop with a gain crossover unstable.
 
-The chapter also gave these results.
+Other results:
 
 - A system is BIBO stable if every bounded input gives a bounded output.
   For a rational transfer function without cancelled poles, this is the same as asymptotic stability.

@@ -1465,6 +1465,6 @@ Key Ideas:
 - [Least squares fits a linear model to data by minimizing the sum of squared residuals](#key-u9-least-squares).
   Fitted to measurements near an operating point, it estimates a system's linearization.
 
-The chapter also gave these results.
+Other results:
 
 - A function of several variables linearizes to a tangent plane or hyperplane, through its partial derivatives or its gradient.

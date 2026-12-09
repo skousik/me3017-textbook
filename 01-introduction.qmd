@@ -1412,7 +1412,7 @@ Key Ideas:
   The LTI systems of this course are both linear and time-invariant.
 - [Math symbols mean only what we define them to mean](#key-u1-notation), so name each axis of a plot after the variable it shows.
 
-The chapter also gave these results.
+Other results:
 
 - A system turns inputs into outputs.
   It is static if its output depends only on the present input, and dynamic if the output also depends on past inputs, in which case we model it with an ODE.
