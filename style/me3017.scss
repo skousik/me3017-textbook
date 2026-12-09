@@ -1,6 +1,7 @@
 /*-- scss:defaults --*/
 
 // BEGIN GENERATED PALETTE (do not edit by hand; run style/build_style.py)
+$me-mode: light;
 $me-navy: #003057;
 $me-gold: #B3A369;
 $me-gold-light: #E1DAC3;
@@ -18,10 +19,12 @@ $me-purple: #7A4FD6;
 $me-series-gold: #9E7C00;
 $me-emphasis: #D9531E;
 $me-correct: #2E7D32;
+$me-palette: ("navy": $me-navy, "gold": $me-gold, "gold-light": $me-gold-light, "gold-dark": $me-gold-dark, "gold-pale": $me-gold-pale, "gray": $me-gray, "gray-light": $me-gray-light, "cream": $me-cream, "buzz-gold": $me-buzz-gold, "black": $me-black, "white": $me-white, "blue": $me-blue, "orange": $me-orange, "purple": $me-purple, "series-gold": $me-series-gold, "emphasis": $me-emphasis, "correct": $me-correct);
 // END GENERATED PALETTE
 
 $font-family-sans-serif: "Roboto", "Helvetica Neue", Arial, sans-serif;
 $font-family-monospace: "Roboto Mono", SFMono-Regular, Menlo, monospace;
+$body-bg: $me-white;
 $body-color: $me-navy;
 $headings-color: $me-navy;
 $headings-font-weight: 700;
@@ -31,6 +34,8 @@ $secondary: $me-gray;
 $code-color: $me-navy;
 $border-color: $me-gray-light;
 $sidebar-bg: $me-white;
+$navbar-bg: $me-white;
+$footer-bg: $me-white;
 $sidebar-fg: $me-navy;
 $toc-color: $me-gray;
 $callout-color-note: $me-blue;
@@ -41,6 +46,25 @@ $callout-color-warning: $me-orange;
 /*-- scss:rules --*/
 
 @import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono&display=swap");
+
+// The palette as CSS variables. The demos color their SVG with var(--me-*), so
+// they follow whichever theme (light or dark) is active.
+:root {
+  color-scheme: #{$me-mode};
+  @each $name, $hex in $me-palette {
+    --me-#{$name}: #{$hex};
+  }
+}
+
+// Dark mode only: figures cropped from the slides and matplotlib plots are drawn
+// for a white page, so they sit on a white card instead of the dark background.
+@if $me-mode == dark {
+  main img:not(.me-no-card), .exercise-cell img, .cell-output-display img {
+    background: #FFFFFF;
+    padding: 6px;
+    border-radius: 4px;
+  }
+}
 
 // Chapter titles carry a Tech Gold rule, like the section slides.
 h1.title, .quarto-title h1 {

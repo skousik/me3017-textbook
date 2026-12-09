@@ -55,6 +55,8 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 
 Every color in the book is defined once, in `style/palette.json`.
 The palette takes Navy and Tech Gold from the Georgia Tech slide template used in the lecture decks, plus four plot-series colors that were checked for color-vision deficiency.
+Its `dark` section gives each color a dark-mode value with the same role, which the site uses when a reader picks dark mode or their system is set to it.
+The dark theme, `style/me3017-dark.scss`, is generated from `style/me3017.scss`, so edit only the light file.
 
 After you change the palette, regenerate the website theme, the demo library's colors, and both student style files with:
 

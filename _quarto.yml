@@ -57,7 +57,10 @@ book:
 
 format:
   live-html:
-    theme: [cosmo, style/me3017.scss]
+    theme:
+      light: [cosmo, style/me3017.scss]
+      dark: [darkly, style/me3017-dark.scss]
+    respect-user-color-scheme: true
     toc: true
     toc-depth: 3
     number-depth: 3

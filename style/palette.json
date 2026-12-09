@@ -27,6 +27,26 @@
     "emphasis": {"hex": "#D9531E", "role": "Warnings and 'watch out' annotations; always paired with text or a symbol"},
     "correct":  {"hex": "#2E7D32", "role": "Check marks; always paired with a check symbol"}
   },
+  "dark": {
+    "_comment": "Dark-mode value for every color above, keyed by the same name, so each name keeps its role: navy and black stay the ink for text and line art (now light), white stays the page surface, and the gold tints stay fills and panels. Series validated with the dataviz skill's validate_palette.js --mode dark --surface #121A23 (adjacent pairs, as in light mode); text colors are at least 4.5:1 on the surface.",
+    "navy":        "#DDE4EC",
+    "gold":        "#B3A369",
+    "gold_light":  "#4A4330",
+    "gold_dark":   "#CFC08A",
+    "gold_pale":   "#252318",
+    "gray":        "#A2A9AE",
+    "gray_light":  "#39434E",
+    "cream":       "#1F1D14",
+    "buzz_gold":   "#EAAA00",
+    "black":       "#E6E8EA",
+    "white":       "#121A23",
+    "blue":        "#3A8EE0",
+    "orange":      "#E3683A",
+    "purple":      "#9479E8",
+    "series_gold": "#B08C14",
+    "emphasis":    "#E3683A",
+    "correct":     "#5DBB63"
+  },
   "line": {
     "schematic_width_px": 2,
     "curve_width_px": 2.5,
