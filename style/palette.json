@@ -25,7 +25,8 @@
   },
   "semantic": {
     "emphasis": {"hex": "#D9531E", "role": "Warnings and 'watch out' annotations; always paired with text or a symbol"},
-    "correct":  {"hex": "#2E7D32", "role": "Check marks; always paired with a check symbol"}
+    "correct":  {"hex": "#2E7D32", "role": "Check marks; always paired with a check symbol"},
+    "slip":     {"hex": "#C62828", "role": "Tire slip in the drift-parking demo; a tire blends from black toward this red as its slip angle grows"}
   },
   "dark": {
     "_comment": "Dark-mode value for every color above, keyed by the same name, so each name keeps its role: navy and black stay the ink for text and line art (now light), white stays the page surface, and the gold tints stay fills and panels. Series validated with the dataviz skill's validate_palette.js --mode dark --surface #121A23 (adjacent pairs, as in light mode); text colors are at least 4.5:1 on the surface.",
@@ -45,7 +46,8 @@
     "purple":      "#9479E8",
     "series_gold": "#B08C14",
     "emphasis":    "#E3683A",
-    "correct":     "#5DBB63"
+    "correct":     "#5DBB63",
+    "slip":        "#FF6B5E"
   },
   "line": {
     "schematic_width_px": 2,

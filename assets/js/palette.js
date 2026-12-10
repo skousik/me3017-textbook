@@ -19,12 +19,13 @@ export const C = {
   purple: "var(--me-purple, #7A4FD6)",
   series_gold: "var(--me-series-gold, #9E7C00)",
   emphasis: "var(--me-emphasis, #D9531E)",
-  correct: "var(--me-correct, #2E7D32)"
+  correct: "var(--me-correct, #2E7D32)",
+  slip: "var(--me-slip, #C62828)"
 };
 export const SERIES = ["var(--me-blue, #006AC1)", "var(--me-orange, #D9531E)", "var(--me-purple, #7A4FD6)", "var(--me-series-gold, #9E7C00)"];
 export const HEX = {
-  light: { navy: "#003057", gold: "#B3A369", gold_light: "#E1DAC3", gold_dark: "#8D7E48", gold_pale: "#F0EDE1", gray: "#54585A", gray_light: "#D6DBD4", cream: "#F9F6E5", buzz_gold: "#EAAA00", black: "#000000", white: "#FFFFFF", blue: "#006AC1", orange: "#D9531E", purple: "#7A4FD6", series_gold: "#9E7C00", emphasis: "#D9531E", correct: "#2E7D32" },
-  dark: { navy: "#DDE4EC", gold: "#B3A369", gold_light: "#4A4330", gold_dark: "#CFC08A", gold_pale: "#252318", gray: "#A2A9AE", gray_light: "#39434E", cream: "#1F1D14", buzz_gold: "#EAAA00", black: "#E6E8EA", white: "#121A23", blue: "#3A8EE0", orange: "#E3683A", purple: "#9479E8", series_gold: "#B08C14", emphasis: "#E3683A", correct: "#5DBB63" }
+  light: { navy: "#003057", gold: "#B3A369", gold_light: "#E1DAC3", gold_dark: "#8D7E48", gold_pale: "#F0EDE1", gray: "#54585A", gray_light: "#D6DBD4", cream: "#F9F6E5", buzz_gold: "#EAAA00", black: "#000000", white: "#FFFFFF", blue: "#006AC1", orange: "#D9531E", purple: "#7A4FD6", series_gold: "#9E7C00", emphasis: "#D9531E", correct: "#2E7D32", slip: "#C62828" },
+  dark: { navy: "#DDE4EC", gold: "#B3A369", gold_light: "#4A4330", gold_dark: "#CFC08A", gold_pale: "#252318", gray: "#A2A9AE", gray_light: "#39434E", cream: "#1F1D14", buzz_gold: "#EAAA00", black: "#E6E8EA", white: "#121A23", blue: "#3A8EE0", orange: "#E3683A", purple: "#9479E8", series_gold: "#B08C14", emphasis: "#E3683A", correct: "#5DBB63", slip: "#FF6B5E" }
 };
 export const LINE = { schematic: 2, curve: 2.5, envelopeDash: "2,4" };
 // END GENERATED PALETTE

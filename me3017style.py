@@ -40,6 +40,7 @@ PURPLE = "#7A4FD6"
 SERIES_GOLD = "#9E7C00"
 EMPHASIS = "#D9531E"
 CORRECT = "#2E7D32"
+SLIP = "#C62828"
 SERIES = ["#006AC1", "#D9531E", "#7A4FD6", "#9E7C00"]
 # Dark-mode values, swapped in by use() when the page is dark.
 DARK = {
@@ -60,6 +61,7 @@ DARK = {
     "SERIES_GOLD": "#B08C14",
     "EMPHASIS": "#E3683A",
     "CORRECT": "#5DBB63",
+    "SLIP": "#FF6B5E",
     "SERIES": ["#3A8EE0", "#E3683A", "#9479E8", "#B08C14"],
 }
 CURVE_WIDTH = 2.5

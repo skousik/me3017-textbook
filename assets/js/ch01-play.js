@@ -61,6 +61,22 @@ export function planFlight(s, xf, yf) {
   return null;
 }
 
+/**
+ * The drone, seen from the side, in body coordinates: the rotor arm lies on the
+ * x-axis, centered on the origin, with the rotors on top. k scales the drawing
+ * but not the line widths. Returns the x-coordinates of the two rotors.
+ */
+export function droneShape(g, k = 1) {
+  const half = DRONE.l * 60 * 1.6 * k;   // the demo's 60 px per meter, with the arm drawn 1.6 times long
+  el("line", { x1: -half, y1: 0, x2: half, y2: 0, stroke: C.black, "stroke-width": 4 }, g);
+  for (const sx of [-1, 1]) {
+    el("line", { x1: sx * half, y1: 0, x2: sx * half, y2: -7 * k, stroke: C.black, "stroke-width": 3.4 }, g);
+    el("ellipse", { cx: sx * half, cy: -9 * k, rx: 13 * k, ry: 3 * k, fill: C.gold_light, stroke: C.black, "stroke-width": 2 }, g);
+  }
+  el("rect", { x: -11 * k, y: -5 * k, width: 22 * k, height: 12 * k, rx: 3 * k, fill: C.gold_light, stroke: C.black, "stroke-width": 2.4 }, g);
+  return [-half, half];
+}
+
 export function droneDemo({ width = 640, height = 360 } = {}) {
   const root = document.createElement("div");
   root.className = "me-play";
@@ -88,14 +104,9 @@ export function droneDemo({ width = 640, height = 360 } = {}) {
   const wind = el("g", { opacity: 0 }, svg);
 
   // The drone, drawn in body coordinates (pixels) and placed by a transform.
-  const body = el("g", {}, svg);
-  const thr = [0, 1].map(() => el("line", { stroke: C.navy, "stroke-width": 2.5, "marker-end": head }, body));
-  el("line", { x1: -l * s * 1.6, y1: 0, x2: l * s * 1.6, y2: 0, stroke: C.black, "stroke-width": 3 }, body);
-  for (const sx of [-1, 1]) {
-    el("line", { x1: sx * l * s * 1.6, y1: 0, x2: sx * l * s * 1.6, y2: -7, stroke: C.black, "stroke-width": 2.5 }, body);
-    el("ellipse", { cx: sx * l * s * 1.6, cy: -9, rx: 13, ry: 3, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, body);
-  }
-  el("rect", { x: -11, y: -5, width: 22, height: 12, rx: 3, fill: C.gold_light, stroke: C.black, "stroke-width": 1.75 }, body);
+  const body = el("g", {}, svg), k = 1.35;
+  const thr = [0, 1].map(() => el("line", { stroke: C.navy, "stroke-width": 2.5 * k, "marker-end": head }, body));
+  const rotorX = droneShape(body, k);
   const readout = sansText(svg, X(0) + 8, Y(H) + 14, "", { size: 14, color: C.navy });
 
   // State: position, tilt (counterclockwise positive), velocities, and the
@@ -142,11 +153,11 @@ export function droneDemo({ width = 640, height = 360 } = {}) {
   }
 
   function draw() {
-    body.setAttribute("transform", `translate(${X(st.x)},${Y(st.y)}) rotate(${(-st.th * 180) / Math.PI}) scale(1.35)`);
+    body.setAttribute("transform", `translate(${X(st.x)},${Y(st.y)}) rotate(${(-st.th * 180) / Math.PI})`);
     [st.f1, st.f2].forEach((f, i) => {
-      const x = (i ? 1 : -1) * l * s * 1.6, len = 8 + 34 * (f / (m * g / 2) - 0.5);
+      const x = rotorX[i], len = 8 + 34 * (f / (m * g / 2) - 0.5);
       thr[i].setAttribute("x1", x); thr[i].setAttribute("x2", x);
-      thr[i].setAttribute("y1", -13); thr[i].setAttribute("y2", -13 - Math.max(4, len));
+      thr[i].setAttribute("y1", -13 * k); thr[i].setAttribute("y2", k * (-13 - Math.max(4, len)));
     });
     trail.setAttribute("d", trailPts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(""));
     wind.setAttribute("opacity", gustT >= 0 ? 1 : 0);
@@ -229,7 +240,7 @@ function tireForce(ux, uy, Cal, Fz, { drive = 0, brake = 0, locked = false }) {
  * driver flicks the wheel left, then steers right to deltaMax at full throttle, which
  * breaks the rear tires loose. When the sideslip angle passes betaBrake, the driver
  * locks the rear wheels with the handbrake and brakes the front, and the car slides to a stop.
- * Rows are [t, x, y, heading, vx, vy, yaw rate, phase].
+ * Rows are [t, x, y, heading, vx, vy, yaw rate, phase, steering angle].
  */
 export function simDrift({ v0, deltaMax, tFlick, betaBrake = 0.85, flick = 0.4, tEnd = 12, dt = 0.004 }) {
   const { m, Iz, a, b, Cf, Cr, g } = CAR;
@@ -244,7 +255,8 @@ export function simDrift({ v0, deltaMax, tFlick, betaBrake = 0.85, flick = 0.4, 
       FX / m + r * vy, FY / m - r * vx, (a * (Fxf * sn + Fyf * c) - b * Fyr) / Iz];
   };
   let z = [0, 0, 0, v0, 0, 0], t = 0, phase = 0;
-  const rows = [[0, ...z, 0]];
+  const rows = [[0, ...z, 0, 0]];
+  let d = 0;
   while (t < tEnd) {
     const beta = Math.atan2(z[4], z[3]), speed = Math.hypot(z[3], z[4]);
     if (phase === 0 && t >= tFlick) phase = 1;
@@ -257,14 +269,65 @@ export function simDrift({ v0, deltaMax, tFlick, betaBrake = 0.85, flick = 0.4, 
       { d: -deltaMax, drive: CAR.drive, brake: 0 },
       { d: -deltaMax, drive: 0, brake: CAR.brake, locked: true },
     ][phase];
+    d = u.d;
     const k1 = f(z, u), k2 = f(z.map((x, i) => x + (dt / 2) * k1[i]), u);
     const k3 = f(z.map((x, i) => x + (dt / 2) * k2[i]), u), k4 = f(z.map((x, i) => x + dt * k3[i]), u);
     z = z.map((x, i) => x + (dt / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]));
     t += dt;
-    if (Math.round(t / dt) % 5 === 0) rows.push([t, ...z, phase]);
+    if (Math.round(t / dt) % 5 === 0) rows.push([t, ...z, phase, d]);
   }
-  rows.push([t, ...z, 4]);
+  rows.push([t, ...z, 4, d]);
   return rows;
+}
+
+// Wheels for drawing: half the track width, and the tire's length and width
+// (drawn a little larger than life so that their color is easy to see).
+const WHEEL = { track: 0.8, len: 0.9, wid: 0.4 };
+
+/**
+ * Slip angle (radians, at least 0) of each tire, in the order front left, front right,
+ * rear left, rear right, for one row of simDrift. A tire's slip angle is the angle
+ * between the way it points and the way its contact patch moves.
+ */
+export function tireSlips(row) {
+  const [, , , , vx, vy, r, , d] = row;
+  return [[CAR.a, WHEEL.track, d], [CAR.a, -WHEEL.track, d], [-CAR.b, WHEEL.track, 0], [-CAR.b, -WHEEL.track, 0]].map(([px, py, dw]) => {
+    const wx = vx - r * py, wy = vy + r * px;
+    const ux = wx * Math.cos(dw) + wy * Math.sin(dw), uy = -wx * Math.sin(dw) + wy * Math.cos(dw);
+    return Math.atan(Math.abs(uy) / Math.max(Math.abs(ux), 0.3));
+  });
+}
+
+/** A tire's slip angle, in degrees, at which it is drawn fully red. */
+export const SLIP_FULL = 10;
+
+/** Tire color for a slip angle in radians: black at zero, blending to red at SLIP_FULL. */
+export function slipColor(alpha) {
+  const p = Math.min(1, (alpha * 180) / Math.PI / SLIP_FULL);
+  return `color-mix(in oklab, ${C.slip} ${(100 * p).toFixed(0)}%, ${C.black})`;
+}
+
+/**
+ * The car seen from above, in pixels at s pixels per meter, pointing along +x,
+ * with its left side toward -y (screen up when the car points right).
+ * wheels is null for an outline only, or { delta, colors } to draw the four tires
+ * with the front pair steered by delta (radians, left positive) and filled with
+ * colors in the order of tireSlips.
+ */
+export function carShape(g, s, { fill = C.gold_light, stroke = C.black, sw = 1.5, wheels = null } = {}) {
+  const L = CAR.len * s, Wd = CAR.wid * s;
+  el("rect", { x: -L / 2, y: -Wd / 2, width: L, height: Wd, rx: 0.12 * Wd, fill, stroke, "stroke-width": sw }, g);
+  // Windscreens: the front one, and a narrower rear one.
+  el("rect", { x: 0.06 * L, y: -0.4 * Wd, width: 0.13 * L, height: 0.8 * Wd, rx: 0.07 * Wd, fill: C.white, stroke, "stroke-width": 1 }, g);
+  el("rect", { x: -0.4 * L, y: -0.25 * Wd, width: 0.08 * L, height: 0.5 * Wd, rx: 0.06 * Wd, fill: C.white, stroke, "stroke-width": 1 }, g);
+  if (!wheels) return [];
+  const tl = WHEEL.len * s, tw = WHEEL.wid * s;
+  return [[CAR.a, -1, wheels.delta], [CAR.a, 1, wheels.delta], [-CAR.b, -1, 0], [-CAR.b, 1, 0]].map(([px, side, dw], i) => {
+    const cx = px * s, cy = side * WHEEL.track * s;
+    const tire = el("rect", { x: cx - tl / 2, y: cy - tw / 2, width: tl, height: tw, rx: 0.3 * tw, transform: `rotate(${(-dw * 180) / Math.PI} ${cx} ${cy})` }, g);
+    tire.style.fill = wheels.colors ? wheels.colors[i] : C.black;
+    return tire;
+  });
 }
 
 function carCorners(x, y, th, len = CAR.len, wid = CAR.wid) {
@@ -334,14 +397,22 @@ export function driftDemo({ width = 660, height = 230 } = {}) {
   sansText(svg, X(xc), Y(curb) + 13, "parking spot", { anchor: "middle", size: 16, color: C.correct, weight: 700 });
   sansText(svg, X(x0) + 6, Y(curb) + 13, "curb", { size: 15, color: C.gray });
 
-  const drawCar = (parent, x, y, th, { fill = C.gold_light, stroke = C.black, sw = 1.5, opacity = 1 } = {}) => {
+  const drawCar = (parent, x, y, th, { opacity = 1, ...opts } = {}) => {
     const g = el("g", { transform: `translate(${X(x)},${Y(y)}) rotate(${(-th * 180) / Math.PI})`, opacity }, parent);
-    const L = CAR.len * s, Wd = CAR.wid * s;
-    el("rect", { x: -L / 2, y: -Wd / 2, width: L, height: Wd, rx: 5, fill, stroke, "stroke-width": sw }, g);
-    el("rect", { x: L / 2 - 0.3 * L, y: -Wd / 2 + 3, width: 0.13 * L, height: Wd - 6, rx: 2, fill: C.white, stroke, "stroke-width": 1 }, g);
+    carShape(g, s, opts);
     return g;
   };
   for (const x of [xc - gap / 2 - CAR.len / 2, xc + gap / 2 + CAR.len / 2]) drawCar(svg, x, yc, Math.PI, { fill: C.gray, stroke: C.black });
+
+  // Key for the tire colors, at the top right.
+  const key = el("g", { transform: `translate(${X(x1) - 150},${Y(y1) + 8})` }, svg);
+  const gid = nextId("slip");
+  const grad = el("linearGradient", { id: gid }, el("defs", {}, key));
+  for (let k = 0; k <= 4; k++) el("stop", { offset: k / 4 }, grad).style.stopColor = slipColor(((k / 4) * SLIP_FULL * Math.PI) / 180);
+  sansText(key, 0, 6, "tire slip angle", { size: 13, color: C.navy, anchor: "end" });
+  sansText(key, 8, 6, "0°", { size: 13, color: C.navy });
+  el("rect", { x: 26, y: 0, width: 70, height: 11, rx: 2, fill: `url(#${gid})` }, key);
+  sansText(key, 101, 6, `${SLIP_FULL}°+`, { size: 13, color: C.navy });
 
   const ghosts = el("g", {}, svg);
   const path = el("path", { fill: "none", stroke: C.navy, "stroke-width": 2 }, svg);
@@ -357,7 +428,7 @@ export function driftDemo({ width = 660, height = 230 } = {}) {
     if (i < 0) i = rows.length - 1;
     const r = rows[i], done = i === rows.length - 1;
     const bad = done && (run.result === "car" || run.result === "curb");
-    drawCar(carLayer, r[1], r[2], r[3], { fill: bad ? C.orange : C.gold, stroke: C.black, sw: 2 });
+    drawCar(carLayer, r[1], r[2], r[3], { fill: bad ? C.orange : C.gold, stroke: C.black, sw: 2, wheels: { delta: r[8], colors: tireSlips(r).map(slipColor) } });
     path.setAttribute("d", rows.slice(0, i + 1).map((q, k) => `${k ? "L" : "M"}${X(q[1]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(""));
     status.textContent = done ? run.detail : "";
     status.setAttribute("fill", run.result === "parked" ? C.correct : C.orange);
@@ -450,6 +521,36 @@ export function quintic(q0, q1, T, t) {
   return [q0.map((a, i) => a + (q1[i] - a) * s), q0.map((a, i) => (q1[i] - a) * ds), q0.map((a, i) => (q1[i] - a) * dds)];
 }
 
+/**
+ * The arm in pixels: links from base to elbow to wrist (each a [x, y] point), the
+ * joints, and a gripper that hangs level below the wrist. s is pixels per meter,
+ * which sizes the gripper, and half is half the gap between the open fingers.
+ */
+export function armShape(g, base, elbow, wrist, s, half) {
+  const link = (p0, p1) => {
+    el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: C.black, "stroke-width": 16, "stroke-linecap": "round" }, g);
+    el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: C.gold_light, "stroke-width": 12, "stroke-linecap": "round" }, g);
+  };
+  link(base, elbow); link(elbow, wrist);
+  for (const p of [base, elbow]) el("circle", { cx: p[0], cy: p[1], r: 5, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, g);
+  const [gx, gy] = wrist, post = 0.045 * s, fing = 0.055 * s;
+  el("circle", { cx: gx, cy: gy, r: 4, fill: C.black }, g);
+  el("line", { x1: gx, y1: gy, x2: gx, y2: gy + post, stroke: C.black, "stroke-width": 3 }, g);
+  el("line", { x1: gx - half - 2, y1: gy + post, x2: gx + half + 2, y2: gy + post, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, g);
+  for (const sx of [-1, 1]) el("line", { x1: gx + sx * (half + 2), y1: gy + post, x2: gx + sx * (half + 2), y2: gy + post + fing, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, g);
+}
+
+/** The arm's pedestal, from the floor to the shoulder, for world-to-pixel maps X and Y. */
+export function pedestalShape(g, X, Y) {
+  el("path", { d: `M${X(-0.09)},${Y(0)} L${X(-0.05)},${Y(ARM.base[1])} L${X(0.05)},${Y(ARM.base[1])} L${X(0.09)},${Y(0)} Z`, fill: C.gold_light, stroke: C.black, "stroke-width": 2 }, g);
+}
+
+/** Wrist and elbow positions for joint angles q. */
+export function armPoints(q) {
+  const [bx, by] = ARM.base;
+  return [[bx, by], [bx + ARM.l1 * Math.cos(q[0]), by + ARM.l1 * Math.sin(q[0])], wristOf(q)];
+}
+
 export function armDemo({ width = 640, height = 340 } = {}) {
   const root = document.createElement("div");
   root.className = "me-play";
@@ -469,7 +570,7 @@ export function armDemo({ width = 640, height = 340 } = {}) {
   el("path", { d: `M${bl},${bt} L${bl + 4},${bb} L${br - 4},${bb} L${br},${bt}`, fill: C.gold_pale, stroke: C.black, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
   for (let k = 1; k < 4; k++) { const yy = bt + ((bb - bt) * k) / 4; el("line", { x1: bl + (4 * k) / 4, y1: yy, x2: br - (4 * k) / 4, y2: yy, stroke: C.gold_dark, "stroke-width": 1 }, svg); }
   sansText(svg, X(basketX), Y(tableY) + 24, "basket", { anchor: "middle", size: 15, color: C.gray });
-  el("path", { d: `M${X(-0.09)},${Y(0)} L${X(-0.05)},${Y(ARM.base[1])} L${X(0.05)},${Y(ARM.base[1])} L${X(0.09)},${Y(0)} Z`, fill: C.gold_light, stroke: C.black, "stroke-width": 2 }, svg);
+  pedestalShape(svg, X, Y);
 
   const planPath = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "6,5" }, svg);
   const boxG = el("rect", { width: box * s, height: box * s, rx: 2, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, svg);
@@ -541,20 +642,8 @@ export function armDemo({ width = 640, height = 340 } = {}) {
 
   function draw() {
     armG.replaceChildren();
-    const [bx, by] = ARM.base, e = [bx + ARM.l1 * Math.cos(q[0]), by + ARM.l1 * Math.sin(q[0])], w = wristOf(q);
-    const link = (p0, p1) => {
-      el("line", { x1: X(p0[0]), y1: Y(p0[1]), x2: X(p1[0]), y2: Y(p1[1]), stroke: C.black, "stroke-width": 16, "stroke-linecap": "round" }, armG);
-      el("line", { x1: X(p0[0]), y1: Y(p0[1]), x2: X(p1[0]), y2: Y(p1[1]), stroke: C.gold_light, "stroke-width": 12, "stroke-linecap": "round" }, armG);
-    };
-    link([bx, by], e); link(e, w);
-    for (const p of [[bx, by], e]) el("circle", { cx: X(p[0]), cy: Y(p[1]), r: 5, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, armG);
-    // Gripper: a short post below the wrist and two fingers.
-    const gx = X(w[0]), gy = Y(w[1]), post = 0.045 * s, fing = 0.055 * s;
     const half = gripClosed ? (boxS.held ? (box / 2) * s + 2 : 4) : 0.07 * s;
-    el("circle", { cx: gx, cy: gy, r: 4, fill: C.black }, armG);
-    el("line", { x1: gx, y1: gy, x2: gx, y2: gy + post, stroke: C.black, "stroke-width": 3 }, armG);
-    el("line", { x1: gx - half - 2, y1: gy + post, x2: gx + half + 2, y2: gy + post, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, armG);
-    for (const sx of [-1, 1]) el("line", { x1: gx + sx * (half + 2), y1: gy + post, x2: gx + sx * (half + 2), y2: gy + post + fing, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, armG);
+    armShape(armG, ...armPoints(q).map(([x, y]) => [X(x), Y(y)]), s, half);
     boxG.setAttribute("x", X(boxS.x - box / 2)); boxG.setAttribute("y", Y(boxS.y + box / 2));
     readout.textContent = `largest tracking error in this move: ${(100 * maxErr).toFixed(1)} cm`;
   }

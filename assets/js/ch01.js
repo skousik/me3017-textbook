@@ -2,6 +2,7 @@
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
 import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, fmt, planeAxes } from "./me3017.js";
+import { droneShape, carShape, armShape, armPoints, pedestalShape } from "./ch01-play.js";
 
 function svgBox(width, height, title) {
   const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
@@ -19,70 +20,61 @@ function arcArrow(parent, cx, cy, r, a0, a1, head, color = C.black) {
   return el("path", { d: `M${xs},${ys} A${r},${r} 0 ${large} ${sweep} ${xe},${ye}`, fill: "none", stroke: color, "stroke-width": 1.75, "marker-end": head }, parent);
 }
 
-/** Thick link drawn as an outlined bar between two points. */
-function link(parent, x1, y1, x2, y2, w = 14) {
-  el("line", { x1, y1, x2, y2, stroke: C.black, "stroke-width": w + 4, "stroke-linecap": "round" }, parent);
-  el("line", { x1, y1, x2, y2, stroke: C.gold_light, "stroke-width": w, "stroke-linecap": "round" }, parent);
-}
-
 /**
- * Three systems from the course motivation, drawn in the slide style:
- * a quadrotor drone, a car seen from above, and a two-link robot arm,
- * each labeled with its inputs.
+ * The three robots of Demos 1.1 to 1.3, drawn with the demos' own shapes and
+ * labeled with their inputs: the drone seen from the side, the car seen from
+ * above, and the two-link arm holding the box.
  */
 export function systemsGallery({ width = 660, height = 250 } = {}) {
   const svg = svgBox(width, height, "A quadrotor drone with rotor thrusts, a car with steering angle and speed, and a two-link robot arm with joint torques");
   const head = arrowMarker(svg, nextId("gal"));
+  const navyHead = arrowMarker(svg, nextId("gal"), C.navy);
   const panel = (i) => el("g", { transform: `translate(${i * 220},0)` }, svg);
 
-  // Drone, side view.
+  // Drone, side view, with its rotor thrusts and weight.
   const d = panel(0);
-  el("line", { x1: 45, y1: 118, x2: 175, y2: 118, stroke: C.black, "stroke-width": 3 }, d);
-  for (const x of [50, 170]) {
-    el("line", { x1: x, y1: 118, x2: x, y2: 104, stroke: C.black, "stroke-width": 2.5 }, d);
-    el("ellipse", { cx: x, cy: 101, rx: 27, ry: 4.5, fill: C.gold_light, stroke: C.black, "stroke-width": 1.75 }, d);
-    el("line", { x1: x, y1: 94, x2: x, y2: 58, stroke: C.black, "stroke-width": 2, "marker-end": head }, d);
+  const k = 2.6, rotors = droneShape(el("g", { transform: "translate(110,118)" }, d), k);
+  for (const [i, x] of rotors.entries()) {
+    el("line", { x1: 110 + x, y1: 118 - 12 * k - 4, x2: 110 + x, y2: 40, stroke: C.navy, "stroke-width": 2.5, "marker-end": navyHead }, d);
+    mathText(d, 110 + x + (i ? 16 : -16), 50, i ? "f₂" : "f₁", { size: 20, color: C.navy });
   }
-  el("rect", { x: 84, y: 108, width: 52, height: 22, rx: 4, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, d);
-  mathText(d, 36, 66, "f₁", { size: 20 });
-  mathText(d, 186, 66, "f₂", { size: 20 });
-  el("line", { x1: 110, y1: 132, x2: 110, y2: 170, stroke: C.black, "stroke-width": 2, "marker-end": head }, d);
-  mathText(d, 124, 162, "mg", { size: 18, anchor: "start" });
-  el("line", { x1: 24, y1: 208, x2: 64, y2: 208, stroke: C.navy, "stroke-width": 1.5, "marker-end": head }, d);
-  el("line", { x1: 24, y1: 208, x2: 24, y2: 172, stroke: C.navy, "stroke-width": 1.5, "marker-end": head }, d);
+  el("line", { x1: 110, y1: 118 + 7 * k + 4, x2: 110, y2: 172, stroke: C.black, "stroke-width": 2, "marker-end": head }, d);
+  mathText(d, 122, 162, "mg", { size: 18, anchor: "start" });
+  el("line", { x1: 24, y1: 208, x2: 64, y2: 208, stroke: C.navy, "stroke-width": 1.5, "marker-end": navyHead }, d);
+  el("line", { x1: 24, y1: 208, x2: 24, y2: 172, stroke: C.navy, "stroke-width": 1.5, "marker-end": navyHead }, d);
   mathText(d, 70, 208, "x", { size: 17, anchor: "start", color: C.navy });
   mathText(d, 24, 162, "y", { size: 17, color: C.navy });
   sansText(d, 110, 238, "quadrotor drone", { anchor: "middle", size: 13 });
 
-  // Car, top view, with steered front wheels and a planned path.
-  const c = panel(1);
-  el("path", { d: "M110,58 C110,22 150,10 196,8", fill: "none", stroke: C.gray, "stroke-width": 1.5, "stroke-dasharray": "5,4" }, c);
-  sansText(c, 150, 30, "planned path", { size: 11, color: C.gray, anchor: "start" });
-  for (const [x, y, rot] of [[78, 160, 0], [142, 160, 0], [78, 92, -18], [142, 92, -18]]) {
-    el("rect", { x: x - 5, y: y - 12, width: 10, height: 24, rx: 2, fill: C.black, transform: `rotate(${rot} ${x} ${y})` }, c);
-  }
-  el("rect", { x: 82, y: 64, width: 56, height: 118, rx: 14, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, c);
-  el("path", { d: "M90,96 Q110,86 130,96 L128,110 Q110,104 92,110 Z", fill: C.white, stroke: C.black, "stroke-width": 1.5 }, c);
-  el("line", { x1: 142, y1: 92, x2: 136, y2: 60, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "3,3" }, c);
-  el("line", { x1: 142, y1: 92, x2: 142, y2: 60, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "3,3" }, c);
-  mathText(c, 156, 70, "δ", { size: 18, anchor: "start" });
-  el("line", { x1: 60, y1: 150, x2: 60, y2: 100, stroke: C.black, "stroke-width": 2, "marker-end": head }, c);
-  mathText(c, 50, 122, "v", { size: 18, anchor: "end" });
+  // Car, top view, pointing up, with its front wheels steered left.
+  const c = panel(1), delta = 0.35, cs = 27;
+  el("path", { d: "M110,78 C110,42 86,22 40,18", fill: "none", stroke: C.gray, "stroke-width": 1.5, "stroke-dasharray": "5,4" }, c);
+  sansText(c, 40, 34, "planned path", { size: 11, color: C.gray, anchor: "middle" });
+  carShape(el("g", { transform: "translate(110,138) rotate(-90)" }, c), cs, { wheels: { delta } });
+  const [wx, wy] = [110 + 0.8 * cs, 138 - 1.35 * cs];
+  // The steering angle, between the car's axis and the front wheel's.
+  const ray = (a, r0, r1) => el("line", { x1: wx + r0 * Math.sin(a), y1: wy - r0 * Math.cos(a), x2: wx + r1 * Math.sin(a), y2: wy - r1 * Math.cos(a), stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "3,3" }, c);
+  ray(0, 16, 54); ray(-delta, 16, 54);
+  arcArrow(c, wx, wy, 46, -90 - (delta * 180) / Math.PI, -90, null, C.gray);
+  mathText(c, wx + 10, wy - 50, "δ", { size: 18, anchor: "start" });
+  el("line", { x1: 60, y1: 165, x2: 60, y2: 115, stroke: C.black, "stroke-width": 2, "marker-end": head }, c);
+  mathText(c, 50, 137, "v", { size: 18, anchor: "end" });
   sansText(c, 110, 238, "car, seen from above", { anchor: "middle", size: 13 });
 
-  // Two-link robot arm with joint torques.
-  const r = panel(2);
-  hatch(r, 40, 206, 130, 206, "below");
-  el("rect", { x: 62, y: 186, width: 40, height: 20, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, r);
-  link(r, 82, 186, 128, 112);
-  link(r, 128, 112, 186, 92);
-  for (const [x, y] of [[82, 186], [128, 112]]) el("circle", { cx: x, cy: y, r: 6, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, r);
-  el("path", { d: "M186,92 l14,-8 M186,92 l14,8 M200,84 l10,0 M200,100 l10,0", fill: "none", stroke: C.black, "stroke-width": 2.5, "stroke-linecap": "round" }, r);
-  arcArrow(r, 82, 186, 24, 200, 290, head);
-  arcArrow(r, 128, 112, 24, 120, 230, head);
-  mathText(r, 46, 160, "τ₁", { size: 18 });
-  mathText(r, 96, 92, "τ₂", { size: 18 });
-  sansText(r, 120, 238, "robot arm", { anchor: "middle", size: 13 });
+  // Two-link robot arm holding the box, with its joint torques.
+  const r = panel(2), s = 150, X = (x) => 66 + s * x, Y = (y) => 206 - s * y;
+  hatch(r, 36, 206, 196, 206, "below");
+  el("line", { x1: 36, y1: 206, x2: 196, y2: 206, stroke: C.black, "stroke-width": 2 }, r);
+  pedestalShape(r, X, Y);
+  const [base, elbow, wrist] = armPoints([(70 * Math.PI) / 180, (-100 * Math.PI) / 180]).map(([x, y]) => [X(x), Y(y)]);
+  const box = 0.08 * s;
+  el("rect", { x: wrist[0] - box / 2, y: wrist[1] + 0.1 * s - box / 2, width: box, height: box, rx: 2, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, r);
+  armShape(r, base, elbow, wrist, s, box / 2 + 2);
+  arcArrow(r, base[0], base[1], 26, 190, 290, head);
+  arcArrow(r, elbow[0], elbow[1], 26, 110, 220, head);
+  mathText(r, base[0] - 34, base[1] - 24, "τ₁", { size: 18 });
+  mathText(r, elbow[0] - 36, elbow[1] - 14, "τ₂", { size: 18 });
+  sansText(r, 110, 238, "robot arm", { anchor: "middle", size: 13 });
   return svg;
 }
 

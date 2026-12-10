@@ -31,6 +31,7 @@ c.purple = [122 79 214]/255;     % #7A4FD6
 c.series_gold = [158 124 0]/255; % #9E7C00
 c.emphasis = [217 83 30]/255;    % #D9531E
 c.correct = [46 125 50]/255;     % #2E7D32
+c.slip = [198 40 40]/255;        % #C62828
 c.series = [0 106 193; 217 83 30; 122 79 214; 158 124 0]/255;
 c.curve_width = 2.5;
 c.schematic_width = 2;

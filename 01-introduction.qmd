@@ -98,6 +98,7 @@ Once the car slides at about 50° to its direction of travel, the driver pulls t
 Choose the speed, the steering angle, and the flick time so that the car stops in the green spot without hitting anything.
 Each speed has a steering angle that leaves the car parallel to the curb, so find that angle first and then adjust the flick time.
 The car follows a single-track model with sliding tires, like the model in the first paper above.
+Each tire turns red as its *slip angle*, the angle between the way the tire points and the way it moves, grows toward about 10°, where these tires reach the limit of their grip and slide.
 
 :::: {layout-ncol=2}
 ::::: {}
