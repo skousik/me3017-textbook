@@ -14,7 +14,7 @@ import { gearTrainResponse, gearPair, gearDiagram, gearPlaybackSpeed, hoistRespo
 ::: {.epigraph}
 “Sometimes you must go against the wheel’s turn.”
 
-[Ursula K. Le Guin]{.epigraph-author}
+[Ursula K. Le Guin, *The Left Hand of Darkness*]{.epigraph-author}
 :::
 
 Many machines we design move: a car body rides on its suspension, a drive shaft spins in its bearings, and a loudspeaker cone vibrates in its frame.

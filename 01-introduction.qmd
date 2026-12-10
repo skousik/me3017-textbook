@@ -15,7 +15,7 @@ import { systemsGallery, blockDiagram, crankSchematic, cliffScene, simulateCliff
 ::: {.epigraph}
 “All models are wrong, but some are useful.”
 
-[George E. P. Box]{.epigraph-author}
+[George E. P. Box and Norman R. Draper, *Empirical Model-Building and Response Surfaces*]{.epigraph-author}
 :::
 
 A drone holds its position in a gust, a car drifts sideways into a parking spot, and a robot arm swings a payload to a stop.

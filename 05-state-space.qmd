@@ -31,7 +31,7 @@ function setInput(input, value) {
 ::: {.epigraph}
 “Water will wear away stone, but it won’t cook supper. Everything has its own strengths.”
 
-[Ann Leckie]{.epigraph-author}
+[Ann Leckie, *Ancillary Sword*]{.epigraph-author}
 :::
 
 So far, we have described every system by one differential equation for one output, or by its transfer function.

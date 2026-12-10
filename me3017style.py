@@ -128,6 +128,10 @@ def use(register="data", theme=None):
         "figure.figsize": (6.4, 3.6),
         "figure.dpi": 110,
         "savefig.bbox": "tight",
+        # Fit the margins to the tick and axis labels every time a figure is
+        # drawn. The website draws figures straight to the page without saving
+        # them, so savefig.bbox alone would leave the x-axis label cut off.
+        "figure.autolayout": True,
     }
     if register == "data":
         rc.update({"axes.grid": True, "grid.color": GRAY_LIGHT, "grid.linewidth": 0.8})

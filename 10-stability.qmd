@@ -56,7 +56,7 @@ function rootsText(rs) {
 ::: {.epigraph}
 “We prefer to explore the universe by traveling inward, as opposed to outward.”
 
-[Nnedi Okorafor]{.epigraph-author}
+[Nnedi Okorafor, *Binti*]{.epigraph-author}
 :::
 
 Every model in this course so far has had a question hiding behind it.

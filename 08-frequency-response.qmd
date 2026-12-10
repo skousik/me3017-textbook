@@ -31,7 +31,7 @@ function setInput(input, value) {
 ::: {.epigraph}
 “One does not play memories of music; one plays music itself. And lifetimes, from beginning to end, are as sheets of music, ready to be played.”
 
-[Ryka Aoki]{.epigraph-author}
+[Ryka Aoki, *Light from Uncommon Stars*]{.epigraph-author}
 :::
 
 In @sec-tf, we computed a system's response to steps, impulses, and other inputs that start and then hold still.

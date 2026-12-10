@@ -20,7 +20,7 @@ import { figElements, figOrifice, tankScene, figPneumatic, figHouseCircuit, simT
 ::: {.epigraph}
 “Yes, it made sense, and was so absurdly simple that it would take a genius to think of it. And, perhaps, someone who did not expect to do it himself.”
 
-[Arthur C. Clarke]{.epigraph-author}
+[Arthur C. Clarke, *Rendezvous with Rama*]{.epigraph-author}
 :::
 
 Water flows from a tower to the faucets of a town, oil drives the arm of an excavator, compressed air works the brakes of a truck, and a furnace keeps a house warm through the winter.

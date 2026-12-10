@@ -20,9 +20,9 @@ import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCa
 # Feedback Control {#sec-control}
 
 ::: {.epigraph}
-“All models are wrong, but some are useful.”
+“If we want change, or good fortune, or solace, we have to create it for ourselves.”
 
-[George E. P. Box]{.epigraph-author}
+[Becky Chambers, *A Psalm for the Wild-Built*]{.epigraph-author}
 :::
 
 So far, we have modeled systems and predicted how they respond to a given input.

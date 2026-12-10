@@ -18,7 +18,7 @@ import { tfGallery, rotorSchematic, dragCarScene, ballSurface, seriesDiagram, lo
 ::: {.epigraph}
 “When the reasoning mind is forced to confront the impossible again and again, it has no choice but to adapt.”
 
-[N. K. Jemisin]{.epigraph-author}
+[N. K. Jemisin, *The Fifth Season*]{.epigraph-author}
 :::
 
 In @sec-solving-odes, we solved differential equations by transforming them, solving for the output, and inverting.

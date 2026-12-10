@@ -22,7 +22,7 @@ import { figGallery, figElements, figSources, figNotation, figSeriesParallel, fi
 ::: {.epigraph}
 “The physical world was one vast, tangled obstacle course of pointless, arbitrary restrictions.”
 
-[Greg Egan]{.epigraph-author}
+[Greg Egan, *Diaspora*]{.epigraph-author}
 :::
 
 Almost every machine that we control has electrical parts.

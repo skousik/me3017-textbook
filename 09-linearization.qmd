@@ -51,7 +51,7 @@ pm = (v, d = 3) => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), d)
 ::: {.epigraph}
 “It is good to have an end to journey toward; but it is the journey that matters, in the end.”
 
-[Ursula K. Le Guin]{.epigraph-author}
+[Ursula K. Le Guin, *The Left Hand of Darkness*]{.epigraph-author}
 :::
 
 Most real systems are better described by nonlinear models than by linear ones.

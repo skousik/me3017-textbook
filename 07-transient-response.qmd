@@ -32,7 +32,7 @@ function setInput(input, value) {
 ::: {.epigraph}
 “Some of our old ways are better forgotten, but not all of them.”
 
-[Nnedi Okorafor]{.epigraph-author}
+[Nnedi Okorafor, *Zahrah the Windseeker*]{.epigraph-author}
 :::
 
 When an input changes suddenly, a system does not jump to its new steady state.
