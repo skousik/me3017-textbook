@@ -48,6 +48,7 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | `assets/js/bdbuilder.js` | The block-diagram builder in Chapter 4 |
 | `assets/fig/` | Schematics as SVG, included inline so they follow the light/dark theme |
 | `assets/theme-ojs.html`, `filters/theme-input.lua` | Pass the page's light/dark theme to the Python cells |
+| `assets/theme-switch.html` | Moves the light/dark switch under the sidebar search box and labels it |
 | `matlab/chNN/` | The MATLAB version of each demo's code |
 | `me3017style.py`, `me3017_style.m` | Plot style files for students, in Python and MATLAB |
 | `style/` | The palette and the script that generates the style files |
@@ -58,6 +59,7 @@ Every color in the book is defined once, in `style/palette.json`.
 The palette takes Navy and Tech Gold from the Georgia Tech slide template used in the lecture decks, plus four plot-series colors that were checked for color-vision deficiency.
 Its `dark` section gives each color a dark-mode value with the same role, which the site uses when a reader picks dark mode or their system is set to it.
 The dark theme, `style/me3017-dark.scss`, is generated from `style/me3017.scss`, so edit only the light file.
+A drawing that shows a real scene, such as the night sky in Demos 6.1, 11.1, and 12.1, keeps its light-mode colors in both themes: add the class `me-light-scene` to its `<svg>` (or to one `<g>`, as for the car in Demo 7.1).
 
 After you change the palette, regenerate the website theme, the demo library's colors, and both student style files with:
 

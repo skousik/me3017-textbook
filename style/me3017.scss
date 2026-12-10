@@ -21,6 +21,7 @@ $me-emphasis: #D9531E;
 $me-correct: #2E7D32;
 $me-slip: #C62828;
 $me-palette: ("navy": $me-navy, "gold": $me-gold, "gold-light": $me-gold-light, "gold-dark": $me-gold-dark, "gold-pale": $me-gold-pale, "gray": $me-gray, "gray-light": $me-gray-light, "cream": $me-cream, "buzz-gold": $me-buzz-gold, "black": $me-black, "white": $me-white, "blue": $me-blue, "orange": $me-orange, "purple": $me-purple, "series-gold": $me-series-gold, "emphasis": $me-emphasis, "correct": $me-correct, "slip": $me-slip);
+$me-palette-light: ("navy": #003057, "gold": #B3A369, "gold-light": #E1DAC3, "gold-dark": #8D7E48, "gold-pale": #F0EDE1, "gray": #54585A, "gray-light": #D6DBD4, "cream": #F9F6E5, "buzz-gold": #EAAA00, "black": #000000, "white": #FFFFFF, "blue": #006AC1, "orange": #D9531E, "purple": #7A4FD6, "series-gold": #9E7C00, "emphasis": #D9531E, "correct": #2E7D32, "slip": #C62828);
 // END GENERATED PALETTE
 
 $font-family-sans-serif: "Roboto", "Helvetica Neue", Arial, sans-serif;
@@ -54,6 +55,41 @@ $callout-color-warning: $me-orange;
   color-scheme: #{$me-mode};
   @each $name, $hex in $me-palette {
     --me-#{$name}: #{$hex};
+  }
+}
+
+// A scene that is drawn as a picture, such as the night sky over the Moon, keeps
+// its light-mode colors in both themes: inside .me-light-scene every --me-*
+// variable has its light value. Use it only for drawings whose colors stand for
+// real things (sky, ground, materials), not for schematics or plots.
+.me-light-scene {
+  color-scheme: light;
+  @each $name, $hex in $me-palette-light {
+    --me-#{$name}: #{$hex};
+  }
+}
+// A whole scene also gets the light page behind it, for its see-through fills.
+svg.me-light-scene {
+  background-color: var(--me-white);
+}
+
+// The light/dark switch, moved under the sidebar search box by
+// assets/theme-switch.html and labeled "Dark mode".
+.me-theme-row {
+  margin-top: 0.5rem;
+  .quarto-color-scheme-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid $border-color;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: $body-color;
+    font-size: 0.9rem;
+    &:hover { border-color: $me-gold; }
+    .bi::before { margin-right: 0; }
   }
 }
 

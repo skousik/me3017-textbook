@@ -67,6 +67,7 @@ export function houseNightDemo({ width = 640, height = 320 } = {}) {
   const best = thermostatNight();
 
   const svg = svgBox(width, height, "A house on a cold night, with a furnace in the basement that the reader switches on and off");
+  svg.classList.add("me-light-scene");   // a night sky in both themes
   const ground = height - 40;
   el("rect", { x: 0, y: 0, width, height: ground, fill: C.navy }, svg);
   el("rect", { x: 0, y: ground, width, height: height - ground, fill: C.gray, opacity: 0.5 }, svg);

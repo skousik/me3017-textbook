@@ -64,7 +64,7 @@ export function jumpDemo({ width = 640, height = 250 } = {}) {
   const R = 0.33, L0 = 0.42; // wheel radius and the suspension's length in the air (m)
   const car = el("g", {}, svg);
   const shocks = [-1.25, 1.25].map((dx) => el("line", { stroke: C.gray, "stroke-width": 4 }, car));
-  const body = el("g", {}, car);
+  const body = el("g", { class: "me-light-scene" }, car);   // a navy car in both themes
   el("path", { d: `M${-2.15 * S},0 V${-0.42 * S} L${-1.5 * S},${-0.52 * S} L${-0.85 * S},${-1.0 * S} H${0.65 * S} L${1.35 * S},${-0.5 * S} L${2.15 * S},${-0.42 * S} V0 Z`, fill: C.navy, stroke: C.black, "stroke-width": 1.5 }, body);
   el("path", { d: `M${-0.72 * S},${-0.9 * S} H${-0.12 * S} V${-0.55 * S} H${-1.15 * S} Z M${0.02 * S},${-0.9 * S} H${0.58 * S} L${1.05 * S},${-0.55 * S} H${0.02 * S} Z`, fill: C.gray_light }, body);
   el("text", { x: 0.25 * S, y: -0.16 * S, "text-anchor": "middle", "font-size": 15, "font-weight": 700, fill: C.gold, "font-family": "Roboto, sans-serif" }, body).textContent = "3017";

@@ -88,6 +88,7 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
   const LIMIT = 10; // percent
 
   const svg = svgBox(width, height, "A wind turbine in gusty wind that powers the lights of a house through a circuit of a capacitor, a resistor, and an inductor");
+  svg.classList.add("me-light-scene");   // a night sky in both themes
   const ground = height - 34;
   el("rect", { x: 0, y: 0, width, height: ground, fill: C.navy }, svg);
   el("rect", { x: 0, y: ground, width, height: height - ground, fill: C.gray, opacity: 0.5 }, svg);

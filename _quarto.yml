@@ -78,6 +78,7 @@ format:
       - assets/demo-fold.html
       - assets/callout-open.html
       - assets/theme-ojs.html
+      - assets/theme-switch.html
 
 # Python runs in the browser through Pyodide (quarto-live).
 pyodide:

@@ -586,7 +586,7 @@ export function spacecraftScene({ width = 640, height = 220 } = {}) {
   const plumes = [];
   // Panels, body, antenna.
   for (const s of [-1, 1]) {
-    el("rect", { x: -14, y: s > 0 ? 26 : -86, width: 28, height: 60, fill: C.navy, "fill-opacity": 0.75, stroke: C.black, "stroke-width": 1.2 }, g);
+    el("rect", { x: -14, y: s > 0 ? 26 : -86, width: 28, height: 60, fill: C.blue, "fill-opacity": 0.6, stroke: C.black, "stroke-width": 1.2 }, g);
     for (let k = 1; k < 4; k++) el("line", { x1: -14, x2: 14, y1: (s > 0 ? 26 : -86) + 15 * k, y2: (s > 0 ? 26 : -86) + 15 * k, stroke: C.gray_light, "stroke-width": 0.8 }, g);
     el("line", { x1: 0, x2: 0, y1: 18 * s, y2: 26 * s, stroke: C.black, "stroke-width": 2 }, g);
   }

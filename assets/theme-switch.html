@@ -1,0 +1,19 @@
+<script>
+// Move the light/dark switch from beside the book title to its own labeled row
+// under the search box in the sidebar, where readers can find it. Quarto's
+// toggle code finds the button by its class, so it keeps working after the move.
+(function () {
+  const button = document.querySelector(".sidebar-header .quarto-color-scheme-toggle");
+  const search = document.querySelector("#quarto-sidebar .sidebar-search");
+  if (!button || !search) return;
+  const row = document.createElement("div");
+  row.className = "me-theme-row";
+  const label = document.createElement("span");
+  label.className = "me-theme-label";
+  label.textContent = "Dark mode";
+  button.appendChild(label);
+  button.classList.remove("px-1");
+  row.appendChild(button);
+  search.parentElement.after(row);
+})();
+</script>

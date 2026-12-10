@@ -50,12 +50,32 @@ function capArrowheads(node, parent) {
   }
 }
 
+// Unicode subscript letters (aₜ, vₒ, ωₙ) are missing from most math and sans
+// fonts and show as boxes, so a run of subscripts that contains one is drawn as
+// a lowered, smaller tspan instead. Runs of subscript digits alone (x₁) are kept
+// as they are, since every font has those.
+const SUB = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "₊": "+", "₋": "−", "₌": "=", "₍": "(", "₎": ")",
+  "ₐ": "a", "ₑ": "e", "ₒ": "o", "ₓ": "x", "ₕ": "h", "ₖ": "k", "ₗ": "l", "ₘ": "m", "ₙ": "n", "ₚ": "p", "ₛ": "s", "ₜ": "t", "ᵢ": "i", "ⱼ": "j", "ᵣ": "r", "ᵤ": "u", "ᵥ": "v" };
+const SUB_RUN = new RegExp(`[${Object.keys(SUB).join("")}]+`, "g");
+const SUB_LETTER = /[ₐₑₒₓₕₖₗₘₙₚₛₜᵢⱼᵣᵤᵥ]/;
+
+function setText(t, text) {
+  let last = 0;
+  for (const m of text.matchAll(SUB_RUN)) {
+    if (!SUB_LETTER.test(m[0])) continue;
+    if (m.index > last) t.appendChild(document.createTextNode(text.slice(last, m.index)));
+    el("tspan", { "baseline-shift": "sub", "font-size": "72%" }, t).textContent = [...m[0]].map((c) => SUB[c]).join("");
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) t.appendChild(document.createTextNode(text.slice(last)));
+}
+
 function mathText(parent, x, y, text, { size = 18, anchor = "middle", color = C.black, baseline = "middle" } = {}) {
   const t = el("text", {
     x, y, "text-anchor": anchor, "dominant-baseline": baseline,
     "font-family": MATH_FONT, "font-style": "italic", "font-size": size, fill: color,
   }, parent);
-  t.textContent = text;
+  setText(t, text);
   return t;
 }
 
@@ -64,7 +84,7 @@ function sansText(parent, x, y, text, { size = 12, anchor = "start", color = C.n
     x, y, "text-anchor": anchor, "dominant-baseline": baseline,
     "font-family": SANS_FONT, "font-size": size, fill: color, "font-weight": weight,
   }, parent);
-  t.textContent = text;
+  setText(t, text);
   return t;
 }
 

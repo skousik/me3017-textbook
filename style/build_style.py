@@ -105,6 +105,8 @@ def block_scss(mode="light"):
     lines = [f"$me-mode: {mode};"]
     lines += [f"$me-{css_name(n)}: {h};" for n, h in pairs]
     lines.append("$me-palette: (" + ", ".join(f'"{css_name(n)}": $me-{css_name(n)}' for n, _ in pairs) + ");")
+    # The light palette in both themes, for scenes that keep their light colors (.me-light-scene).
+    lines.append("$me-palette-light: (" + ", ".join(f'"{css_name(n)}": {h}' for n, h in colors()) + ");")
     return lines
 
 

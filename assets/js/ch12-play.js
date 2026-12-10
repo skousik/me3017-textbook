@@ -35,6 +35,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
 
   // Scene: the lander descends over the Moon's surface; altitude scale on the left.
   const svg = svgBox(width, height, "A lander descending toward the Moon's surface, with its altitude, speed, and fuel");
+  svg.classList.add("me-light-scene");   // a night sky and gray Moon in both themes
   const top = 24, ground = height - 40, hMax = 66;
   const Y = (h) => ground - ((ground - top) * h) / hMax;
   el("rect", { x: 0, y: 0, width, height: ground, fill: C.navy }, svg);
@@ -132,7 +133,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
     pts = [[0, s.v]];
     flying = mode === "auto";
     status.textContent = mode === "manual" ? "Fire the engine to start." : "";
-    status.setAttribute("fill", C.white);
+    status.setAttribute("fill", C.navy);
     draw();
     if (flying) go();
   }
@@ -155,7 +156,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
     pts.push([s.t, s.v]);
     lastRun = pts.slice();
     if (v <= soft) { status.textContent = `Soft landing at ${v.toFixed(1)} m/s, with ${s.fuel.toFixed(1)} s of fuel left!`; status.setAttribute("fill", C.correct); }
-    else if (v <= hard) { status.textContent = `Hard landing at ${v.toFixed(1)} m/s: the legs bent.`; status.setAttribute("fill", C.buzz_gold); }
+    else if (v <= hard) { status.textContent = `Hard landing at ${v.toFixed(1)} m/s: the legs bent.`; status.setAttribute("fill", C.gold_dark); }
     else { status.textContent = `Crash at ${v.toFixed(1)} m/s.`; status.setAttribute("fill", C.orange); }
   }
 
