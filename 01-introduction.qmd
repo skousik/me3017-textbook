@@ -18,11 +18,11 @@ import { systemsGallery, blockDiagram, crankSchematic, cliffScene, simulateCliff
 [George E. P. Box and Norman R. Draper, *Empirical Model-Building and Response Surfaces*]{.epigraph-author}
 :::
 
-A drone holds its position in a gust, a car drifts sideways into a parking spot, and a robot arm swings a payload to a stop.
-Each of these machines works because an engineer predicted how it would move before building it.
-This course teaches you to make those predictions with differential equations, and to use them to choose the inputs that make a machine do what you want.
+Consider a drone holding its position in a gust, a car drifting sideways into a parking spot, or a robot arm picking and placing a payload.
+Each of these systems works because an engineer predicted how it would move before building it.
+This course, System Dynamics, teaches you to make those predictions with differential equations, and to use them to choose the inputs that make a system do what you want.
 
-In this chapter, we set up the vocabulary for the rest of the course.
+In this introductory chapter, we set up the vocabulary for the rest of the course.
 @sec-motivation shows the kinds of systems we model.
 @sec-systems defines systems, dynamics, models, and control.
 @sec-linearity defines linearity, the property that makes most of the course's tools work.
@@ -31,13 +31,16 @@ In this chapter, we set up the vocabulary for the rest of the course.
 
 By the end of this chapter, you should be able to:
 
-1. describe a system by its inputs and outputs, and draw it as a block diagram;
+1. describe a system by its inputs and outputs, and draw a simple block diagram;
 2. tell a static system from a dynamic one;
-3. classify a differential equation model as linear time-invariant, linear time-varying, or nonlinear;
-4. explain the difference between open-loop and closed-loop control;
-5. test whether a function or a system is linear;
-6. transpose, add, and multiply vectors and matrices; and
-7. add, multiply, and divide complex numbers in rectangular and polar form.
+3. classify a differential equation model as linear or nonlinear, and time-invariant or time-varying; and
+4. explain the difference between open-loop and closed-loop control.
+
+We also provide a review of how to
+
+1. test whether a function or a system is linear;
+2. transpose, add, and multiply vectors and matrices, and find the determinant of a $2 \times 2$ matrix; and
+3. add, multiply, and divide complex numbers in rectangular and polar form.
 
 ::: {.callout-tip}
 ## How to use the demos in this chapter
@@ -51,8 +54,8 @@ The sliders work while it loads.
 
 ## Systems Around Us {#sec-motivation}
 
-We start with three machines from robotics research, drawn in @fig-systems.
-They look different, but each one is modeled the same way, by a set of differential equations that relate what we can command to how the machine moves.
+To motivate the study of system dynamics, we start with three machines from robotics research, drawn in @fig-systems.
+Though they look different, each one is modeled the same way, by a set of differential equations that relate what we can command to how the machine moves.
 
 ```{ojs}
 //| echo: false
@@ -68,12 +71,12 @@ Its flight controller measures the drone's position and tilt hundreds of times p
 ::: {.demo}
 [Demo 1.1: fly a drone to a point]{.demo-title}
 
-If you click anywhere in the sky, the drone plans a path to that point and flies it.
+If you click anywhere in the scene, the drone plans a path to that point and flies it.
 The dashed blue curve is the plan, which changes the drone's acceleration as smoothly as possible, using the closed-form solution of [Mueller, Hehn, and D'Andrea (2013)](https://hiperlab.berkeley.edu/wp-content/uploads/2018/05/2013_AComputationallyEfficientAlgorithmforState-To-StateQuadrocopterTrajectoryGenerationAndFeasibilityVerification.pdf).
 The planner picks the shortest flight time that keeps the thrust and tilt within the drone's limits.
 A feedback controller then tilts the drone to follow the plan.
 The arrows above the rotors show their thrusts.
-Click again in mid-flight to change the goal, or press *Gust of wind* and watch the controller bring the drone back.
+Click again in mid-flight to change the goal, or press *Gust of wind* and watch the controller resist a wind disturbance while attempting to still track the plan.
 
 ```{ojs}
 //| echo: false
@@ -82,12 +85,12 @@ droneDemo()
 :::
 
 We command a car with its throttle, brake, and steering angle.
-Its path results from these inputs.
-Autonomous cars plan a path and then track it.
-To track the path, an autonomous car needs a model that predicts how it responds to steering at each speed.
+Its trajectory (i.e., a solution to a differential equation) results from these inputs.
+Autonomous cars plan a trajectory and then track it.
+To track the trajectory, an autonomous car needs a model that predicts how it responds to steering at each speed.
 Near the limit of grip, the tires slide sideways, so the car responds to steering very differently.
 Stunt drivers use this sliding to *drift-park*, swinging a car sideways into a parallel-parking spot not much longer than the car.
-Robotics research has used a model of the sliding tires to plan drift-parking maneuvers that provably reach the spot without hitting the cars around it ([Chung et al., 2024](https://arxiv.org/abs/2402.15604); [Chung et al., 2025](https://arxiv.org/abs/2409.13195)).
+Robotics researchers have used dynamic models of these kinds of aggressive maneuvers, with tire slip, to plan drift-parking trajectories that always reach the spot without hitting the cars around it ([Chung et al., 2024](https://arxiv.org/abs/2402.15604); [Chung et al., 2025](https://arxiv.org/abs/2409.13195)).
 
 ::: {.demo}
 [Demo 1.2: drift-park a car]{.demo-title}
@@ -97,7 +100,7 @@ At the flick time, the driver performs a *Scandinavian flick*, steering briefly 
 Once the car slides at about 50° to its direction of travel, the driver pulls the handbrake, and the car slides sideways until it stops.
 Choose the speed, the steering angle, and the flick time so that the car stops in the green spot without hitting anything.
 Each speed has a steering angle that leaves the car parallel to the curb, so find that angle first and then adjust the flick time.
-The car follows a single-track model with sliding tires, like the model in the first paper above.
+The car is described by a single-track model with sliding tires, like the model in the first paper above.
 Each tire turns red as its *slip angle*, the angle between the way the tire points and the way it moves, grows toward about 10°, where these tires reach the limit of their grip and slide.
 
 :::: {layout-ncol=2}
@@ -148,7 +151,7 @@ driftFig = driftDemo()
 ```
 :::
 
-A robot arm moves its hand by applying a torque at each joint.
+A robot arm moves its end effector (i.e., gripper) by applying a torque at each joint.
 Each torque accelerates the links, but the links also push on each other, so a torque at the shoulder also moves the elbow.
 Fast, accurate motion therefore needs a model of how the joints interact.
 
@@ -166,24 +169,25 @@ armDemo()
 ```
 :::
 
-All three machines share a structure.
-We choose inputs (thrusts, steering, torques), and the machine's state evolves according to physics.
+All three systems in the demos above share a structure.
+We choose inputs (thrusts, steering, torques), and the system's state evolves according to physics.
 We observe outputs (position, path, hand location).
 The rest of this course builds the tools to model that evolution and to choose the inputs.
 
 ### What You Should Get out of This Course {#sec-course-goals}
 
-The machines in @fig-systems are nonlinear and have many moving parts, but much of how they behave is captured by *linear* differential equations.
+The systems shown in @fig-systems are typically mathematically modeled with nonlinear differential equations, but much of their behavior is captured well by *linear* differential equations.
 Linear models are useful for three reasons.
 
 First, many different systems share the same linear differential equation.
-A car suspension, a circuit with a resistor, inductor, and capacitor, and water flowing between two tanks can all be modeled by the same second-order equation, so one analysis covers all of them.
+A car suspension, a circuit with a resistor, inductor, and capacitor, and water flowing between two tanks can all be modeled by the same second-order equation.
+So, one only needs to learn to analyze this one equation to understand much of the behavior of all of these systems.
 
 Second, you have already solved these equations in a differential equations course.
 First- and second-order linear [ordinary differential equations]{.def term="ordinary differential equation" aka="ODE"} (ODEs) in one variable are the core of this course.
-Here we put them to engineering use.
+Here, we put them to engineering use.
 
-Third, MATLAB and Python make it easy to automate the analysis and control of linear systems.
+Third, Python and MATLAB make it easy to automate the analysis and control of linear systems.
 Most demos in this book come with code in both languages, which you can run, edit, and reuse.
 
 No model is exact, as the statistician George Box put it in a phrase engineers repeat often: "All models are wrong, but some are useful."
@@ -191,14 +195,13 @@ We return to this idea in @sec-models, where a demo shows how wrong a simple mod
 
 ## Systems, Dynamics, and Control {#sec-systems}
 
-This section defines the four terms that the rest of the course depends on.
-We say what a system is, what makes a system dynamic, what a model is, and what it means to control a system.
+We now define the four terms that the rest of the course depends on: we say what a system is, what makes a system dynamic, what a model is, and what it means to control a system.
 
 ### What Is a System? {#sec-what-system}
 
 A [component]{.def uses="no"} is a single unit, such as a gear, a spring, or a battery.
 A [system]{.def} is a combination of components that act together to perform a task.
-Systems appear in every engineering domain:
+Systems appear in every engineering domain, including
 
 - mechanical systems, such as a gearbox, an engine, or a suspension;
 - electrical systems, such as a microprocessor, a solar panel, or a computer screen;
@@ -206,7 +209,7 @@ Systems appear in every engineering domain:
 - thermal systems, such as a refrigerator, an intercooler, or a building's heating and cooling.
 
 We describe a system by what goes in and what comes out (@fig-block-system).
-An [input]{.def} is a stimulus that we apply to the system, and an [output]{.def} is a consequence that we observe.
+An [input]{.def} is a stimulus that we apply to the system, while an [output]{.def} is a consequence that we observe.
 The drawing in @fig-block-system is a [block diagram]{.def}, in which each block is a system and each arrow is a signal that varies with time.
 
 ```{ojs}
@@ -222,7 +225,7 @@ Systems split into two kinds by how their outputs depend on their inputs.
 A system is [static]{.def term="static system"} if its present output depends only on its present input.
 A system is [dynamic]{.def term="dynamic system"} if its present output depends on its past input as well.
 
-A dynamic system has memory.
+A dynamic system has memory: its present and future evolution (i.e., motion) depends on its past.
 We model memory with ordinary differential equations.
 We will often write a dynamic system's model in the form
 
@@ -474,12 +477,12 @@ Most of this course is about LTI models, because the Laplace transform of @sec-s
 
 #### Time Invariance
 
-A system is [time-invariant]{.def aka="time invariance"} if delaying its input delays its output by the same amount and changes nothing else.
+A system is [time-invariant]{.def aka="time invariance"} if delaying its input delays its output by the same amount, while changing nothing else.
 Let a system map an input $u(t)$ to an output $y(t)$.
 The system is time-invariant if, for every delay $\delta$, the input $u(t - \delta)$ produces the output $y(t - \delta)$.
-For a system that has no input, such as $\dot{x} = f(x)$, the test is whether a delayed solution $x(t - \delta)$ still satisfies the same ODE.
-An ODE in which time appears only through $x$ and its derivatives passes this test.
-An ODE in which $t$ appears on its own fails the test, so the model is time-varying.
+For a system that has no input, such as $\dot{x} = f(x)$, it is time-invariant if a delayed solution $x(t - \delta)$ still satisfies the same ODE.
+An ODE in which time appears only through $x$ and its derivatives passes this delay test.
+On the other hand, an ODE in which $t$ appears on its own fails the delay test, so the model is time-varying.
 
 **Example.** Is $\dot{x}(t) = 2t\,x(t)^2$ time-invariant?
 
@@ -533,8 +536,7 @@ in which $x$ is the cart's position and every coefficient is constant.
 }
 ```
 
-A car's speed gives a nonlinear model.
-The car's acceleration is the difference between the driving acceleration $u$ from the engine and the aerodynamic drag, which grows with the square of speed:
+A car's speed is often described by a nonlinear model, because the car's acceleration is the difference between the driving acceleration $u$ from the engine and the aerodynamic drag, which grows with the square of speed:
 
 $$
 \ddot{x} = u - c_d\,\dot{x}^2 ,
@@ -559,8 +561,8 @@ A [controller]{.def aka="compensator"}, also called a compensator, computes the 
 Controllers come in two kinds, depending on whether they measure the output.
 In [open-loop control]{.def aka="open loop, open-loop controller"} (@fig-open-loop), the input does not depend on the output.
 The controller uses what it knows about the plant ahead of time to turn the reference into an input.
-A microwave, a toaster, and a thrown football are open loop, since none of them adjusts to what happens after it starts.
-An open-loop controller cannot correct for a [disturbance]{.def}, an unmeasured input such as a gust of wind or a hill, because it never sees the disturbance's effect.
+A microwave, a toaster, and a thrown football are open loop, since they do not adjust to what happens after they start operating or moving.
+An open-loop controller cannot correct for a [disturbance]{.def}, an unmeasured input (such as a gust of wind for a drone, or a hill for a car), because it never sees the disturbance's effect.
 
 ```{ojs}
 //| echo: false
@@ -778,8 +780,7 @@ A closed-loop controller measures the output and corrects the error, so it can r
 
 #### Modeling, Analysis, and Control
 
-Controlling a dynamic system takes three steps.
-The units of this course follow them.
+Controlling a dynamic system takes three steps, which are also how we organize this course.
 
 1. [Modeling]{.def term="modeling" uses="no"} derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
 2. [Analysis]{.def term="analysis" uses="no"} derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
@@ -807,8 +808,7 @@ f(x_1 + x_2) &= f(x_1) + f(x_2) && \text{(additivity)}
 $$ {#eq-linearity}
 
 Together, the two properties say that $f(a_1 x_1 + a_2 x_2) = a_1 f(x_1) + a_2 f(x_2)$, which is called [superposition]{.def}.
-The input to $f$ need not be a number.
-It can be a vector, or even a whole function of time, as it is when $f$ is a system that maps an input signal to an output signal.
+The input to $f$ need not be just a scalar number; it can be a vector, or even a whole function of time, as it is when $f$ is a system that maps an input signal to an output signal.
 
 A function whose graph is a straight line is not necessarily linear.
 For $f(x) = mx + b$ with $b \neq 0$, homogeneity fails, since
@@ -817,15 +817,14 @@ $$
 f(2x) = 2mx + b \neq 2mx + 2b = 2f(x) .
 $$
 
-Such a function is called [affine]{.def}.
+This particular kind of function (linear plus a constant offset) is called [affine]{.def}.
 Every linear function satisfies $f(0) = 0$, which gives a quick test: if $f(0) \neq 0$, then $f$ is not linear.
 
 ### Why Linearity Matters {#sec-linear-why}
 
 A [linear combination]{.def} of $x_1$ and $x_2$ is $a_1 x_1 + a_2 x_2$, where the coefficients $a_1$ and $a_2$ are scalars.
 A linear dynamic system is one whose ODE is a linear combination of a dependent variable and its derivatives, as in @eq-intro-smd.
-For such a system, superposition holds for the map from input to output (with zero initial conditions).
-The response to a sum of inputs is the sum of the responses to each input, and doubling the input doubles the response.
+For such a system, superposition holds for the map from input to output (with zero initial conditions); for example, the response to a sum of inputs is the sum of the responses to each input, and doubling the input doubles the response.
 
 Superposition is why linear systems are easy to analyze.
 We can break a complicated input into simple pieces, find the response to each piece, and add the results.
@@ -1004,8 +1003,8 @@ plt.show()
 :::
 :::
 
-The four models pass and fail different tests.
-The LTI model passes both.
+We test each model for linearity (via superposition) and time-invariance.
+The LTI model passes both tests.
 The model with a constant term $0.5$ is time-invariant, but it fails superposition, because the constant drives $x$ away from zero even with no input; it is affine, like $mx + b$.
 The time-varying model satisfies superposition but fails time invariance, because the coefficient $\cos t$ makes the response depend on when the input arrives.
 The nonlinear model is time-invariant.
@@ -1020,8 +1019,7 @@ Linearity and time invariance are separate properties, but the LTI systems that 
 
 ### Examples of Linear Operations {#sec-linear-examples}
 
-Several operations that we use constantly are linear.
-Checking @eq-linearity for each is a good exercise.
+Several operations that we use frequently are linear, so checking @eq-linearity for each is a good exercise.
 
 ::: {.realworld}
 A drone's flight computer uses all three operations below, since it integrates its gyroscope's readings to track its tilt, estimates its climb rate from the rate of change of its altitude, and mixes its thrust and torque commands into four motor commands with a fixed linear combination.
@@ -1070,14 +1068,14 @@ Because of this linearity, the transform turns linear ODEs into algebra.
 ## Review: Math Notation {#sec-math-review}
 
 One way to think of this course is as applied differential equations for engineers.
-Before we use that math, we review the notation for numbers, vectors, and matrices that every later chapter uses.
+So, since we are building on a background of math, we now review the notation for numbers, vectors, and matrices that the later chapters use.
 Vectors and matrices matter most in @sec-ss, which writes a whole system as one matrix equation.
 
 ::: {#key-u1-notation .callout-important title="Key idea"}
 Math letters and symbols, such as $t$, $x$, $y$, $\alpha$, and $\beta$, have no meaning of their own.
 They mean only what we define them to mean.
-Instead of the "$x$ axis" of a plot, it is better to say the *horizontal axis*, or to name the axis after the variable it actually represents.
-For example, in this course we often use the horizontal axis to represent time.
+As a key example, instead of the "$x$ axis" of a plot, it is better to say the *horizontal axis*, or to name the axis after the variable it actually represents.
+In particular, in this course, we often use the horizontal axis to represent time.
 :::
 
 ### Grammar and References {#sec-math-grammar}
@@ -1099,10 +1097,10 @@ The symbol $\in$ means "in," and $\mathbb{R}$ is the real number line, which is 
 We call $x$ a [scalar]{.def}.
 The name comes from scaling.
 If $y \in \mathbb{R}$ is another number, then the product $xy$ is $y$ scaled by $x$.
-There are three common ways to write this product, $xy = x \times y = x \cdot y$.
+There are three common ways to write this product: $xy = x \times y = x \cdot y$.
 
 We use $\mathbb{N}$ for the [natural numbers]{.def term="natural number" aka="counting number" uses="no"}, also called the counting numbers, so $\mathbb{N} = \{1, 2, 3, \ldots\}$.
-In this book, counting starts at 1.
+For the math in this book, and in MATLAB, counting starts at 1 (note, in Python, counting starts at 0).
 We use $\mathbb{Z}$ for the [integers]{.def term="integer" uses="no"}, so $\mathbb{Z} = \{\ldots, -2, -1, 0, 1, 2, \ldots\}$.
 Curly brackets denote a [set]{.def uses="no"}, which is a collection of objects.
 Every natural number and every integer is also a real number, so $\mathbb{N}$ and $\mathbb{Z}$ are [subsets]{.def term="subset"} of $\mathbb{R}$.
@@ -1240,6 +1238,43 @@ A row vector times a column vector is a $1 \times 1$ matrix, which is a scalar, 
 $$
 x \cdot y = x^\top y = \begin{bmatrix} 1 & 2 \end{bmatrix} \begin{bmatrix} 3 \\ 2 \end{bmatrix} = 7 .
 $$
+
+#### Determinant
+
+A matrix is [square]{.def term="square matrix" uses="no"} if it has as many rows as columns.
+The [determinant]{.def} of a square matrix $M \in \mathbb{R}^{n \times n}$ is a scalar, written $\det M$.
+Let $m_{ij}$ be the entry in row $i$ and column $j$ of $M$.
+For a $1 \times 1$ matrix, the determinant is the entry itself, so $\det M = m_{11}$.
+For $n \geq 2$, we define the determinant in terms of smaller determinants, by expanding along the first row:
+
+$$
+\det M = \sum_{j=1}^{n} (-1)^{1+j} \, m_{1j} \det M_{1j} ,
+$$ {#eq-math-det}
+
+where $M_{1j}$ is the $(n-1) \times (n-1)$ matrix left after deleting row 1 and column $j$ of $M$.
+The signs alternate, starting with $+$ on the first entry.
+Expanding along any other row or column gives the same value, with the sign $(-1)^{i+j}$ on the entry in row $i$ and column $j$, so we usually expand along the row or column with the most zeros.
+
+For a $2 \times 2$ matrix, @eq-math-det has two terms, and each smaller determinant is a single entry:
+
+$$
+\det \begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc .
+$$ {#eq-math-det2}
+
+In words, the determinant of a $2 \times 2$ matrix is the product of the main-diagonal entries minus the product of the other two entries.
+For example, the matrix $B$ in @eq-math-matrices has
+
+$$
+\det B = (1)(-1) - (0)(0) = -1 .
+$$
+
+The determinant also has a geometric meaning.
+Multiplying every vector in a region of $\mathbb{R}^2$ by $M$ multiplies the region's area by $|\det M|$, and a negative determinant means that $M$ also flips the region over.
+The matrix $B$ reflects every vector across the horizontal axis, so it keeps areas the same and flips them, which matches $\det B = -1$.
+
+A square matrix has an inverse exactly when its determinant is nonzero.
+A square matrix whose determinant is zero is [singular]{.def term="singular matrix"}, and it squashes every region of $\mathbb{R}^2$ onto a line or a point.
+In @sec-ss, we use determinants to invert matrices and to find their eigenvalues.
 
 ## Review: Complex Numbers {#sec-complex}
 
@@ -1406,12 +1441,13 @@ for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
 
 Key Ideas:
 
-- [A model is a deliberate simplification](#key-u1-model), and we judge it by whether its predictions are accurate enough for the decision at hand.
+- [A model is a deliberate simplification](#key-u1-model).
+We judge the quality of a model by whether its predictions are accurate enough for the decision at hand.
 - [A closed-loop controller measures the output and corrects the error](#key-u1-feedback), so it can reject disturbances and tolerate model errors.
   An open-loop controller relies entirely on its model.
 - [A system is linear if superposition holds](#key-u1-linearity).
   The LTI systems of this course are both linear and time-invariant.
-- [Math symbols mean only what we define them to mean](#key-u1-notation), so name each axis of a plot after the variable it shows.
+- [Math symbols mean only what we define them to mean](#key-u1-notation).
 
 Other results:
 
@@ -1420,4 +1456,5 @@ Other results:
 - LTI models have constant coefficients, and LTV models have coefficients that change with time.
   Nonlinear models contain nonlinear functions of the dependent variable or its derivatives.
 - A matrix product $XY$ exists only when $X$ has as many columns as $Y$ has rows.
+- The determinant of a $2 \times 2$ matrix is $ad - bc$ (@eq-math-det2), and a square matrix has an inverse exactly when its determinant is nonzero.
 - Complex numbers add most easily in rectangular form, and multiply or divide most easily in polar form.
