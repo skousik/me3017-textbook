@@ -125,13 +125,25 @@ drawDiagram({
 Two points in @eq-tf-def are easy to get wrong.
 First, the initial conditions are zero, because a transfer function describes how the system responds to its input alone; the response to initial conditions is computed separately, as in @sec-solving.
 Second, $G(s)$ is a ratio of transforms, not the transform of a ratio.
-In general, $Y(s)/U(s) \neq \mathcal{L}[y(t)/u(t)]$, since the Laplace transform of a quotient is not the quotient of the transforms.
+In general,
+$$
+\frac{Y(s)}{U(s)} \neq \mathcal{L}\left[\frac{y(t)}{u(t)}\right],
+$$
+since the Laplace transform of a quotient is not the quotient of the transforms.
 
 A transfer function is a function of $s$ alone.
-For example, $A(s) = s^2/(s^2 + 1)$, $B(s) = -1/\big((s + 1)(s - 1)\big)$, $C(s) = s^2 + 2s + 3$, and $D(s) = e^{-2s}/s$ are all transfer functions.
-The expression $e(t)/u(t)$ is not one, because it contains functions of time.
-Neither is $(\dot{x}(t) + 2)/(s^2 + 3)$, which mixes a time derivative with $s$.
-An equation such as $F(s) = (2F(s) + 3)/(G(s) + s)$ defines $F$ only implicitly; solving it for $F(s)$ gives a transfer function.
+The list below marks which expressions are transfer functions.
+
+::: {.tf-list}
+- [✓]{.tf-yes} $\displaystyle A(s) = \frac{s^2}{s^2 + 1}$
+- [✓]{.tf-yes} $\displaystyle B(s) = \frac{-1}{(s + 1)(s - 1)}$
+- [✓]{.tf-yes} $\displaystyle C(s) = s^2 + 2s + 3$
+- [✓]{.tf-yes} $\displaystyle D(s) = \frac{e^{-2s}}{s}$
+- [✗]{.tf-no} $\displaystyle \frac{e(t)}{u(t)}$ is not a transfer function, because it contains functions of time.
+- [✗]{.tf-no} $\displaystyle \frac{\dot{x}(t) + 2}{s^2 + 3}$ is not a transfer function, because it mixes a time derivative with $s$.
+- [✗]{.tf-no} $\displaystyle F(s) = \frac{2F(s) + 3}{G(s) + s}$ is not a transfer function as written, because it defines $F$ only implicitly.
+  Solving it for $F(s)$ gives a transfer function.
+:::
 
 ::: {#key-u4-descriptions .callout-important title="Key idea"}
 A transfer function, a linear ODE, a state-space model (@sec-ss), and a block diagram are four descriptions of the same linear time-invariant system.

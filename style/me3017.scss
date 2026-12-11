@@ -656,3 +656,26 @@ details.kw-entry > ul > li { margin-bottom: 0.3rem; }
 .kw-ctx strong { color: $me-navy; }
 a.kw-def { font-weight: 700; }
 h2.kw-letter { color: $me-gold-dark; margin-top: 1.2rem; }
+
+// Check and cross marks that sort examples into yes and no (e.g. which
+// expressions are transfer functions). The symbol carries the meaning, so the
+// color only reinforces it.
+.tf-yes, .tf-no {
+  display: inline-block;
+  width: 1.3em;
+  font-weight: 700;
+}
+// The list keeps the usual bullet indent, and each mark sits where the
+// bullet would be, so the items line up with ordinary bulleted lists.
+.tf-list ul {
+  list-style: none;
+}
+.tf-list li {
+  margin-bottom: 0.6rem;
+}
+.tf-list li > .tf-yes,
+.tf-list li > .tf-no {
+  margin-left: -1.3em;
+}
+.tf-yes { color: var(--me-correct); }
+.tf-no { color: var(--me-emphasis); }
