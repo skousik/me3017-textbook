@@ -26,6 +26,11 @@ Profs. Jun Ueda, Ye Zhao, and Nader Sadegh kindly provided early versions of the
 Dr. Jacob Blevins and Mr. Bin Kwon have co-instructed the course with me, and provided many worked examples and homework or exam questions.
 And thank you to the innumerable students who have caught so many errors in the notes, homework, and exams.
 
+Anthropic's Claude Opus 5.5 (High Effort) was used extensively to write this book, especially all the interactive demos.
+I provided Claude with my course notes, developed over the past four years, and asked it to create this book; I've been prompting it to refine the demos and text, add more demos, and so on.
+That said, I accept responsibility for all the words and content of the book!
+So, please report errors or suggestions with the *Report an issue* link in the sidebar!
+
 ## Draft status {.unnumbered}
 
 This draft contains all twelve units of the course.
