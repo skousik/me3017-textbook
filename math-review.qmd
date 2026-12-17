@@ -1,0 +1,661 @@
+---
+engine: markdown
+---
+
+```{ojs}
+//| echo: false
+//| output: false
+import { fmt } from "./assets/js/me3017.js"
+import { complexFigure } from "./assets/js/ch01.js"
+```
+
+# Math Review {#sec-appendix-math}
+
+This appendix collects the math that the rest of the book uses without stopping to derive it.
+@sec-math-review sets out the notation for scalars, vectors, and matrices, and reviews determinants and inverses.
+@sec-complex reviews complex numbers and Euler's formula, which the Laplace transform in @sec-solving-odes relies on.
+@sec-eig reviews eigenvalues and eigenvectors, which @sec-ss and @sec-stab use to test stability.
+@sec-pf reviews partial fractions as a piece of algebra, which @sec-pfe then applies to inverse Laplace transforms.
+
+## Notation {#sec-math-review}
+
+One way to think of this course is as applied differential equations for engineers.
+So, since we are building on a background of math, we now review the notation for numbers, vectors, and matrices that the later chapters use.
+Vectors and matrices matter most in @sec-ss, which writes a whole system as one matrix equation.
+
+::: {#key-math-notation .callout-important title="Key idea"}
+Math letters and symbols, such as $t$, $x$, $y$, $\alpha$, and $\beta$, have no meaning of their own.
+They mean only what we define them to mean.
+As a key example, instead of the "$x$ axis" of a plot, it is better to say the *horizontal axis*, or to name the axis after the variable it actually represents.
+In particular, in this course, we often use the horizontal axis to represent time.
+:::
+
+### Grammar and References {#sec-math-grammar}
+
+Math is part of language, so we write each mathematical statement as part of a complete sentence, even when it sits on its own line.
+For example, $a = 2$ and
+
+$$
+b = 3
+$$ {#eq-math-example}
+
+are both statements in the middle of this sentence.
+The equation on its own line has a number, so we can refer to it as @eq-math-example.
+
+### Scalars and Sets {#sec-math-scalars}
+
+Consider a quantity $x \in \mathbb{R}$.
+The symbol $\in$ means "in," and $\mathbb{R}$ is the real number line, which is the set of all real numbers.
+We call $x$ a [scalar]{.def}.
+The name comes from scaling.
+If $y \in \mathbb{R}$ is another number, then the product $xy$ is $y$ scaled by $x$.
+There are three common ways to write this product: $xy = x \times y = x \cdot y$.
+
+We use $\mathbb{N}$ for the [natural numbers]{.def term="natural number" aka="counting number" uses="no"}, also called the counting numbers, so $\mathbb{N} = \{1, 2, 3, \ldots\}$.
+For the math in this book, and in MATLAB, counting starts at 1 (note, in Python, counting starts at 0).
+We use $\mathbb{Z}$ for the [integers]{.def term="integer" uses="no"}, so $\mathbb{Z} = \{\ldots, -2, -1, 0, 1, 2, \ldots\}$.
+Curly brackets denote a [set]{.def uses="no"}, which is a collection of objects.
+Every natural number and every integer is also a real number, so $\mathbb{N}$ and $\mathbb{Z}$ are [subsets]{.def term="subset"} of $\mathbb{R}$.
+We write this as $\mathbb{N} \subset \mathbb{R}$ and $\mathbb{Z} \subset \mathbb{R}$.
+
+### Vectors {#sec-math-vectors}
+
+A scalar is a single number, while a [vector]{.def} is a list of numbers.
+We write $x \in \mathbb{R}^n$, with $n \in \mathbb{N}$, to say that $x$ is a vector of $n$ real numbers.
+By default, a vector is a *column* of numbers, so $x$ has $n$ rows and 1 column, and its size is $n \times 1$.
+For example, with $n = 2$, let
+
+$$
+x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+\quad \text{and} \quad
+y = \begin{bmatrix} 3 \\ 2 \end{bmatrix} .
+$$ {#eq-math-vectors}
+
+Both vectors are in $\mathbb{R}^2$, which we also write as $\mathbb{R}^{2 \times 1}$ to show both dimensions.
+We call them *two-dimensional*, or 2-D.
+A scalar is a $1 \times 1$ vector.
+
+#### Transpose
+
+The [transpose]{.def} of a vector swaps its rows and columns, which turns a column into a row.
+We write the transpose with a superscript $\top$, as in
+
+$$
+x^\top = \begin{bmatrix} 1 & 2 \end{bmatrix} \in \mathbb{R}^{1 \times 2} .
+$$
+
+#### Addition and Subtraction
+
+We add and subtract vectors entry by entry, so the two vectors must have the same size.
+For the vectors in @eq-math-vectors,
+
+$$
+\begin{aligned}
+x + y &= \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 + 3 \\ 2 + 2 \end{bmatrix}
+= \begin{bmatrix} 4 \\ 4 \end{bmatrix} \quad \text{and} \\
+x - y &= \begin{bmatrix} 1 \\ 2 \end{bmatrix} - \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 - 3 \\ 2 - 2 \end{bmatrix}
+= \begin{bmatrix} -2 \\ 0 \end{bmatrix} .
+\end{aligned}
+$$
+
+#### Multiplication
+
+There are many kinds of vector multiplication, and we use two of them in this course.
+The first is [scalar multiplication]{.def}, which multiplies every entry of a vector by the same scalar.
+For example,
+
+$$
+2x = 2 \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 2 \times 1 \\ 2 \times 2 \end{bmatrix}
+= \begin{bmatrix} 2 \\ 4 \end{bmatrix} .
+$$
+
+The second is the [inner product]{.def}, also called the [dot product]{.def} because we write it with a dot.
+It takes two vectors of the same size and multiplies each entry of one by the matching entry of the other.
+Then it adds those products, so the result is a scalar.
+For example,
+
+$$
+x \cdot y = \begin{bmatrix} 1 \\ 2 \end{bmatrix} \cdot \begin{bmatrix} 3 \\ 2 \end{bmatrix}
+= (1 \times 3) + (2 \times 2) = 7 .
+$$
+
+### Matrices {#sec-math-matrices}
+
+A vector is a single column of numbers, while a [matrix]{.def aka="matrices"} has rows and columns of numbers.
+We use capital letters for matrices.
+A matrix $M \in \mathbb{R}^{n \times m}$ has $n$ rows and $m$ columns.
+For example, consider
+
+$$
+A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \in \mathbb{R}^{2 \times 3}
+\quad \text{and} \quad
+B = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \in \mathbb{R}^{2 \times 2} .
+$$ {#eq-math-matrices}
+
+#### Transpose
+
+The transpose of a matrix turns each column into a row, in order, so the first column becomes the first row.
+Another way to see it is as a reflection of the entries across the [main diagonal]{.def}, which runs from the top-left entry down and to the right.
+For example,
+
+$$
+A^\top = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix} \in \mathbb{R}^{3 \times 2} .
+$$
+
+A matrix that equals its own transpose is [symmetric]{.def term="symmetric matrix"}.
+Since $B^\top = B$, the matrix $B$ is symmetric.
+The matrix $B$ is also [diagonal]{.def term="diagonal matrix"}, because every entry off its main diagonal is zero.
+
+#### Multiplication
+
+We write the product of two matrices by placing them side by side, with no symbol between them.
+Each entry of the product $BA$ is the dot product of a row of $B$ with a column of $A$.
+The entry in row $i$ and column $k$ of $BA$ comes from row $i$ of $B$ and column $k$ of $A$.
+For example,
+
+$$
+\begin{aligned}
+BA &= \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+\begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \\
+&= \begin{bmatrix}
+1 \cdot 1 + 0 \cdot 4 & 1 \cdot 2 + 0 \cdot 5 & 1 \cdot 3 + 0 \cdot 6 \\
+0 \cdot 1 - 1 \cdot 4 & 0 \cdot 2 - 1 \cdot 5 & 0 \cdot 3 - 1 \cdot 6
+\end{bmatrix} \\
+&= \begin{bmatrix} 1 & 2 & 3 \\ -4 & -5 & -6 \end{bmatrix} \in \mathbb{R}^{2 \times 3} .
+\end{aligned}
+$$
+
+Each dot product needs a row and a column of the same length.
+So the product $XY$ exists only when the number of *columns* of $X$ equals the number of *rows* of $Y$.
+For $X \in \mathbb{R}^{n \times m}$ and $Y \in \mathbb{R}^{m \times p}$, the product $XY$ is in $\mathbb{R}^{n \times p}$.
+The product $YX$ exists only if $p = n$.
+Even then, it usually differs from $XY$, so the order of a matrix product matters.
+For the matrices in @eq-math-matrices, $AB$ does not exist, because $A$ has 3 columns and $B$ has 2 rows.
+The product $A^\top B$ does exist, and it is in $\mathbb{R}^{3 \times 2}$.
+
+A vector is a matrix with one column, so the same rule multiplies a matrix by a vector.
+For the $x$ in @eq-math-vectors,
+
+$$
+Bx = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+= \begin{bmatrix} 1 \\ -2 \end{bmatrix} .
+$$
+
+The rule also connects matrix products to the dot product.
+A row vector times a column vector is a $1 \times 1$ matrix, which is a scalar, so
+
+$$
+x \cdot y = x^\top y = \begin{bmatrix} 1 & 2 \end{bmatrix} \begin{bmatrix} 3 \\ 2 \end{bmatrix} = 7 .
+$$
+
+#### Determinant
+
+A matrix is [square]{.def term="square matrix" uses="no"} if it has as many rows as columns.
+The [determinant]{.def} of a square matrix $M \in \mathbb{R}^{n \times n}$ is a scalar, written $\det M$.
+Let $m_{ij}$ be the entry in row $i$ and column $j$ of $M$.
+For a $1 \times 1$ matrix, the determinant is the entry itself, so $\det M = m_{11}$.
+For $n \geq 2$, we define the determinant in terms of smaller determinants, by expanding along the first row:
+
+$$
+\det M = \sum_{j=1}^{n} (-1)^{1+j} \, m_{1j} \det M_{1j} ,
+$$ {#eq-math-det}
+
+where $M_{1j}$ is the $(n-1) \times (n-1)$ matrix left after deleting row 1 and column $j$ of $M$.
+The signs alternate, starting with $+$ on the first entry.
+Expanding along any other row or column gives the same value, with the sign $(-1)^{i+j}$ on the entry in row $i$ and column $j$, so we usually expand along the row or column with the most zeros.
+
+For a $2 \times 2$ matrix, @eq-math-det has two terms, and each smaller determinant is a single entry:
+
+$$
+\det \begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc .
+$$ {#eq-math-det2}
+
+In words, the determinant of a $2 \times 2$ matrix is the product of the main-diagonal entries minus the product of the other two entries.
+For example, the matrix $B$ in @eq-math-matrices has
+
+$$
+\det B = (1)(-1) - (0)(0) = -1 .
+$$
+
+The determinant also has a geometric meaning.
+Multiplying every vector in a region of $\mathbb{R}^2$ by $M$ multiplies the region's area by $|\det M|$, and a negative determinant means that $M$ also flips the region over.
+The matrix $B$ reflects every vector across the horizontal axis, so it keeps areas the same and flips them, which matches $\det B = -1$.
+
+A square matrix has an inverse exactly when its determinant is nonzero.
+A square matrix whose determinant is zero is [singular]{.def term="singular matrix"}, and it squashes every region of $\mathbb{R}^2$ onto a line or a point.
+In @sec-ss, we use determinants to invert matrices and to find their eigenvalues.
+
+#### Inverse
+
+The [identity matrix]{.def} $I$ is the square matrix with ones on its main diagonal and zeros everywhere else, so that $IM = MI = M$ for any $M$ of the same size.
+The [inverse]{.def term="matrix inverse"} of a square matrix $M$ is the matrix $M^{-1}$ with $MM^{-1} = M^{-1}M = I$.
+For a $2 \times 2$ matrix, swap the diagonal entries, negate the off-diagonal entries, and divide by the determinant:
+
+$$
+\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} .
+$$ {#eq-inv2}
+
+For example, the matrix $B$ of @eq-math-matrices has $\det B = -1$, and @eq-inv2 gives $B^{-1} = B$.
+
+## Complex Numbers {#sec-complex}
+
+The Laplace transform in @sec-solving-odes produces complex numbers, so we review them here.
+We define complex numbers, give their rectangular and polar forms, and list the operations we use.
+
+### Definitions {#sec-complex-def}
+
+The [imaginary unit]{.def} is $j = \sqrt{-1}$, so that $j^2 = -1$.
+Engineers write $j$ rather than $i$, because $i$ usually denotes electric current.
+A [complex number]{.def} is
+
+$$
+z = a + jb ,
+$$ {#eq-complex-rect}
+
+where $a$ and $b$ are real numbers.
+We call $a = \operatorname{Re}(z)$ the [real part]{.def} and $b = \operatorname{Im}(z)$ the [imaginary part]{.def}.
+@eq-complex-rect is the [rectangular form]{.def}.
+In this form, we plot $z$ as the point $(a, b)$ on the [complex plane]{.def}, whose horizontal axis is the real part and whose vertical axis is the imaginary part.
+
+The same point can be given by its distance from the origin and its angle from the positive real axis.
+The [magnitude]{.def} and [phase angle]{.def} of $z$ are
+
+$$
+|z| = \sqrt{a^2 + b^2}, \qquad \angle z = \operatorname{atan2}(b, a) ,
+$$ {#eq-complex-mag}
+
+where $\operatorname{atan2}$ is the two-argument arctangent, which places the angle in the correct quadrant.
+The plain $\tan^{-1}(b/a)$ gives the wrong angle when $a < 0$.
+[Euler's formula]{.def},
+
+$$
+e^{j\theta} = \cos\theta + j\sin\theta ,
+$$ {#eq-euler}
+
+turns these into the [polar form]{.def} $z = |z|\,e^{j\angle z}$.
+The [complex conjugate]{.def aka="conjugate"} of $z = a + jb$ is $\bar{z} = a - jb = |z|\,e^{-j\angle z}$, which is $z$ reflected across the real axis.
+
+### Operations {#sec-complex-ops}
+
+Each operation is easiest in one of the two forms.
+For $z_1 = a_1 + jb_1$ and $z_2 = a_2 + jb_2$, addition and subtraction work part by part in rectangular form:
+
+$$
+z_1 \pm z_2 = (a_1 \pm a_2) + j(b_1 \pm b_2) .
+$$
+
+Multiplication expands like a product of binomials, using $j^2 = -1$:
+
+$$
+z_1 z_2 = (a_1 a_2 - b_1 b_2) + j(a_1 b_2 + a_2 b_1) .
+$$
+
+In polar form, magnitudes multiply and angles add:
+
+$$
+z_1 z_2 = |z_1||z_2|\,e^{j(\angle z_1 + \angle z_2)} .
+$$ {#eq-complex-mult}
+
+Division is easiest in polar form, where magnitudes divide and angles subtract.
+In rectangular form, multiply the numerator and the denominator by the conjugate of the denominator, which makes the denominator real:
+
+$$
+\frac{z_1}{z_2} = \frac{z_1 \bar{z}_2}{z_2 \bar{z}_2} = \frac{(a_1 a_2 + b_1 b_2) + j(a_2 b_1 - a_1 b_2)}{a_2^2 + b_2^2} .
+$$
+
+A number times its conjugate is its squared magnitude, $z\bar{z} = |z|^2$, which is real.
+
+Use the demo below to check @eq-complex-mult.
+The product $z_1 z_2$ (purple) always has length $|z_1||z_2|$ and angle $\angle z_1 + \angle z_2$.
+
+::: {.demo}
+[Demo A.1: complex numbers in the plane]{.demo-title}
+
+:::: {layout-ncol=2}
+::::: {}
+```{ojs}
+//| echo: false
+viewof r1 = Inputs.range([0.2, 1.6], { value: 1.5, step: 0.05, label: "|z₁|" })
+```
+```{ojs}
+//| echo: false
+viewof th1 = Inputs.range([-180, 180], { value: 30, step: 1, label: "∠z₁ (deg)" })
+```
+:::::
+::::: {}
+```{ojs}
+//| echo: false
+viewof r2 = Inputs.range([0.2, 1.6], { value: 1.2, step: 0.05, label: "|z₂|" })
+```
+```{ojs}
+//| echo: false
+viewof th2 = Inputs.range([-180, 180], { value: 60, step: 1, label: "∠z₂ (deg)" })
+```
+:::::
+::::
+
+```{ojs}
+//| echo: false
+//| output: false
+cz = {
+  const rad = Math.PI / 180;
+  const z1 = [r1 * Math.cos(th1 * rad), r1 * Math.sin(th1 * rad)];
+  const z2 = [r2 * Math.cos(th2 * rad), r2 * Math.sin(th2 * rad)];
+  const prod = [z1[0] * z2[0] - z1[1] * z2[1], z1[0] * z2[1] + z1[1] * z2[0]];
+  const d = z2[0] ** 2 + z2[1] ** 2;
+  const quot = [(z1[0] * z2[0] + z1[1] * z2[1]) / d, (z2[0] * z1[1] - z1[0] * z2[1]) / d];
+  return { z1, z2, prod, quot };
+}
+clean = (v) => (Math.abs(v) < 1e-9 ? 0 : v)
+rect = (z) => `${fmt(clean(z[0]))} ${z[1] < -1e-9 ? "−" : "+"} j${fmt(Math.abs(clean(z[1])))}`
+polar = (z) => `${fmt(Math.hypot(z[0], z[1]))} ∠ ${fmt((Math.atan2(z[1], z[0]) * 180) / Math.PI)}°`
+```
+
+```{ojs}
+//| echo: false
+complexFigure({ z1: cz.z1, z2: cz.z2, R: 3 })
+```
+
+```{ojs}
+//| echo: false
+html`<div class="me-readout">
+z₁ = ${rect(cz.z1)} = ${polar(cz.z1)}<br>
+z₂ = ${rect(cz.z2)} = ${polar(cz.z2)}<br>
+z₁z₂ = ${rect(cz.prod)} = ${polar(cz.prod)}<br>
+z₁/z₂ = ${rect(cz.quot)} = ${polar(cz.quot)}
+</div>`
+```
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+#| input:
+#|   - r1
+#|   - th1
+#|   - r2
+#|   - th2
+import cmath
+import numpy as np
+
+# Python writes the imaginary unit as 1j. cmath.rect builds z from polar form.
+z1 = cmath.rect(r1, np.radians(th1))
+z2 = cmath.rect(r2, np.radians(th2))
+
+for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
+                ("z1 * z2", z1 * z2), ("z1 / z2", z1 / z2)]:
+    print(f"{name:9s} = {z.real:+.3f} {z.imag:+.3f}j"
+          f"   |z| = {abs(z):.3f}, angle = {np.degrees(cmath.phase(z)):+.1f} deg")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/appA/complex_ops.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/appA/complex_ops.m){.matlab-online target="_blank"}
+:::
+:::
+
+### Euler's Formula {#sec-euler}
+
+Euler's formula @eq-euler ties the exponential function to the sine and cosine.
+It is the reason that a system with complex poles oscillates, so it is worth seeing where it comes from.
+
+The Taylor series of the exponential is
+
+$$
+e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \frac{x^4}{4!} + \frac{x^5}{5!} + \cdots .
+$$
+
+Substitute $x = j\theta$, and use $j^2 = -1$, $j^3 = -j$, and $j^4 = 1$.
+The terms with even powers are real, and the terms with odd powers are imaginary, so
+
+$$
+e^{j\theta} = \left(1 - \frac{\theta^2}{2!} + \frac{\theta^4}{4!} - \cdots\right) + j\left(\theta - \frac{\theta^3}{3!} + \frac{\theta^5}{5!} - \cdots\right) .
+$$
+
+The first series is the Taylor series of $\cos\theta$, and the second is the Taylor series of $\sin\theta$, which proves @eq-euler.
+
+Since $\cos^2\theta + \sin^2\theta = 1$, the number $e^{j\theta}$ has magnitude 1 for every $\theta$.
+So $e^{j\theta}$ is the point on the [unit circle]{.def} at the angle $\theta$ from the positive real axis.
+By @eq-complex-mult, multiplying any complex number by $e^{j\theta}$ rotates it by $\theta$ without changing its magnitude.
+As time passes, $e^{j\omega t}$ goes around the unit circle at $\omega$ radians per second.
+
+Adding Euler's formula to its conjugate, $e^{-j\theta} = \cos\theta - j\sin\theta$, and subtracting it, gives the cosine and the sine as sums of exponentials,
+
+$$
+\cos\theta = \frac{e^{j\theta} + e^{-j\theta}}{2}, \qquad
+\sin\theta = \frac{e^{j\theta} - e^{-j\theta}}{2j} .
+$$ {#eq-euler-cos-sin}
+
+@sec-sinusoid uses the second of these to find the Laplace transform of $\sin\omega t$.
+
+Euler's formula also explains what an exponential with a complex exponent does over time.
+For a complex number $s = \sigma + j\omega$,
+
+$$
+e^{st} = e^{\sigma t}e^{j\omega t} = e^{\sigma t}\left(\cos\omega t + j\sin\omega t\right) .
+$$ {#eq-complex-exp}
+
+The real part $\sigma$ sets an envelope that grows if $\sigma > 0$ and decays if $\sigma < 0$, and the imaginary part $\omega$ sets how fast the signal oscillates inside that envelope.
+A real system's complex poles come in conjugate pairs $\sigma \pm j\omega$, and their two terms combine into one real signal.
+For any complex coefficient $c$,
+
+$$
+c\,e^{(\sigma + j\omega)t} + \bar{c}\,e^{(\sigma - j\omega)t} = 2|c|\,e^{\sigma t}\cos\left(\omega t + \angle c\right) .
+$$
+
+::: {#key-math-euler .callout-important title="Key idea"}
+The term $e^{st}$ with $s = \sigma + j\omega$ is an oscillation at the frequency $\omega$ inside an envelope $e^{\sigma t}$.
+It decays exactly when the real part $\sigma$ is negative.
+:::
+
+For this reason, the stability of a system is determined by the real parts of its poles (@sec-stab), whereas the frequency of its oscillations is determined by the imaginary parts (@sec-transient).
+
+## Eigenvalues and Eigenvectors {#sec-eig}
+
+In @sec-ss and @sec-stab, we decide whether a system is stable from the eigenvalues of its state matrix.
+Finding them uses the determinant (@eq-math-det).
+
+Multiplying a vector by a square matrix usually changes the vector's direction.
+A nonzero vector $v$ whose direction does not change is an [eigenvector]{.def} of the matrix $A$, and the factor by which $A$ scales it is the matching [eigenvalue]{.def} $\lambda$:
+
+$$
+Av = \lambda v .
+$$ {#eq-eig}
+
+Moving both terms to one side gives $(\lambda I - A)v = 0$.
+A nonzero $v$ can solve this only if $\lambda I - A$ has no inverse, since otherwise we could multiply both sides by the inverse and get $v = 0$.
+So the eigenvalues are the roots of the characteristic equation
+
+$$
+\det(\lambda I - A) = 0 ,
+$$ {#eq-char-poly}
+
+which is a polynomial equation of degree $n$ for an $n \times n$ matrix.
+An $n \times n$ matrix therefore has $n$ eigenvalues, counting repeated roots.
+
+For example, take
+
+$$
+A = \begin{bmatrix} 0 & 1 \\ -6 & -5 \end{bmatrix} .
+$$
+
+By @eq-math-det2,
+
+$$
+\det(\lambda I - A) = \det\begin{bmatrix} \lambda & -1 \\ 6 & \lambda + 5 \end{bmatrix} = \lambda(\lambda + 5) + 6 = \lambda^2 + 5\lambda + 6 = (\lambda + 2)(\lambda + 3) ,
+$$
+
+so the eigenvalues are $\lambda_1 = -2$ and $\lambda_2 = -3$.
+To find an eigenvector for $\lambda_1 = -2$, solve $(\lambda_1 I - A)v = 0$:
+
+$$
+\begin{bmatrix} -2 & -1 \\ 6 & 3 \end{bmatrix} \begin{bmatrix} v_1 \\ v_2 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix} .
+$$
+
+Both rows say $v_2 = -2v_1$, so $v = (1, -2)$ is an eigenvector.
+In the same way, $\lambda_2 = -3$ gives $v_2 = -3v_1$, so $(1, -3)$ is an eigenvector.
+Any nonzero multiple of an eigenvector is also an eigenvector, so we can scale each one however we like.
+Checking the first, $A(1, -2) = (-2, -6 + 10) = (-2, 4) = -2\,(1, -2)$.
+
+Two shortcuts catch arithmetic mistakes.
+The eigenvalues add up to the [trace]{.def} of $A$, the sum of its diagonal entries, and they multiply to $\det(A)$.
+Here, $-2 + (-3) = -5 = 0 + (-5)$ and $(-2)(-3) = 6 = \det(A)$.
+For a triangular matrix, whose entries on one side of the main diagonal are all zero, the eigenvalues are the diagonal entries.
+
+A real matrix can have complex eigenvalues, and they come in conjugate pairs.
+For example, $A = \begin{bmatrix} 0 & 1 \\ -5 & -2 \end{bmatrix}$ has the characteristic equation $\lambda^2 + 2\lambda + 5 = 0$, so its eigenvalues are $\lambda = -1 \pm 2j$.
+
+Eigenvalues matter for dynamics because of what they do in the state equation $\dot{x} = Ax$.
+If the initial state is an eigenvector, $x(0) = v$, then
+
+$$
+x(t) = e^{\lambda t}v
+$$
+
+solves the equation, since $\dot{x} = \lambda e^{\lambda t}v$ and $Ax = e^{\lambda t}Av = \lambda e^{\lambda t}v$.
+The state stays on the line through $v$ and is scaled by $e^{\lambda t}$.
+By @eq-complex-exp, that factor decays exactly when the real part of $\lambda$ is negative.
+
+::: {#key-math-eig .callout-important title="Key idea"}
+An eigenvector $v$ of $A$ is a direction that $A$ only scales, by its eigenvalue $\lambda$.
+In the state equation $\dot{x} = Ax$, a state that starts along $v$ stays along $v$ and evolves as $e^{\lambda t}$.
+:::
+
+@sec-ss-stability builds on this to show that $\dot{x} = Ax$ is stable exactly when every eigenvalue of $A$ has a negative real part.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import numpy as np
+
+A = np.array([[0, 1], [-6, -5]])
+
+# eig returns the eigenvalues, and the eigenvectors as the columns of V.
+# NumPy scales each eigenvector to unit length, so it is a multiple of the one in the text.
+lam, V = np.linalg.eig(A)
+for i in range(len(lam)):
+    v = V[:, i]
+    print(f"lambda = {lam[i]:+.3f}, v = ({v[0]:+.3f}, {v[1]:+.3f}), "
+          f"v scaled = (1, {v[1] / v[0]:+.3f})")
+print(f"sum of eigenvalues = {lam.sum():.3f}, trace(A) = {np.trace(A):.3f}")
+print(f"product of eigenvalues = {lam.prod():.3f}, det(A) = {np.linalg.det(A):.3f}")
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/appA/eigenvalues.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/appA/eigenvalues.m){.matlab-online target="_blank"}
+:::
+
+## Partial Fractions {#sec-pf}
+
+To add two fractions, we put them over a common denominator, as in
+
+$$
+\frac{1}{s + 1} - \frac{1}{s + 2} = \frac{(s + 2) - (s + 1)}{(s + 1)(s + 2)} = \frac{1}{(s + 1)(s + 2)} .
+$$
+
+Partial fractions run this calculation backward.
+They split a ratio of polynomials into a sum of simpler fractions, one group for each factor of the denominator.
+@sec-pfe uses them to invert Laplace transforms, since each simple fraction is in the table of transforms.
+This section treats them as algebra, with no transforms.
+
+### The Procedure {#sec-pf-procedure}
+
+Consider a ratio $F(s) = N(s)/D(s)$ of two polynomials.
+
+1. **Divide if needed.** If the degree of $N$ is not less than the degree of $D$, divide the polynomials first.
+   The result is a polynomial plus a ratio whose numerator has a lower degree than its denominator, and we expand only that ratio.
+   For example, $\dfrac{s^2 + 3s + 4}{s^2 + 3s + 2} = 1 + \dfrac{2}{s^2 + 3s + 2}$.
+2. **Factor the denominator** into linear factors $(s + a)$ and quadratic factors $(s^2 + bs + c)$ that have no real roots.
+3. **Write one group of terms for each factor**, using @tbl-pf.
+4. **Find the unknown coefficients**, by either of the two methods below.
+
+| Factor of $D(s)$ | Terms in the expansion |
+|---|---|
+| $(s + a)$ | $\dfrac{A}{s + a}$ |
+| $(s + a)^k$ | $\dfrac{A_1}{s + a} + \dfrac{A_2}{(s + a)^2} + \cdots + \dfrac{A_k}{(s + a)^k}$ |
+| $s^2 + bs + c$ with no real roots | $\dfrac{Bs + C}{s^2 + bs + c}$ |
+
+: The terms that each factor of the denominator contributes to a partial fraction expansion. {#tbl-pf}
+
+**Matching coefficients.** Multiply both sides by $D(s)$, expand, and set the coefficients of each power of $s$ equal.
+This always works, and it gives one linear equation for each unknown.
+
+**Substituting values of $s$.** The expansion holds for every $s$, so we may plug in any value we like.
+Plugging in a root of the denominator, after multiplying both sides by the factor that vanishes there, removes every term but one.
+For a factor $(s + a)$ that appears once, this gives
+
+$$
+A = \Big[(s + a)\,F(s)\Big]_{s = -a} .
+$$ {#eq-pf-coverup}
+
+This is sometimes called the cover-up method, because we cover up the factor $(s + a)$ in $F(s)$ and evaluate what is left at $s = -a$.
+
+### Examples {#sec-pf-examples}
+
+**A repeated factor.** Expand
+
+$$
+F(s) = \frac{s + 3}{(s + 1)^2(s + 2)} = \frac{A}{s + 2} + \frac{B_1}{s + 1} + \frac{B_2}{(s + 1)^2} .
+$$
+
+By @eq-pf-coverup at $s = -2$, $A = (-2 + 3)/(-2 + 1)^2 = 1$.
+Multiplying both sides by $(s + 1)^2$ and setting $s = -1$ removes the $A$ and $B_1$ terms, so $B_2 = (-1 + 3)/(-1 + 2) = 2$.
+That leaves $B_1$, which we find by plugging in $s = 0$: $F(0) = 3/2 = A/2 + B_1 + B_2 = 1/2 + B_1 + 2$, so $B_1 = -1$.
+The expansion is
+
+$$
+F(s) = \frac{1}{s + 2} - \frac{1}{s + 1} + \frac{2}{(s + 1)^2} .
+$$
+
+To check it, put the three terms back over the common denominator.
+The numerator is $(s + 1)^2 - (s + 1)(s + 2) + 2(s + 2) = s + 3$, as it should be.
+
+**A quadratic factor.** Expand
+
+$$
+F(s) = \frac{1}{s\,(s^2 + 1)} = \frac{A}{s} + \frac{Bs + C}{s^2 + 1} .
+$$
+
+By @eq-pf-coverup at $s = 0$, $A = 1/(0 + 1) = 1$.
+Multiplying both sides by $s\,(s^2 + 1)$ gives $1 = (s^2 + 1) + (Bs + C)\,s = (1 + B)s^2 + Cs + 1$.
+Matching the coefficients of $s^2$ and $s$ gives $B = -1$ and $C = 0$, so
+
+$$
+F(s) = \frac{1}{s} - \frac{s}{s^2 + 1} .
+$$
+
+The quadratic factor could also be split into the complex factors $(s + j)(s - j)$, with complex coefficients.
+@sec-pfe shows both ways of handling a pair of complex poles when inverting a transform.
+
+::: {.panel-tabset group="language"}
+## Python
+
+```{pyodide}
+import sympy as sp
+
+s = sp.symbols("s")
+print(sp.apart((s + 3) / ((s + 1)**2 * (s + 2)), s))
+print(sp.apart(1 / (s * (s**2 + 1)), s))
+```
+
+## MATLAB
+
+```matlab
+{{< include matlab/appA/partial_fractions.m >}}
+```
+
+[Open in MATLAB Online]({{< var matlab-online >}}matlab/appA/partial_fractions.m){.matlab-online target="_blank"}
+:::

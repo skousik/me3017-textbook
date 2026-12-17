@@ -28,7 +28,8 @@ import { figGallery, figElements, figSources, figNotation, figSeriesParallel, fi
 Almost every machine that we control has electrical parts.
 Sensors turn motion into voltages, circuits filter and amplify those voltages, and motors turn voltages back into motion.
 This chapter models circuits made of resistors, capacitors, and inductors with the same tools that we used for mechanical systems in @sec-elements and for transfer functions in @sec-tf.
-The main trick is [impedance]{.def}, which turns every circuit element into something that behaves like a resistor in the Laplace domain, so that circuit analysis becomes algebra.
+The main trick is [impedance]{.def}, which turns every circuit element into something that behaves like a resistor in the Laplace domain.
+We can then analyze any circuit of resistors, capacitors, and inductors with the same algebra that we use for circuits made only of resistors, instead of solving differential equations.
 
 In @sec-u6-intro, we look at systems that mix electrical and mechanical parts, and at a filter that cleans a noisy sensor signal.
 @sec-u6-elements defines the circuit elements, sources, and notation.
@@ -257,10 +258,10 @@ We can therefore solve them with the Laplace transform.
 ## History highlight: Georg Ohm
 [Georg Ohm](https://en.wikipedia.org/wiki/Georg_Ohm) (1789–1854) was a German physicist who did his research while teaching mathematics and physics at a Jesuit school in Cologne.
 With equipment that he built himself, he found that the current through a wire is proportional to the voltage across it.
-He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeitet* (*The Galvanic Circuit Investigated Mathematically*).
+He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeitet* (*The Galvanic Circuit Investigated Mathematically*) [@ohm1827galvanische].
 His school did not value the work.
 He resigned his post and in 1833 moved to the Polytechnic School of Nuremberg.
-Recognition came later, when the Royal Society awarded him its Copley Medal in 1841.
+Recognition came later, when the Royal Society awarded him its Copley Medal in 1841 [@mactutor-ohm].
 In 1861, British engineers proposed naming a unit of resistance after him.
 The International Electrical Congress adopted the ohm as an international unit in 1881.
 :::
@@ -366,10 +367,10 @@ plt.show()
 ::: {.callout-note collapse="false"}
 ## History highlight: Otis Boykin
 [Otis Boykin](https://en.wikipedia.org/wiki/Otis_Boykin) (1920–1982) was an American inventor who held more than 25 patents for electronic parts.
-In 1959 he patented a wire precision resistor, whose resistance was accurate and which was cheap and easy to manufacture.
+In 1959 he patented a wire precision resistor, whose resistance was accurate and which was cheap and easy to manufacture [@boykin1959resistor].
 Accurate, inexpensive resistors made it practical to build electronic controllers.
-Boykin's resistors were used in early IBM computers and guided missiles.
-He also designed a control unit for the artificial pacemaker.
+Boykin's resistors were used in early IBM computers and guided missiles [@lemelson-boykin].
+He also designed a control unit for the artificial pacemaker [@nihf-boykin].
 :::
 
 ### Sources and Notation {#sec-u6-sources}
@@ -423,8 +424,8 @@ figNotation()
 
 ## Impedance and Circuit Laws {#sec-u6-impedance}
 
-Circuits can be as hard to reason about as differential equations.
-So we use the same trick that the Laplace transform gave us in @sec-solving-odes, and turn circuit analysis into algebra.
+Each capacitor and inductor in a circuit contributes a differential equation, so analyzing a circuit directly in time means solving a system of ODEs.
+As in @sec-solving-odes, we take the Laplace transform instead, which turns each element law into an algebraic equation.
 
 ### Impedance {#sec-u6-z}
 
@@ -473,7 +474,7 @@ The current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
 Notice that each branch's share of the current is set by the *other* branch's impedance.
 
 ::: {#key-u6-impedance .callout-important title="Key idea"}
-Impedance makes every element look like a resistor.
+Impedance lets us analyze every circuit element as if it were a resistor.
 In the Laplace domain, we can combine resistors, capacitors, and inductors with the series, parallel, and divider rules that we know for resistors.
 :::
 
@@ -481,8 +482,8 @@ In the Laplace domain, we can combine resistors, capacitors, and inductors with 
 ## History highlight: Oliver Heaviside
 [Oliver Heaviside](https://en.wikipedia.org/wiki/Oliver_Heaviside) (1850–1925) was an English electrical engineer who left school at 16 and taught himself mathematics and electromagnetism.
 He coined the words *impedance*, *inductance*, and *admittance*.
-To solve circuit equations, he treated the derivative $d/dt$ as an algebraic quantity, which is the idea behind replacing derivatives by $s$ in this chapter.
-He also condensed Maxwell's equations of electromagnetism into the four vector equations taught today, and he showed that adding inductance to long telephone lines reduces distortion.
+To solve circuit equations, he treated the derivative $d/dt$ as an algebraic quantity, which is the idea behind replacing derivatives by $s$ in this chapter [@heaviside1893operators].
+He also condensed Maxwell's equations of electromagnetism into the four vector equations taught today, and he showed that adding inductance to long telephone lines reduces distortion [@mactutor-heaviside].
 Mathematicians criticized his methods as unproven, and he replied that he would not refuse his dinner just because he did not fully understand digestion.
 The unit step of @sec-step is named for him.
 :::
@@ -508,12 +509,11 @@ figKirchhoff()
 ::: {.callout-note collapse="false"}
 ## History highlight: Gustav Kirchhoff
 [Gustav Kirchhoff](https://en.wikipedia.org/wiki/Gustav_Kirchhoff) (1824–1887) was a German physicist.
-He stated his two circuit laws in 1845, while he was still a student at the University of Königsberg.
-At Heidelberg he worked with the chemist Robert Bunsen, and together they showed that each element gives off its own pattern of colors when heated, which founded spectroscopy.
-They used the method to discover two new elements, cesium and rubidium.
-He also coined the term *black body* in 1860.
-He asked how a black body's glow depends on its temperature.
-Max Planck answered the question in 1900 with the first quantum theory.
+He stated his two circuit laws in 1845, while he was still a student at the University of Königsberg [@kirchhoff1845durchgang; @mactutor-kirchhoff].
+At Heidelberg he worked with the chemist Robert Bunsen, and together they showed that each element gives off its own pattern of colors when heated, which founded spectroscopy [@kirchhoff1860chemische].
+They used the method to discover two new elements, cesium and rubidium [@kirchhoff1861chemische].
+He also coined the term *black body* in 1860 [@kirchhoff1860verhaltniss].
+He also asked how the light that a black body gives off depends on its temperature, a problem that Max Planck solved in 1900 with the first quantum theory.
 :::
 
 As a larger example, consider the circuit in @fig-u6-twoloop.
@@ -1248,9 +1248,9 @@ The function that it calls:
 ## History highlight: Edith Clarke
 [Edith Clarke](https://en.wikipedia.org/wiki/Edith_Clarke) (1883–1959) was the first woman employed professionally as an electrical engineer in the United States, hired by General Electric in 1922.
 Long power lines are hard to analyze by hand, because their resistance, inductance, and capacitance are spread along their whole length.
-Clarke invented a graphical calculator, patented in 1925, that solved the equations of a power line much faster than hand calculation.
+Clarke invented a graphical calculator, patented in 1925, that solved the equations of a power line much faster than hand calculation [@clarke1925calculator].
 The circuit builder in @sec-u6-builder does the same job for the circuits in this chapter, by writing and solving the circuit equations for you.
-In 1947 the University of Texas at Austin made her a professor of electrical engineering, the first woman in the United States to hold that position.
+In 1947 the University of Texas at Austin made her a professor of electrical engineering, the first woman in the United States to hold that position [@brittain1985clarke].
 :::
 
 ## Analogous Systems {#sec-u6-analogs}
@@ -1811,7 +1811,7 @@ Key Ideas:
 
 - [Each circuit element relates a voltage to a current, or to its derivative or integral](#key-u6-elements), through $v = Ri$, $i = C\,dv/dt$, or $v = L\,di/dt$.
   So circuit equations are linear ODEs.
-- [Impedance makes every element look like a resistor](#key-u6-impedance).
+- [Impedance lets us analyze every circuit element as if it were a resistor](#key-u6-impedance).
   The impedances $R$, $1/(Cs)$, and $Ls$ combine by the series, parallel, and divider rules for resistors.
 - [Kirchhoff's node and loop laws give linear equations](#key-u6-kirchhoff) in the Laplace-domain currents and voltages, and solving them for the output gives a transfer function.
 - [Two circuits in a row multiply their transfer functions only if the second draws no current from the first](#key-u6-loading), which an isolating amplifier ensures.

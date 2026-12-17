@@ -34,7 +34,9 @@ Engineers identify transfer functions for real machines.
 @sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion.
 A simple version of that model explains why a plane is bumpier at high speed.
 A vertical gust of speed $w$ tilts the airflow over the wing, which changes the lift in proportion to the airspeed $V$ and pushes the plane up or down.
-The plane then picks up vertical speed until it moves with the gust, so a steady gust stops being felt while a sudden one is felt fully.
+The plane then picks up vertical speed until it moves with the gust.
+At that point the airflow over the wing is no longer tilted, so the extra lift disappears.
+Passengers therefore feel a gust when it starts or changes, but a steady gust soon goes unnoticed.
 The transfer function from $w$ to the acceleration $a$ that the passengers feel is
 $$
 \frac{A(s)}{W(s)} = \frac{r s}{s + r}, \qquad r = \frac{\rho V S C_{L\alpha}}{2m},
@@ -928,8 +930,7 @@ plt.show()
 :::
 
 A smaller $\tau$ makes the approximation closer to a true derivative, which reduces the lag but lets more noise through.
-Choosing $\tau$ trades lag against noise.
-Engineers make this choice whenever they design the derivative term of a controller, as in @sec-control.
+Engineers typically choose $\tau$ to balance lag against noise whenever they design the derivative term of a controller, as in @sec-control.
 
 ## Block Diagrams {#sec-bd}
 
@@ -1409,4 +1410,5 @@ Other results:
 - A stable system's response to a step of size $a$ settles to $a\,G(0)$.
 - Physical systems have proper transfer functions.
   An improper transfer function contains pure derivatives, which amplify noise without bound.
-- Blocks in series multiply, blocks in parallel add, and a negative feedback loop reduces to $G/(1 + GH)$.
+- The transfer function of blocks in series is the product of their transfer functions, and the transfer function of blocks in parallel is their sum.
+  A negative feedback loop with forward transfer function $G$ and feedback transfer function $H$ reduces to $G/(1 + GH)$.

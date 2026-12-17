@@ -116,13 +116,13 @@ We want the systems we model or control to behave predictably, which means that 
 We also want our models to be physically plausible, so a model that predicts unbounded growth is either describing a real failure or is wrong.
 :::
 
-Instability is not only a property of textbook pendulums.
-A rocket stands on the thrust of its engine like a broom balanced on a fingertip.
-Without control, it tips over and breaks apart.
+Many real machines are also unstable on their own.
+Consider a rocket standing upright on the thrust of its main engine, like a broom balanced on a fingertip.
+Without control from its swiveling engine nozzle, it would tip over and break apart.
 Its flight computer measures the tilt and swivels the engine nozzle to push the tail back under the nose, much as your hand chases the bottom of the broom.
 
 In the demo below, you are the controller.
-A hand follows your mouse and carries a broom balanced upright.
+A cartoon hand follows your mouse, and you move it to keep a broom balanced upright on its fingertip.
 Linearized about upright, the broom's tilt has a pole at $s = +\sqrt{3g/2L}$, where $L$ is its length, so any small tilt grows exponentially until you correct it.
 A longer broom has a slower unstable pole, which gives you more time to react.
 The extra delay holds back the hand, as if your reactions were slower.
@@ -131,6 +131,7 @@ The extra delay holds back the hand, as if your reactions were slower.
 [Demo 10.1: balance a broom]{.demo-title}
 
 Press *Start*, then move the mouse left and right to keep the broom from falling past 60°.
+When the broom falls, press the space bar or click the scene to start a new run.
 Once you can balance the 3 m broom, shorten it, or add delay, and find where you can no longer keep it up.
 Your own reaction time adds to the delay.
 For a broom of length $L$, no controller that reacts in proportion to the tilt and its rate can balance it once the total delay exceeds $\sqrt{2}/p$, where $p$ is the unstable pole.
@@ -301,10 +302,10 @@ We come back to this effect in @sec-u10-delay.
 ## History highlight: Katherine Johnson
 [Katherine Johnson](https://en.wikipedia.org/wiki/Katherine_Johnson) (1918–2020) was a mathematician at NASA's Langley Research Center.
 A spacecraft's motion around the Earth is nonlinear, so its path has no general formula and must be computed numerically from its state equations (@sec-state), one small step at a time.
-Johnson computed the trajectory for Alan Shepard's 1961 flight, the first by an American in space.
-Before John Glenn's orbital flight in 1962, he asked that she check the electronic computer's orbit calculations by hand.
-Her [1960 report](https://ntrs.nasa.gov/citations/19980227091) with Ted Skopinski showed how to aim a rocket at burnout so that its satellite passes over a chosen point on the Earth.
-She received the Presidential Medal of Freedom in 2015.
+Johnson computed the trajectory for Alan Shepard's 1961 flight, the first by an American in space [@shetterly2016johnson].
+Before John Glenn's orbital flight in 1962, he asked that she check the electronic computer's orbit calculations by hand [@shetterly2016johnson].
+Her [1960 report](https://ntrs.nasa.gov/citations/19980227091) with Ted Skopinski showed how to aim a rocket at burnout so that its satellite passes over a chosen point on the Earth [@skopinski1960azimuth].
+She received the Presidential Medal of Freedom in 2015 [@mactutor-johnson].
 The 2016 film *Hidden Figures* tells part of her story.
 :::
 
@@ -609,14 +610,14 @@ The example with only positive coefficients shows that the quick test is not eno
 ::: {.callout-note collapse="false"}
 ## History highlight: Edward Routh and Adolf Hurwitz
 [Edward Routh](https://en.wikipedia.org/wiki/Edward_Routh) (1831–1907) was born in Quebec and became the most successful mathematics coach at the University of Cambridge.
-He placed first in the 1854 Tripos examination, just ahead of James Clerk Maxwell.
+He placed first in the 1854 Tripos examination, just ahead of James Clerk Maxwell [@mactutor-routh].
 Between 1855 and 1888 he coached over 600 students, and 28 of them also placed first.
-In 1868, Maxwell asked how to tell from a governor's equations whether it is stable.
+In 1868, Maxwell asked how to tell from a governor's equations whether it is stable [@maxwell1868governors].
 Routh answered with the table in this section.
-His essay on the stability of motion won the Adams Prize in 1877.
-[Adolf Hurwitz](https://en.wikipedia.org/wiki/Adolf_Hurwitz) (1859–1919) was a German mathematician who mentored the young David Hilbert and Hermann Minkowski at Königsberg.
-At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a turbine's speed regulator.
-In 1895, Hurwitz answered with the determinant test below, without knowing of Routh's work.
+His essay on the stability of motion won the Adams Prize in 1877 [@routh1877treatise].
+[Adolf Hurwitz](https://en.wikipedia.org/wiki/Adolf_Hurwitz) (1859–1919) was a German mathematician who mentored the young David Hilbert and Hermann Minkowski at Königsberg [@mactutor-hurwitz].
+At ETH Zurich, his colleague Aurel Stodola asked him about the stability of a turbine's speed regulator [@bissell1989stodola].
+In 1895, Hurwitz answered with the determinant test below, without knowing of Routh's work [@hurwitz1895bedingungen].
 :::
 
 ### Hurwitz's Determinants {#sec-u10-hurwitz}
@@ -971,7 +972,8 @@ Gravity now puts a pole in the right half-plane, at $s = +4.05$.
 With P control, the branch from $+4.05$ moves left and meets the branch from $-4.85$ just to the right of the imaginary axis.
 The two then split into a complex pair that follows the ±60° asymptotes.
 For every gain, at least one pole stays in the right half-plane, so the pendulum falls.
-With an ideal motor, $\tau_\text{m} = 0$, the same P controller balances the pendulum for every $K > mg\ell$, so the motor's lag is what defeats it.
+With an ideal motor, $\tau_\text{m} = 0$, the same P controller balances the pendulum for every $K > mg\ell$.
+This means that P control fails here because of the motor's lag.
 With PD control, the zero pulls both branches left.
 The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 0.98$ N·m/rad.
 At this gain, the motor's restoring torque per radian of tilt matches gravity's toppling torque.
@@ -985,10 +987,10 @@ An extra pole, such as the lag of a slow motor, bends it to the right, toward in
 ::: {.callout-note collapse="false"}
 ## History highlight: Walter Evans
 [Walter Evans](https://en.wikipedia.org/wiki/Walter_R._Evans) (1920–1999) was an American control engineer who studied electrical engineering at Washington University in St. Louis and UCLA.
-He invented the root locus method in 1948, along with the *Spirule*, a plastic disk and arm for adding up the angles in the angle condition by hand.
-He worked as an engineer at General Electric, Rockwell International, and Ford Aeronautic Company.
-His 1954 textbook *Control System Dynamics* brought the method into control courses.
-He received ASME's Rufus Oldenburger Medal in 1987 and the Richard E. Bellman Control Heritage Award in 1988.
+He invented the root locus method in 1948, along with the *Spirule*, a plastic disk and arm for adding up the angles in the angle condition by hand [@evans1948graphical; @evans1950control].
+He worked as an engineer at General Electric, Rockwell International, and Ford Aeronautic Company [@a2c2-evans].
+His 1954 textbook *Control System Dynamics* brought the method into control courses [@evans1954control].
+He received ASME's Rufus Oldenburger Medal in 1987 and the Richard E. Bellman Control Heritage Award in 1988 [@a2c2-evans].
 His grandmother, Eveline Allen Burgess, was the U.S. women's chess champion from 1907 to 1920, and she taught him to play.
 :::
 
@@ -1062,9 +1064,9 @@ The product of the two roots equals the constant term.
 ::: {.answer}
 At $\theta^\star = 0$, the eigenvalues solve $\lambda^2 + c\lambda + 4 = 0$.
 Both have negative real parts whenever $c > 0$, so the hanging pendulum is stable.
-At $\theta^\star = \pi$, they solve $\lambda^2 + c\lambda - 4 = 0$.
+At $\theta^\star = \pi$, the eigenvalues solve $\lambda^2 + c\lambda - 4 = 0$.
 The product of the roots is $-4$, so one root is positive, which makes the upright pendulum unstable for every $c$.
-This is @fig-u10-motivation in equations.
+These eigenvalues agree with @fig-u10-motivation, where a small nudge dies out for the hanging pendulum but grows for the upright one.
 :::
 
 In the demo below, the arrows show $f(x)$ in the state plane.
@@ -1232,7 +1234,7 @@ This test only describes a region around the equilibrium, which can be small.
 From a linearization, we cannot tell how far the state can stray from the equilibrium and still return.
 It also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
-With [Lyapunov's second method]{.def}, we can answer these questions using energy-like functions of the state.
+With [Lyapunov's second method]{.def}, we can answer these questions using energy-like functions of the state [@lyapunov1992general].
 It is outside the scope of this course.
 ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
 :::
@@ -1240,12 +1242,12 @@ ME 6402 (Nonlinear Control Systems) and ME 6444 (Nonlinear Systems) cover it.
 ::: {.callout-note collapse="false"}
 ## History highlight: Aleksandr Lyapunov
 [Aleksandr Lyapunov](https://en.wikipedia.org/wiki/Aleksandr_Lyapunov) (1857–1918) was a Russian mathematician who studied under Pafnuty Chebyshev at St. Petersburg University.
-Chebyshev set him the problem of which shapes a rotating mass of fluid can hold, a question about how planets form.
+Chebyshev set him the problem of which shapes a rotating mass of fluid can hold, a question about how planets form [@mactutor-lyapunov].
 This problem led Lyapunov to ask when any motion is stable.
-His 1892 doctoral thesis, *The General Problem of the Stability of Motion*, introduced both of the methods named after him.
-Engineers paid little attention to it until the 1950s, when control researchers in the Soviet Union and then the United States used his second method to analyze nonlinear control systems.
+His 1892 doctoral thesis, *The General Problem of the Stability of Motion*, introduced both of the methods named after him [@lyapunov1992general].
+Engineers paid little attention to it until the 1950s, when control researchers in the Soviet Union and then the United States used his second method to analyze nonlinear control systems [@parks1992lyapunov; @kalman1960control].
 He also proved a general form of the central limit theorem of probability in 1901.
-His brother Sergei was a composer, and another brother, Boris, studied Slavic languages.
+His brother Sergei was a composer, and another brother, Boris, studied Slavic languages [@mactutor-lyapunov].
 :::
 
 ## Stability in the Frequency Domain {#sec-u10-freq}
@@ -1289,7 +1291,7 @@ If $\varphi = -180°$, then $-y$ is exactly in phase with $e$, so the feedback r
 If, in addition, $|L(j\omega)| \ge 1$, the signal that comes back is at least as large as the one that went in, so it can sustain itself or grow with no input at all.
 
 ::: {.demo}
-[Demo 10.6: phase lag flips the sign of feedback]{.demo-title}
+[Demo 10.6: feeding a sinusoid back with phase lag]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1386,7 +1388,7 @@ The precise statement is the [Nyquist stability criterion]{.def aka="Nyquist cri
 ### The Nyquist Stability Criterion {#sec-u10-nyquist}
 
 By @eq-u10-closed-loop, the closed-loop poles are the roots of $1 + L(s) = 0$.
-In 1932, Harry Nyquist showed how to count the roots in the right half-plane from the Nyquist plot of $L$ alone, the curve of $L(j\omega)$ in the complex plane that @sec-u8-nyquist introduces.
+In 1932, Harry Nyquist [-@nyquist1932regeneration] showed how to count the roots in the right half-plane from the Nyquist plot of $L$ alone, the curve of $L(j\omega)$ in the complex plane that @sec-u8-nyquist introduces.
 
 ::: {#key-u10-nyquist .callout-important title="Key idea"}
 Let $P$ be the number of poles of $L(s)$ in the right half-plane.
@@ -1618,14 +1620,14 @@ The closer the curve passes to $-1$, the closer the loop is to oscillating on it
 :::
 
 For loops where $L(s)$ is itself stable and its gain crosses 1 only once, such as the loops in the rest of this chapter, the phase-lag intuition and the criterion agree.
-The phase margin and the gain margin turn that agreement into two numbers.
+For these loops, two numbers called the phase margin (@sec-u10-pm) and the gain margin (@sec-u10-gm) measure how far the loop is from oscillating on its own.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Harry Nyquist
 [Harry Nyquist](https://en.wikipedia.org/wiki/Harry_Nyquist) (1889–1976) emigrated from Sweden to the United States in 1907 and earned a PhD in physics at Yale in 1917.
-He then worked on telegraph and telephone transmission at AT&T and Bell Laboratories.
-In 1928 he showed that a channel with a bandwidth of $B$ hertz can carry at most $2B$ independent pulses per second, an idea behind today's rule for how fast a signal must be sampled.
-In 1932 he published the stability criterion named for him, which decides whether a feedback loop is stable by counting how many times the curve of $L(j\omega)$ in the complex plane circles the point $-1$.
+He then worked on telegraph and telephone transmission at AT&T and Bell Laboratories [@brittain2010nyquist].
+In 1928 he showed that a channel with a bandwidth of $B$ hertz can carry at most $2B$ independent pulses per second, an idea behind today's rule for how fast a signal must be sampled [@nyquist1928certain].
+In 1932 he published the stability criterion named for him, which decides whether a feedback loop is stable by counting how many times the curve of $L(j\omega)$ in the complex plane circles the point $-1$ [@nyquist1932regeneration].
 :::
 
 ### Phase Margin {#sec-u10-pm}
@@ -2111,8 +2113,8 @@ Each factor of 100 in $\delta$ shortens that time by about $\ln 100 \approx 4.6$
 
 ::: {#key-u10-cancel .callout-important title="Key idea"}
 Never cancel an unstable pole with a zero.
-The unstable mode stays inside the system.
-Model errors, initial conditions, or disturbances bring it back.
+Cancellation removes the unstable pole from the transfer function, but the unstable mode is still part of the system.
+Therefore, any model error, nonzero initial condition, or disturbance can excite that mode, which would then grow without bound.
 Stabilize an unstable plant with feedback instead, which moves its poles.
 :::
 
@@ -2289,18 +2291,16 @@ As $T$ grows, the phase curve tilts down faster while the magnitude curve stays 
 The phase margin shrinks until the step response rings and then grows.
 A larger gain $K$ moves the crossover to a higher frequency, where the same delay costs more phase, so a fast loop tolerates less delay.
 The wrapped plot crosses −180° many times, but the crossing that matters is the one near the gain crossover.
-The problem is not that the closed loop becomes unstable for some input frequencies.
-Stability does not depend on the input at all.
-Once the delay uses up the phase margin at $\omega_c$, the whole closed loop is unstable.
+Because the plot is drawn against input frequency, it can look as if the loop becomes unstable only for inputs near certain frequencies.
+Stability does not depend on the input, though, because it is determined by the closed-loop poles alone.
+Once the delay uses up the phase margin at $\omega_c$, a pair of closed-loop poles crosses into the right half-plane, so the response to any input or disturbance grows.
 
 The rocket of Demo 10.2 failed the same way.
 Its closed-loop poles reach the imaginary axis at the delay $T^\star$ where $e^{-j\omega T^\star}$ cancels the phase lead of the controller at the crossover frequency.
 For the default gains, that frequency is about 3.1 rad/s and $T^\star \approx 0.24$ s.
 
-Delays are everywhere in engineered systems.
-A digital controller needs time to sample, compute, and send its command.
-Air reaches the front of a car or an airplane before it reaches the rear surfaces.
-A human operator reacts about 0.2 s after seeing a change.
+Almost every real feedback loop contains some delay, so this limit applies well beyond the rocket.
+Examples include the time a digital controller takes to read its sensors and compute a new command, the time air takes to travel from the front of a car or an airplane to its rear surfaces, and the roughly 0.2 s that a human operator takes to react to a change.
 
 ::: {#key-u10-delay .callout-important title="Key idea"}
 A time delay adds phase lag without changing the gain, so it reduces the phase margin at the crossover frequency.
@@ -2331,4 +2331,5 @@ Other results:
 
 - A system is BIBO stable if every bounded input gives a bounded output.
   For a rational transfer function without cancelled poles, this is the same as asymptotic stability.
-- A marginally stable system resonates.
+- The natural response of a marginally stable system neither decays nor grows.
+  However, an input at the frequency of its imaginary-axis poles makes the output grow without bound (resonance), so the system is not BIBO stable.

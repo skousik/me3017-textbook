@@ -36,8 +36,9 @@ Choose the spring stiffness $k$ and the damping $b$ at each axle, and the truck'
 The truck starts again whenever you move a slider.
 The chart shows the bed's vertical acceleration under the crate.
 The gray line is your previous run.
-Soft springs let the suspension hit its bump stops, while stiff springs pass every rock straight to the bed.
-You will have to balance the two.
+If the springs are too soft, the suspension compresses until it hits its bump stops.
+If they are too stiff, each rock jolts the bed almost as hard as it jolts the wheels.
+Look for a stiffness between these extremes, while adjusting the damping to settle the bouncing between rocks.
 
 ```{ojs}
 //| echo: false
@@ -156,10 +157,10 @@ A translational spring at its neutral length $\ell$ and stretched by $x$ (left);
 ::: {.callout-note collapse="false"}
 ## History highlight: Robert Hooke
 [Robert Hooke](https://en.wikipedia.org/wiki/Robert_Hooke) (1635–1703) was an English scientist who in 1662 became the first Curator of Experiments of the Royal Society.
-He found the law of the spring in 1660 but first published it as the anagram "ceiiinosssttuv," which claimed credit for the result without giving it away.
-In 1678 he revealed the solution, *ut tensio, sic vis*, Latin for "as the extension, so the force."
+He found the law of the spring in 1660 but first published it as the anagram "ceiiinosssttuv," which claimed credit for the result without giving it away [@hooke1676helioscopes; @mactutor-hooke].
+In 1678 he revealed the solution [@hooke1678potentia], *ut tensio, sic vis*, Latin for "as the extension, so the force."
 His work on springs led to the balance spring, which let portable watches keep accurate time.
-His 1665 book *Micrographia* showed drawings made through a microscope and coined the word "cell."
+His 1665 book *Micrographia* [@hooke1665micrographia] showed drawings made through a microscope and coined the word "cell."
 He also argued with Isaac Newton over credit for the inverse-square law of gravity.
 :::
 
@@ -437,8 +438,7 @@ $$
 \left(m_2 + N^2 m_1\right)\ddot{x}_2 = \left(N m_1 - m_2\right) g .
 $$ {#eq-pulley-general}
 
-A block and tackle therefore trades distance for force, just as a gear train trades speed for torque.
-The number of segments $N$ plays the role of the gear ratio $n_2/n_1$.
+A block and tackle therefore works like a gear train, with the number of segments $N$ in place of the gear ratio $n_2/n_1$.
 More pulleys let a lighter weight lift the load, but the weight has to fall farther to do it.
 
 ::: {.demo}
@@ -582,12 +582,12 @@ A force between two bodies appears on both diagrams, equal and opposite, and the
 ::: {.callout-note collapse="false"}
 ## History highlight: Isaac Newton
 [Isaac Newton](https://en.wikipedia.org/wiki/Isaac_Newton) (1642–1727) was an English mathematician and physicist.
-He stated his three laws of motion and his law of gravitation in the *Principia* (1687).
+He stated his three laws of motion and his law of gravitation in the *Principia* (1687) [@newton1687principia].
 Every free body diagram in this chapter applies them.
 To describe motion that changes continuously, he developed calculus at about the same time as Gottfried Leibniz.
-The two argued bitterly over who was first.
+The two argued bitterly over who was first [@westfall1980never].
 The dot notation $\dot{x}$ that this book uses for time derivatives is Newton's.
-In his later years he ran England's Royal Mint, where he personally pursued counterfeiters.
+In his later years he ran England's Royal Mint, where he personally pursued counterfeiters [@westfall1980never].
 :::
 
 ### Newton's Laws for Rotation and the Parallel Axis Theorem {#sec-parallel-axis}
@@ -693,7 +693,8 @@ $$ {#eq-smd-tf}
 
 The function $G(s)$, which depends only on the system and not on the input, is called the system's [transfer function]{.def}.
 Unit 4 develops transfer functions in detail.
-For now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses share their character.
+For now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses have the same poles.
+Both responses therefore decay at the same rates and, when the poles are complex, oscillate at the same frequency.
 
 Use the panel below to see how the three parameters change the motion.
 The animation replays whenever you change a value.
@@ -1625,9 +1626,9 @@ print(f"max |T + V + D - E0 - W| = {np.max(np.abs(T + V + D - E0 - W)):.2e} J")
 ::: {.callout-note collapse="false"}
 ## History highlight: Joseph-Louis Lagrange
 [Joseph-Louis Lagrange](https://en.wikipedia.org/wiki/Joseph-Louis_Lagrange) (1736–1813) was born in Turin, succeeded Euler at the Berlin Academy in 1766, and spent his last years in Paris.
-His *Analytical Mechanics* (1788) derived equations of motion from kinetic and potential energy instead of from forces.
+His *Analytical Mechanics* (1788) derived equations of motion from kinetic and potential energy instead of from forces [@lagrange1788mechanique].
 The energy method in this section follows the same idea.
-He pointed out in its preface that the book contains no figures, because his method needs only algebra.
+He pointed out in its preface that the book contains no figures, because his method needs only algebra [@lagrange1788mechanique].
 Lagrange's equations handle systems with many connected parts, so later courses in dynamics and robotics use them to model robot arms and vehicles.
 :::
 
@@ -1643,24 +1644,23 @@ $$ {#eq-impulse}
 
 For a spring-mass system, $f = -kx$.
 Dividing by $\Delta t$ and letting $\Delta t \to 0$ gives $m\ddot{x} = -kx$, the same DEOM as before.
-Momentum is not conserved here, since the spring applies an external force to the mass.
-The method uses the change in momentum, not its conservation.
+Momentum is not conserved here, since the spring applies an external force to the mass, so the method relies on the impulse-momentum principle in @eq-impulse rather than on conservation of momentum.
 :::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: William Rowan Hamilton
 [William Rowan Hamilton](https://en.wikipedia.org/wiki/William_Rowan_Hamilton) (1805–1865) was an Irish mathematician, appointed Astronomer Royal of Ireland in 1827 while still an undergraduate.
-In the 1830s he rewrote mechanics in terms of positions and momenta, with the total energy written as a function of both.
+In the 1830s he rewrote mechanics in terms of positions and momenta, with the total energy written as a function of both [@hamilton1834general; @hamilton1835second].
 His equations of motion are first order, one for each position and one for each momentum, which is the state-space form of @sec-ss-rep.
-He also invented quaternions, which now represent the rotations of drones and spacecraft.
-When the idea came to him in 1843, he carved their defining formula into a bridge in Dublin.
+He also invented quaternions, which now represent the rotations of drones and spacecraft [@hamilton1844quaternions].
+When the idea came to him in 1843, he carved their defining formula into a bridge in Dublin [@mactutor-hamilton].
 :::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Emmy Noether
 [Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
 Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
-[Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity.
+[Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity [@noether1918invariante; @noether1971invariant].
 For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
 The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
 :::

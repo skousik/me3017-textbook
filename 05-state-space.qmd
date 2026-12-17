@@ -250,7 +250,8 @@ plt.show()
 :::
 :::
 
-Two trajectories never cross, because the arrow at a point is unique, so a state has exactly one future.
+Each point in the state plane has a single arrow, so the motion that starts from any state is unique.
+Two trajectories therefore never cross, since at a crossing point the state would have two directions to move in.
 With $b > 0$, every trajectory spirals or slides into the origin, where the cart rests.
 With $b = 0$, the trajectories are closed ellipses, so the cart oscillates forever.
 
@@ -864,8 +865,8 @@ plt.show()
 With the default gains, every gap stays positive.
 If you lower the speed gain $k_d$ to about 0.4, car 3 crashes even though car 2 does not.
 Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called [string instability]{.def}.
-Designing gains that prevent it is a control problem.
-Engineers pose this problem with state-space models.
+Choosing gains that prevent string instability is a control design problem.
+Engineers usually set it up with a state-space model like this one, as in the pole placement (@sec-u12-pole-placement) and LQR (@sec-u12-lqr) methods of @sec-control.
 
 ### The Homogeneous Solution {#sec-ss-homog}
 
@@ -896,9 +897,9 @@ The solution decays to zero if and only if the pole $a$ is negative, which match
 ::: {.callout-note collapse="false"}
 ## History highlight: Brook Taylor
 [Brook Taylor](https://en.wikipedia.org/wiki/Brook_Taylor) (1685–1731) was an English mathematician and lawyer, elected to the Royal Society in 1712.
-He published the series in his 1715 book *Methodus Incrementorum Directa et Inversa*, where he also worked out how a vibrating string moves.
+He published the series in his 1715 book *Methodus Incrementorum Directa et Inversa*, where he also worked out how a vibrating string moves [@taylor1715methodus; @mactutor-taylor].
 Few mathematicians noticed the series until 1772, when Joseph-Louis Lagrange called it the main foundation of differential calculus.
-In the same year as the series, Taylor published *Linear Perspective*, a book on the geometry of drawing in perspective.
+In the same year as the series, Taylor published *Linear Perspective*, a book on the geometry of drawing in perspective [@taylor1715perspective].
 @sec-lin uses the first terms of his series to linearize nonlinear models.
 :::
 

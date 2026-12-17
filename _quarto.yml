@@ -21,7 +21,9 @@ project:
     - 10-stability.qmd
     - 11-thermal-fluid.qmd
     - 12-control.qmd
+    - math-review.qmd
     - gt-courses.qmd
+    - references.qmd
     - keyword-index.qmd
 
 filters:
@@ -50,12 +52,20 @@ book:
     - 11-thermal-fluid.qmd
     - 12-control.qmd
   appendices:
+    - math-review.qmd
     - gt-courses.qmd
+    - references.qmd
     - keyword-index.qmd
   page-navigation: true
   page-footer:
     center: "Text and figures © 2026 Shreyas Kousik, [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Code under the [MIT License](https://github.com/skousik/me3017-textbook/blob/main/LICENSE)."
   search: true
+
+bibliography: references.bib
+# List every entry in each chapter's hidden bibliography, so that year suffixes
+# such as 2003a match between a chapter's citations and the References page.
+nocite: |
+  @*
 
 format:
   live-html:

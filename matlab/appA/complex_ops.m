@@ -1,5 +1,5 @@
 % Complex number operations in rectangular and polar form.
-% ME 3017, Unit 1.
+% ME 3017, Appendix A.
 r1 = 1.5;  th1 = 30;     % magnitude and angle (deg) of z1
 r2 = 1.2;  th2 = 60;     % magnitude and angle (deg) of z2
 

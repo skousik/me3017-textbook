@@ -1,4 +1,4 @@
-# Georgia Tech Systems and Control Courses {#sec-gt-courses .unnumbered}
+# Georgia Tech Systems and Control Courses {#sec-gt-courses}
 
 ME 3017 is the third course in a sequence of dynamics and control courses at Georgia Tech.
 It follows COE 2001 (Statics) and ME 2202 (Dynamics of Rigid Bodies), which are its prerequisites.

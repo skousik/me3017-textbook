@@ -35,12 +35,12 @@ function setInput(input, value) {
 :::
 
 In @sec-tf, we computed a system's response to steps, impulses, and other inputs that start and then hold still.
-Many inputs never hold still.
+Many real inputs keep oscillating instead.
 A car drives over a road with regular ripples, a building sways in gusts of wind, and a guitar string vibrates hundreds of times per second.
 This chapter studies how a linear system responds to an input that oscillates forever, and how that response changes with the input's frequency.
 
-The answer has a simple form.
-When a stable linear system is driven by a sinusoid, its output settles to a sinusoid of the same frequency, scaled by a *gain* and shifted by a *phase*.
+When a stable linear system is driven by a sinusoid, its output has a simple form once the transients die out.
+The output settles to a sinusoid of the same frequency, scaled by a *gain* and shifted by a *phase*.
 Both numbers come straight from the transfer function, evaluated at $s = j\omega$.
 A *Bode plot* shows the gain and the phase against frequency.
 We can sketch one by hand from the poles and zeros.
@@ -74,7 +74,8 @@ The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `bode`, `
 
 ## Introduction {#sec-u8-intro}
 
-We start with questions that frequency response answers, then measure the frequency response of a pendulum by experiment.
+We start by looking at a few everyday examples of systems that shake, such as a car on a bumpy road, a footbridge, and a loudspeaker.
+Then we drive a pendulum with a motor at different frequencies and measure how strongly it swings at each one.
 
 ### Motivation {#sec-u8-motivation}
 
@@ -83,7 +84,6 @@ How bumpy a road can a car drive on before its passengers feel every ripple?
 What rhythm of footsteps makes a footbridge sway?
 Why do loudspeakers come in different sizes, a large woofer for low notes and a small tweeter for high ones?
 Each question asks how strongly a system responds to an input that oscillates at a given frequency.
-Singers know the same effect, since a falsetto and a chest voice put their energy into different frequencies.
 
 ```{ojs}
 //| echo: false
@@ -95,13 +95,12 @@ vibrationGallery()
 As Prof. Al Ferri puts it, “If you understand a linear system’s frequency response, you know everything about it!”
 By the end of this chapter, you will see why.
 
-The footbridge question has a famous answer.
-The Millennium Bridge in London opened in June 2000 and swayed sideways so much under its first crowds that it closed two days later.
+The Millennium Bridge in London opened in June 2000 and swayed sideways so much under its first crowds that it closed two days later [@strogatz2005crowd].
 When we walk, each foot pushes the ground slightly sideways, alternately left and right, so the sideways push repeats at half our step rate.
 At a normal pace of about two steps per second, that push repeats about once per second, close to the frequency at which the bridge's deck naturally swayed.
 As the deck began to move, walkers fell into step with it, which pushed it further.
 Engineers fixed the bridge by adding dampers.
-The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by [flutter]{.def}, in which the wind's force on a bridge depends on the bridge's own motion.
+The Tacoma Narrows Bridge collapse of 1940 is often blamed on the same effect, but it was caused by [flutter]{.def}, in which the wind's force on a bridge depends on the bridge's own motion [@billah1991resonance].
 
 ::: {.demo}
 [Demo 8.1: shake the footbridge]{.demo-title}
@@ -633,9 +632,12 @@ If any pole has a nonnegative real part, its term does not decay, so the output 
 A frequency response measured or computed for an unstable system does not describe a steady state that we can observe.
 
 ::: {#key-u8-steady-state .callout-important title="Key idea"}
-For a stable system, the steady-state response to $A\sin(\omega t)$ is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$.
-The poles of $G(s)$ only contribute transients, which decay.
-The input's poles at $\pm j\omega$ leave a sinusoid scaled and shifted by $G(j\omega)$.
+For a stable system, the steady-state response to $A\sin(\omega t)$ is
+$$
+y(t) = |G(j\omega)|\,A\sin\big(\omega t + \angle G(j\omega)\big).
+$$
+In the partial fraction expansion of the output, the terms from the poles of $G(s)$ decay because the system is stable.
+The remaining terms come from the input's poles at $\pm j\omega$, and together they form a sinusoid scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$.
 :::
 
 ### Relationship to the Fourier Transform {#sec-u8-fourier}
@@ -667,12 +669,12 @@ In @sec-u8-pedal, we apply this idea to a guitar note.
 ::: {.callout-note collapse="false"}
 ## History highlight: Joseph Fourier
 [Joseph Fourier](https://en.wikipedia.org/wiki/Joseph_Fourier) (1768–1830) was a French mathematician who studied how heat flows through solid bodies.
-To solve his equation for heat flow, he wrote temperature profiles as sums of sinusoids, which is the idea behind the Fourier series above.
+To solve his equation for heat flow, he wrote temperature profiles as sums of sinusoids, which is the idea behind the Fourier series above [@fourier1822theorie].
 He was the son of a tailor.
 Because he was born a commoner, he could not join the French army's scientific corps until the French Revolution.
-He later joined Napoleon's expedition to Egypt and served as the prefect, or regional governor, of Isère.
-In 1824 he argued that the atmosphere keeps the Earth warm by trapping heat that would otherwise escape.
-This was one of the first descriptions of the greenhouse effect.
+He later joined Napoleon's expedition to Egypt and served as the prefect, or regional governor, of Isère [@mactutor-fourier].
+In 1824 he argued that the atmosphere keeps the Earth warm by trapping heat that would otherwise escape [@fourier1824remarques].
+This was one of the first descriptions of the greenhouse effect [@fleming1999fourier].
 :::
 
 ## Bode Plots {#sec-u8-bode}
@@ -685,8 +687,8 @@ In this section, we learn to sketch Bode plots by hand, to see how each pole and
 ::: {.callout-note collapse="false"}
 ## History highlight: Hendrik Bode
 [Hendrik Bode](https://en.wikipedia.org/wiki/Hendrik_Wade_Bode) (1905–1982) was an American engineer of Dutch descent.
-He spent most of his career at Bell Laboratories, where he designed feedback amplifiers for long-distance telephone lines, and then taught systems engineering at Harvard.
-To design amplifiers that stay stable under feedback, he drew their gain and phase against frequency on logarithmic axes.
+He spent most of his career at Bell Laboratories, where he designed feedback amplifiers for long-distance telephone lines, and then taught systems engineering at Harvard [@a2c2-bode].
+To design amplifiers that stay stable under feedback, he drew their gain and phase against frequency on logarithmic axes [@bode1940relations].
 The plots now carry his name.
 During World War II he worked on gun directors, the analog computers that aimed antiaircraft guns, which helped defend England against German V-1 flying bombs.
 :::
@@ -902,7 +904,7 @@ $$
 20\log_{10}|G_1G_2| = 20\log_{10}|G_1| + 20\log_{10}|G_2|, \qquad \angle(G_1G_2) = \angle G_1 + \angle G_2,
 $$
 we sketch each factor's asymptotes and add them.
-Division becomes subtraction, so the Bode plot of $1/G$ is the plot of $G$ flipped upside down, in both gain and phase.
+Division becomes subtraction, so the Bode plot of $1/G$ is the plot of $G$ flipped upside down (i.e., reflected across the horizontal axis), in both gain and phase.
 A constant factor $K$ shifts the gain plot up by $20\log_{10}K$ and leaves the phase unchanged.
 For example, $G(s) = 10/(10s + 1)$ has the same shape as $F(s) = 1/(10s + 1)$, shifted up by 20 dB, with the same corner frequency.
 
@@ -1396,8 +1398,8 @@ plt.show()
 ::: {.callout-note collapse="false"}
 ## History highlight: Robert Moog
 [Robert Moog](https://en.wikipedia.org/wiki/Robert_Moog) (1934–2005) was an American engineer who designed electronic instruments.
-His synthesizers, first sold in the mid-1960s, brought electronic sound into popular music.
-The sound of a Moog synthesizer comes largely from its [ladder filter]{.def}, which he patented in 1969.
+His synthesizers, first sold in the mid-1960s, brought electronic sound into popular music [@pinch2002analog].
+The sound of a Moog synthesizer comes largely from its [ladder filter]{.def}, which he patented in 1969 [@moog1969filter].
 The ladder chains four first-order low-pass stages, so above its corner frequency its gain falls at −80 dB per decade, four times as steeply as the RC filter in @sec-u6-rc.
 A knob feeds part of the output back to the input, which adds a resonant peak at the corner, much like the lightly damped wah pedal above.
 :::

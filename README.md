@@ -39,6 +39,9 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | Path | Contents |
 |---|---|
 | `index.qmd`, `0N-*.qmd` | The preface and one file per chapter |
+| `math-review.qmd`, `gt-courses.qmd` | Appendices A (math review) and B (Georgia Tech courses) |
+| `references.bib` | The bibliography, cited in the chapters with `[@key]` |
+| `references.qmd` | The References appendix, which lists every cited work |
 | `style-guide.qmd` | Notes on the figure and color style for maintainers (not part of the published book) |
 | `_quarto.yml` | Book structure, theme, and Pyodide packages |
 | `_variables.yml` | The repository name and the MATLAB Online link prefix |
@@ -49,7 +52,7 @@ Before the first deploy, set **Settings > Pages > Build and deployment > Source*
 | `assets/fig/` | Schematics as SVG, included inline so they follow the light/dark theme |
 | `assets/theme-ojs.html`, `filters/theme-input.lua` | Pass the page's light/dark theme to the Python cells |
 | `assets/theme-switch.html` | Moves the light/dark switch under the sidebar search box and labels it |
-| `matlab/chNN/` | The MATLAB version of each demo's code |
+| `matlab/chNN/`, `matlab/appA/` | The MATLAB version of each demo's code, by chapter or appendix |
 | `me3017style.py`, `me3017_style.m` | Plot style files for students, in Python and MATLAB |
 | `style/` | The palette and the script that generates the style files |
 

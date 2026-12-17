@@ -33,8 +33,7 @@ Designing controllers is the goal of control engineering.
 Consider landing on the Moon.
 The lander falls toward the surface.
 Its only input is the thrust of its engine, which burns fuel that cannot be replaced.
-With too little thrust, the lander crashes.
-With too much thrust, it wastes the fuel it needs to land at all.
+If the thrust is too low, the lander crashes, whereas if the thrust is too high, the lander uses up the fuel it needs to finish the landing.
 In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
 
 ::: {.demo}
@@ -56,14 +55,14 @@ landerDemo()
 ::: {.callout-note collapse="false"}
 ## History highlight: the Apollo 11 landing
 On July 20, 1969, the [Apollo 11](https://en.wikipedia.org/wiki/Apollo_11) lunar module *Eagle* descended toward the Moon under the control of its guidance computer.
-About five minutes into the descent, the computer began to raise "1201" and "1202" program alarms, because it had more tasks than it had time to run.
+About five minutes into the descent, the computer began to raise "1201" and "1202" program alarms, because it had more tasks than it had time to run [@jones1995landing].
 Each time, it dropped its low-priority tasks and kept the guidance running.
 Engineers in mission control recognized the alarms as warnings and told the crew to continue.
-Near the surface, Neil Armstrong saw that the computer was steering them into a boulder field next to a large crater, so he took semi-automatic control.
+Near the surface, Neil Armstrong saw that the computer was steering them into a boulder field next to a large crater, so he took semi-automatic control [@jones1995landing].
 He steered with a hand controller whose commands still passed through the computer, looking for clear ground while Buzz Aldrin called out their altitude and speed.
 Dust kicked up by the engine hid the surface, so Armstrong judged their motion from rocks that stuck out of the dust.
 When *Eagle* touched down, the crew's displays showed only about 25 seconds of powered flight left before an abort would have become unsafe.
-Later analysis put the true margin closer to 50 seconds, since propellant sloshing in the tanks had set off the low-fuel warning early.
+Later analysis put the true margin closer to 50 seconds, since propellant sloshing in the tanks had set off the low-fuel warning early [@jones1995landing; @nasa1969apollo11].
 In control terms, Armstrong took over the outer loop, choosing where to land from what he saw, while the computer still fired the thrusters that carried out his commands.
 The landing took great skill and a little luck.
 :::
@@ -131,6 +130,7 @@ controlMap()
 - The University of Michigan's [Control Tutorials for MATLAB and Simulink](https://ctms.engin.umich.edu/CTMS/index.php?aux=Home) work through every topic in this chapter with MATLAB and Simulink examples.
 - Brian Douglas's [video lectures](https://www.youtube.com/@BrianBDouglas/playlists) explain control concepts clearly and visually, and his [map of control](https://engineeringmedia.com/map-of-control) shows how the field's methods fit together.
 - MATLAB's [Control System Toolbox](https://www.mathworks.com/products/control.html) is the standard library for designing and simulating controllers.
+- Åström and Murray's textbook *Feedback Systems* [@astrom2021feedback] covers PID control, state feedback, and robustness in more depth than this chapter, and its full text is free on [the book's website](https://fbswiki.org/).
 :::
 
 ### Objectives {#sec-u12-objectives}
@@ -397,7 +397,7 @@ It corrects for both because it measures their effect on the output.
 ::: {#key-u12-feedback .callout-important title="Key idea"}
 Open-loop control works only as well as the model and fails under unmeasured disturbances.
 Closed-loop control measures the output and acts on the error, so it corrects for model errors and disturbances it never measures.
-The price is a sensor, and the risk that feedback makes the system unstable.
+However, closed-loop control has two costs: it needs a sensor to measure the output, and badly chosen gains can make the closed-loop system unstable.
 :::
 
 ## Level 1: Classical Control {#sec-u12-level1}
@@ -557,9 +557,8 @@ With the error-only law, the spacecraft swings back and forth through the target
 The thrusters push toward the target the whole way there, so the spacecraft arrives at full speed and overshoots by as much as it started.
 The error-and-rate law starts braking before the target, so the angle settles.
 Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called [chattering]{.def}.
-The switch count is much higher, but the fuel used is much lower.
-If $\tau$ is small, the law brakes too late.
-If $\tau$ is large, the approach is slow.
+Compared with the error-only law, the error-and-rate law switches the thrusters far more often, but it uses much less fuel.
+The choice of $\tau$ sets when the law starts braking: with a small $\tau$, braking starts too late to prevent overshoot, whereas with a large $\tau$, braking starts so early that the approach is slow.
 Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u12-other.
 
 ### PID Control {#sec-u12-pid}
@@ -972,10 +971,10 @@ The Python cell computes the closed loop with the error derivative $k_d\dot{e}$,
 ::: {.callout-note collapse="false"}
 ## History highlight: John Ziegler and Nathaniel Nichols
 [John Ziegler](https://en.wikipedia.org/wiki/John_G._Ziegler) (1909–1997) and [Nathaniel Nichols](https://en.wikipedia.org/wiki/Nathaniel_B._Nichols) (1914–1997) were engineers at the Taylor Instrument Companies in Rochester, New York, which made controllers for industrial processes.
-They published their tuning rules in 1942 in a paper titled "Optimum Settings for Automatic Controllers."
-During World War II, Nichols worked at the MIT Radiation Laboratory on radar-guided gun control.
-His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph Phillips, introduced the [Nichols chart]{.def}, a plot of a loop's gain against its phase.
-Nichols later served as president of the IEEE Control Systems Society in 1968.
+They published their tuning rules in 1942 [@ziegler1942optimum] in a paper titled "Optimum Settings for Automatic Controllers."
+During World War II, Nichols worked at the MIT Radiation Laboratory on radar-guided gun control [@a2c2-nichols].
+His 1947 book *Theory of Servomechanisms*, written with Hubert James and Ralph Phillips, introduced the [Nichols chart]{.def}, a plot of a loop's gain against its phase [@james1947theory].
+Nichols later served as president of the IEEE Control Systems Society in 1968 [@a2c2-nichols].
 :::
 
 ### Gain Scheduling {#sec-u12-gain-scheduling}
@@ -1218,7 +1217,8 @@ Faster poles need larger inputs.
 ## Level 2: Model-Based Control {#sec-u12-level2}
 
 The methods in this level use a model of the system directly in the control law.
-They can do more than Level 1 methods, but they work only as well as the model.
+Because these methods use the model, they can do things that are hard to do with Level 1 methods, such as moving a crane without leaving its load swinging, canceling a system's nonlinear terms, or choosing gains that minimize a cost.
+However, these methods work well only when the model is accurate.
 
 ### Input Shaping {#sec-u12-shaping}
 
@@ -1425,9 +1425,9 @@ Raising $q/r$ makes the controller faster and more aggressive.
 ::: {.callout-note collapse="false"}
 ## History highlight: Jacopo Riccati
 [Jacopo Riccati](https://en.wikipedia.org/wiki/Jacopo_Riccati) (1676–1754) was a mathematician from the Republic of Venice who trained in law at the University of Padua.
-In the 1720s he studied a first-order differential equation with a squared term, which now carries his name.
+In the 1720s he studied a first-order differential equation with a squared term, which now carries his name [@riccati1724animadversiones; @bittanti1991count].
 The algebraic Riccati equation @eq-u12-riccati is the steady state of a matrix version of that equation.
-He turned down academic posts, including Peter the Great's invitation to lead the St. Petersburg Academy of Sciences, and worked on his own at his home in Treviso.
+He turned down academic posts, including Peter the Great's invitation to lead the St. Petersburg Academy of Sciences, and worked on his own at his home in Treviso [@mactutor-riccati].
 Two of his sons, Vincenzo and Giordano, also became mathematicians.
 :::
 
@@ -1600,7 +1600,7 @@ A complete design adds the cart's position and velocity to the state, as the sco
 ::: {#key-u12-model-based .callout-important title="Key idea"}
 Feedback linearization cancels a system's nonlinear terms with the input, so a linear design method can do the rest.
 LQR chooses state feedback gains by minimizing a cost that trades state error against input size.
-Both need an accurate model, and neither can exceed what the actuator can deliver.
+Both methods have two requirements: an accurate model, and an actuator that is capable of realizing the control law's computed input.
 :::
 
 ## Level 3: Adaptive and Learning Control {#sec-u12-level3}
@@ -1783,8 +1783,9 @@ With a constant reference, the error still goes to zero, but the gains can settl
 Two other methods in @fig-u12-map deserve a brief mention.
 [Sliding mode control]{.def term="sliding mode control" aka="sliding mode controller"} drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
 The error-and-rate law in Demo 12.3 is a sliding mode controller.
-Its chattering shows the method's main drawback.
-Its strength is that, once on the surface, the state's motion does not depend on the model's parameters.
+Once the state reaches the surface, the state's motion does not depend on the model's parameters, so sliding mode control is robust to model errors.
+However, the rapid switching causes the chattering seen in Demo 12.3.
+Such chattering can be a problem because it can wear out actuators or excite unmodeled vibrations.
 [Fuzzy logic control]{.def term="fuzzy logic control"} writes the control law as rules in words, such as "if the error is large and positive, push hard," and blends the rules smoothly.
 It is useful when an expert operator can describe what to do but no one has a good model.
 
@@ -1811,9 +1812,9 @@ mdpFigure()
 ::: {.callout-note collapse="false"}
 ## History highlight: Andrey Markov
 [Andrey Markov](https://en.wikipedia.org/wiki/Andrey_Markov) (1856–1922) was a Russian mathematician who, like Lyapunov (@sec-u10-lyapunov), studied under Pafnuty Chebyshev at St. Petersburg.
-He extended the law of large numbers and the central limit theorem to sequences of random events that depend on each other, which are now called Markov chains.
-In 1913 he tested the idea on the first 20,000 letters of Alexander Pushkin's novel in verse *Eugene Onegin*, counting how often a vowel or a consonant follows each kind of letter.
-This was the first application of Markov chains to real data.
+He extended the law of large numbers and the central limit theorem to sequences of random events that depend on each other, which are now called Markov chains [@basharin2004life].
+In 1913 he tested the idea on the first 20,000 letters of Alexander Pushkin's novel in verse *Eugene Onegin*, counting how often a vowel or a consonant follows each kind of letter [@markov2006example].
+This was the first application of Markov chains to real data [@hayes2013first].
 :::
 
 The policy is usually a [neural network]{.def}, built from many copies of one simple unit, the [neuron]{.def} (@fig-u12-nn).
@@ -1970,12 +1971,13 @@ Key Ideas:
 
 - [A controller must keep the system stable and make it respond as we want](#key-u12-goals), even when the real system differs from its model.
 - [Closed-loop control measures the output and acts on the error](#key-u12-feedback), so it corrects for model errors and unmeasured disturbances.
-  The price is a sensor, and the risk that feedback makes the system unstable.
+  However, closed-loop control has two costs: it needs a sensor to measure the output, and badly chosen gains can make the closed-loop system unstable.
 - [In a PID controller](#key-u12-pid), the proportional term corrects the present error, the integral term removes steady-state error, and the derivative term damps the response.
 - [With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$](#key-u12-pole-placement), and we can place them anywhere, but faster poles need larger inputs.
 - [Feedback linearization and LQR use a model in the control law](#key-u12-model-based).
-  Both need an accurate model, and neither can exceed what the actuator can deliver.
-- [Adaptive controllers update their own gains while the system runs](#key-u12-adaptive), and learning-based controllers learn a whole policy from data, which makes the result hard to verify.
+  Both methods have two requirements: an accurate model, and an actuator that is capable of realizing the control law's computed input.
+- [Adaptive controllers update their own gains while the system runs](#key-u12-adaptive), so they tolerate unknown or changing parameters if the model's structure is right.
+- [Learning-based controllers learn a whole policy from data](#sec-u12-rl), so they can handle very complex systems, but they are hard to verify.
 
 Other results:
 

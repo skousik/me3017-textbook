@@ -75,7 +75,7 @@ We start with a few systems whose transient response matters, and then define th
 @fig-u7-gallery shows three questions about transient responses.
 When a car's wheel drops into a pothole, its suspension should absorb the bump without hitting its stops, and the car should stop bouncing quickly.
 When a pilot pushes the throttle forward, the engine's thrust follows only after a delay, which the pilot has to anticipate.
-When a bungee jumper leaps from a bridge, the cord's stretch and damping decide how far they fall before they bounce back.
+When a bungee jumper leaps from a bridge, the cord's stiffness and damping determine how far they fall before they bounce back.
 In each case, the final steady state is easy to find, but the safety or comfort of the system depends on what happens before it settles.
 
 ```{ojs}
@@ -89,7 +89,7 @@ A rally car that lands a jump asks the same question as the pothole.
 In the air, the suspension extends and carries no load.
 At touchdown, the car's weight suddenly lands on the springs, which is a step input.
 The car also hits the ground at the speed that it fell.
-The springs and dampers then decide how far the suspension compresses, how hard the landing feels to the driver, and how long the car bounces before the next corner.
+The springs and dampers then determine how far the suspension compresses, how hard the landing feels to the driver, and how long the car bounces before the next corner.
 The demo below describes the suspension by its natural frequency $\omega_n$ and damping ratio $\zeta$, which @sec-u7-second defines.
 A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger dampers.
 
@@ -100,7 +100,9 @@ The car lands every time you move a slider.
 Find a suspension that lands the default jump without hitting the bump stop, keeps the driver under 5 g, and settles in under a second, then try a bigger jump.
 The chart marks the final value, the peak, and the band within 2% of the final value.
 The dashed line is your previous landing.
-Soft springs bottom out, and stiff springs or strong dampers jolt the driver, so the clean landings lie in between.
+If the springs are too soft, the suspension hits the bump stop.
+If the springs are too stiff or the dampers too strong, the driver feels more than 5 g at landing.
+Look for settings between these extremes.
 
 ```{ojs}
 //| echo: false
@@ -290,8 +292,8 @@ We usually test a system with a unit step input, from rest, because a step is ea
 }
 ```
 
-These numbers are trade-offs.
-A fast response, with a short peak time, tends to overshoot more, and a response with no overshoot tends to be slow.
+Improving one of these numbers often makes another worse.
+A fast response, with a short peak time, tends to overshoot more, whereas a response with no overshoot tends to be slow.
 A designer writes specifications such as "overshoot less than 10% and settling time less than 1 s," and then chooses the system's parameters, or a controller, to meet them.
 
 ::: {#key-u7-transient .callout-important title="Key idea"}
@@ -710,7 +712,7 @@ $$
 p_\pm = \frac{-b \pm \sqrt{b^2 - 4mk}}{2m} = -\zeta\omega_n \pm \omega_n\sqrt{\zeta^2 - 1} .
 $$ {#eq-u7-poles}
 
-The sign of the discriminant $b^2 - 4mk$, or equivalently whether $\zeta$ is less than, equal to, or greater than 1, decides the kind of response, as @tbl-u7-damping summarizes.
+The sign of the discriminant $b^2 - 4mk$, or equivalently whether $\zeta$ is less than, equal to, or greater than 1, determines the kind of response, as @tbl-u7-damping summarizes.
 
 | Discriminant | Damping ratio | Poles | Name | Free response |
 |:--|:--|:--|:--|:--|
@@ -744,7 +746,8 @@ $$
 x(t) = e^{-\omega_n t}\big(x_0 + (\dot{x}_0 + \omega_n x_0)\,t\big) .
 $$ {#eq-u7-critical}
 
-The factor $t$ comes from the repeated pole, but the exponential wins, so the response decays without oscillating.
+The factor $t$ comes from the repeated pole.
+The response still decays, because $t e^{-\omega_n t} \to 0$ as $t \to \infty$, and it does not oscillate, because the poles are real and the solution has no sine or cosine terms.
 
 **Overdamped**, $\zeta > 1$.
 The poles are distinct and real, $p_\pm = -\omega_n\big(\zeta \mp \sqrt{\zeta^2 - 1}\big)$, and

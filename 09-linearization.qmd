@@ -57,8 +57,8 @@ pm = (v, d = 3) => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), d)
 Most real systems are better described by nonlinear models than by linear ones.
 A car's drag grows with the square of its speed, a pendulum's restoring torque grows with the sine of its angle, and water drains from a tank at a rate that grows with the square root of its depth.
 Yet the tools of this course, from the Laplace transform to transfer functions and the matrix exponential, all rely on superposition, which only linear models satisfy (@sec-linear-def).
-[Linearization]{.def term="linearization"} closes this gap.
-It approximates a nonlinear model near an operating point by a linear one, trading some accuracy for a model that we can solve and analyze by hand.
+[Linearization]{.def term="linearization"} lets us use these tools anyway, by approximating a nonlinear model near an operating point with a linear one.
+The linear model is less accurate than the nonlinear one, but we can solve and analyze it by hand.
 
 In @sec-u9-motivation, we linearize a car's drag and see how well the linear model predicts the car's motion.
 @sec-u9-functions linearizes functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
@@ -694,7 +694,7 @@ $A$ is $n \times n$ and $B$ is $n \times m$, the same shapes as in @eq-ss.
 ::: {.callout-note collapse="false"}
 ## History highlight: Carl Gustav Jacob Jacobi
 [Carl Gustav Jacob Jacobi](https://en.wikipedia.org/wiki/Carl_Gustav_Jacob_Jacobi) (1804–1851) was a German mathematician who taught at the University of Königsberg from 1826 to 1842.
-In 1841 he published a long study of determinants built from partial derivatives.
+In 1841 he published a long study of determinants built from partial derivatives [@jacobi1841determinantibus; @mactutor-jacobi].
 The matrix of partial derivatives is named after him for this work.
 He developed the theory of elliptic functions, which give the exact swing of a pendulum, and he extended Hamilton's mechanics into the Hamilton–Jacobi theory.
 He told his students that "one must always invert," advice to attack a hard problem by turning it around.
@@ -1175,20 +1175,20 @@ In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turn
 ::: {.callout-note collapse="false"}
 ## History highlight: Leonhard Euler
 [Leonhard Euler](https://en.wikipedia.org/wiki/Leonhard_Euler) (1707–1783) was a Swiss mathematician who worked in St. Petersburg and Berlin and wrote more mathematics than anyone before him.
-He published this method in his *Institutiones calculi integralis* (1768–1770), a textbook of integral calculus.
-He had published Euler's formula, @eq-euler, in 1748.
+He published this method in his *Institutiones calculi integralis* (1768–1770), a textbook of integral calculus [@euler1768institutiones].
+He had published Euler's formula, @eq-euler, in 1748 [@euler1748introductio].
 Much of the notation in this book is his, including $f(x)$ for a function, $e$ for the base of the natural logarithm, $i$ for $\sqrt{-1}$ (which engineers write as $j$), and $\Sigma$ for a sum.
 He founded graph theory by solving the puzzle of the seven bridges of Königsberg.
-After he lost his sight, he kept working by dictating his results.
+After he lost his sight, he kept working by dictating his results [@mactutor-euler].
 :::
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Carl Runge and Martin Kutta
 [Carl Runge](https://en.wikipedia.org/wiki/Carl_David_Tolm%C3%A9_Runge) (1856–1927) was a German mathematician and physicist who also measured the spectral lines of the elements.
-In 1895 he proposed sampling the slope several times within each step.
-[Martin Kutta](https://en.wikipedia.org/wiki/Martin_Kutta) (1867–1944) extended the idea in 1901, including the fourth-order method that this book's demos use.
-In 1904, at the invitation of Felix Klein, Runge became professor of applied mathematics at the University of Göttingen.
-Kutta is also known in aerodynamics, where the Kutta–Joukowski theorem gives the lift on an airfoil.
+In 1895 he proposed sampling the slope several times within each step [@runge1895numerische].
+[Martin Kutta](https://en.wikipedia.org/wiki/Martin_Kutta) (1867–1944) extended the idea in 1901, including the fourth-order method that this book's demos use [@kutta1901beitrag; @butcher1996history].
+In 1904, at the invitation of Felix Klein, Runge became professor of applied mathematics at the University of Göttingen [@mactutor-runge].
+Kutta is also known in aerodynamics, where the Kutta–Joukowski theorem gives the lift on an airfoil [@mactutor-kutta].
 :::
 
 ## Linear Regression {#sec-u9-regression}
@@ -1444,7 +1444,8 @@ plt.show()
 With a narrow band of speeds, the fitted line is close to the tangent line, though noise can tilt it, since the data then pin down the slope poorly.
 With a wide band, the slope is still close to $-20$ 1/s, but the line drops below the tangent, because it fits the curve's average over the band rather than its value at 10 m/s.
 The fitted model then predicts the wrong equilibrium speed.
-Like the operating point in Demo 9.2, the band of data should cover the conditions in which we will use the model, and no wider.
+As with the operating point in Demo 9.2, the data should cover the range of conditions in which we will use the model.
+Data from a much wider range make the fit less accurate within that range, whereas data from too narrow a range leave the slope poorly determined.
 
 ::: {#key-u9-least-squares .callout-important title="Key idea"}
 Least squares fits a linear model $y \approx ax + b$ to data by minimizing the sum of squared residuals, with the solution $\theta = (\Phi^\top\Phi)^{-1}\Phi^\top Y$.

@@ -225,10 +225,9 @@ The flow coefficient sets how fast it gets there: after one time constant $1/c$,
 
 ## The Laplace Transform {#sec-laplace-def}
 
-Solving a differential equation is hard, but solving an algebraic equation is comparatively easy.
 The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$.
 Under this conversion, derivatives become multiplication by $s$.
-A linear differential equation in $t$ therefore becomes an algebraic equation in $s$.
+A linear differential equation in $t$ therefore becomes an algebraic equation in $s$, which is usually much easier to solve.
 
 The [Laplace transform]{.def} of a signal $f(t)$ is
 
@@ -370,12 +369,12 @@ For a ramp at small $s$, the weighted signal decays slowly, so the area grows li
 ::: {.callout-note collapse="false"}
 ## History highlight: Pierre-Simon Laplace
 [Pierre-Simon Laplace](https://en.wikipedia.org/wiki/Pierre-Simon_Laplace) (1749–1827) was a French mathematician and astronomer.
-His five-volume *Celestial Mechanics* (1799–1825) used Newton's laws to explain the motions of the planets and argued that the solar system is stable.
-He used integrals like @eq-laplace in his work on probability.
-Engineers turned them into a method for solving differential equations more than a century later, building on the operational calculus of Oliver Heaviside (@sec-u6-z).
-In 1814 Laplace imagined an intellect that knows the position and force of every particle at one instant, and so could compute the whole future.
+His five-volume *Celestial Mechanics* (1799–1825) used Newton's laws to explain the motions of the planets and argued that the solar system is stable [@laplace1799mecanique].
+He used integrals like @eq-laplace in his work on probability [@laplace1812theorie; @deakin1981laplace].
+Engineers turned them into a method for solving differential equations more than a century later, building on the operational calculus of Oliver Heaviside (@sec-u6-z) [@deakin1982laplace].
+In 1814 Laplace imagined an intellect that knows the position and force of every particle at one instant, and so could compute the whole future [@laplace1814essai].
 This idea, now called Laplace's demon, is the idea behind the *state* of a system in @sec-state.
-Napoleon appointed him Minister of the Interior in 1799 and replaced him after six weeks.
+Napoleon appointed him Minister of the Interior in 1799 and replaced him after six weeks [@mactutor-laplace].
 :::
 
 ### A First Example {#sec-laplace-example}
@@ -514,11 +513,11 @@ $$ {#eq-step-impulse}
 ::: {.callout-note collapse="false"}
 ## History highlight: Paul Dirac
 [Paul Dirac](https://en.wikipedia.org/wiki/Paul_Dirac) (1902–1984) was an English physicist and one of the founders of quantum mechanics.
-Before he turned to mathematics, he earned a degree in electrical engineering at the University of Bristol in 1921.
-He introduced the delta function in his 1930 book *The Principles of Quantum Mechanics*.
-His 1928 equation for the electron predicted antimatter.
+Before he turned to mathematics, he earned a degree in electrical engineering at the University of Bristol in 1921 [@mactutor-dirac].
+He introduced the delta function in his 1930 book *The Principles of Quantum Mechanics* [@dirac1930principles].
+His 1928 equation for the electron predicted antimatter [@dirac1928quantum].
 He shared the 1933 Nobel Prize in Physics with Erwin Schrödinger.
-From 1932 to 1969 he held the Lucasian chair of mathematics at Cambridge, the post that Isaac Newton had held.
+From 1932 to 1969 he held the Lucasian chair of mathematics at Cambridge, the post that Isaac Newton had held [@mactutor-dirac].
 He spoke so little that his Cambridge colleagues joked about a unit called the "dirac," one word per hour.
 :::
 
@@ -735,7 +734,7 @@ After partial fraction expansion (@sec-pfe), each real pole $s = -p$ contributes
 This gives two rules:
 
 - If every pole has a negative real part, every term decays.
-  The further left the poles are, the faster the decay.
+  A pole further to the left gives a term that decays faster, because $e^{-pt}$ shrinks faster when $p$ is larger.
 - If a pole has a nonzero imaginary part, the signal oscillates, at a frequency equal to the imaginary part.
 
 Real systems that do not blow up have poles with negative real parts, so most poles we meet lie in the left half of the $s$-plane.
