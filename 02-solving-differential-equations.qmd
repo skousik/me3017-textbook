@@ -26,7 +26,7 @@ import { tankDemo } from "./assets/js/ch02-play.js"
 
 In this course, we model real-world systems using differential equations.
 Thus, to predict what a system does, we often have to solve its equation.
-This chapter presents a way to solve differential equations using the Laplace transform, which lets us reframe solving a linear differential equation as solving algebra problems.
+This chapter presents a way to solve linear differential equations using the Laplace transform, with which we can turn a differential equation into an algebra problem.
 @sec-laplace-motivation shows why we need the Laplace transform method.
 @sec-laplace-def defines the transform, @sec-transforms derives the transforms of the signals we use most, and @sec-properties lists the properties that make the transform useful.
 @sec-solving puts these together to solve differential equations.
@@ -74,7 +74,7 @@ $$
 so the tank drains exponentially.
 On the other hand, with an inflow, $r \neq 0$, we need another strategy.
 For a constant $r$, an integrating factor still works, but for an inflow that varies in time, or for a second-order equation, the integrals become tedious.
-The Laplace transform handles all of these cases the same way, by turning calculus into algebra.
+With the Laplace transform, we can solve all of these cases the same way, because it turns calculus into algebra.
 
 Before we solve anything, try to control the tank yourself.
 The demo below starts with 20 L in a tank that drains with $c = 0.2$ 1/s.
@@ -83,7 +83,7 @@ By hand, you open and close the inflow valve as the water rises.
 With a plan, you choose an inflow, a time to switch, and a second inflow, which is a sum of two steps.
 The chart then splits the volume into three pieces, one from the water that was already in the tank and one from each step.
 Each piece is an exponential, and the volume is their sum.
-The Laplace transform finds pieces like these for any input built from steps, ramps, and exponentials.
+With the Laplace transform, we can find pieces like these for any input built from steps, ramps, and exponentials.
 
 ::: {.demo}
 [Demo 2.1: fill the tank to the line]{.demo-title}
@@ -224,7 +224,7 @@ plt.show()
 :::
 
 Regardless of the initial volume, the tank settles at $q = r/c$, where the outflow $cq$ equals the inflow $r$.
-The flow coefficient sets how fast it gets there: after one time constant $1/c$, the volume has covered 63% of the distance to its final value.
+The tank settles faster when the flow coefficient $c$ is larger; after one time constant $1/c$, the volume has covered 63% of the distance to its final value.
 
 ## The Laplace Transform {#sec-laplace-def}
 
@@ -267,7 +267,7 @@ Instead, we break $F(s)$ into pieces whose inverse transforms we look up in a ta
 
 To see what @eq-laplace computes, pick a real value of $s$ in the demo below.
 The transform $F(s)$ is the area under the weighted signal $f(t)e^{-st}$, shaded in orange.
-A larger $s$ weights later times less, so the area shrinks.
+When $s$ is larger, $e^{-st}$ decays faster; thus, later times contribute less, and the area shrinks.
 The second plot traces $F(s)$ as $s$ varies, with the dot at your chosen $s$.
 
 ::: {.demo}
@@ -405,12 +405,12 @@ $$
 x(t) = (2a + b)\,e^{-t} - (a + b)\,e^{-2t} .
 $$
 
-The rest of this chapter fills in each step.
-We derive the transforms of common signals, the properties that transform a whole differential equation, and the partial fraction expansion that splits $X(s)$ into pieces.
+In the rest of this chapter, we fill in each step.
+Specifically, we derive the transforms of common signals, the properties that transform a whole differential equation, and the partial fraction expansion that splits $X(s)$ into pieces.
 
 ## Common Laplace Transforms {#sec-transforms}
 
-To solve differential equations, we need the Laplace transforms of the signals that appear in their solutions.
+To solve differential equations, we need the Laplace transforms of the signals that commonly appear as their inputs and in their solutions.
 Our general strategy has three steps:
 
 1. take the Laplace transform of both sides of the differential equation;
@@ -543,7 +543,7 @@ He spoke so little that his Cambridge colleagues joked about a unit called the "
 
 ## Properties of the Laplace Transform {#sec-properties}
 
-The properties in this section let us transform signals and equations without evaluating @eq-laplace each time.
+Using the properties in this section, we can transform signals and equations without evaluating @eq-laplace each time.
 We cover linearity, time shift, differentiation, integration, the initial and final value theorems, and poles and zeros.
 The most important is the differentiation property, which is what turns differential equations into algebra.
 
@@ -603,7 +603,7 @@ For a step, $f(0^-) = 0$ and $f(0^+) = 1$.
 @eq-lt-derivative gives $\mathcal{L}[\tfrac{d}{dt}\mathbf{1}(t)] = s \cdot \tfrac{1}{s} - 0 = 1$, which matches @eq-lt-impulse and @eq-step-impulse.
 Using $f(0^+)$ instead would give 0, which misses the impulse.
 
-The two sinusoids check @eq-lt-derivative.
+We can check @eq-lt-derivative using the sine and cosine.
 For $f(t) = \sin\omega t$, $f(0^-) = 0$, and
 
 $$
@@ -646,7 +646,8 @@ $$
 $$ {#eq-lt-integral}
 
 for any signal $f$ whose transform exists.
-The step and impulse illustrate the integration property, since $\mathbf{1}(t)$ is the integral of $\delta(t)$ and $1/s = 1/s$.
+The step and impulse illustrate the integration property.
+Since $\mathbf{1}(t)$ is the integral of $\delta(t)$, and $\mathcal{L}[\delta(t)] = 1$, the property gives $\mathcal{L}[\mathbf{1}(t)] = 1/s$, which matches @eq-lt-step.
 Note, we rarely use @eq-lt-integral directly, because we invert transforms with the table rather than by integrating. 
 
 ### Initial and Final Value Theorems {#sec-ivt-fvt}
@@ -668,8 +669,7 @@ $$
 f(\infty) = \lim_{t \to \infty} f(t) = \lim_{s \to 0} sF(s) .
 $$ {#eq-fvt}
 
-The condition is essential.
-The FVT applies only if $f(t)$ actually settles, which is the case when every pole of $sF(s)$ has a negative real part.
+Note that the FVT applies only if $f(t)$ actually settles, which is the case when every pole of $sF(s)$ has a negative real part.
 The poles of a ratio of polynomials are the roots of its denominator, and a pole with a negative real part gives a term that decays, as @sec-poles shows.
 For $f(t) = \sin t$, $sF(s) = s/(s^2 + 1) \to 0$ as $s \to 0$, but $\sin t$ never settles, so the FVT does not apply and its answer of 0 is meaningless.
 
@@ -748,7 +748,7 @@ Real systems that do not blow up have poles with negative real parts, so most po
 The demo below places a pair of poles at $s = \sigma \pm j\omega$ and plots the corresponding signal $e^{\sigma t}\cos\omega t$, with the envelope $\pm e^{\sigma t}$ dashed.
 
 ::: {.demo}
-[Demo 2.4: where the poles are decides what the signal does]{.demo-title}
+[Demo 2.4: move the poles, change the signal]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -795,7 +795,8 @@ ${omega > 0 ? html`oscillation period 2π/ω = ${fmt((2 * Math.PI) / omega)} s` 
 
 ::: {#key-u2-poles .callout-important title="Key idea"}
 From the poles of a transform, you can tell how the signal behaves without inverting it.
-The real part of a pole sets how fast its term decays (negative) or grows (positive), and the imaginary part sets how fast it oscillates.
+A pole with a negative real part gives a term that decays, whereas a positive real part gives a term that grows.
+If the imaginary part is nonzero, the term also oscillates, at a frequency equal to the size of the imaginary part.
 :::
 
 ## Solving Differential Equations {#sec-solving}
@@ -870,14 +871,15 @@ A_{1,2} = (s + p_1)^2 X(s)\Big|_{s = -p_1}, \qquad A_{1,1} = \frac{d}{ds}\Big[(s
 $$
 
 Keep track of the subscripts, since the coefficient found without differentiating belongs to the highest power.
-The term $1/(s + p)^2$ inverts to $t\,e^{-pt}$, which you can check by applying the differentiation property to $F(s) = 1/(s + p)$ with respect to $s$, or by evaluating @eq-laplace directly.
+The term $1/(s + p)^2$ inverts to $t\,e^{-pt}$.
+To see why, differentiate @eq-laplace with respect to $s$, which gives $\mathcal{L}[t f(t)] = -\frac{d}{ds}F(s)$, and take $f(t) = e^{-pt}$.
 
 **Case 3, several repeated poles.** The approach is the same as Case 2, applied to each repeated pole.
 The algebra is long by hand, so we leave it to software (@sec-symbolic).
 
 **Case 4, complex poles.** Complex poles come in conjugate pairs $\sigma \pm j\omega$.
 The two poles of a pair are distinct, so @eq-pfe-distinct still applies, with complex residues.
-A shortcut avoids complex arithmetic.
+We can avoid complex arithmetic with a shortcut.
 Complete the square in the quadratic factor, $s^2 + 2as + b = (s + a)^2 + \omega^2$ with $\omega^2 = b - a^2$, and match the two corresponding table entries, which combine into
 
 $$
@@ -1170,8 +1172,7 @@ This is the volume at which the outflow $cq$ equals the inflow $r$.
 :::
 
 The same steps work for any inflow whose transform we know.
-A ramped inflow $r(t) = \alpha t$, for instance, has $R(s) = \alpha/s^2$.
-Only the partial fraction expansion changes.
+For example, a ramped inflow $r(t) = \alpha t$ has $R(s) = \alpha/s^2$, so only the partial fraction expansion changes.
 
 ### Symbolic Software {#sec-symbolic}
 
@@ -1179,7 +1180,7 @@ Symbolic algebra systems take transforms, expand partial fractions, and invert t
 In MATLAB, the Symbolic Math Toolbox provides `laplace`, `ilaplace`, and `partfrac`; in Python, the SymPy package provides `laplace_transform`, `inverse_laplace_transform`, and `apart`.
 The code tabs under Demo 2.5 use both.
 
-Declare time as positive.
+When you use these tools, declare time as positive.
 For example, MATLAB's `laplace(heaviside(t - tau))` gives the expected $e^{-s\tau}/s$ only if `t` and `tau` are declared with `syms t tau positive`.
 Without that declaration, the software must allow for a negative delay, so it returns a more general and less useful answer.
 
@@ -1191,8 +1192,8 @@ The reason for shifting and adding is that we can then Laplace transform them te
 
 ### Building Signals from Steps and Ramps {#sec-building-signals}
 
-A difference of two steps makes a rectangular pulse.
-The signal
+We can build a rectangular pulse as the difference of two steps.
+For example, the signal
 
 $$
 y(t) = c\,\mathbf{1}(t - a) - c\,\mathbf{1}(t - b), \qquad 0 < a < b ,
@@ -1433,7 +1434,8 @@ Linearity and the time-shift property then give its transform term by term, with
 Key Ideas:
 
 - [From the poles of a transform, we can tell how the signal behaves](#key-u2-poles) without inverting it.
-  The real part of a pole sets how fast its term decays or grows, and the imaginary part sets how fast it oscillates.
+  A pole with a negative real part gives a term that decays, whereas a positive real part gives a term that grows.
+  If the imaginary part is nonzero, the term also oscillates, at a frequency equal to the size of the imaginary part.
 - [Any signal made of straight pieces and jumps is a sum of shifted steps and ramps](#key-u2-signals).
   Its transform follows term by term, with a factor $e^{-\tau s}$ for each piece that starts at $t = \tau$.
 
@@ -1442,7 +1444,7 @@ Other results:
 - The Laplace transform turns a linear differential equation with constant coefficients into an algebraic equation.
 - To solve a differential equation, we transform it, solve for the unknown transform, expand the result in partial fractions, and invert each term with a table.
 - Poles in the left half-plane give decaying terms, poles off the real axis give oscillation, and the pole nearest the imaginary axis gives the slowest term.
-- The properties in @tbl-lt-properties do most of the work.
+- @tbl-lt-properties lists the properties we use to transform differential equations and their inputs.
 
 | Property | Time domain | $s$-domain |
 |:---|:---|:---|
