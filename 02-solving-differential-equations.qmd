@@ -801,7 +801,7 @@ The real part of a pole sets how fast its term decays (negative) or grows (posit
 ## Solving Differential Equations {#sec-solving}
 
 We now put the pieces together.
-In this section, we state the procedure, develop partial fraction expansion for each kind of pole, and solve three examples, including the tank from @sec-laplace-motivation.
+In this section, we state our solution procedure, develop partial fraction expansion for each kind of pole, and solve three examples, including the tank from @sec-laplace-motivation that we used to motivate this chapter's approach.
 
 ### The Procedure {#sec-procedure}
 
@@ -1186,7 +1186,8 @@ Without that declaration, the software must allow for a negative delay, so it re
 ## Signal Modeling {#sec-signals}
 
 Inputs to real systems are rarely a single step or ramp.
-We can build complicated signals by shifting and adding the simple ones, and then transform them term by term using linearity and the time-shift property.
+To handle more complex signals, we build complicated signals by shifting and adding simple signals.
+The reason for shifting and adding is that we can then Laplace transform them term by term using linearity and the time-shift property.
 
 ### Building Signals from Steps and Ramps {#sec-building-signals}
 
