@@ -41,6 +41,7 @@ The [transient response]{.def} is the part of the response before the system set
 It is often what an engineer cares about most.
 In @sec-tf, we found where a stable system ends up with the final value theorem.
 This chapter answers how it gets there, and how long it takes.
+As with the final value theorem, we find these answers without solving the system's differential equation each time.
 
 In @sec-u7-intro, we define the transient response and the numbers we use to describe it.
 @sec-u7-first treats first-order systems, whose responses are set by a single time constant.
@@ -298,7 +299,8 @@ A designer writes specifications such as "overshoot less than 10% and settling t
 
 ::: {#key-u7-transient .callout-important title="Key idea"}
 The transient response is the part of a system's response that dies out, and it comes from the system's poles.
-The goal of this chapter is to predict the peak time, overshoot, and settling time from the transfer function, without solving the differential equation.
+We can extract information about a system modeled by an ODE without having to solve the ODE.
+In this chapter, we predict the peak time, overshoot, and settling time directly from the transfer function's poles.
 :::
 
 ## First-Order Systems {#sec-u7-first}
@@ -1627,6 +1629,7 @@ When the other poles are at least about five times farther to the left, a higher
 Key Ideas:
 
 - [The transient response is the part of a system's response that dies out](#key-u7-transient), and the system's poles set its shape and speed.
+  We can therefore predict how a system modeled by an ODE responds without having to solve the ODE.
 - [A first-order system's step response rises without overshoot](#key-u7-first-step).
   It reaches 63.2% of its final value at $t = T$ and settles at $t_s = 4T$.
 - [A first-order system follows a ramp $rt$ with a constant lag](#key-u7-ramp), so its steady-state error is $rT$.

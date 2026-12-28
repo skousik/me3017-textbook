@@ -150,7 +150,7 @@ The list below marks which expressions are transfer functions.
 ::: {#key-u4-descriptions .callout-important title="Key idea"}
 A transfer function, a linear ODE, a state-space model (@sec-ss), and a block diagram are four descriptions of the same linear time-invariant system.
 Each makes some questions easier.
-Transfer functions make it easy to find a response's final value and to check stability.
+Transfer functions make it easy to find a response's final value and to check stability, without solving the ODE.
 :::
 
 ### Poles, Zeros, and Properness {#sec-properness}

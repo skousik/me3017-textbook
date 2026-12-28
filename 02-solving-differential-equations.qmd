@@ -24,12 +24,13 @@ import { tankDemo } from "./assets/js/ch02-play.js"
 [Pierre-Simon Laplace]{.epigraph-author}
 :::
 
-Every model in this course is a differential equation.
-To predict what a system does, we have to solve its equation.
-In this chapter, we learn the Laplace transform, which turns a linear differential equation with constant coefficients into an algebra problem.
-@sec-laplace-motivation shows why we need a new method.
+In this course, we model real-world systems using differential equations.
+Thus, to predict what a system does, we often have to solve its equation.
+This chapter presents a way to solve differential equations using the Laplace transform, which lets us reframe solving a linear differential equation as solving algebra problems.
+@sec-laplace-motivation shows why we need the Laplace transform method.
 @sec-laplace-def defines the transform, @sec-transforms derives the transforms of the signals we use most, and @sec-properties lists the properties that make the transform useful.
-@sec-solving puts these together to solve differential equations, and @sec-signals builds complicated input signals out of simple ones.
+@sec-solving puts these together to solve differential equations.
+To make these solution techniques more generally applicable, @sec-signals shows how to build complicated signals out of simple ones, enabling us to model more intricate inputs to real-world systems.
 
 By the end of this chapter, you should be able to:
 
@@ -52,7 +53,7 @@ The sliders work while it loads.
 
 ## Why We Need a New Method {#sec-laplace-motivation}
 
-We start with a tank of water that drains through a pipe at its bottom (@fig-tank).
+Consider a tank of water that drains through a pipe at its bottom (@fig-tank).
 Let $q(t)$ be the volume of water in the tank, in liters, and let $r(t)$ be the rate at which water flows in, in liters per second.
 The more water the tank holds, the higher the pressure at the outlet and the faster the water leaves, so we model the outflow rate as $cq$, where $c > 0$ is a flow coefficient with units of 1/s.
 The volume changes at the rate water comes in minus the rate it goes out:
@@ -60,6 +61,8 @@ The volume changes at the rate water comes in minus the rate it goes out:
 $$
 \dot{q} = -cq + r .
 $$ {#eq-tank}
+
+Notice, starting from first principles reasoning, we have stumbled into a differential equation model of this real-world system!
 
 With no inflow ($r = 0$), @eq-tank reduces to $\dot{q} = -cq$, which we can solve directly.
 Separating variables and integrating gives
@@ -69,7 +72,7 @@ q(t) = q(0)\,e^{-ct} ,
 $$
 
 so the tank drains exponentially.
-With an inflow, $r \neq 0$, we need another strategy.
+On the other hand, with an inflow, $r \neq 0$, we need another strategy.
 For a constant $r$, an integrating factor still works, but for an inflow that varies in time, or for a second-order equation, the integrals become tedious.
 The Laplace transform handles all of these cases the same way, by turning calculus into algebra.
 
@@ -220,14 +223,15 @@ plt.show()
 :::
 :::
 
-Whatever the initial volume, the tank settles at $q = r/c$, where the outflow $cq$ equals the inflow $r$.
+Regardless of the initial volume, the tank settles at $q = r/c$, where the outflow $cq$ equals the inflow $r$.
 The flow coefficient sets how fast it gets there: after one time constant $1/c$, the volume has covered 63% of the distance to its final value.
 
 ## The Laplace Transform {#sec-laplace-def}
 
+Solving a differential equation is generally difficult, whereas solving an algebraic equation is comparatively easy.
 The Laplace transform converts a signal $f(t)$ that depends on real time $t$ into a function $F(s)$ of a complex variable $s$.
 Under this conversion, derivatives become multiplication by $s$.
-A linear differential equation in $t$ therefore becomes an algebraic equation in $s$, which is usually much easier to solve.
+A linear differential equation in $t$ therefore becomes an algebraic equation in $s$.
 
 The [Laplace transform]{.def} of a signal $f(t)$ is
 
@@ -240,7 +244,7 @@ We write the transformed signal with the capital letter of the time signal, so $
 We call $F(s)$ the [s-domain]{.def} signal.
 The lower limit $0^-$ means a time infinitesimally before zero, $0^- = \lim_{\varepsilon \to 0^+} (-\varepsilon)$.
 It makes the integral include anything that happens exactly at $t = 0$, such as an impulse, which matters in @sec-impulse and @sec-differentiation.
-The transform ignores $f(t)$ for $t < 0$, so we assume throughout that signals start at $t = 0$.
+The transform ignores $f(t)$ for $t < 0$, so we assume throughout this course that signals start at $t = 0$.
 
 The transform has an [inverse]{.def term="inverse Laplace transform" aka="inverse transform"}, written $\mathcal{L}^{-1}[F(s)]$.
 In this course, we find inverse transforms from a table instead of from a formula.
@@ -257,8 +261,7 @@ f(t) = \mathcal{L}^{-1}[F(s)] = \frac{1}{2\pi j} \int_{\gamma - j\infty}^{\gamma
 $$ {#eq-inverse-laplace}
 
 where $\gamma$ is a real number chosen so that the integral converges.
-We give @eq-inverse-laplace for completeness only.
-In this course, we never evaluate it.
+We give @eq-inverse-laplace for completeness only; in this course, we never evaluate the inverse.
 Instead, we break $F(s)$ into pieces whose inverse transforms we look up in a table.
 :::
 
@@ -374,7 +377,6 @@ He used integrals like @eq-laplace in his work on probability [@laplace1812theor
 Engineers turned them into a method for solving differential equations more than a century later, building on the operational calculus of Oliver Heaviside (@sec-u6-z) [@deakin1982laplace].
 In 1814 Laplace imagined an intellect that knows the position and force of every particle at one instant, and so could compute the whole future [@laplace1814essai].
 This idea, now called Laplace's demon, is the idea behind the *state* of a system in @sec-state.
-Napoleon appointed him Minister of the Interior in 1799 and replaced him after six weeks [@mactutor-laplace].
 :::
 
 ### A First Example {#sec-laplace-example}
@@ -408,14 +410,14 @@ We derive the transforms of common signals, the properties that transform a whol
 
 ## Common Laplace Transforms {#sec-transforms}
 
-To solve differential equations, we need the transforms of the signals that appear in them.
-The general strategy has three steps:
+To solve differential equations, we need the Laplace transforms of the signals that appear in their solutions.
+Our general strategy has three steps:
 
 1. take the Laplace transform of both sides of the differential equation;
 2. solve the resulting algebraic equation for the transformed signal; and
 3. take the inverse transform of each term by looking it up in a table.
 
-In this section, we derive the table entries for five signals: the exponential, the step, the ramp, the sine and cosine, and the impulse.
+In this section, we derive the table entries for five commonly occurring signals: the exponential, the step, the ramp, the sine and cosine, and the impulse.
 
 ### Exponential {#sec-exponential}
 
@@ -428,6 +430,7 @@ $$ {#eq-lt-exp}
 
 The integral converges only when $\operatorname{Re}(s) > -a$, so that $e^{-(s + a)t}$ decays; we assume this holds.
 The transform has a single [pole]{.def}, a value of $s$ where it is infinite, at $s = -a$.
+We define poles in general in @sec-poles.
 
 ### Step {#sec-step}
 
@@ -445,11 +448,10 @@ $$ {#eq-lt-step}
 
 Steps model on-off events, such as pressing a button, opening a valve, or applying a constant force.
 
-The value of the step exactly at $t = 0$ is a convention.
-Engineers pick whichever value is convenient.
+The value of the step exactly at $t = 0$ is a convention; engineers generally pick whichever value is convenient.
 In this book, $\mathbf{1}(0) = 1$.
-Since the Laplace transform ignores what a signal does before $t = 0$, multiplying a signal by $\mathbf{1}(t)$ does not change its transform.
-We use the step to make explicit that a signal starts at zero, as in $f(t) = e^{-at}\,\mathbf{1}(t)$, which is zero for $t < 0$ and $e^{-at}$ afterward.
+Since the Laplace transform ignores a signal's value before $t = 0$, multiplying a signal by $\mathbf{1}(t)$ does not change its transform.
+Thus, we often use the step to make explicit that a signal starts at zero, as in $f(t) = e^{-at}\,\mathbf{1}(t)$, which is zero for $t < 0$ and $e^{-at}$ afterward.
 If the step is omitted, assume it is there.
 
 ### Ramp {#sec-ramp}
@@ -463,7 +465,7 @@ $$ {#eq-lt-ramp}
 
 ### Sine and Cosine {#sec-sinusoid}
 
-Sines and cosines model anything that oscillates, such as sound, vibration, or alternating current.
+Sines and cosines model anything that oscillates (i.e., wiggles), such as sound, vibration, or alternating current.
 To transform $\sin\omega t$ for a constant $\omega$, we write it with Euler's formula (@eq-euler) as a sum of two exponentials,
 
 $$
@@ -483,7 +485,7 @@ $$
 $$ {#eq-lt-cos}
 
 Both transforms have poles at $s = \pm j\omega$, on the imaginary axis.
-Poles off the real axis always mean oscillation, as @sec-poles shows.
+This leads to a key point for your engineering intuition: poles off the real axis always mean oscillation, as @sec-poles shows.
 
 ### Impulse {#sec-impulse}
 
@@ -644,13 +646,15 @@ $$
 $$ {#eq-lt-integral}
 
 for any signal $f$ whose transform exists.
-The step and impulse illustrate it, since $\mathbf{1}(t)$ is the integral of $\delta(t)$ and $1/s = 1/s$.
-We rarely use @eq-lt-integral directly, because we invert transforms with the table rather than by integrating.
+The step and impulse illustrate the integration property, since $\mathbf{1}(t)$ is the integral of $\delta(t)$ and $1/s = 1/s$.
+Note, we rarely use @eq-lt-integral directly, because we invert transforms with the table rather than by integrating. 
 
 ### Initial and Final Value Theorems {#sec-ivt-fvt}
 
 The initial and final value theorems give a signal's value at the start and at the end directly from its transform, without inverting it.
-They are especially useful for systems modeled directly in the $s$-domain, such as the transfer functions and block diagrams of Unit 4.
+They are especially useful for systems modeled directly in the $s$-domain, such as the transfer functions and block diagrams of @sec-tf.
+These theorems are the first instance we see in this class of how to find information about the temporal behavior of a system without solving its differential equation model.
+This will be a recurring theme later, especially when we study the transient response (@sec-transient), the frequency response (@sec-freq), and stability (@sec-stab).
 
 The [initial value theorem]{.def aka="IVT"} (IVT) states that if $f$ and $\dot{f}$ have Laplace transforms and the limit on the right exists, then
 
@@ -666,6 +670,7 @@ $$ {#eq-fvt}
 
 The condition is essential.
 The FVT applies only if $f(t)$ actually settles, which is the case when every pole of $sF(s)$ has a negative real part.
+The poles of a ratio of polynomials are the roots of its denominator, and a pole with a negative real part gives a term that decays, as @sec-poles shows.
 For $f(t) = \sin t$, $sF(s) = s/(s^2 + 1) \to 0$ as $s \to 0$, but $\sin t$ never settles, so the FVT does not apply and its answer of 0 is meaningless.
 
 **Example.** Take $f(t) = e^{-at} + 1$ with $a > 0$.

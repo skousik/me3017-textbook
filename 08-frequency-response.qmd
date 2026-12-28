@@ -341,6 +341,7 @@ Notice that the gain is a ratio of amplitudes, not a difference, so a gain of 2 
 ::: {#key-u8-freq-resp .callout-important title="Key idea"}
 When a stable linear system is driven by a sinusoid, its steady-state output is a sinusoid at the same frequency.
 The frequency response gives the *gain*, the ratio of output amplitude to input amplitude, and the *phase*, the shift of the output relative to the input, at every frequency.
+Both come from the transfer function, so we can predict the steady-state output without solving the system's ODE.
 :::
 
 ## The Sinusoidal Transfer Function {#sec-u8-stf}
@@ -2071,7 +2072,7 @@ Its free motion is a sum of the modes, and its frequency response can peak at ea
 Key Ideas:
 
 - [A stable linear system driven by a sinusoid settles to a sinusoid at the same frequency](#key-u8-freq-resp).
-  The frequency response gives its gain and phase at every frequency.
+  The frequency response gives its gain and phase at every frequency, without solving the system's ODE.
 - [For a stable system, the steady-state response to $A\sin(\omega t)$](#key-u8-steady-state) is $|G(j\omega)|A\sin(\omega t + \angle G(j\omega))$, since the poles of $G(s)$ only contribute transients.
 - [A Bode plot shows the gain in decibels and the phase at every frequency](#key-u8-bode), and the plots of factors in series add.
 - [A lightly damped second-order system amplifies inputs near its natural frequency](#key-u8-resonance).

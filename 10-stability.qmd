@@ -344,6 +344,7 @@ so its poles are $s = -p_1, \ldots, -p_n$.
 ::: {#key-u10-poles .callout-important title="Key idea"}
 A system with transfer function $G(s)$ is stable if and only if every pole has a negative real part, that is, $\operatorname{Re}(-p_i) < 0$ for every $i$.
 Equivalently, every pole lies in the open left half of the $s$-plane.
+The poles therefore tell us whether a system is stable without having to solve its ODE.
 :::
 
 To see why, expand the response in partial fractions, as in @sec-pfe.
@@ -2312,7 +2313,7 @@ Enough delay makes any feedback loop with a gain crossover unstable.
 Key Ideas:
 
 - [Small disturbances should stay small](#key-u10-why), and a model that predicts unbounded growth either describes a real failure or is wrong.
-- [A transfer function is stable if and only if every pole lies in the open left half-plane](#key-u10-poles).
+- [A transfer function is stable if and only if every pole lies in the open left half-plane](#key-u10-poles), so we can check stability without solving the ODE.
 - [The number of sign changes in the first column of Routh's table](#key-u10-routh) equals the number of roots in the right half-plane, which gives the range of gains that keep a loop stable.
 - [A point lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°](#key-u10-angle), and the magnitude condition gives the gain that puts a pole there.
 - [A zero in the loop bends the root locus toward stability](#key-u10-zeros), and an extra pole bends it toward instability.
