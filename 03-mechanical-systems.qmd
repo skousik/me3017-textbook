@@ -189,7 +189,8 @@ Symbol for an ideal damper with damping constant $b$.
 
 ::: {#key-u3-elements .callout-important title="Key idea"}
 Masses and inertias store kinetic energy, springs store potential energy, and dampers dissipate energy.
-An ideal element's force is proportional to an acceleration, a displacement, or a velocity, so a model built from these elements is a linear ODE.
+An ideal element's force is proportional to an acceleration, a displacement, or a velocity.
+Thus, a model built from these elements is a linear ODE, unless the system's geometry makes it nonlinear, as in @sec-pendulum.
 :::
 
 ### Gear Trains {#sec-gears}
@@ -401,10 +402,9 @@ A mass $m_1$ hangs from the free end of the rope.
 hoistScene({ N: 3, m1: 8, width: 520, height: 290, figure: true })
 ```
 
-Both $x_1$ and $x_2$ are zero at the start.
-Three rope segments hold the load.
-When the load rises $x_2$, each of them shortens by $x_2$.
-The free end of the rope therefore pays out a length
+Let $x_1$ and $x_2$ both be zero at the start.
+Since three rope segments hold the load, each of them shortens by $x_2$ when the load rises $x_2$.
+Thus, the free end of the rope pays out a length
 
 $$
 x_1 = 3 x_2 ,
@@ -439,7 +439,7 @@ $$
 $$ {#eq-pulley-general}
 
 A block and tackle therefore works like a gear train, with the number of segments $N$ in place of the gear ratio $n_2/n_1$.
-More pulleys let a lighter weight lift the load, but the weight has to fall farther to do it.
+With more pulleys, we can lift the load using a lighter weight, but the weight has to fall farther.
 
 ::: {.demo}
 [Demo 3.3: lifting a load with a block and tackle]{.demo-title}
@@ -576,7 +576,7 @@ The procedure has five steps:
 
 ::: {#key-u3-fbd .callout-important title="Key idea"}
 The FBD method applies Newton's second law to each body on its own diagram.
-A force between two bodies appears on both diagrams, equal and opposite, and the element laws write every force in terms of the coordinates.
+A force between two bodies appears on both diagrams, equal and opposite, and we use the element laws to write every force in terms of the coordinates.
 :::
 
 ::: {.callout-note collapse="false"}
@@ -592,7 +592,7 @@ In his later years he ran England's Royal Mint, where he personally pursued coun
 
 ### Newton's Laws for Rotation and the Parallel Axis Theorem {#sec-parallel-axis}
 
-We may sum torques about any point on a rigid body, but the moment of inertia must be computed about that same point.
+To use @eq-newton-rotation, we sum torques about either a fixed point or the body's center of mass, and we compute the moment of inertia about that same point.
 The [parallel axis theorem]{.def} converts a moment of inertia about the center of mass, $J_c$, to one about a parallel axis through a point $p$ a distance $d$ away:
 
 $$
@@ -662,7 +662,7 @@ $$ {#eq-smd}
 :::
 
 This DEOM is linear, since $x$ and its derivatives appear only to the first power, multiplied by constants.
-That is what lets us solve it with the Laplace transform from Unit 2.
+Thus, we can solve it using the Laplace transform from @sec-solving-odes.
 :::
 
 **Step 3.** Take the Laplace transform of your DEOM twice.
@@ -692,7 +692,7 @@ $$ {#eq-smd-tf}
 :::
 
 The function $G(s)$, which depends only on the system and not on the input, is called the system's [transfer function]{.def}.
-Unit 4 develops transfer functions in detail.
+We study transfer functions in detail in @sec-tf.
 For now, notice that the same denominator $ms^2 + bs + k$ appears in both @eq-smd-free and @eq-smd-tf, so the free and forced responses have the same poles.
 Both responses therefore decay at the same rates and, when the poles are complex, oscillate at the same frequency.
 
@@ -825,10 +825,10 @@ plt.show()
 :::
 :::
 
-Three behaviors are worth finding in the demo.
-With $b = 0$, the cart oscillates forever at the natural frequency $\omega_n = \sqrt{k/m}$, so a stiffer spring or a lighter cart oscillates faster.
-As $b$ grows, the oscillation decays faster, until at $b = 2\sqrt{mk}$ it stops overshooting altogether; @sec-damping explains this threshold.
-With a step input $u$, the cart settles at $x = u/k$, where the spring force balances the input.
+Try to find three behaviors in the demo.
+First, with $b = 0$, the cart oscillates forever at the natural frequency $\omega_n = \sqrt{k/m}$, so a stiffer spring or a lighter cart oscillates faster.
+Second, as $b$ grows, the oscillation decays faster, until at $b = 2\sqrt{mk}$ it stops overshooting altogether; @sec-damping explains this threshold.
+Third, with a step input $u$, the cart settles at $x = u/k$, where the spring force balances the input.
 
 ### Example: Rotor with Bearing Damping {#sec-rotor}
 
@@ -872,7 +872,7 @@ The ratio $J/b$ has units of (kg·m²)/(N·m·s/rad), which is seconds, as the e
 :::
 
 The [time constant]{.def} $t_c$ is the time the rotor takes to slow to $e^{-1} \approx 37\%$ of its initial speed.
-A heavier rotor or better bearings make it coast longer.
+Thus, the rotor coasts longer if it has a larger inertia or if its bearings have less damping.
 
 ::: {.demo}
 [Demo 3.5: coasting rotor]{.demo-title}
@@ -930,7 +930,7 @@ $$
 m\ddot{x} + kx = 0 .
 $$ {#eq-hanging-x}
 
-Gravity has disappeared.
+Notice, gravity no longer appears in the DEOM.
 The mass oscillates about the equilibrium position exactly as a horizontal spring-mass system oscillates about the spring's neutral length; gravity only shifts the center of the oscillation by $\delta$.
 The same cancellation works for any constant force acting on a linear system, which is why we usually measure coordinates from equilibrium.
 A bungee jumper is a familiar example, as long as the cord stays taut.
@@ -1020,7 +1020,7 @@ We let $\theta$ be the lever's rotation, positive when the mass end moves down.
 We make four simplifying assumptions:
 
 1. the spring's neutral length is set so that $\theta = 0$ is a static equilibrium, so gravity cancels as in @sec-equilibrium;
-2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$ (@sec-pendulum shows what this approximation costs);
+2. $\theta$ stays small, so that $\sin\theta \approx \theta$ and $\cos\theta \approx 1$ (@sec-pendulum shows how much error this approximation introduces);
 3. the mass moves only vertically; and
 4. the lever and rod are massless, so only the mass $m$ stores kinetic energy.
 
@@ -1178,8 +1178,8 @@ tnow4 = (replay4, lever, clock(lever.tAnim, lever.speed))
 
 ### Example: Pendulum, Linear and Nonlinear Models {#sec-pendulum}
 
-The lever example made its DEOM linear by assuming small angles.
-A pendulum shows what that assumption costs, because its exact DEOM is simple enough to solve numerically and compare with the linear one.
+In the lever example, we made the DEOM linear by assuming small angles.
+We now use a pendulum to see how much error that assumption introduces, because its exact DEOM is simple enough to solve numerically and compare with the linear one.
 Consider a mass $m$ on a massless rod of length $L$ that swings about a pin, and let $\theta$ be the rod's angle from the downward vertical, positive counterclockwise.
 
 ::: {.goal}
@@ -1349,7 +1349,7 @@ plt.show()
 :::
 :::
 
-Most of this course works with linear DEOMs, because the Laplace transform and superposition apply to them.
+In most of this course, we work with linear DEOMs, because we can analyze them using the Laplace transform and superposition.
 @sec-lin shows how to linearize a nonlinear DEOM about an equilibrium in general.
 
 ## Energy Method {#sec-energy}
@@ -1431,9 +1431,8 @@ $$
 = \dot{x}\left(m\ddot{x} + kx\right) = 0 .
 $$ {#eq-energy-noinput}
 
-The product vanishes at every instant.
-The factor $\dot{x}$ can vanish for all time only if the mass sits at rest.
-Whenever the mass moves, the other factor must vanish, which gives $m\ddot{x} + kx = 0$.
+This product is zero at every instant.
+The factor $\dot{x}$ is zero for all time only if the mass stays at rest; thus, whenever the mass moves, the other factor must be zero, which gives $m\ddot{x} + kx = 0$.
 
 **With an input and a damper.**
 For the spring-mass-damper of @sec-smd, the input force $u$ does work $W(t) = \int_0^t u(s)\,\dot{x}(s)\,ds$ on the cart, and the damper dissipates $D(t)$ from @eq-dissipated.
@@ -1457,7 +1456,7 @@ which is a [power balance]{.def}: each term is a rate of energy flow in watts.
 Dividing by $\dot{x}$ recovers @eq-smd, $m\ddot{x} + b\dot{x} + kx = u$.
 
 ::: {#key-u3-energy .callout-important title="Key idea"}
-The energy method writes a balance of stored energy, dissipated energy, and input work, and differentiates it in time.
+In the energy method, we write a balance of stored energy, dissipated energy, and input work, and differentiate it in time.
 Dividing the resulting power balance by the velocity gives the same DEOM as the FBD method, without free body diagrams.
 :::
 
@@ -1659,7 +1658,8 @@ When the idea came to him in 1843, he carved their defining formula into a bridg
 ::: {.callout-note collapse="false"}
 ## History highlight: Emmy Noether
 [Emmy Noether](https://en.wikipedia.org/wiki/Emmy_Noether) (1882–1935) developed mathematical ideas that are central to modern physics.
-Because she was a woman, she worked without pay for seven years and could not hold an academic position until 1915.
+Because she was a woman, she worked without pay for seven years at the University of Erlangen.
+After she moved to Göttingen in 1915, her courses were advertised under David Hilbert's name until 1919, when she was finally allowed to teach under her own [@mactutor-noether].
 [Noether's theorem]{.def} states that every symmetry of a physical system has a matching conserved quantity [@noether1918invariante; @noether1971invariant].
 For example, if a system behaves the same however it is rotated, its angular momentum is conserved.
 The energy conservation used in @sec-energy is the conserved quantity that matches symmetry in time.
@@ -1687,7 +1687,7 @@ X(s) = \frac{s\,x_0 + \dot{x}_0}{s^2 + \omega_n^2},
 \omega_n = \sqrt{\frac{k}{m}} .
 $$ {#eq-undamped-laplace}
 
-Using the transforms $\mathcal{L}[\cos\omega t] = s/(s^2 + \omega^2)$ and $\mathcal{L}[\sin\omega t] = \omega/(s^2 + \omega^2)$ from Unit 2,
+Using the transforms $\mathcal{L}[\cos\omega t] = s/(s^2 + \omega^2)$ and $\mathcal{L}[\sin\omega t] = \omega/(s^2 + \omega^2)$ from @tbl-laplace,
 
 ::: {.key-eq}
 $$
@@ -1695,13 +1695,13 @@ x(t) = x_0\cos(\omega_n t) + \frac{\dot{x}_0}{\omega_n}\sin(\omega_n t) .
 $$ {#eq-undamped-solution}
 :::
 
-The mass oscillates forever at the [natural frequency]{.def} $\omega_n$, in rad/s, whatever its initial conditions.
+The mass oscillates forever at the [natural frequency]{.def} $\omega_n$, in rad/s, regardless of its initial conditions.
 The initial conditions set only the amplitude and phase.
 Substituting $x = A\cos(\omega_n t)$ into @eq-undamped confirms the result: $\ddot{x} = -\omega_n^2 x$, which matches $\ddot{x} = -(k/m)x$ only if $\omega_n^2 = k/m$.
 
 ### Damping Ratio and Natural Frequency {#sec-damping}
 
-Every second-order linear DEOM can be written in a standard form that exposes two numbers.
+We can write the spring-mass-damper DEOM in a standard form with two parameters, the natural frequency and the damping ratio.
 Dividing @eq-smd by $m$,
 
 $$
@@ -1712,11 +1712,11 @@ $$
 \zeta = \frac{b}{2\sqrt{mk}} .
 $$ {#eq-standard-form}
 
-The natural frequency $\omega_n$ sets the time scale and the dimensionless [damping ratio]{.def} $\zeta$ sets the shape of the free response.
+A larger natural frequency $\omega_n$ makes the response faster, while the dimensionless [damping ratio]{.def} $\zeta$ determines whether the free response oscillates.
 There are three regimes:
 
 * [Underdamped]{.def term="underdamped"}, $0 < \zeta < 1$: the system oscillates inside a decaying envelope.
-* [Critically damped]{.def term="critically damped"}, $\zeta = 1$: the system returns to rest as fast as possible without overshooting.
+* [Critically damped]{.def term="critically damped"}, $\zeta = 1$: the system returns to rest as fast as possible without oscillating.
 * [Overdamped]{.def term="overdamped"}, $\zeta > 1$: the system returns to rest slowly, without oscillating.
 
 For the underdamped case, the free response with $u = 0$ is
@@ -1734,7 +1734,7 @@ The factor $e^{-\zeta\omega_n t}$ is the envelope that the oscillation decays in
 
 ::: {#key-u3-damping .callout-important title="Key idea"}
 Every spring-mass-damper fits the standard form $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$.
-The natural frequency $\omega_n = \sqrt{k/m}$ sets the time scale, and the damping ratio $\zeta = b/(2\sqrt{mk})$ sets whether the free response oscillates.
+A larger natural frequency $\omega_n = \sqrt{k/m}$ makes the response faster, while the damping ratio $\zeta = b/(2\sqrt{mk})$ determines whether the free response oscillates.
 :::
 
 ::: {.demo}
@@ -1821,14 +1821,14 @@ plt.show()
 Key Ideas:
 
 - [Masses store kinetic energy, springs store potential energy, and dampers dissipate energy](#key-u3-elements).
-  Their forces are proportional to an acceleration, a displacement, and a velocity, so models built from them are linear ODEs.
+  Their forces are proportional to an acceleration, a displacement, and a velocity, so models built from them are linear ODEs, unless the system's geometry makes them nonlinear.
 - [The FBD method applies Newton's second law to each body on its own diagram](#key-u3-fbd).
   A force between two bodies appears on both diagrams, equal and opposite.
 - [If we measure position from static equilibrium, constant forces such as gravity drop out](#key-u3-equilibrium) of a linear DEOM.
 - [The small-angle approximation $\sin\theta \approx \theta$ makes the pendulum linear](#key-u3-pendulum), and the linear model is accurate for small swings.
-- [The energy method differentiates a balance of stored energy, dissipated energy, and input work](#key-u3-energy), and gives the same DEOM as the FBD method.
+- [In the energy method, we differentiate a balance of stored energy, dissipated energy, and input work](#key-u3-energy), which gives the same DEOM as the FBD method.
 - [Every spring-mass-damper fits the standard form $\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = u/m$](#key-u3-damping).
-  The natural frequency $\omega_n$ sets the time scale, and the damping ratio $\zeta$ sets whether the free response oscillates.
+  A larger natural frequency $\omega_n$ makes the response faster, while the damping ratio $\zeta$ determines whether the free response oscillates.
 
 @tbl-ch3-summary collects the element laws and models of this chapter.
 
