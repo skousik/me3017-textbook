@@ -1186,7 +1186,7 @@ Without that declaration, the software must allow for a negative delay, so it re
 ## Signal Modeling {#sec-signals}
 
 Inputs to real systems are rarely a single step or ramp.
-To handle more complex signals, we build complicated signals by shifting and adding simple signals.
+To handle more complicated signals, we build them by shifting and adding simple ones.
 The reason for shifting and adding is that we can then Laplace transform them term by term using linearity and the time-shift property.
 
 ### Building Signals from Steps and Ramps {#sec-building-signals}
