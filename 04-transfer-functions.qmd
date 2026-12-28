@@ -22,16 +22,15 @@ import { tfGallery, rotorSchematic, dragCarScene, ballSurface, seriesDiagram, lo
 :::
 
 In @sec-solving-odes, we solved differential equations by transforming them, solving for the output, and inverting.
-Every time, the output's transform came out as a product of two factors, one set by the system and one set by the input.
-The factor set by the system is called the *transfer function*, the subject of this chapter.
+With zero initial conditions, the output's transform is always a product of two factors, where one depends only on the system, and the other is the input's transform.
+The factor that depends on the system is called the *transfer function*, the subject of this chapter.
 
 A transfer function describes a system once, independent of any particular input.
-From it, we can answer the questions engineers ask most often.
-It gives the response to any input, the value the response settles to, and whether the system is stable.
-Block diagrams then connect transfer functions into larger systems, such as a plant with a feedback controller.
+From it, we can find the system's response to any input, find the value that the response settles to, and check whether the system is stable.
+We then use block diagrams to connect transfer functions into larger systems, such as a plant with a feedback controller.
 
 Engineers identify transfer functions for real machines.
-@sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion.
+@sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion [@chen1992identification].
 A simple version of that model explains why a plane is bumpier at high speed.
 A vertical gust of speed $w$ tilts the airflow over the wing, which changes the lift in proportion to the airspeed $V$ and pushes the plane up or down.
 The plane then picks up vertical speed until it moves with the gust.
@@ -42,7 +41,7 @@ $$
 \frac{A(s)}{W(s)} = \frac{r s}{s + r}, \qquad r = \frac{\rho V S C_{L\alpha}}{2m},
 $$
 where $\rho$ is the air density, $S$ is the wing area, $C_{L\alpha}$ is the slope of the wing's lift curve, and $m$ is the plane's mass.
-A faster plane has a larger $r$, so the same gust shakes it harder.
+A faster plane has a larger $r$, so the same gust causes a larger acceleration.
 
 ::: {.demo}
 [Demo 4.1: fly through turbulence]{.demo-title}
@@ -89,7 +88,7 @@ The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `
 
 Engineers model many real systems with transfer functions.
 The systems in @fig-tf-gallery come from published research.
-Models like these predict how an airplane pitches in turbulence, how a hand holding a haptic stylus moves when the device pushes on it, and how a car's lateral position responds to steering.
+Models like these predict how an airplane pitches in turbulence [@chen1992identification], how a hand holding a haptic stylus moves when the device pushes on it [@fu2012human], and how a car's lateral position responds to steering [@xu2018zero].
 In each case, the model is a transfer function $G(s)$ from an input signal to an output signal, identified from experiments or derived from physics.
 
 ```{ojs}
@@ -124,7 +123,7 @@ drawDiagram({
 })
 ```
 
-Two points in @eq-tf-def are easy to get wrong.
+Note two points about @eq-tf-def.
 First, the initial conditions are zero, because a transfer function describes how the system responds to its input alone; the response to initial conditions is computed separately, as in @sec-solving.
 Second, $G(s)$ is a ratio of transforms, not the transform of a ratio.
 In general,
@@ -165,7 +164,7 @@ where we have divided through so that the leading coefficient of the denominator
 As in @sec-poles, the *zeros* of $G$ are the roots of $N(s)$ and the *poles* are the roots of $D(s)$.
 The denominator's degree $n$ is the [order]{.def uses="no"} of the system.
 
-The degrees of the numerator and denominator decide whether a physical system can have this transfer function:
+We classify $G$ by the degrees of its numerator and denominator:
 
 - $G$ is [strictly proper]{.def} if $m < n$, which is the usual case for physical systems;
 - $G$ is [proper]{.def} if $m \leq n$;
@@ -214,7 +213,7 @@ They are imaginary, so by @sec-poles the mass oscillates at $\sqrt{k/m}$ rad/s w
 
 ### From a Transfer Function to an ODE {#sec-tf-to-ode}
 
-The steps run just as well in reverse, since multiplying by $s$ corresponds to differentiating in time.
+We can also reverse these steps, since multiplying by $s$ corresponds to differentiating in time.
 Cross-multiplying @eq-tf-rational gives
 
 $$
@@ -228,7 +227,7 @@ y^{(n)} + a_{n-1}y^{(n-1)} + \cdots + a_1\dot{y} + a_0 y = b_m u^{(m)} + \cdots 
 $$ {#eq-tf-to-ode}
 
 For example, $Y(s) = \dfrac{b_1 s + b_0}{s^2 + a_1 s + a_0}\, U(s)$ corresponds to $\ddot{y} + a_1\dot{y} + a_0 y = b_1\dot{u} + b_0 u$.
-A zero in the transfer function means that the output responds to the input's derivative as well as to the input itself.
+If the transfer function has a zero, then the output responds to the input's derivative, and usually to the input itself as well.
 
 ## Using a Transfer Function {#sec-tf-use}
 
@@ -439,8 +438,7 @@ $$
 
 The car accelerates until drag balances the drive force at the terminal speed $F_0/c$, so for large $t$ the position should grow like a straight line of slope $F_0/c$.
 The $A_1/s^2$ term produces exactly that ramp, the $A_3$ term decays, and the $A_2/s$ term is a constant offset.
-That offset is not zero.
-The car spends its first few seconds slower than its terminal speed, so it falls behind a car that had been moving at $F_0/c$ all along.
+This offset is negative, because the car starts out slower than its terminal speed, so it falls behind a car that had been moving at $F_0/c$ all along.
 :::
 
 **Step 3.** Find $A_1$, $A_2$, and $A_3$, and invert to get $x(t)$.
@@ -589,7 +587,9 @@ which matches @eq-motor-step without inverting anything.
 For any stable system and a step input of size $a$, the same computation gives a final value of $a\,G(0)$.
 The value $G(0)$ is called the system's [DC gain]{.def aka="steady-state gain"}, or steady-state gain.
 
-The theorem applies only if the output settles.
+Similarly, the initial value theorem gives the motor's initial speed, $\omega(0^+) = \lim_{s\to\infty} s\,\Omega(s) = 0$, which matches the rotor starting from rest.
+
+The final value theorem applies only if the output settles.
 For the car, $sX(s) = F_0/\big(s(ms + c)\big)$ still has a pole at $s = 0$, so the theorem does not apply, which agrees with the car's position growing without bound.
 
 ### Checking Stability {#sec-tf-stability}
@@ -597,15 +597,15 @@ For the car, $sX(s) = F_0/\big(s(ms + c)\big)$ still has a pole at $s = 0$, so t
 A system is [stable]{.def} if every bounded input produces a bounded output.
 This definition is called [bounded-input, bounded-output (BIBO) stability]{.def term="BIBO stability" aka="BIBO stable"}.
 @sec-stab studies it in depth.
-For a system with a rational transfer function, it is equivalent to a test on the poles:
+For a system with a proper, rational transfer function, it is equivalent to a test on the poles:
 
 ::: {#key-u4-stability .callout-important title="Key idea"}
 A system is stable if and only if every pole of its transfer function has a negative real part.
 :::
 
-Each pole contributes a term to every response.
+In general, each pole contributes a term to the response.
 A pole with a negative real part contributes a decaying term.
-A pole with a positive real part contributes a growing term, which no input can cancel.
+A pole with a positive real part contributes a growing term for almost any input, so even a small disturbance makes the output grow without bound.
 
 A pole on the imaginary axis is a borderline case.
 The undamped spring-mass of @eq-tf-spring-mass has poles at $\pm j\sqrt{k/m}$.
@@ -778,16 +778,16 @@ plt.show()
 :::
 :::
 
-Three cases are worth finding.
-With $k > 0$ and $b > 0$, both poles are in the left half-plane, so the ball settles back to the bottom of the bowl.
-With $k > 0$ and $b = 0$, the poles sit on the imaginary axis, so the ball rocks forever.
-With $k < 0$, one pole is positive for every $b$, so the ball rolls away.
+Try to find three cases in the demo.
+First, with $k > 0$ and $b > 0$, both poles are in the left half-plane, so the ball settles back to the bottom of the bowl.
+Second, with $k > 0$ and $b = 0$, the poles sit on the imaginary axis, so the ball rocks forever.
+Third, with $k < 0$, one pole is positive for every $b$, so the ball rolls away.
 Friction slows it but cannot stop it.
 
 ## Improper Transfer Functions {#sec-improper}
 
 An improper transfer function, whose numerator has a higher degree than its denominator, contains pure derivatives of the input.
-Polynomial division shows this.
+We can see this using polynomial division.
 For example,
 
 $$
@@ -818,7 +818,7 @@ $$
 G_\tau(s) = \frac{s}{\tau s + 1} ,
 $$
 
-which behaves like $s$ for slow signals and stops amplifying for signals faster than about $1/\tau$ rad/s.
+which behaves like $s$ for slow signals, whereas its gain levels off at $1/\tau$ for signals much faster than $1/\tau$ rad/s.
 
 The demo below differentiates $\sin t$ plus a small amount of fast noise.
 The ideal derivative (orange) is buried in amplified noise, while the proper approximation (blue) tracks the true derivative $\cos t$ (dashed), with a small lag.
@@ -934,9 +934,9 @@ Engineers typically choose $\tau$ to balance lag against noise whenever they des
 
 ## Block Diagrams {#sec-bd}
 
-Block diagrams draw how signals flow through a system and its feedback loops.
-They are standard in control engineering.
-Graphical tools such as Simulink are built on them.
+A block diagram shows how signals flow through a system and its feedback loops.
+Block diagrams are standard in control engineering.
+For example, we use them to build models in graphical tools such as Simulink.
 In this section, we define the notation and draw a block diagram of an ODE model.
 
 ### Notation {#sec-bd-notation}
@@ -944,7 +944,7 @@ In this section, we define the notation and draw a block diagram of an ODE model
 Each block contains a transfer function.
 The signal leaving a block is the signal entering it multiplied by the block's transfer function, so a signal $C(s)$ entering a block $G(s)$ leaves as $G(s)\,C(s)$.
 
-Blocks in series multiply.
+To combine blocks in series, we multiply their transfer functions.
 In @fig-bd-series, the first block outputs $A(s) = G_1(s)X(s)$, and the second outputs $Y(s) = G_2(s)A(s)$, so the pair has the transfer function
 
 $$
@@ -1124,7 +1124,7 @@ The goal of [block diagram algebra]{.def} is to replace a whole diagram with one
 There are two methods, which you can mix freely:
 
 - [block diagram reduction]{.def}, which replaces parts of a diagram with equivalent, simpler parts, using the rules in @fig-bd-rules; and
-- **intermediate signals**, which writes one equation per block and summer and eliminates every signal except the input and the output.
+- **intermediate signals**, in which we write one equation per block and summer and eliminate every signal except the input and the output.
 
 ```{ojs}
 //| echo: false
@@ -1147,8 +1147,8 @@ To reduce a diagram with intermediate signals:
 ### Example 1: Overlapping Loops {#sec-bd-example1}
 
 The diagram in @fig-bd-ex1-signals has two feedback loops that overlap, so the feedback rule cannot be applied to either loop directly.
-The intermediate-signal method handles it without any redrawing.
-Its signals are named $C$, $D$, $E$, and $F$.
+Instead, we use the intermediate-signal method, which does not require redrawing the diagram.
+We name the signals $C$, $D$, $E$, and $F$.
 
 ```{ojs}
 //| echo: false
@@ -1307,8 +1307,8 @@ print("poles:", sp.solve(sp.denom(G), s))
 :::
 :::
 
-Notice that step 1 of the reduction put a block $s$, which is improper, into the diagram.
-That is fine as an intermediate step of the algebra, since the final transfer function is proper.
+Notice, step 1 of the reduction adds a block $s$, which is improper, to the diagram.
+This is allowed as an intermediate step of the algebra, since the final transfer function is proper.
 
 ::: {#key-u4-reduction .callout-important title="Key idea"}
 Block diagram reduction and intermediate signals always give the same transfer function.
