@@ -11,17 +11,17 @@ import { complexFigure } from "./assets/js/ch01.js"
 
 # Math Review {#sec-appendix-math}
 
-This appendix collects the math that the rest of the book uses without stopping to derive it.
-@sec-math-review sets out the notation for scalars, vectors, and matrices, and reviews determinants and inverses.
-@sec-complex reviews complex numbers and Euler's formula, which the Laplace transform in @sec-solving-odes relies on.
-@sec-eig reviews eigenvalues and eigenvectors, which @sec-ss and @sec-stab use to test stability.
-@sec-pf reviews partial fractions as a piece of algebra, which @sec-pfe then applies to inverse Laplace transforms.
+In this appendix, we review the math that we use in the rest of the book.
+In @sec-math-review, we introduce the notation for scalars, vectors, and matrices, and review determinants and inverses.
+In @sec-complex, we review complex numbers and Euler's formula, which we need for the Laplace transform in @sec-solving-odes.
+In @sec-eig, we review eigenvalues and eigenvectors, which we use in @sec-ss and @sec-stab to test stability.
+In @sec-pf, we review the algebra of partial fractions, which we use in @sec-pfe to find inverse Laplace transforms.
 
 ## Notation {#sec-math-review}
 
 One way to think of this course is as applied differential equations for engineers.
 So, since we are building on a background of math, we now review the notation for numbers, vectors, and matrices that the later chapters use.
-Vectors and matrices matter most in @sec-ss, which writes a whole system as one matrix equation.
+We use vectors and matrices the most in @sec-ss, where we write a whole system as one matrix equation.
 
 ::: {#key-math-notation .callout-important title="Key idea"}
 Math letters and symbols, such as $t$, $x$, $y$, $\alpha$, and $\beta$, have no meaning of their own.
@@ -77,7 +77,7 @@ A scalar is a $1 \times 1$ vector.
 
 #### Transpose
 
-The [transpose]{.def} of a vector swaps its rows and columns, which turns a column into a row.
+The [transpose]{.def} of a vector swaps its rows and columns, so the transpose of a column is a row.
 We write the transpose with a superscript $\top$, as in
 
 $$
@@ -225,7 +225,8 @@ Multiplying every vector in a region of $\mathbb{R}^2$ by $M$ multiplies the reg
 The matrix $B$ reflects every vector across the horizontal axis, so it keeps areas the same and flips them, which matches $\det B = -1$.
 
 A square matrix has an inverse exactly when its determinant is nonzero.
-A square matrix whose determinant is zero is [singular]{.def term="singular matrix"}, and it squashes every region of $\mathbb{R}^2$ onto a line or a point.
+A square matrix whose determinant is zero is [singular]{.def term="singular matrix"}.
+For example, a singular $2 \times 2$ matrix maps every region of $\mathbb{R}^2$ onto a line or a point.
 In @sec-ss, we use determinants to invert matrices and to find their eigenvalues.
 
 #### Inverse
@@ -269,13 +270,13 @@ $$ {#eq-complex-mag}
 
 where $\operatorname{atan2}$ is the two-argument arctangent, which places the angle in the correct quadrant.
 The plain $\tan^{-1}(b/a)$ gives the wrong angle when $a < 0$.
-[Euler's formula]{.def},
+[Euler's formula]{.def} is
 
 $$
-e^{j\theta} = \cos\theta + j\sin\theta ,
+e^{j\theta} = \cos\theta + j\sin\theta .
 $$ {#eq-euler}
 
-turns these into the [polar form]{.def} $z = |z|\,e^{j\angle z}$.
+Using Euler's formula, we can write $z$ in [polar form]{.def}, $z = |z|\,e^{j\angle z}$.
 The [complex conjugate]{.def aka="conjugate"} of $z = a + jb$ is $\bar{z} = a - jb = |z|\,e^{-j\angle z}$, which is $z$ reflected across the real axis.
 
 ### Operations {#sec-complex-ops}
@@ -403,8 +404,8 @@ for name, z in [("z1", z1), ("z2", z2), ("conj(z1)", z1.conjugate()),
 
 ### Euler's Formula {#sec-euler}
 
-Euler's formula @eq-euler ties the exponential function to the sine and cosine.
-It is the reason that a system with complex poles oscillates, so it is worth seeing where it comes from.
+Euler's formula @eq-euler relates the exponential function to the sine and cosine.
+We use it to explain why a system with complex poles oscillates, so we derive it here.
 
 The Taylor series of the exponential is
 
@@ -442,7 +443,8 @@ $$
 e^{st} = e^{\sigma t}e^{j\omega t} = e^{\sigma t}\left(\cos\omega t + j\sin\omega t\right) .
 $$ {#eq-complex-exp}
 
-The real part $\sigma$ sets an envelope that grows if $\sigma > 0$ and decays if $\sigma < 0$, and the imaginary part $\omega$ sets how fast the signal oscillates inside that envelope.
+The signal has an envelope $e^{\sigma t}$, which grows if $\sigma > 0$ and decays if $\sigma < 0$.
+The imaginary part $\omega$ is the frequency of the oscillation inside that envelope.
 A real system's complex poles come in conjugate pairs $\sigma \pm j\omega$, and their two terms combine into one real signal.
 For any complex coefficient $c$,
 
@@ -462,8 +464,9 @@ For this reason, the stability of a system is determined by the real parts of it
 In @sec-ss and @sec-stab, we decide whether a system is stable from the eigenvalues of its state matrix.
 Finding them uses the determinant (@eq-math-det).
 
-Multiplying a vector by a square matrix usually changes the vector's direction.
-A nonzero vector $v$ whose direction does not change is an [eigenvector]{.def} of the matrix $A$, and the factor by which $A$ scales it is the matching [eigenvalue]{.def} $\lambda$:
+When we multiply a vector by a square matrix, the result usually does not lie along the same line as the original vector.
+If a nonzero vector $v$ stays on the same line, it is an [eigenvector]{.def} of the matrix $A$.
+The factor by which $A$ scales it is the matching [eigenvalue]{.def} $\lambda$, which reverses the vector if it is negative:
 
 $$
 Av = \lambda v .
@@ -504,7 +507,7 @@ In the same way, $\lambda_2 = -3$ gives $v_2 = -3v_1$, so $(1, -3)$ is an eigenv
 Any nonzero multiple of an eigenvector is also an eigenvector, so we can scale each one however we like.
 Checking the first, $A(1, -2) = (-2, -6 + 10) = (-2, 4) = -2\,(1, -2)$.
 
-Two shortcuts catch arithmetic mistakes.
+We can use two facts to check for arithmetic mistakes.
 The eigenvalues add up to the [trace]{.def} of $A$, the sum of its diagonal entries, and they multiply to $\det(A)$.
 Here, $-2 + (-3) = -5 = 0 + (-5)$ and $(-2)(-3) = 6 = \det(A)$.
 For a triangular matrix, whose entries on one side of the main diagonal are all zero, the eigenvalues are the diagonal entries.
@@ -512,7 +515,7 @@ For a triangular matrix, whose entries on one side of the main diagonal are all 
 A real matrix can have complex eigenvalues, and they come in conjugate pairs.
 For example, $A = \begin{bmatrix} 0 & 1 \\ -5 & -2 \end{bmatrix}$ has the characteristic equation $\lambda^2 + 2\lambda + 5 = 0$, so its eigenvalues are $\lambda = -1 \pm 2j$.
 
-Eigenvalues matter for dynamics because of what they do in the state equation $\dot{x} = Ax$.
+Eigenvalues are useful because they tell us how the solution of the state equation $\dot{x} = Ax$ behaves.
 If the initial state is an eigenvector, $x(0) = v$, then
 
 $$
@@ -529,6 +532,7 @@ In the state equation $\dot{x} = Ax$, a state that starts along $v$ stays along 
 :::
 
 @sec-ss-stability builds on this to show that $\dot{x} = Ax$ is stable exactly when every eigenvalue of $A$ has a negative real part.
+Thus, we can use eigenvalues to decide whether or not a system is stable without solving its ODE model.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -566,8 +570,8 @@ $$
 \frac{1}{s + 1} - \frac{1}{s + 2} = \frac{(s + 2) - (s + 1)}{(s + 1)(s + 2)} = \frac{1}{(s + 1)(s + 2)} .
 $$
 
-Partial fractions run this calculation backward.
-They split a ratio of polynomials into a sum of simpler fractions, one group for each factor of the denominator.
+With partial fractions, we do this calculation in reverse.
+We split a ratio of polynomials into a sum of simpler fractions, one group for each factor of the denominator.
 @sec-pfe uses them to invert Laplace transforms, since each simple fraction is in the table of transforms.
 This section treats them as algebra, with no transforms.
 
@@ -587,14 +591,15 @@ Consider a ratio $F(s) = N(s)/D(s)$ of two polynomials.
 | $(s + a)$ | $\dfrac{A}{s + a}$ |
 | $(s + a)^k$ | $\dfrac{A_1}{s + a} + \dfrac{A_2}{(s + a)^2} + \cdots + \dfrac{A_k}{(s + a)^k}$ |
 | $s^2 + bs + c$ with no real roots | $\dfrac{Bs + C}{s^2 + bs + c}$ |
+| $(s^2 + bs + c)^k$ with no real roots | $\dfrac{B_1s + C_1}{s^2 + bs + c} + \cdots + \dfrac{B_ks + C_k}{(s^2 + bs + c)^k}$ |
 
 : The terms that each factor of the denominator contributes to a partial fraction expansion. {#tbl-pf}
 
 **Matching coefficients.** Multiply both sides by $D(s)$, expand, and set the coefficients of each power of $s$ equal.
 This always works, and it gives one linear equation for each unknown.
 
-**Substituting values of $s$.** The expansion holds for every $s$, so we may plug in any value we like.
-Plugging in a root of the denominator, after multiplying both sides by the factor that vanishes there, removes every term but one.
+**Substituting values of $s$.** The expansion holds for every $s$ that is not a root of $D(s)$, so we can plug in any other value.
+If we first multiply both sides by the factor that is zero at a root, we can also plug in that root, which removes every term but one.
 For a factor $(s + a)$ that appears once, this gives
 
 $$

@@ -9,7 +9,7 @@ The descriptions are paraphrased from the catalog, which does not say how often 
 ## Undergraduate Courses {.unnumbered}
 
 * **ME 4452, Control of Dynamic Systems.**
-  This course picks up where @sec-control leaves off, using the transfer functions, block diagrams, and frequency response of this book to design feedback controllers.
+  This course continues from @sec-control, using the transfer functions, block diagrams, and frequency response of this book to design feedback controllers.
   You will design controllers with the root locus, with frequency-response methods, and by placing the poles of a state-space model.
   The course ends with an introduction to digital control, where a computer runs the controller at discrete time steps.
 * **ME 4012, Modeling and Control of Motion Systems.**
@@ -39,11 +39,11 @@ The descriptions are paraphrased from the catalog, which does not say how often 
   This course addresses systems that are too nonlinear for the linearization of @sec-lin to describe well.
   You will analyze nonlinear systems and design controllers with geometric, variable-structure, adaptive, and optimal control methods.
 * **ME 6403, Digital Control Systems.**
-  This course redoes the analysis of this book for controllers that run on a computer and act at discrete time steps.
+  This course covers analysis similar to this book's, but for controllers that run on a computer and act at discrete time steps.
   You will represent, analyze, and design discrete-time systems, using the Z- and W-transforms.
   The course also covers digital tracking, where a sampled controller follows a reference signal.
 * **ME 6404, Advanced Control System Design and Implementation.**
-  This course carries the design methods of @sec-control and ME 4452 through to working hardware.
+  In this course, you will implement the design methods of @sec-control and ME 4452.
   You will analyze, design, and implement continuous-time and real-time controllers with both classical (transfer function) and state-space methods.
 * **ME 6405, Introduction to Mechatronics.**
   This course is the graduate counterpart of ME 4405 and builds on the electromechanical models of @sec-u6-em.
@@ -54,7 +54,7 @@ The descriptions are paraphrased from the catalog, which does not say how often 
   You will derive the kinematics and dynamics of robots.
   You will also study algorithms for describing, planning, commanding, and controlling a robot's motion and the forces it applies.
 * **ME 6408, Advanced Mechatronics.**
-  This course puts the models and controllers of this book to work in machines that you design and build.
+  In this course, you will use models and controllers like those in this book in machines that you design and build.
   Most of the course is a team project to build an intelligent machine or product.
   Lectures cover sensors and transducers, actuators, fluid power, power electronics, motion control, and modeling of mechatronic systems.
 * **ME 6409, Biomechatronics of Wearable Robotic Devices.**
