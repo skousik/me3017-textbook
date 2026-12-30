@@ -38,15 +38,15 @@ function setInput(input, value) {
 When an input changes suddenly, a system does not jump to its new steady state.
 A car that drops into a pothole bounces before it settles, and a motor takes time to spin up after we switch it on.
 The [transient response]{.def} is the part of the response before the system settles.
-It is often what an engineer cares about most.
-In @sec-tf, we found where a stable system ends up with the final value theorem.
-This chapter answers how it gets there, and how long it takes.
+As engineers, we often care most about this part.
+In @sec-tf, we used the final value theorem to find where a stable system ends up.
+In this chapter, we study how it gets there, and how long it takes.
 As with the final value theorem, we find these answers without solving the system's differential equation each time.
 
 In @sec-u7-intro, we define the transient response and the numbers we use to describe it.
-@sec-u7-first treats first-order systems, whose responses are set by a single time constant.
-@sec-u7-second treats second-order systems, which can overshoot and oscillate, and connects the shape of their responses to the locations of their poles.
-@sec-u7-design turns response specifications into a region of the $s$-plane, and @sec-u7-dominant shows when a higher-order system behaves like a second-order one.
+In @sec-u7-first, we study first-order systems, whose responses depend on a single time constant.
+In @sec-u7-second, we study second-order systems, which can overshoot and oscillate, and connect the shape of their responses to the locations of their poles.
+In @sec-u7-design, we use response specifications to find a region of the $s$-plane, and in @sec-u7-dominant, we see when a higher-order system behaves like a second-order one.
 
 By the end of this chapter, you should be able to:
 
@@ -75,7 +75,7 @@ We start with a few systems whose transient response matters, and then define th
 
 @fig-u7-gallery shows three questions about transient responses.
 When a car's wheel drops into a pothole, its suspension should absorb the bump without hitting its stops, and the car should stop bouncing quickly.
-When a pilot pushes the throttle forward, the engine's thrust follows only after a delay, which the pilot has to anticipate.
+When a pilot pushes the throttle forward, the engine's thrust lags behind the throttle, so the pilot has to anticipate it.
 When a bungee jumper leaps from a bridge, the cord's stiffness and damping determine how far they fall before they bounce back.
 In each case, the final steady state is easy to find, but the safety or comfort of the system depends on what happens before it settles.
 
@@ -86,7 +86,7 @@ In each case, the final steady state is easy to find, but the safety or comfort 
 transientGallery()
 ```
 
-A rally car that lands a jump asks the same question as the pothole.
+Similarly, consider a rally car landing a jump.
 In the air, the suspension extends and carries no load.
 At touchdown, the car's weight suddenly lands on the springs, which is a step input.
 The car also hits the ground at the speed that it fell.
@@ -339,7 +339,7 @@ G(s) = \frac{\Omega(s)}{\mathcal{T}(s)} = \frac{1}{Js + b} = \frac{1/b}{(J/b)s +
 $$
 
 so the motor's time constant is $T = J/b$ and its DC gain is $c = 1/b$.
-A heavier rotor, or a smaller bearing friction, makes the motor slower.
+A heavier rotor, or a smaller bearing friction, means that the motor takes longer to reach its final speed.
 :::
 
 Many other systems are first order, or close to it, such as a cup of coffee cooling on a desk, a tank draining through a pipe, a jet engine spooling up, and the resistor-capacitor circuits of @sec-elec.
@@ -376,7 +376,7 @@ The slope of the response at $t = 0$ is $a/T$, so if the response kept its initi
 : The step response of a first-order system after a few time constants. {#tbl-u7-first}
 
 The demo below spins up the motor with a step of torque $a$.
-Change $J$ and $b$, and watch the time constant $T = J/b$ set how fast the motor spins up, while the step size $a$ only scales the response.
+Change $J$ and $b$, and notice how fast the motor spins up depends on the time constant $T = J/b$, whereas the step size $a$ only scales the response.
 
 ::: {.demo}
 [Demo 7.3: a motor's step response and its time constant]{.demo-title}
@@ -677,7 +677,7 @@ After the transient, the output trails the input by $T$ seconds, so the steady-s
 
 ## Second-Order Systems {#sec-u7-second}
 
-A first-order response always creeps up to its final value.
+A first-order step response approaches its final value without overshooting.
 Many systems instead overshoot and oscillate before they settle, which a single pole cannot produce.
 
 ### Motivation {#sec-u7-second-motivation}
@@ -686,8 +686,8 @@ Think again about the car in a pothole, the bungee jumper, or a person landing f
 Each of these systems has a mass, something that stores energy like a spring, and something that dissipates energy like a damper.
 The mass carries momentum past the equilibrium, and the spring pulls it back, so the response can overshoot and oscillate.
 If we remove the spring from a spring-mass-damper, the equation $m\ddot{x} + b\dot{x} = u$ is first order in the velocity $\dot{x}$.
-So the velocity creeps up to its final value like the motor's.
-Second-order behavior needs two ways to store energy, here as kinetic energy in the mass and potential energy in the spring, that trade energy back and forth.
+Thus, the velocity approaches its final value without overshooting, like the motor's.
+To oscillate, a system like this needs two ways to store energy, here as kinetic energy in the mass and potential energy in the spring.
 
 ### Key Properties {#sec-u7-props}
 
@@ -736,7 +736,7 @@ x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\o
 $$
 
 The response oscillates at $\omega_d$ inside the decaying *envelope* $\pm Ae^{-\zeta\omega_n t}$, where $A$ is the oscillation's amplitude.
-The real part of the poles sets how fast the envelope shrinks, and the imaginary part sets how fast the response oscillates.
+How fast the envelope shrinks depends on the real part of the poles, while how fast the response oscillates depends on the imaginary part.
 Since $\omega_d < \omega_n$ whenever $\zeta > 0$, damping slows the oscillation down as well as shrinking it.
 For light damping, the difference is small; for example, $\zeta = 0.2$ gives $\omega_d = 0.98\,\omega_n$.
 
@@ -875,7 +875,7 @@ As $\zeta$ grows past 1, the poles split along the real axis.
 The pole $p_+$ moves toward the origin, so the response gets slower again.
 
 ::: {#key-u7-damping .callout-important title="Key idea"}
-Up to $\zeta = 1$, more damping makes the free response die out faster, because the envelope $e^{-\zeta\omega_n t}$ shrinks faster.
+As $\zeta$ increases to 1, the envelope $e^{-\zeta\omega_n t}$ shrinks faster, so oscillations die out sooner.
 Beyond $\zeta = 1$, more damping makes the response slower, because one pole moves toward the origin.
 Critical damping, $\zeta = 1$, gives the fastest response that does not oscillate.
 If a small overshoot is acceptable, a system with a little less damping settles even faster.
@@ -991,13 +991,14 @@ So $t_s \approx 4/(\zeta\omega_n)$, the same rule as $t_s = 4T$ for a first-orde
 ::: {.callout-note collapse="true"}
 ## More info: accuracy of the settling-time rule
 @fig-u7-ts compares this rule with the envelope's bound and with the true settling time.
-The true settling time is a little shorter than the envelope's bound.
+The true settling time is never longer than the envelope's bound.
+The largest difference, about 35%, is just above $\zeta = 0.78$, where the overshoot falls below 2%, so the response stays inside the band the first time it enters.
 It also jumps, because the response itself enters the band near a peak or a trough, while the envelope enters it gradually.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u7-ts
-//| fig-cap: "The settling time, scaled by $\\zeta\\omega_n$, against the damping ratio. The rule $t_s \\approx 4/(\\zeta\\omega_n)$ (gray) lies close to the time at which the envelope enters the 2% band (orange) and to the true settling time of the response (blue)."
+//| fig-cap: "The settling time, scaled by $\\zeta\\omega_n$, against the damping ratio. The rule $t_s \\approx 4/(\\zeta\\omega_n)$ (gray) approximates the time at which the envelope enters the 2% band (orange) and to the true settling time of the response (blue)."
 {
   const zs = [], tsTrue = [], tsEnv = [], four = [];
   for (let z = 0.05; z <= 0.951; z += 0.005) {
@@ -1159,11 +1160,11 @@ poleGeometryFigure()
 Each specification in @eq-u7-specs depends on one feature of this picture.
 
 * The settling time $t_s \approx 4/(\zeta\omega_n)$ depends only on the real part.
-  Poles on the same vertical line have the same envelope, so they settle at the same time.
+  For poles on the same vertical line, the envelope of the response shrinks at the same rate, so the response settles at about the same time.
 * The peak time $t_p = \pi/\omega_d$ depends only on the imaginary part.
-  Poles on the same horizontal line oscillate at the same frequency, so they peak at the same time.
+  For poles on the same horizontal line, the response oscillates at the same frequency, so it peaks at the same time.
 * The overshoot $M_p$ depends only on $\zeta = \sin\theta$.
-  Poles on the same line through the origin have the same overshoot.
+  For poles on the same line through the origin, the response has the same overshoot.
 * Poles on the same circle around the origin have the same natural frequency $\omega_n$.
 
 In the demo below, click anywhere in the $s$-plane to move the pole pair there, or use the sliders.
@@ -1296,7 +1297,7 @@ Rotating them toward the imaginary axis lowers the damping ratio and raises the 
 
 ## Designing with Pole Locations {#sec-u7-design}
 
-The geometry of @sec-u7-poles lets us turn a set of specifications into a region of the $s$-plane.
+Using the geometry of @sec-u7-poles, we can turn a set of specifications into a region of the $s$-plane.
 Each specification is an inequality on one feature of the poles.
 
 * An overshoot of at most $M_{\max}$ needs $\zeta \ge \zeta_{\min}$, where solving $M_{\max} = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$ for $\zeta$ gives $\zeta_{\min} = -\ln M_{\max} \big/ \sqrt{\pi^2 + (\ln M_{\max})^2}$.
@@ -1304,10 +1305,10 @@ Each specification is an inequality on one feature of the poles.
 * A settling time of at most $t_{s,\max}$ needs $\zeta\omega_n \ge 4/t_{s,\max}$.
   The poles must lie to the left of a vertical line.
 * A peak time of at most $t_{p,\max}$ needs $\omega_d \ge \pi/t_{p,\max}$.
-  The poles must lie farther from the real axis than a horizontal line.
+  The poles must lie above a horizontal line, or below its mirror image.
 
 The poles meet all three specifications when they lie in the intersection of these regions.
-For example, a car's suspension might need an overshoot of at most 10% and a settling time of at most 1 s.
+For example, suppose we want a car body's response to a sudden load (i.e., a step force) to have an overshoot of at most 10% and a settling time of at most 1 s.
 
 ::: {.goal}
 Turn these two specifications into bounds on $\zeta$ and $\zeta\omega_n$.
@@ -1472,8 +1473,8 @@ plt.show()
 :::
 :::
 
-Tighter specifications shrink the region.
-A shorter settling time pushes the vertical line to the left, and a smaller overshoot narrows the wedge.
+With tighter specifications, the region is smaller.
+For example, the vertical line moves to the left for a shorter settling time, while the wedge is narrower for a smaller overshoot.
 Poles far to the left are fast, but they need stiff springs and strong dampers, or large actuator forces in a controlled system, so a designer usually picks poles just inside the region.
 Choosing a controller that places the poles inside such a region is the subject of @sec-control.
 
@@ -1488,7 +1489,7 @@ Together they define a region of the $s$-plane where the poles must lie.
 Real systems often have more than two poles.
 The formulas of @sec-u7-specs still apply approximately when a pair of complex poles is much closer to the imaginary axis than all the other poles.
 Each pole contributes a term like $e^{pt}$ to the response, and the terms from poles far to the left die out quickly.
-After a short time, only the terms from the slowest poles remain, so these poles set the shape of the response, as we first saw in @sec-poles.
+After a short time, only the terms from the slowest poles remain, so the shape of the response depends mostly on these poles, as we first saw in @sec-poles.
 We call them the [dominant poles]{.def term="dominant pole"}.
 
 Consider adding a real pole at $s = -p$ to the standard second-order system, scaled so that the DC gain stays 1,
@@ -1500,7 +1501,7 @@ $$
 If $p$ is much larger than $\zeta\omega_n$, the extra factor $p/(s + p)$ is close to 1 for the slow part of the response.
 So $G_3$ behaves like the second-order system @eq-u7-std.
 A common rule of thumb is that the approximation is good when the other poles are at least five times farther from the imaginary axis than the dominant pair.
-If $p$ is small, the real pole is the slowest, so the response looks like a sluggish first-order one.
+If $p$ is small, the real pole is the slowest, so the response looks like that of a slow first-order system.
 
 ::: {.demo}
 [Demo 7.9: dominant poles]{.demo-title}
@@ -1620,7 +1621,7 @@ When the real pole is closer to the imaginary axis than the complex pair, it dom
 Zeros of the transfer function also change the transient response, which we do not study here.
 
 ::: {#key-u7-dominant .callout-important title="Key idea"}
-The poles closest to the imaginary axis decay most slowly and dominate the response.
+The terms from the poles closest to the imaginary axis decay most slowly, so these poles dominate the response.
 When the other poles are at least about five times farther to the left, a higher-order system behaves like its dominant pair, so we can use the second-order formulas.
 :::
 
@@ -1628,7 +1629,7 @@ When the other poles are at least about five times farther to the left, a higher
 
 Key Ideas:
 
-- [The transient response is the part of a system's response that dies out](#key-u7-transient), and the system's poles set its shape and speed.
+- [The transient response is the part of a system's response that dies out](#key-u7-transient), and its shape and speed depend on the system's poles.
   We can therefore predict how a system modeled by an ODE responds without having to solve the ODE.
 - [A first-order system's step response rises without overshoot](#key-u7-first-step).
   It reaches 63.2% of its final value at $t = T$ and settles at $t_s = 4T$.
