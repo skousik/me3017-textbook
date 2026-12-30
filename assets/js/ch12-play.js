@@ -38,15 +38,14 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
   svg.classList.add("me-light-scene");   // a night sky and gray Moon in both themes
   const top = 24, ground = height - 40, hMax = 66;
   const Y = (h) => ground - ((ground - top) * h) / hMax;
-  el("rect", { x: 0, y: 0, width, height: ground, fill: C.navy }, svg);
+  el("rect", { x: 0, y: 0, width, height, fill: C.navy }, svg); // full height, so the sky fills the dips in the surface
   for (let k = 0; k < 45; k++) {
     const x = (k * 137.5) % width, y = 6 + ((k * 61.8) % (ground - 30));
     el("circle", { cx: x, cy: y, r: k % 3 ? 0.9 : 1.4, fill: C.white, opacity: 0.7 }, svg);
   }
   el("path", { d: `M0,${ground} Q80,${ground - 8} 160,${ground - 2} T340,${ground} T520,${ground - 4} T${width},${ground} V${height} H0 Z`, fill: C.gray_light, stroke: C.gray, "stroke-width": 1.5 }, svg);
   for (const [cx, rx] of [[70, 22], [470, 30], [590, 14]]) el("ellipse", { cx, cy: ground + 16, rx, ry: 5, fill: C.gray, opacity: 0.35 }, svg);
-  const padX = 330;
-  el("rect", { x: padX - 34, y: ground - 3, width: 68, height: 5, fill: C.gold, stroke: C.black, "stroke-width": 1 }, svg);
+  const landX = 330;
   // Altitude ruler.
   for (let h = 0; h <= 60; h += 10) {
     el("line", { x1: 34, y1: Y(h), x2: 42, y2: Y(h), stroke: C.white, "stroke-width": 1 }, svg);
@@ -141,7 +140,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
   function start() { flying = true; status.textContent = ""; go(); }
 
   function draw() {
-    lander.setAttribute("transform", `translate(${padX},${Y(Math.max(0, s.h))})`);
+    lander.setAttribute("transform", `translate(${landX},${Y(Math.max(0, s.h))})`);
     setFlame(s.a);
     readout.textContent = `altitude ${Math.max(0, s.h).toFixed(1)} m`;
     readout2.textContent = `speed ${Math.abs(s.v).toFixed(1)} m/s ${s.v < -0.05 ? "down" : s.v > 0.05 ? "up" : ""}`;

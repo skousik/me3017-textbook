@@ -30,16 +30,16 @@ In this chapter, we instead choose the input so that a system does what we want.
 A rule that computes the input from what we know is called a *controller*.
 Designing controllers is the goal of control engineering.
 
-Consider landing on the Moon.
-The lander falls toward the surface.
-Its only input is the thrust of its engine, which burns fuel that cannot be replaced.
-If the thrust is too low, the lander crashes, whereas if the thrust is too high, the lander uses up the fuel it needs to finish the landing.
-In the demo below, first try to land by hand, and then let an autopilot choose the thrust from the lander's altitude and speed.
+Consider a lander attempting to land on the Moon.
+As it falls towards the surface, its only input is the thrust of its engine to slow itself down; so, it has to balance slowing against using up all its fuel.
+A crash due to high landing speed can occur in multiple ways, either from using too much fuel too early, or not using enough to slow down.
+In the demo below, first try to land by hand, then let an autopilot controller choose the thrust based on the lander's current altitude and speed.
+Can you use less fuel than the autopilot?
 
 ::: {.demo}
 [Demo 12.1: land on the Moon]{.demo-title}
 
-The lander starts 60 m above the pad, falling at 6 m/s, with enough fuel for 10 s of full thrust.
+The lander starts 60 m above the surface, falling at 6 m/s, with enough fuel for 10 s of full thrust.
 Touch down slower than 2 m/s to land safely.
 In *Fly it yourself* mode, press and hold *Fire engine* to fire the engine, or click the demo and hold the space bar or the up arrow.
 In *Autopilot* mode, a controller sets the thrust to $-k_p h - k_d v$ from the altitude $h$ and the vertical velocity $v$, clipped between zero and the engine's maximum.
