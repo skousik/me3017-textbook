@@ -97,6 +97,9 @@ turbineDemo()
 Circuits also process signals.
 A sensor's voltage usually carries fast, random noise on top of the slow signal that we care about.
 The simplest fix is a resistor and a capacitor, which together form a [low-pass filter]{.def}.
+We say that a filter *passes* a signal if the signal's amplitude is nearly the same at the filter's output as at its input.
+On the other hand, a filter *attenuates* a signal if the signal's amplitude is smaller at the output.
+Thus, a low-pass filter passes low-frequency (i.e., slow) signals, while it attenuates high-frequency (i.e., fast) signals.
 The capacitor's voltage cannot jump, so it follows slow changes in the input and averages out fast ones.
 The demo below filters a noisy sensor signal.
 How fast the filter's output can change depends on its *time constant* $\tau = RC$.

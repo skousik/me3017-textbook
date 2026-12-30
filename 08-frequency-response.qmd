@@ -588,7 +588,7 @@ plt.show()
 :::
 
 The high-pass filter system $s/(s+1)$ behaves opposite to the first-order system.
-It attenuates (blocks) low-frequency (i.e., slow) input signals while allowing high-frequency signals through.
+It attenuates (blocks) low-frequency (i.e., slow) input signals while allowing high-frequency signals to pass through.
 Its output *leads* the input because it has positive phase.
 The second-order system amplifies inputs near $\omega = 2$ rad/s, its natural frequency, just like the pendulum.
 

@@ -883,7 +883,7 @@ timePlot({
 ```{ojs}
 //| echo: false
 html`<div class="me-readout">noise in the input: up to ${fmt(noise)} · noise in the ideal derivative: up to about ${fmt(noise * 60)} ·
-the filter passes signals slower than 1/τ = ${fmt(1 / tauF)} rad/s</div>`
+the filter approximately differentiates signals slower than 1/τ = ${fmt(1 / tauF)} rad/s</div>`
 ```
 
 ::: {.panel-tabset group="language"}
