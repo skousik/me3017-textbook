@@ -23,10 +23,10 @@ Each of these systems works because an engineer predicted how it would move befo
 This course, System Dynamics, teaches you to make those predictions with differential equations, and to use them to choose the inputs that make a system do what you want.
 
 In this introductory chapter, we set up the vocabulary for the rest of the course.
-@sec-motivation shows the kinds of systems we model.
-@sec-systems defines systems, dynamics, models, and control.
-@sec-linearity defines linearity, the property that makes most of the course's tools work.
-@sec-appendix-math reviews the vectors, matrices, determinants, and complex numbers that later chapters use.
+In @sec-motivation, we show the kinds of systems we model.
+In @sec-systems, we define systems, dynamics, models, and control.
+In @sec-linearity, we define linearity, the property that makes most of the course's tools work.
+In @sec-appendix-math, we review the vectors, matrices, determinants, and complex numbers that later chapters use.
 
 By the end of this chapter, you should be able to:
 
@@ -190,7 +190,7 @@ We return to this idea in @sec-models, where a demo shows how wrong a simple mod
 
 ## Systems, Dynamics, and Control {#sec-systems}
 
-We now define the four terms that the rest of the course depends on: we say what a system is, what makes a system dynamic, what a model is, and what it means to control a system.
+We now define four terms that we use in the rest of the course, which are *system*, *dynamic*, *model*, and *control*.
 
 ### What Is a System? {#sec-what-system}
 
@@ -216,7 +216,7 @@ blockDiagram("system")
 
 ### Static and Dynamic Systems {#sec-static-dynamic}
 
-Systems split into two kinds by how their outputs depend on their inputs.
+We classify systems into two kinds, based on how their outputs depend on their inputs.
 A system is [static]{.def term="static system"} if its present output depends only on its present input.
 A system is [dynamic]{.def term="dynamic system"} if its present output depends on its past input as well.
 
@@ -230,7 +230,8 @@ $$ {#eq-ode-form}
 
 where $x(t)$ is the output, $u(t)$ is the input, and $f$ is a function that describes how the system changes on its own.
 @fig-block-integrator draws @eq-ode-form as a block diagram.
-The integrator block turns the rate of change $\dot{x}$ into $x$, and the loop through $f$ feeds the present value of $x$ back into its own rate of change.
+The integrator block integrates the rate of change $\dot{x}$ to get $x$.
+The loop through $f$ feeds the present value of $x$ back into its own rate of change.
 Because $x$ is an integral of everything that came before, its present value depends on the whole history of $u$.
 
 ```{ojs}
@@ -244,13 +245,13 @@ A system that moves is not necessarily dynamic.
 Consider a bar that turns on a pin with an angular velocity $u$ that we command, and a dot fixed to the bar a distance $r = 1$ m from the pin (@fig-crank).
 The dot's speed is $v = ru$, which depends only on the present input, so the map from $u$ to $v$ is static.
 The dot's height above the pin is $h = r\sin\theta$, where the bar's angle $\theta$ obeys $\dot{\theta} = u$.
-The height depends on the angle.
-The angle is the integral of every past input, so the map from $u$ to $h$ is dynamic.
+The height depends on the angle, which is the integral of every past input.
+Thus, the map from $u$ to $h$ is dynamic.
 
 The demo below runs this bar live.
 Move the slider while it runs, and watch the two plots.
 The speed plot jumps the moment you move the slider, because speed depends only on the present input.
-The height plot cannot jump.
+On the other hand, the height plot cannot jump, because the height depends on the integral of the input.
 When you set $u = 0$, the bar stops at whatever angle it has reached.
 
 ::: {.demo}
@@ -322,7 +323,7 @@ The word *dynamic* means changing, and *dynamical* means the same thing.
 Engineers usually say [dynamical system]{.def}.
 If something moves or changes over time, it is likely a dynamical system.
 
-Models typically deliberately leave out effects that we expect to be small, such as air drag on a falling ball.
+We often deliberately leave out effects that we expect to be small, such as air drag on a falling ball.
 Consider a ball that rolls off a cliff with horizontal speed $\dot{x}(0) = 10$ m/s from the origin $x(0) = y(0) = 0$, with $y$ measured upward.
 If gravity is the only force on the ball, its equations of motion are
 
@@ -452,7 +453,7 @@ With the default drag, the no-drag model overshoots the landing point by about 1
 Whether that error matters depends on the question.
 If we only need to know whether the ball clears a 5 m ditch at the bottom of the cliff, the simple model is good enough.
 If we need to land the ball in a 1 m bucket, a 15% error is too large.
-This is the sense in which Box said some models are useful.
+This is what Box meant by saying that some models are useful.
 
 ::: {#key-u1-model .callout-important title="Key idea"}
 A model is a deliberate simplification.
@@ -477,7 +478,7 @@ A system is [time-invariant]{.def aka="time invariance"} if delaying its input d
 Let a system map an input $u(t)$ to an output $y(t)$.
 The system is time-invariant if, for every delay $\delta$, the input $u(t - \delta)$ produces the output $y(t - \delta)$.
 For a system that has no input, such as $\dot{x} = f(x)$, it is time-invariant if a delayed solution $x(t - \delta)$ still satisfies the same ODE.
-An ODE in which time appears only through $x$ and its derivatives passes this delay test.
+An ODE in which time appears only through $x$, its derivatives, and the input $u$ passes this delay test.
 On the other hand, an ODE in which $t$ appears on its own fails the delay test, so the model is time-varying.
 
 **Example.** Is $\dot{x}(t) = 2t\,x(t)^2$ time-invariant?
@@ -513,7 +514,7 @@ The coefficient $2t$ is the cause, since it makes the system respond differently
 
 The spring-mass-damper in @fig-smd-preview is the standard example of an LTI model.
 A cart of mass $m$ is attached to a wall through a spring with constant $k$ and a damper with constant $b$, and an input force $u$ pushes it.
-@sec-smd derives its differential equation of motion,
+In @sec-smd, we derive its differential equation of motion,
 
 $$
 m\ddot{x} + b\dot{x} + kx = u ,
@@ -621,7 +622,7 @@ u_\text{closed} = \hat{c}\,v^2 + k\,(v_\text{des} - v) ,
 $$ {#eq-cruise-closed}
 
 where $k > 0$ is a feedback gain with units of 1/s.
-The first term cancels the drag at the present speed.
+If $\hat{c}$ equals the true drag constant, the first term cancels the drag at the present speed.
 The second term is a [proportional controller]{.def}.
 When the car is too slow, $v_\text{des} - v > 0$ and the controller adds throttle.
 When the car is too fast, the controller removes throttle.
@@ -777,9 +778,9 @@ A closed-loop controller measures the output and corrects the error, so it can r
 
 Controlling a dynamic system takes three steps, which are also how we organize this course.
 
-1. [Modeling]{.def term="modeling" uses="no"} derives mathematical formulas that describe the system, which Unit 3 does for mechanical systems and Unit 6 for electrical systems.
-2. [Analysis]{.def term="analysis" uses="no"} derives properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which Units 2, 4, 5, 7, 8, and 10 develop.
-3. *Control* chooses inputs that give the system the properties we want, which @sec-control covers.
+1. In [modeling]{.def uses="no"}, we derive mathematical formulas that describe the system, which we do in Unit 3 for mechanical systems, Unit 6 for electrical systems, and Unit 11 for thermal and fluid systems.
+2. In [analysis]{.def uses="no"}, we derive properties of the system from its model, such as its time constant, its resonant frequency, or whether it is stable, which we do in Units 2, 4, 5, and 7 through 10.
+3. In *control*, we choose inputs that give the system the properties we want, which we do in @sec-control.
 
 For a static system, control is comparatively easy, since the present output depends only on the present input, so we choose the input that gives the output we want now.
 For a dynamic system, today's input affects tomorrow's output.
@@ -829,7 +830,8 @@ The course does this in three ways:
 - in the time domain with state-space models (@sec-ss); and
 - in the frequency domain, with sinusoidal inputs (@sec-freq).
 
-Nonlinear systems do not have these tools, but most of them can be approximated by linear systems near an operating point.
+We cannot use these tools directly on nonlinear systems.
+However, we can approximate most of them by linear systems near an operating point.
 Unit 3 shows this with the pendulum in @sec-pendulum.
 @sec-lin develops the method, which is called linearization.
 
@@ -1000,7 +1002,8 @@ plt.show()
 
 We test each model for linearity (via superposition) and time-invariance.
 The LTI model passes both tests.
-The model with a constant term $0.5$ is time-invariant, but it fails superposition, because the constant drives $x$ away from zero even with no input; it is affine, like $mx + b$.
+The model with a constant term $0.5$ is time-invariant, but it fails superposition, because the constant drives $x$ away from zero even with no input.
+This model is affine, like $mx + b$.
 The time-varying model satisfies superposition but fails time invariance, because the coefficient $\cos t$ makes the response depend on when the input arrives.
 The nonlinear model is time-invariant.
 It nearly passes superposition for small $A_1$ and $A_2$, where the $x^3$ term is negligible.
@@ -1056,7 +1059,7 @@ $$
 $$
 :::
 
-Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output.
+Because derivatives, integrals, and constant-coefficient sums are all linear, an LTI ODE such as @eq-intro-smd defines a linear map from its input to its output (with zero initial conditions).
 The Laplace transform in @sec-solving-odes is an integral, so it is linear too.
 Because the transform is linear, we can apply it to each term of an LTI ODE separately.
 @sec-solving-odes shows that the transform replaces each derivative with a multiplication by $s$, so the ODE becomes an algebraic equation that we can solve for the transform of the output.
