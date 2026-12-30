@@ -59,17 +59,17 @@ function rootsText(rs) {
 [Nnedi Okorafor, *Binti*]{.epigraph-author}
 :::
 
-Every model in this course so far has had a question hiding behind it.
-If we nudge the system, does it settle back down, or does it run away?
+For every model in this course, we can ask whether or not the system settles back down after a small disturbance.
 A spring-mass-damper settles, a pencil balanced on its tip falls over, and a rocket balancing on its engine does whichever its controller allows.
-This chapter makes that question precise, and gives tests that answer it from a transfer function, a state-space model, or a Bode plot.
+In this chapter, we define stability precisely.
+We then test whether or not a system is stable using a transfer function, a state-space model, or a Bode plot.
 
 In @sec-u10-intro, we see why stability matters and define it.
-@sec-u10-tf tests the stability of a transfer function with its poles, and with the Routh-Hurwitz criterion when the poles are hard to find.
-@sec-u10-rlocus draws the root locus, which shows how the closed-loop poles move as a gain changes.
-@sec-u10-ss tests a state-space model with its eigenvalues, and extends the test to nonlinear systems by linearizing about an equilibrium.
-@sec-u10-freq reads the stability of a feedback loop from its frequency response, with the Nyquist stability criterion, the phase margin, and the gain margin.
-@sec-u10-practical covers three practical cases that trip up engineers, which are marginal stability, unstable pole-zero cancellation, and time delay.
+In @sec-u10-tf, we test the stability of a transfer function with its poles, and with the Routh-Hurwitz criterion when the poles are hard to find.
+In @sec-u10-rlocus, we draw the root locus, which shows how the closed-loop poles move as a gain changes.
+In @sec-u10-ss, we test a state-space model with its eigenvalues, and extend the test to nonlinear systems by linearizing about an equilibrium.
+In @sec-u10-freq, we determine the stability of a feedback loop from its frequency response, with the Nyquist stability criterion, the phase margin, and the gain margin.
+In @sec-u10-practical, we cover three cases that often cause problems in practice, which are marginal stability, unstable pole-zero cancellation, and time delay.
 
 By the end of this chapter, you should be able to:
 
@@ -295,13 +295,16 @@ plt.show()
 With the default gains, the rocket rights itself for small delays, and the tilt dies out in about two seconds.
 Near $T = 0.24$ s, the tilt oscillates for a long time.
 Beyond that delay, each correction arrives late enough to push the rocket further over.
-Nothing about the rocket changed, only the timing of the controller.
+Notice, the rocket itself is the same in every case.
+Only the controller's delay is different.
 We come back to this effect in @sec-u10-delay.
 
 ::: {.callout-note collapse="false"}
 ## History highlight: Katherine Johnson
 [Katherine Johnson](https://en.wikipedia.org/wiki/Katherine_Johnson) (1918–2020) was a mathematician at NASA's Langley Research Center.
-A spacecraft's motion around the Earth is nonlinear, so its path has no general formula and must be computed numerically from its state equations (@sec-state), one small step at a time.
+A spacecraft's motion around the Earth is nonlinear.
+When we include effects such as air drag and the Earth's oblate shape, its path has no general formula.
+Thus, it must be computed numerically from its state equations (@sec-state), one small step at a time.
 Johnson computed the trajectory for Alan Shepard's 1961 flight, the first by an American in space [@shetterly2016johnson].
 Before John Glenn's orbital flight in 1962, he asked that she check the electronic computer's orbit calculations by hand [@shetterly2016johnson].
 Her [1960 report](https://ntrs.nasa.gov/citations/19980227091) with Ted Skopinski showed how to aim a rocket at burnout so that its satellite passes over a chosen point on the Earth [@skopinski1960azimuth].
@@ -380,15 +383,14 @@ $$ {#eq-u10-char}
 which is called the [characteristic equation]{.def}.
 For a polynomial of degree 3 or more, finding the roots by hand is hard.
 In practice, MATLAB's `roots` or `pole` finds them in an instant for given numbers.
-The harder question is a design question.
-If the polynomial contains a gain $K$ that we get to choose, which values of $K$ keep the system stable?
-The [Routh-Hurwitz criterion]{.def aka="Routh–Hurwitz criterion"} answers it without solving for the roots.
+However, in design, the polynomial often contains a gain $K$ that we choose, so we need to find which values of $K$ keep the system stable.
+The [Routh-Hurwitz criterion]{.def aka="Routh–Hurwitz criterion"} gives us these values without solving for the roots.
 
 **A quick necessary condition.** If every root has a negative real part, then every factor of the polynomial has the form $(s + p)$ with $p > 0$ or $(s^2 + 2a s + a^2 + \omega^2)$ with $a > 0$.
 Multiplying such factors gives only positive coefficients.
 So, if any coefficient $a_i$ is zero or negative, the system is not stable.
-The converse is false.
-The polynomial $s^3 + s^2 + s + 6$ has only positive coefficients, but it factors as $(s + 2)(s^2 - s + 3)$, which has two roots in the right half-plane.
+However, positive coefficients do not guarantee that the system is stable.
+For example, the polynomial $s^3 + s^2 + s + 6$ has only positive coefficients, but it factors as $(s + 2)(s^2 - s + 3)$, which has two roots in the right half-plane.
 
 **Routh's table.** [Routh's table]{.def} arranges the coefficients in two rows and builds every further row from the two above it.
 For @eq-u10-char, the table is
@@ -644,7 +646,7 @@ H_2 = \det\begin{bmatrix} a_{n-1} & a_{n-3} \\ 1 & a_{n-2} \end{bmatrix} = a_{n-
 $$
 
 The system is stable if and only if every coefficient $a_i$ is positive and $H_i > 0$ for $i = 2, \ldots, n - 1$.
-The two tests are the same test in different clothes, since the first column of Routh's table is $R_{11} = 1$, $R_{21} = H_1$, and $R_{i1} = H_{i-1}/H_{i-2}$ for $i \ge 3$.
+The two tests are equivalent, since the first column of Routh's table is $R_{11} = 1$, $R_{21} = H_1$, and $R_{i1} = H_{i-1}/H_{i-2}$ for $i \ge 3$.
 
 ::: {.goal}
 Check the stability range of the motor loop in the Routh example above with Hurwitz's determinants.
@@ -966,7 +968,7 @@ The two remaining branches then run straight up and down along the line $\operat
 
 Now choose the PD controller.
 Its zero at $-1/\tau_\text{d} = -5$ leaves only two branches that go to infinity, along vertical asymptotes at $\sigma_a = -7.9$.
-Both asymptotes lie in the left half-plane, so every gain is stable.
+Both asymptotes lie in the left half-plane, and the branches never cross the imaginary axis, so the loop is stable for every gain $K > 0$.
 
 Finally, balance the pendulum upright.
 Gravity now puts a pole in the right half-plane, at $s = +4.05$.
@@ -975,14 +977,14 @@ The two then split into a complex pair that follows the ±60° asymptotes.
 For every gain, at least one pole stays in the right half-plane, so the pendulum falls.
 With an ideal motor, $\tau_\text{m} = 0$, the same P controller balances the pendulum for every $K > mg\ell$.
 This means that P control fails here because of the motor's lag.
-With PD control, the zero pulls both branches left.
+With PD control, both branches bend to the left because of the zero.
 The branch from $+4.05$ crosses into the left half-plane at $K = mg\ell \approx 0.98$ N·m/rad.
 At this gain, the motor's restoring torque per radian of tilt matches gravity's toppling torque.
 Every larger gain is stable.
 
 ::: {#key-u10-zeros .callout-important title="Key idea"}
-A zero in the loop, such as the derivative action of a PD controller, bends the root locus to the left, toward stability.
-An extra pole, such as the lag of a slow motor, bends it to the right, toward instability.
+Adding a zero to the loop, such as the derivative action of a PD controller, typically bends the root locus to the left, toward stability.
+On the other hand, adding a pole, such as the lag of a slow motor, typically bends it to the right, toward instability.
 :::
 
 ::: {.callout-note collapse="false"}
@@ -1012,7 +1014,7 @@ If any eigenvalue has a positive real part, its mode grows exponentially from al
 
 ::: {#key-u10-eig .callout-important title="Key idea"}
 The linear system $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
-The eigenvalues of $A$ are the poles of the transfer function, so this is the pole test of @sec-u10-poles in another form.
+If no poles are cancelled, the eigenvalues of $A$ are the poles of the transfer function, so this is the pole test of @sec-u10-poles in another form.
 :::
 
 ### Nonlinear Systems and Linearization {#sec-u10-lyapunov}
@@ -1068,6 +1070,8 @@ Both have negative real parts whenever $c > 0$, so the hanging pendulum is stabl
 At $\theta^\star = \pi$, the eigenvalues solve $\lambda^2 + c\lambda - 4 = 0$.
 The product of the roots is $-4$, so one root is positive, which makes the upright pendulum unstable for every $c$.
 These eigenvalues agree with @fig-u10-motivation, where a small nudge dies out for the hanging pendulum but grows for the upright one.
+
+Notice, we decided whether each equilibrium is stable without solving the nonlinear ODE, or even solving for the eigenvalues.
 :::
 
 In the demo below, the arrows show $f(x)$ in the state plane.
@@ -1218,7 +1222,7 @@ plt.show()
 
 Near $\theta = 0$, the two curves agree, and both spiral into the equilibrium.
 Released near $\theta = \pi$, both leave the equilibrium along the same direction, which is the eigenvector of the positive eigenvalue.
-Far from an equilibrium, the curves part ways.
+Far from an equilibrium, the two curves are very different.
 From a large swing, the linear model can even predict the wrong outcome, since the nonlinear pendulum may swing over the top and settle at $\theta = 2\pi$.
 Set $c = 0$ and release the pendulum near $\theta = 0$.
 The eigenvalues are $\pm 2j$, so Lyapunov's first method is inconclusive.
@@ -1233,7 +1237,7 @@ This test only describes a region around the equilibrium, which can be small.
 ::: {.callout-note collapse="true"}
 ## More info: limits of linearization and Lyapunov's second method
 From a linearization, we cannot tell how far the state can stray from the equilibrium and still return.
-It also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
+Lyapunov's first method also does not apply to time-varying nonlinear systems, or to equilibria where an eigenvalue sits on the imaginary axis.
 
 With [Lyapunov's second method]{.def}, we can answer these questions using energy-like functions of the state [@lyapunov1992general].
 It is outside the scope of this course.
@@ -1253,8 +1257,8 @@ His brother Sergei was a composer, and another brother, Boris, studied Slavic la
 
 ## Stability in the Frequency Domain {#sec-u10-freq}
 
-Most systems we want to stabilize sit inside a feedback loop.
-This section reads the stability of a closed loop from the frequency response of the open loop, which we can often measure directly.
+We usually stabilize a system using feedback.
+In this section, we determine whether or not a closed loop is stable from the frequency response of the open loop, which we can often measure directly.
 
 ### Phase Lag and Positive Feedback {#sec-u10-phase-lag}
 
@@ -1264,9 +1268,9 @@ $$
 y(t) = |G(j\omega)|\,A\sin\big(\omega t + \varphi\big), \qquad \varphi = \angle G(j\omega) .
 $$
 
-For realistic systems, the phase $\varphi$ is negative, which means the output lags the input.
-This lag grows with frequency.
-At some frequency the lag reaches 180°, so the output is delayed by half a period and is upside down relative to the input.
+For many systems, the phase $\varphi$ is negative, which means that the output lags the input.
+This lag often grows with frequency.
+If the lag reaches 180° at some frequency, then the output is delayed by half a period, so it is upside down relative to the input.
 
 @fig-u10-loop shows *unity negative feedback* around a [loop transfer function]{.def} $L(s)$.
 The loop subtracts the output from the reference, and the error $e = r - y$ drives $L$.
@@ -1380,10 +1384,10 @@ plt.show()
 
 ::: {#key-u10-phase-lag .callout-important title="Key idea"}
 At the frequency where the loop's phase lag reaches 180°, negative feedback acts like positive feedback.
-For the loop to be stable, the loop gain at that frequency must be less than 1, which is negative in decibels.
+If the loop transfer function is itself stable and its gain crosses 1 only once, then the closed loop is stable only if the loop gain at that frequency is less than 1 (i.e., negative in decibels).
 :::
 
-This picture is an intuition rather than a proof.
+This explanation gives us intuition, but it is not a proof.
 The precise statement is the [Nyquist stability criterion]{.def aka="Nyquist criterion"}, which we turn to next.
 
 ### The Nyquist Stability Criterion {#sec-u10-nyquist}
@@ -1408,9 +1412,10 @@ Along the imaginary axis, $L(s)$ traces exactly the Nyquist plot, and along the 
 :::
 
 The criterion has three advantages over finding the closed-loop poles.
-It needs only the frequency response of $L$, which we can measure as in Demo 8.2 without a model.
-It handles time delays, whose transfer function $e^{-sT}$ is not a ratio of polynomials, so Routh's table cannot test them.
-And it shows how close a loop is to instability, since a curve that passes near $-1$ belongs to a loop that is nearly oscillating.
+First, we only need the frequency response of $L$, which we can measure as in Demo 8.2 without a model.
+Second, we can use it with time delays.
+The transfer function of a delay, $e^{-sT}$, is not a ratio of polynomials, so we cannot use Routh's table.
+Third, it shows how close a loop is to instability, since a curve that passes near $-1$ belongs to a loop that is nearly oscillating.
 @sec-u10-pm and @sec-u10-gm turn that distance into the phase margin and the gain margin.
 
 **Example: a pendulum under delayed feedback.** Suppose the motor of Demo 8.2 now holds the pendulum at a commanded angle $\theta_\text{r}$, using a camera that reports the angle $T$ seconds late.
@@ -1611,7 +1616,7 @@ The spiral now crosses the negative real axis.
 Once $K$ pushes that crossing to the left of $-1$, near $K = 1.07$ N·m/rad, the curve circles $-1$ twice, once for the positive frequencies and once for the negative ones.
 Two closed-loop poles have crossed into the right half-plane, so the swing grows.
 More pivot friction raises the gain at which this happens, and a longer delay lowers it.
-The length hardly matters.
+On the other hand, the pendulum's length has little effect on this gain.
 Above its natural frequency, the pendulum acts almost like a bare inertia, whose phase sits just above −180° by an amount that the friction sets, so even a short delay can supply the rest.
 In fact, the critical gain comes out close to $b/T$.
 
@@ -1847,7 +1852,7 @@ The phase margin is the extra phase lag the loop can tolerate, and the gain marg
 
 ## Practical Considerations {#sec-u10-practical}
 
-This section covers three situations where a stability analysis on paper can mislead.
+This section covers three situations where a stability analysis can be misleading in practice.
 
 ### Marginal Stability {#sec-u10-marginal}
 
@@ -1885,7 +1890,7 @@ y(t) = \frac{1}{2} - \frac{1}{3}e^{-t} - \frac{1}{6}\cos\sqrt{2}t - \frac{\sqrt{
 $$
 
 and the sinusoid has amplitude $\sqrt{1/36 + 2/36} = \sqrt{3}/6 \approx 0.29$.
-So the step response settles toward $1/2$ but keeps oscillating between about 0.21 and 0.79 at $\sqrt{2}$ rad/s forever.
+So, after the decaying term dies out, the step response oscillates forever about $1/2$, between about 0.21 and 0.79, at $\sqrt{2}$ rad/s.
 :::
 
 In the demo below, the complex pair is $s^2 + 2\sqrt{2}\,\zeta s + 2$, so the damping ratio $\zeta$ moves the pair across the imaginary axis.
@@ -1986,7 +1991,7 @@ plt.show()
 With $\zeta = 0$ and a sine at $\sqrt{2}$ rad/s, the output grows linearly in time, even though every input value lies between −1 and 1.
 A tiny positive $\zeta$ keeps the response bounded, though large.
 A tiny negative $\zeta$ makes even the step response grow.
-A marginally stable model is fragile, since any small error in the model can push its poles to either side of the axis.
+We cannot rely on a marginally stable model, since a small modeling error could mean that the real system's poles are on either side of the axis.
 
 ### Unstable Pole-Zero Cancellation {#sec-u10-cancel}
 
@@ -2018,7 +2023,8 @@ This fails for two reasons.
 - We never know a real system's poles exactly.
   If the pole is really at $s = 1 + \delta$, the cancellation leaves a term proportional to $\delta\,e^{(1 + \delta)t}$, which eventually dominates however small $\delta$ is.
 - Even with a perfect cancellation, the unstable mode is still inside the plant.
-  Any initial condition or disturbance that reaches the plant directly excites $e^{t}$, and the filter cannot see it to cancel it.
+  Any initial condition or disturbance that reaches the plant directly excites $e^{t}$.
+  The filter only acts on the command, so it cannot cancel this response.
 :::
 
 The demo below computes the step response of $C(s)P(s)$ exactly, with the pole at $1 + \delta$.
@@ -2169,7 +2175,7 @@ With a delay of $T = 0.1$ s, the phase margin drops to about 110°.
 :::
 
 ::: {.demo}
-[Demo 10.11: time delay eats phase margin]{.demo-title}
+[Demo 10.11: time delay reduces phase margin]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -2290,7 +2296,8 @@ plt.show()
 
 As $T$ grows, the phase curve tilts down faster while the magnitude curve stays put.
 The phase margin shrinks until the step response rings and then grows.
-A larger gain $K$ moves the crossover to a higher frequency, where the same delay costs more phase, so a fast loop tolerates less delay.
+A larger gain $K$ moves the crossover to a higher frequency, where the same delay adds more phase lag.
+Thus, a loop with a higher crossover frequency tolerates less delay.
 The wrapped plot crosses −180° many times, but the crossing that matters is the one near the gain crossover.
 Because the plot is drawn against input frequency, it can look as if the loop becomes unstable only for inputs near certain frequencies.
 Stability does not depend on the input, though, because it is determined by the closed-loop poles alone.
@@ -2316,10 +2323,11 @@ Key Ideas:
 - [A transfer function is stable if and only if every pole lies in the open left half-plane](#key-u10-poles), so we can check stability without solving the ODE.
 - [The number of sign changes in the first column of Routh's table](#key-u10-routh) equals the number of roots in the right half-plane, which gives the range of gains that keep a loop stable.
 - [A point lies on the root locus if and only if the angle of $G(s)$ is an odd multiple of 180°](#key-u10-angle), and the magnitude condition gives the gain that puts a pole there.
-- [A zero in the loop bends the root locus toward stability](#key-u10-zeros), and an extra pole bends it toward instability.
+- [Adding a zero to the loop typically bends the root locus toward stability](#key-u10-zeros), whereas adding a pole typically bends it toward instability.
 - [A state-space model is stable if and only if every eigenvalue of $A$ has a negative real part](#key-u10-eig).
 - [We can check whether an equilibrium of a nonlinear system is stable](#key-u10-nonlinear) from the eigenvalues of its Jacobian.
-- [Where the loop's phase lag reaches 180°, negative feedback acts like positive feedback](#key-u10-phase-lag), so the loop gain there must be less than 1.
+- [Where the loop's phase lag reaches 180°, negative feedback acts like positive feedback](#key-u10-phase-lag).
+  If the loop transfer function is stable and its gain crosses 1 only once, the loop gain there must be less than 1.
 - [The Nyquist criterion counts the closed-loop poles in the right half-plane](#key-u10-nyquist) as $Z = N + P$.
   Here $N$ counts the clockwise circles of $-1$ by the Nyquist plot of $L$, and $P$ counts the poles of $L$ in the right half-plane.
 - [The closer the Nyquist plot passes to $-1$](#key-u10-nyquist-count), the closer the loop is to oscillating on its own.
