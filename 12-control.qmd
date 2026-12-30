@@ -26,7 +26,7 @@ import { motivationGallery, controlMap, neuronFigure, mdpFigure, polePlot, twoCa
 :::
 
 So far, we have modeled systems and predicted how they respond to a given input.
-This chapter asks the reverse question, which is how to choose the input so that a system does what we want.
+In this chapter, we instead choose the input so that a system does what we want.
 A rule that computes the input from what we know is called a *controller*.
 Designing controllers is the goal of control engineering.
 
@@ -67,12 +67,12 @@ In control terms, Armstrong took over the outer loop, choosing where to land fro
 The landing took great skill and a little luck.
 :::
 
-@sec-u12-intro motivates control, states its three objectives, and shows with a simple example why a precomputed input is not enough.
-@sec-u12-prelim writes open-loop and closed-loop control with transfer functions.
-The rest of the chapter surveys control methods in three levels of increasing model knowledge and computation.
-@sec-u12-level1 covers on-off control, PID control and its tuning, gain scheduling, and pole placement.
-@sec-u12-level2 covers input shaping, feedback linearization, and optimal control.
-@sec-u12-level3 covers adaptive control, neural networks, and reinforcement learning.
+In @sec-u12-intro, we motivate control, state its three objectives, and show with a simple example why a precomputed input is not enough.
+In @sec-u12-prelim, we write open-loop and closed-loop control with transfer functions.
+In the rest of the chapter, we survey control methods in three levels of increasing model knowledge and computation.
+In @sec-u12-level1, we cover on-off control, PID control and its tuning, gain scheduling, and pole placement.
+In @sec-u12-level2, we cover input shaping, feedback linearization, and optimal control.
+In @sec-u12-level3, we cover adaptive control, neural networks, and reinforcement learning.
 This chapter is a survey, so each section introduces a method through one interactive example.
 Later courses develop each method in depth.
 
@@ -113,10 +113,11 @@ In each case, the system falls over or drifts away unless a controller keeps adj
 motivationGallery()
 ```
 
-Control is a large field, and this chapter visits many of its methods.
+Control is a large field.
+In this chapter, we introduce many of its methods.
 @fig-u12-map sorts them into three levels.
 Methods on the left need little knowledge of the system and little computation.
-Methods further right use more of both, and in return they can handle harder systems.
+On the other hand, methods further right use more of both, but can control more complex systems.
 
 ```{ojs}
 //| echo: false
@@ -215,7 +216,7 @@ We now write both loops with transfer functions.
 
 @fig-u12-open-loop shows an open-loop controller $K(s)$ driving a plant $P(s)$.
 A disturbance $D(s)$, such as friction or a gust of wind, adds to the plant's input.
-The output is $Y(s) = P(s)K(s)R(s) + P(s)D(s)$, so the disturbance reaches the output unchecked.
+The output is $Y(s) = P(s)K(s)R(s) + P(s)D(s)$, so the controller does nothing to reduce the effect of the disturbance.
 
 ```{ojs}
 //| echo: false
@@ -256,7 +257,8 @@ $$
 Y(s) = \underbrace{\frac{K(s)P(s)}{1 + K(s)P(s)}}_{\text{from the reference}}\,R(s) + \underbrace{\frac{P(s)}{1 + K(s)P(s)}}_{\text{from the disturbance}}\,D(s) .
 $$ {#eq-u12-closed-loop}
 Both transfer functions share the denominator $1 + K(s)P(s)$, so the controller sets the poles of the closed loop.
-A large loop gain $K(s)P(s)$ makes the first transfer function close to 1 and the second close to 0, so the output follows the reference and ignores the disturbance.
+If the loop gain $K(s)P(s)$ is large, the first transfer function is close to 1, so the output follows the reference.
+If the controller gain $K(s)$ is also large, the second is close to 0, so the disturbance has little effect on the output.
 The error is
 $$
 E(s) = \frac{1}{1 + K(s)P(s)}\,R(s) - \frac{P(s)}{1 + K(s)P(s)}\,D(s) .
@@ -390,7 +392,7 @@ plt.show()
 
 When the true spring constant equals the model's, both carts reach the target before the disturbance starts.
 If you change the true spring constant, the open-loop cart settles at $\hat{k}a/k$ instead of $a$, while the closed-loop cart still reaches the target.
-After $t = 10$ s, the disturbance moves the open-loop cart by $d_0/k$ for good, while the closed-loop cart returns to the target within a few seconds.
+After $t = 10$ s, the disturbance permanently moves the open-loop cart by $d_0/k$, whereas the closed-loop cart returns to the target within a few seconds.
 The feedback controller never measures the disturbance or the spring constant.
 It corrects for both because it measures their effect on the output.
 
@@ -402,8 +404,9 @@ However, closed-loop control has two costs: it needs a sensor to measure the out
 
 ## Level 1: Classical Control {#sec-u12-level1}
 
-The methods in this level need little or no model of the system.
-They are also the most widely used controllers in industry.
+Most of the methods in this level need little or no model of the system.
+The exception is pole placement, which needs a linear state-space model.
+Classical methods are also the most widely used controllers in industry.
 
 ### On-Off Control {#sec-u12-bangbang}
 
@@ -558,7 +561,8 @@ The thrusters push toward the target the whole way there, so the spacecraft arri
 The error-and-rate law starts braking before the target, so the angle settles.
 Near the target, the thrusters switch many times per second to hold the spacecraft on the line $e + \tau\dot{e} = 0$, which is called [chattering]{.def}.
 Compared with the error-only law, the error-and-rate law switches the thrusters far more often, but it uses much less fuel.
-The choice of $\tau$ sets when the law starts braking: with a small $\tau$, braking starts too late to prevent overshoot, whereas with a large $\tau$, braking starts so early that the approach is slow.
+The law starts braking earlier for a larger $\tau$.
+With a small $\tau$, braking starts too late to prevent overshoot, whereas with a large $\tau$, braking starts so early that the approach is slow.
 Switching on a combination of the error and its rate is the idea behind *sliding mode control*, a Level 3 method that we mention in @sec-u12-other.
 
 ### PID Control {#sec-u12-pid}
@@ -572,7 +576,7 @@ $$
 K(s) = \frac{U(s)}{E(s)} = k_p + \frac{k_i}{s} + k_d s .
 $$ {#eq-u12-pid-tf}
 The three gains $k_p$, $k_i$, and $k_d$ are the proportional, integral, and derivative gains.
-Each term looks at the error at a different time, as @tbl-u12-pid-terms summarizes.
+Each term depends on the error at a different time, as @tbl-u12-pid-terms summarizes.
 
 | Term | Acts on | Effect |
 |:-----|:--------|:-------|
@@ -635,6 +639,7 @@ The characteristic polynomial is cubic, so use the Routh–Hurwitz criterion (@s
 The closed-loop poles are the roots of $ms^3 + k_d s^2 + k_p s + k_i$.
 By the Routh–Hurwitz criterion (@sec-stab), they are all in the left half-plane exactly when every coefficient is positive and $k_d k_p > m k_i$.
 Too much integral gain, or too little derivative gain, makes the drone unstable.
+Notice, we found which gains keep the drone stable without solving the ODE.
 :::
 
 In the demo below, a person releases the drone at 1 m with its motors idle.
@@ -986,7 +991,7 @@ For example, an airplane's autopilot uses different gains at different speeds an
 Return to Demo 12.4 and raise the payload mass to 2 kg.
 With fixed gains, the heavier drone responds more slowly and with less damping.
 Turn on gain scheduling, which multiplies every gain by $m/\hat{m}$.
-Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response looks the same for every payload.
+Dividing the characteristic polynomial $ms^3 + (m/\hat{m})(k_d s^2 + k_p s + k_i)$ by $m$ shows that the closed-loop poles are then the same as for the design mass, so the response is the same for every payload, as long as the thrust stays within its limits.
 
 Gain scheduling extends fixed-gain controllers such as PID.
 It is also a simple form of the adaptive control in @sec-u12-mrac.
@@ -1000,7 +1005,7 @@ $$
 \dot{x} = (A - Bk)x ,
 $$
 whose poles are the eigenvalues of $A - Bk$.
-[Pole placement]{.def term="pole placement"} chooses the gains so that these eigenvalues land where we want them.
+In [pole placement]{.def}, we choose the gains so that these eigenvalues are where we want them.
 
 #### Example: A Self-Balancing Scooter {#sec-u12-ex-scooter}
 
@@ -1205,12 +1210,12 @@ plt.show()
 
 With the default poles, the demo reproduces $k = [17, 22, -16]$.
 To speed up, the rider must first lean forward, so the wheels first roll backward to tip the rider forward, and only then accelerate forward.
-Every controller for this system has this initial backward roll, because the scooter's own dynamics have an unstable pole.
+Every controller that reaches a forward speed from rest without letting the rider fall must roll backward at some point, because the scooter's own dynamics have an unstable pole.
 If you move the poles further left, the scooter responds faster, but the lean and the wheel acceleration grow.
-Real motors cannot deliver unlimited acceleration, so pole placement trades speed against the size of the input.
+Real motors cannot deliver unlimited acceleration, so we must choose between a faster response and a smaller input.
 
 ::: {#key-u12-pole-placement .callout-important title="Key idea"}
-With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$, and we can choose the gains to place them anywhere.
+With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$, and we can choose the gains to place them anywhere if the system is *controllable* (i.e., we can use the input to move the state to any value).
 Faster poles need larger inputs.
 :::
 
@@ -1233,7 +1238,7 @@ The two swings are opposite, so they cancel.
 The load stops swinging as soon as the second copy ends.
 This is a [zero-vibration]{.def term="zero-vibration shaper" aka="ZV shaper"} (ZV) shaper.
 For a load on a rope of length $L$, the period is $T = 2\pi\sqrt{L/g}$, so the delay is $T/2 = \pi\sqrt{L/g}$.
-The shaped move takes $T/2$ longer than the original, which is the price of removing the swing.
+On the other hand, the shaped move takes $T/2$ longer than the original.
 A system with several modes needs a shaper with more copies, one set for each mode.
 
 In the demo below, both cranes move the load 4 m, accelerating at 1 m/s² for 1 s, coasting at 1 m/s, and braking for 1 s.
@@ -1349,7 +1354,8 @@ With the true and design lengths equal, the shaped load arrives with no swing at
 If you change only the true rope length, some swing returns, since the second half of the command no longer arrives exactly half a period after the first.
 The shaped move is still much better than the unshaped one for small errors in $L$, but it depends on knowing the model.
 For some rope lengths, such as 4 m, the unshaped move also ends with almost no swing.
-There, the braking happens to start about one full period after the acceleration, so braking cancels the swing that accelerating started, which is the same idea that input shaping uses on purpose.
+In this case, the braking starts about one full period after the acceleration, so braking cancels the swing that accelerating started.
+This is the same idea as input shaping.
 
 ### Feedback Linearization {#sec-u12-fl}
 
@@ -1365,7 +1371,7 @@ The pendulum's equation of motion is then
 $$
 \ddot{\theta} = \frac{g}{L}\sin\theta - c\,\dot{\theta} + \frac{\cos\theta}{L}\,u ,
 $$ {#eq-u12-cart-pendulum}
-where $c = b/(m_pL)$ comes from friction at the pivot.
+where $c = b/(m_pL^2)$ comes from friction at the pivot, with the pivot friction coefficient $b$ in N·m·s and the pendulum's mass $m_p$.
 
 ::: {.goal}
 Choose the cart's acceleration $u$ as a function of $\theta$, $\dot{\theta}$, and a new input $v$, so that the pendulum obeys the linear model $\ddot{\theta} = v$.
@@ -1598,14 +1604,14 @@ The cart keeps rolling after the pendulum is upright, because this controller ig
 A complete design adds the cart's position and velocity to the state, as the scooter in @sec-u12-pole-placement does with its speed.
 
 ::: {#key-u12-model-based .callout-important title="Key idea"}
-Feedback linearization cancels a system's nonlinear terms with the input, so a linear design method can do the rest.
+Feedback linearization cancels a system's nonlinear terms with the input, so we can then use a linear design method.
 LQR chooses state feedback gains by minimizing a cost that trades state error against input size.
 Both methods have two requirements: an accurate model, and an actuator that is capable of realizing the control law's computed input.
 :::
 
 ## Level 3: Adaptive and Learning Control {#sec-u12-level3}
 
-The methods in this level change themselves while the system runs, to handle systems that are uncertain, change over time, or are too complex to model by hand.
+The controllers in this level are updated using data, to handle systems that are uncertain, change over time, or are too complex to model by hand.
 
 ### Adaptive Control {#sec-u12-mrac}
 
@@ -1646,13 +1652,12 @@ $$
 \dot{\hat{k}}_r = -\gamma\, r\, e\, \operatorname{sgn}(b) ,
 $$ {#eq-u12-mrac}
 where $e = x - x_r$ is the tracking error and $\gamma > 0$ is the [adaptation gain]{.def}.
-We choose these laws so that the tracking error cannot grow.
-The error also goes to zero over time.
+We choose these laws so that the tracking error stays bounded and goes to zero over time.
 
 ::: {.callout-note collapse="true"}
 ## More info: where the adaptive update laws come from
 The update laws come from the Lyapunov function $V = \tfrac{1}{2}e^2 + \tfrac{|b|}{2\gamma}\big((\hat{k}_x - k_x^*)^2 + (\hat{k}_r - k_r^*)^2\big)$, whose derivative along the closed loop is $\dot{V} = -a_r e^2 \le 0$.
-So $V$ never increases, which keeps the tracking error from growing.
+So $V$ never increases, which means that the tracking error and the gains stay bounded.
 :::
 
 In the demo below, $a_r = 2$, $b = 1$, and the reference is a square wave of amplitude 1 and period 10 s.
@@ -1780,7 +1785,7 @@ With a constant reference, the error still goes to zero, but the gains can settl
 
 ### Other Level 3 Methods {#sec-u12-other}
 
-Two other methods in @fig-u12-map deserve a brief mention.
+We briefly introduce two other methods in @fig-u12-map.
 [Sliding mode control]{.def term="sliding mode control" aka="sliding mode controller"} drives the state onto a chosen surface, such as $e + \tau\dot{e} = 0$, with an on-off law, and then holds it there by switching rapidly.
 The error-and-rate law in Demo 12.3 is a sliding mode controller.
 Once the state reaches the surface, the state's motion does not depend on the model's parameters, so sliding mode control is robust to model errors.
@@ -1793,7 +1798,7 @@ It is useful when an expert operator can describe what to do but no one has a go
 
 The methods so far all start from a model or a structure that a person chose.
 A [learning-based]{.def term="learning-based control" aka="learning-based controller"} controller instead learns a [policy]{.def uses="no"}, a map from the state to the input, from data.
-One learned policy can control a very large and complex system, and it can generalize to tasks and environments it has not seen.
+One learned policy can control a very large and complex system, and it can sometimes work for tasks and environments that were not in its training data.
 This is how many groups hope to build general-purpose robots.
 The drawbacks are that the policy is a black box, so it is hard to tell why it acts as it does, and that it is hard to guarantee that it is safe.
 
@@ -1973,7 +1978,8 @@ Key Ideas:
 - [Closed-loop control measures the output and acts on the error](#key-u12-feedback), so it corrects for model errors and unmeasured disturbances.
   However, closed-loop control has two costs: it needs a sensor to measure the output, and badly chosen gains can make the closed-loop system unstable.
 - [In a PID controller](#key-u12-pid), the proportional term corrects the present error, the integral term removes steady-state error, and the derivative term damps the response.
-- [With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$](#key-u12-pole-placement), and we can place them anywhere, but faster poles need larger inputs.
+- [With full state feedback $u = -kx$, the closed-loop poles are the eigenvalues of $A - Bk$](#key-u12-pole-placement), and we can place them anywhere if the system is controllable.
+  However, faster poles need larger inputs.
 - [Feedback linearization and LQR use a model in the control law](#key-u12-model-based).
   Both methods have two requirements: an accurate model, and an actuator that is capable of realizing the control law's computed input.
 - [Adaptive controllers update their own gains while the system runs](#key-u12-adaptive), so they tolerate unknown or changing parameters if the model's structure is right.
@@ -1981,10 +1987,12 @@ Key Ideas:
 
 Other results:
 
-- With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so a large loop gain makes the output follow the reference and reject the disturbance.
-- The Level 1 methods of @sec-u12-level1, such as on-off control, PID control, gain scheduling, and pole placement, need little or no model of the system.
+- With unity feedback, the output is $Y = \frac{KP}{1 + KP}R + \frac{P}{1 + KP}D$, so the output follows the reference if the loop gain $KP$ is large.
+  If the controller gain $K$ is also large, the disturbance has little effect on the output.
+- The Level 1 methods of @sec-u12-level1, such as on-off control, PID control, and gain scheduling, need little or no model of the system.
+  The exception is pole placement, which needs a linear state-space model.
   The Ziegler–Nichols rules give a first set of PID gains from a simple experiment.
 - The Level 2 methods of @sec-u12-level2 use a model in the control law.
   Input shaping splits a command into delayed copies that cancel an oscillation, and LQR finds its gains from the Riccati equation.
-- The Level 3 methods of @sec-u12-level3 change while the system runs.
-  Model reference adaptive control takes its update laws from a Lyapunov function, and reinforcement learning trains a policy by gradient descent, which is unstable if the learning rate is too large.
+- The Level 3 methods of @sec-u12-level3 are updated using data.
+  Model reference adaptive control takes its update laws from a Lyapunov function, and reinforcement learning often trains a policy by gradient descent, which is unstable if the learning rate is too large.
