@@ -57,15 +57,15 @@ pm = (v, d = 3) => (v < 0 ? "− " : "+ ") + fmt(Math.abs(v), d)
 Most real systems are better described by nonlinear models than by linear ones.
 A car's drag grows with the square of its speed, a pendulum's restoring torque grows with the sine of its angle, and water drains from a tank at a rate that grows with the square root of its depth.
 Yet the tools of this course, from the Laplace transform to transfer functions and the matrix exponential, all rely on superposition, which only linear models satisfy (@sec-linear-def).
-[Linearization]{.def term="linearization"} lets us use these tools anyway, by approximating a nonlinear model near an operating point with a linear one.
+We can still use these tools through [linearization]{.def}, in which we approximate a nonlinear model near an operating point with a linear one.
 The linear model is less accurate than the nonlinear one, but we can solve and analyze it by hand.
 
 In @sec-u9-motivation, we linearize a car's drag and see how well the linear model predicts the car's motion.
-@sec-u9-functions linearizes functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
-@sec-u9-ss applies the same idea to nonlinear state-space models, using the Jacobian matrix, and finds the linear model of a system near each of its equilibria.
-The last two sections use linearization in two other ways.
-@sec-u9-euler approximates the solution of a differential equation by a chain of short straight segments, which is Euler's method.
-@sec-u9-regression fits a line to measured data, which is [linear regression]{.def}.
+In @sec-u9-functions, we linearize functions of one variable, of two variables, and of many variables, with the derivative, the partial derivatives, and the gradient.
+In @sec-u9-ss, we apply the same idea to nonlinear state-space models, using the Jacobian matrix, to find the linear model of a system near each of its equilibria.
+In the last two sections, we use linearization in two other ways.
+In @sec-u9-euler, we approximate the solution of a differential equation by a chain of short straight segments, which is Euler's method.
+In @sec-u9-regression, we fit a line to measured data, which is [linear regression]{.def}.
 
 By the end of this chapter, you should be able to:
 
@@ -96,8 +96,8 @@ $$ {#eq-u9-car}
 where $x$ is the car's position and $c_d$ is a drag constant.
 The term $c_d\dot{x}^2$ makes this differential equation nonlinear, so none of the methods of @sec-solving-odes apply to it.
 
-Suppose the driving force tries to keep the car moving at 10 m/s, at the position $10t$ of a target point that moves at that speed.
-A simple controller pushes in proportion to the speed error and to the position error,
+Suppose we want the car to follow a target point that moves at 10 m/s, so its position is $10t$.
+We use a simple controller, where the driving force is proportional to the speed error and to the position error,
 
 $$
 f = -k_1(\dot{x} - 10) - k_2(x - 10t) ,
@@ -284,14 +284,13 @@ Within a few seconds, the controller brings the speed back near 10 m/s, where th
 
 Both cars settle about 10 m behind the target.
 At the steady state the speed is 10 m/s, so the speed term of the controller is zero.
-The position term alone must then supply the drag of $c_d \cdot 10^2 = 100$ N.
-That takes a position error of $100/k_2 = 10$ m.
+Thus, the position term must balance the drag of $c_d \cdot 10^2 = 100$ N, which requires a position error of $100/k_2 = 10$ m.
 The linearized model predicts this lag correctly only when $v^* = 10$ m/s, because the lag is the value of the tangent line at 10 m/s, divided by $k_2$.
-Linearizing about the wrong speed gives a model that is accurate somewhere the car never goes.
+If we linearize about the wrong speed, the model is only accurate at speeds far from the car's actual speed.
 
 ::: {#key-u9-tangent .callout-important title="Key idea"}
 Linearization replaces a nonlinear term by its tangent line at an operating point.
-The linear model is accurate while the system stays near that point, so we choose the operating point where we expect the system to spend its time.
+The linear model is accurate while the system stays near that point, so we choose the operating point where we expect the system to operate.
 :::
 
 ## Linearizing Functions {#sec-u9-functions}
@@ -314,7 +313,7 @@ f(t) \approx f(t') + \frac{df}{dt}\bigg|_{t = t'} (t - t') .
 $$ {#eq-u9-lin1}
 
 The right side is the tangent line to $f$ at $t'$.
-Strictly, it is *affine* in $t$, because it has the constant term $f(t')$, so it fails the superposition test of @sec-linear-def.
+More precisely, it is *affine* in $t$, because it has the constant term $f(t')$, so it fails the superposition test of @sec-linear-def.
 It is linear in the *deviations* from the operating point, though.
 With $\delta t = t - t'$ and $\delta f = f(t) - f(t')$, @eq-u9-lin1 becomes $\delta f \approx \frac{df}{dt}\big|_{t'}\,\delta t$, which is a constant times $\delta t$.
 
@@ -443,13 +442,14 @@ print(f"error below {tolTan:.0%} for {t[a]:.3f} <= t <= {t[b]:.3f}")
 :::
 
 For $\sin\theta$ at $\theta' = 0$ with a 5% tolerance, the approximation $\sin\theta \approx \theta$ holds for $|\theta| \le 0.54$ rad, about 31°.
-The error grows with the square of the distance from the operating point, since the next term of the Taylor series is $\frac{1}{2}\frac{d^2f}{dt^2}\big|_{t'}(t - t')^2$.
+The error grows approximately with the square of the distance from the operating point, since the next term of the Taylor series is $\frac{1}{2}\frac{d^2f}{dt^2}\big|_{t'}(t - t')^2$.
 A function that curves sharply, such as $\sqrt{h}$ near $h = 0$, has a narrow interval of accuracy.
 A function with zero curvature at the operating point, such as $\sin\theta$ at $\theta' = 0$, has a wide one.
 
 ::: {#key-u9-one-var .callout-important title="Key idea"}
 The linearization of $f(t)$ about $t'$ is its tangent line, $f(t') + \frac{df}{dt}\big|_{t'}(t - t')$.
-It is linear in the deviation $t - t'$, and its error grows with the square of that deviation, at a rate set by the curvature of $f$.
+It is linear in the deviation $t - t'$.
+For small deviations, its error is approximately proportional to the square of the deviation and to the curvature of $f$.
 :::
 
 ### Functions of Two Variables {#sec-u9-bivariate}
@@ -697,7 +697,7 @@ $A$ is $n \times n$ and $B$ is $n \times m$, the same shapes as in @eq-ss.
 In 1841 he published a long study of determinants built from partial derivatives [@jacobi1841determinantibus; @mactutor-jacobi].
 The matrix of partial derivatives is named after him for this work.
 He developed the theory of elliptic functions, which give the exact swing of a pendulum, and he extended Hamilton's mechanics into the Hamilton–Jacobi theory.
-He told his students that "one must always invert," advice to attack a hard problem by turning it around.
+He told his students that "one must always invert," which means that we can often solve a hard problem by working backward.
 He died of smallpox in Berlin in 1851.
 :::
 
@@ -851,8 +851,13 @@ For $\theta^* = \pi$, find the eigenvalues of $A$.
 
 ::: {.answer}
 At $\theta^* = 0$, $\cos\theta^* = 1$, so the linear model is a spring-mass-damper, which with $b = 0$ is @eq-pendulum-linear.
-At $\theta^* = \pi$, $\cos\theta^* = -1$, so the "spring" term has the wrong sign and pushes the pendulum away from the equilibrium.
+With $b > 0$, both eigenvalues of $A$ have negative real parts, so the hanging pendulum is stable.
+
+At $\theta^* = \pi$, $\cos\theta^* = -1$, so the "spring" term has the opposite sign.
+Thus, the torque due to gravity pushes the pendulum away from the equilibrium.
 The eigenvalues of $A$ are then $-b/2 \pm \sqrt{b^2/4 + g/L}$, one positive and one negative, so by @sec-ss-stability the upright pendulum is unstable.
+
+Notice, we decided whether each equilibrium is stable without solving the nonlinear ODE.
 :::
 
 The demo below draws the pendulum's state plane with $L = 1$ m and $g = 9.81$ m/s², in the style of @sec-state.
@@ -1012,12 +1017,13 @@ Started near the upright equilibrium, both models leave it, which confirms that 
 They leave the same way at first, along the unstable eigenvector.
 Then the nonlinear pendulum swings down and settles at a hanging equilibrium, while the linearized one keeps moving away, because its model is accurate only near the upright point.
 Now start on the other purple line, the stable eigenvector, for example at $\theta(0) = 2.64$ rad and $\dot{\theta}(0) = 1.7$ rad/s with $b = 0.5$ 1/s.
-The linearized pendulum slides into the upright equilibrium and balances there.
-The nonlinear pendulum creeps over the top at less than 0.2 rad/s and falls down the other side, because its own path into the upright point curves away from the straight eigenvector line.
+The linearized pendulum approaches the upright equilibrium and stays there.
+On the other hand, the nonlinear pendulum passes slowly over the top at less than 0.2 rad/s and falls down the other side, because its own path into the upright point curves away from the straight eigenvector line.
 
 ::: {#key-u9-equilibria .callout-important title="Key idea"}
 A nonlinear system can have several equilibria, and each has its own linearization.
 The eigenvalues of each linearization describe the motion near that equilibrium, including whether it is stable, but they do not describe motion far from it.
+However, if an eigenvalue has zero real part, we cannot decide stability from the linearization alone.
 :::
 
 ## Euler Integration {#sec-u9-euler}
@@ -1143,7 +1149,7 @@ plt.show()
 :::
 :::
 
-With $\Delta t = 0.2$ s, Euler's method lags the accurate solution, because the slope at the start of each step is steeper than the average slope over the step.
+With $\Delta t = 0.2$ s, the speed from Euler's method is below the accurate solution, because the slope at the start of each step is steeper than the average slope over the step.
 If you halve the step to $0.1$ s, the error at $t = 1$ s roughly halves, from $0.38$ to $0.18$ m/s.
 Euler's method is [first order]{.def term="first-order method"}, which means that its error is proportional to $\Delta t$.
 
@@ -1166,10 +1172,11 @@ The demos in this book use a fourth-order Runge–Kutta method with a fixed smal
 
 ::: {#key-u9-euler .callout-important title="Key idea"}
 Euler's method linearizes the solution over each time step, with $x_{n+1} = x_n + \Delta t\, f(t_n, x_n)$.
-Its error shrinks in proportion to $\Delta t$, and it becomes unstable when $\Delta t$ exceeds $2/|a|$ for the fastest local rate $a$ of the linearized system.
+Its error shrinks in proportion to $\Delta t$.
+For a first-order system with local rate $a < 0$, it becomes unstable near an equilibrium when $\Delta t$ exceeds $2/|a|$.
 :::
 
-Euler's method is still in use, as the first thing to try when an equation has no closed-form solution.
+We still often try Euler's method first when an equation has no closed-form solution.
 In the 2016 film *Hidden Figures*, the NASA mathematician Katherine Johnson turns to it to compute a capsule's reentry path (her history highlight is in @sec-u10-motivation).
 
 ::: {.callout-note collapse="false"}
@@ -1198,14 +1205,15 @@ Sometimes we have only measurements, and we want the linear model that best fits
 Given $N$ data points $(x_i, y_i)$, we look for the line $y \approx ax + b$ that passes as close as possible to all of them.
 The data could come from anywhere, for example measured pairs $(\dot{x}, \ddot{x})$ of a car's speed and acceleration.
 
-The [residual]{.def} of point $i$ is the vertical miss $(ax_i + b) - y_i$.
+The [residual]{.def} of point $i$ is the (signed) vertical distance from the point to the line, $(ax_i + b) - y_i$.
 [Least squares]{.def term="least squares"} chooses $a$ and $b$ to minimize the sum of the squared residuals,
 
 $$
 J(a, b) = \sum_{i=1}^{N} \big((ax_i + b) - y_i\big)^2 .
 $$ {#eq-u9-lsq}
 
-Squaring makes misses above and below the line count alike, and it penalizes large misses more than small ones.
+Since we square the residuals, points above and below the line are treated the same.
+Squaring also penalizes large residuals more than small ones.
 To solve for $a$ and $b$, stack the data into a matrix equation $\Phi\theta \approx Y$,
 
 $$
@@ -1345,7 +1353,7 @@ plt.show()
 
 However you set the sliders, your sum of squared residuals is at least that of the least-squares line, which is the minimum of @eq-u9-lsq.
 With more points or less noise, the least-squares line moves closer to the true line $y = 3x + 2$.
-With only a few noisy points, it can miss the true slope badly.
+With only a few noisy points, its slope can be far from the true slope.
 
 Regression gives us a second way to linearize a system, from measurements instead of equations, which is called [system identification]{.def}.
 Suppose we measure a car's speed $v$ and acceleration $\dot{v}$ while it drives near 10 m/s with a constant force $f = 100$ N, using the model of Demo 9.2.
@@ -1441,7 +1449,7 @@ plt.show()
 :::
 :::
 
-With a narrow band of speeds, the fitted line is close to the tangent line, though noise can tilt it, since the data then pin down the slope poorly.
+With a narrow band of speeds, the fitted line is close to the tangent line, though noise can tilt it, since it is hard to estimate the slope from a narrow range of data.
 With a wide band, the slope is still close to $-20$ 1/s, but the line drops below the tangent, because it fits the curve's average over the band rather than its value at 10 m/s.
 The fitted model then predicts the wrong equilibrium speed.
 As with the operating point in Demo 9.2, the data should cover the range of conditions in which we will use the model.
@@ -1456,11 +1464,12 @@ Fitted to measurements near an operating point, it estimates the system's linear
 
 Key Ideas:
 
-- [Linearization replaces a nonlinear term by its tangent line at an operating point](#key-u9-tangent), so we choose the operating point where we expect the system to spend its time.
-- [The linearization of $f(t)$ about $t'$ is its tangent line](#key-u9-one-var), and its error grows with the square of the deviation $t - t'$.
+- [Linearization replaces a nonlinear term by its tangent line at an operating point](#key-u9-tangent), so we choose the operating point where we expect the system to operate.
+- [The linearization of $f(t)$ about $t'$ is its tangent line](#key-u9-one-var), and its error grows approximately with the square of the deviation $t - t'$.
 - [To linearize $\dot{x} = f(x, u)$](#key-u9-ss), we find an equilibrium where $f(x^*, u^*) = 0$, evaluate the Jacobians $A = \partial f/\partial x$ and $B = \partial f/\partial u$ there, and write $\delta\dot{x} = A\,\delta x + B\,\delta u$.
 - [Each equilibrium of a nonlinear system has its own linearization](#key-u9-equilibria).
   Its eigenvalues describe the motion near that equilibrium, but not far from it.
+  However, if an eigenvalue has zero real part, we cannot decide stability from the linearization alone.
 - [Euler's method follows the tangent line for one time step at a time](#key-u9-euler).
   Its error is proportional to the step, and too long a step makes it unstable.
 - [Least squares fits a linear model to data by minimizing the sum of squared residuals](#key-u9-least-squares).
