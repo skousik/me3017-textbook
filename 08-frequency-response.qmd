@@ -34,22 +34,22 @@ function setInput(input, value) {
 [Ryka Aoki, *Light from Uncommon Stars*]{.epigraph-author}
 :::
 
-In @sec-tf, we computed a system's response to steps, impulses, and other inputs that start and then hold still.
-Many real inputs keep oscillating instead.
+In @sec-tf, we computed a system's response to steps, impulses, and other inputs that do not oscillate.
+On the other hand, many real inputs keep oscillating.
 A car drives over a road with regular ripples, a building sways in gusts of wind, and a guitar string vibrates hundreds of times per second.
-This chapter studies how a linear system responds to an input that oscillates forever, and how that response changes with the input's frequency.
+In this chapter, we study how a linear system responds to an input that oscillates forever, and how that response changes with the input's frequency.
 
 When a stable linear system is driven by a sinusoid, its output has a simple form once the transients die out.
 The output settles to a sinusoid of the same frequency, scaled by a *gain* and shifted by a *phase*.
-Both numbers come straight from the transfer function, evaluated at $s = j\omega$.
+We can find both numbers by evaluating the transfer function at $s = j\omega$.
 A *Bode plot* shows the gain and the phase against frequency.
 We can sketch one by hand from the poles and zeros.
 
 In @sec-u8-intro, we measure a pendulum's response to shaking and define frequency response.
-@sec-u8-stf shows that the steady-state output is a sinusoid, and computes its gain and phase from the *sinusoidal transfer function* $G(j\omega)$.
-@sec-u8-bode introduces Bode plots, sketches them from basic factors, and uses them to predict outputs.
-@sec-u8-nyquist draws the frequency response as one curve in the complex plane, called the Nyquist plot.
-@sec-u8-vibration applies these tools to vibration, from a car's suspension to a system with two natural frequencies.
+In @sec-u8-stf, we show that the steady-state output is a sinusoid, and compute its gain and phase from the *sinusoidal transfer function* $G(j\omega)$.
+In @sec-u8-bode, we introduce Bode plots, sketch them from basic factors, and use them to predict outputs.
+In @sec-u8-nyquist, we draw the frequency response as one curve in the complex plane, called the Nyquist plot.
+In @sec-u8-vibration, we apply these tools to vibration, from a car's suspension to a system with two natural frequencies.
 
 By the end of this chapter, you should be able to:
 
@@ -79,7 +79,7 @@ Then we drive a pendulum with a motor at different frequencies and measure how s
 
 ### Motivation {#sec-u8-motivation}
 
-@fig-u8-gallery shows three questions that are all about shaking.
+@fig-u8-gallery shows three questions about systems that shake.
 How bumpy a road can a car drive on before its passengers feel every ripple?
 What rhythm of footsteps makes a footbridge sway?
 Why do loudspeakers come in different sizes, a large woofer for low notes and a small tweeter for high ones?
@@ -587,8 +587,9 @@ plt.show()
 :::
 :::
 
-The high-pass system $s/(s+1)$ behaves opposite to the first-order system.
-It blocks slow inputs, passes fast ones, and makes its output *lead* the input, with a positive phase.
+The high-pass filter system $s/(s+1)$ behaves opposite to the first-order system.
+It attenuates (blocks) low-frequency (i.e., slow) input signals while allowing high-frequency signals through.
+Its output *leads* the input because it has positive phase.
 The second-order system amplifies inputs near $\omega = 2$ rad/s, its natural frequency, just like the pendulum.
 
 ### Why the Output Is a Sinusoid {#sec-u8-proof}
@@ -628,7 +629,7 @@ using $e^{jx} - e^{-jx} = 2j\sin x$, which follows from Euler's formula.
 Repeated poles add terms like $t^k e^{-p_i t}$, which also decay, so the result holds for them too.
 :::
 
-The proof needs stability.
+This result only holds for stable systems.
 If any pole has a nonnegative real part, its term does not decay, so the output never settles to the sinusoid of @eq-u8-ss.
 A frequency response measured or computed for an unstable system does not describe a steady state that we can observe.
 
@@ -664,7 +665,7 @@ For a signal that is zero before $t = 0$, and whose Laplace transform converges 
 Since the system is linear, we can find its response to a sum of sinusoids by superposition (@sec-linearity).
 Each sinusoid passes through the system separately and comes out scaled by $|G(j\omega)|$ and shifted by $\angle G(j\omega)$ at its own frequency.
 The output is the sum of these scaled and shifted sinusoids.
-So if we know a linear system's frequency response, we can predict its response to any input.
+So, if we know a stable linear system's frequency response, we can predict its response to any input, starting from rest.
 In @sec-u8-pedal, we apply this idea to a guitar note.
 
 ::: {.callout-note collapse="false"}
@@ -672,7 +673,7 @@ In @sec-u8-pedal, we apply this idea to a guitar note.
 [Joseph Fourier](https://en.wikipedia.org/wiki/Joseph_Fourier) (1768–1830) was a French mathematician who studied how heat flows through solid bodies.
 To solve his equation for heat flow, he wrote temperature profiles as sums of sinusoids, which is the idea behind the Fourier series above [@fourier1822theorie].
 He was the son of a tailor.
-Because he was born a commoner, he could not join the French army's scientific corps until the French Revolution.
+Because he was born a commoner, he could not become an officer in the French army's scientific corps, so he taught mathematics instead.
 He later joined Napoleon's expedition to Egypt and served as the prefect, or regional governor, of Isère [@mactutor-fourier].
 In 1824 he argued that the atmosphere keeps the Earth warm by trapping heat that would otherwise escape [@fourier1824remarques].
 This was one of the first descriptions of the greenhouse effect [@fleming1999fourier].
@@ -681,7 +682,7 @@ This was one of the first descriptions of the greenhouse effect [@fleming1999fou
 ## Bode Plots {#sec-u8-bode}
 
 A [Bode plot]{.def} shows a system's gain and phase against frequency, on logarithmic frequency axes.
-It shows at a glance how strong and how delayed the output gets as the input frequency changes.
+From a Bode plot, we can quickly see how the output's amplitude and delay change as the input frequency changes.
 Demo 8.3 already drew one for each system.
 In this section, we learn to sketch Bode plots by hand, to see how each pole and zero shapes the response.
 
@@ -726,7 +727,7 @@ Because the gain is logarithmic, the plots of factors that multiply add together
 
 We build Bode plots from five [basic factors]{.def term="basic factor"}, a constant gain and the four in @fig-u8-basic.
 For each, we find the exact gain and phase, and the straight-line [asymptotes]{.def term="asymptote"} that approximate them.
-Our hand sketches will be slightly wrong near the corners, but useful.
+Our hand sketches are less accurate near the corners, but they are still useful.
 
 ```{ojs}
 //| echo: false
@@ -790,7 +791,7 @@ The peak occurs at the [resonant frequency]{.def}, slightly below the natural fr
 $$
 \omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}, \qquad M_\text{r} = \frac{1}{2\zeta\sqrt{1 - \zeta^2}}.
 $$ {#eq-u8-resonance}
-The lighter the damping, the taller and narrower the peak.
+With lighter damping, the peak is taller and narrower.
 For the system $10/(s^2 + s + 10)$, with $\omega_\text{n} = \sqrt{10}$ and $\zeta \approx 0.16$, the peak is about 3.2, or 10 dB, at $\omega_\text{r} \approx 3.08$ rad/s.
 Demo 8.4 shows the peak as you change $\zeta$.
 
@@ -912,7 +913,7 @@ For example, $G(s) = 10/(10s + 1)$ has the same shape as $F(s) = 1/(10s + 1)$, s
 To sketch a Bode plot by hand, follow four steps.
 
 1. Write the transfer function as a product of basic factors, with each first-order factor in the form $Ts + 1$ so that it starts at 0 dB.
-2. Collect the constants into a single gain $K$, which sets the vertical offset.
+2. Collect the constants into a single gain $K$, which shifts the gain plot up or down.
 3. Sketch the asymptotes of each factor.
 4. Add the gains and add the phases.
 
@@ -1016,10 +1017,13 @@ factorBode([{ type: "gain", K: 1e5 }, { type: "zero", wc: 1e5 }, { type: "pole",
 :::
 
 **Example 3: a motor.**
-A DC motor turns a voltage $v_\text{i}$ into a shaft angle $\theta$ in four stages.
-The armature circuit turns voltage into current, $I(s)/V_\text{i}(s) = 1/(10s+1)$.
-The motor turns current into torque, $T(s)/I(s) = K_\text{t}$, with torque constant $K_\text{t} = 1$ N·m/A.
-The rotor, with inertia and bearing damping, turns torque into angular velocity, $\Omega(s)/T(s) = 1/(100s+1)$.
+Consider a DC motor whose input is a voltage $v_\text{i}$ and whose output is a shaft angle $\theta$.
+We model the motor in four stages.
+First, the current in the armature circuit depends on the voltage, with $I(s)/V_\text{i}(s) = 1/(10s+1)$.
+Second, the torque is proportional to the current, with $T(s)/I(s) = K_\text{t}$.
+Here, the torque constant is $K_\text{t} = 1$ N·m/A.
+Third, the rotor's angular velocity depends on the torque, with $\Omega(s)/T(s) = 1/(100s+1)$.
+This stage includes the rotor's inertia and bearing damping.
 Finally, the angle is the integral of the angular velocity, $\Theta(s)/\Omega(s) = 1/s$.
 We neglect the back-EMF, the voltage that the spinning motor induces in its own armature, which @sec-elec models.
 
@@ -1061,7 +1065,7 @@ factorBode([{ type: "origin", n: -1 }, { type: "pole", wc: 0.1 }, { type: "pole"
 ```
 :::
 
-Demo 8.5 lets you build a transfer function from basic factors and compare the sketch with the exact curve.
+In Demo 8.5, you can build a transfer function from basic factors and compare the sketch with the exact curve.
 Try reproducing the three examples above, and notice where the sketch is least accurate.
 
 ::: {.demo}
@@ -1188,7 +1192,7 @@ plt.show()
 :::
 :::
 
-The sketch is exact far from every corner.
+The sketch approaches the exact curve far from every corner.
 Near a real pole or zero, it is off by at most 3 dB in gain and about 6° in phase.
 Near a lightly damped pole pair, it misses the resonance peak entirely, so add the peak from @eq-u8-resonance by hand.
 
@@ -1407,7 +1411,7 @@ A knob feeds part of the output back to the input, which adds a resonant peak at
 
 ## Nyquist Plots {#sec-u8-nyquist}
 
-A Bode plot spreads the frequency response over two plots.
+A Bode plot uses two plots to show the frequency response.
 A [Nyquist plot]{.def} draws it as a single curve in the complex plane.
 In @sec-u10-nyquist, we use that curve to tell whether a feedback loop is stable.
 
@@ -1422,8 +1426,9 @@ A Nyquist plot has no frequency axis, so we mark the direction of increasing $\o
 
 A few points of a Nyquist plot are easy to find by hand.
 
-- At $\omega = 0$, the curve starts at the DC gain $G(0)$, on the real axis.
-- If $G$ is strictly proper, with $n$ poles and $m$ zeros, the curve ends at the origin as $\omega \to \infty$, arriving at the angle $-90° \cdot (n - m)$.
+- At $\omega = 0$, if $G$ has no pole at $s = 0$, the curve starts at the DC gain $G(0)$, on the real axis.
+- If $G$ is strictly proper, with $n$ poles and $m$ zeros, the curve ends at the origin as $\omega \to \infty$.
+  If $G$ also has a positive DC gain and all of its poles and zeros have negative real parts, the curve arrives at the angle $-90° \cdot (n - m)$.
 - The curve crosses the imaginary axis where $\operatorname{Re} G(j\omega) = 0$, and the real axis where $\operatorname{Im} G(j\omega) = 0$.
 
 **Example.** From @eq-u8-pendulum, the pendulum of Demo 8.2 has the transfer function
@@ -1446,7 +1451,7 @@ $G(j\omega)$ is purely imaginary when its denominator is.
 ::: {.answer}
 At $\omega = 0$, the curve starts at $G(0) = 1/(mg\ell)$, the angle that a constant torque of 1 N·m holds the pendulum at.
 The denominator is purely imaginary at $\omega = \sqrt{mg\ell/J} = \sqrt{g/\ell}$, the natural frequency, where $G = 1/(jb\omega) = -j/(b\omega)$, on the negative imaginary axis.
-Light friction puts this point far from the origin, which is the resonance peak of Demo 8.2.
+With light friction, this point is far from the origin, which corresponds to the resonance peak in Demo 8.2.
 As $\omega \to \infty$, $G(j\omega) \approx -1/(J\omega^2)$, so the curve reaches the origin along the negative real axis, at −180°.
 With the numbers of Demo 8.2, the curve starts at 1.02 rad/(N·m) and crosses the imaginary axis at $-5.64j$ rad/(N·m) when $\omega = 4.43$ rad/s.
 :::
@@ -1565,7 +1570,7 @@ Slide the frequency up from zero and watch the arrow.
 At low frequencies, it points right along the real axis, since the pendulum follows the torque in step.
 At the natural frequency, it points straight down, a lag of 90°, and it is longest when the friction is light.
 At high frequencies, it shrinks toward the origin from the left, as the swing turns opposite to the torque.
-If you lower the friction, the curve swells into nearly a circle, which is the resonance peak of the Bode plot seen from another angle.
+If you lower the friction, the curve becomes larger and nearly circular, which corresponds to the resonance peak in the Bode plot.
 A longer pendulum starts the curve closer to the origin, since $G(0) = 1/(mg\ell)$, but crosses the imaginary axis farther out, at $-j/(b\omega_\text{n})$, since its natural frequency $\omega_\text{n} = \sqrt{g/\ell}$ is lower.
 
 ::: {#key-u8-nyquist .callout-important title="Key idea"}
@@ -1639,7 +1644,7 @@ The gain falls at only −20 dB/decade, since the damper still passes some of th
 :::
 
 A road with ripples of wavelength $\lambda$, driven over at speed $v$, moves the wheel at frequency $\omega = 2\pi v/\lambda$.
-So the car's speed sets the input frequency.
+So, the input frequency is proportional to the car's speed.
 Demo 8.8 uses a quarter of a 1600 kg car, $m = 400$ kg, on a spring $k = 20$ kN/m, so $\omega_\text{n} \approx 7.1$ rad/s, or about 1.1 Hz.
 The road has ripples 2 cm high and 4 m apart.
 
@@ -1804,7 +1809,7 @@ Driving slowly, the body rides up and down with the road.
 Near 16 km/h, the road shakes the car at its natural frequency.
 If the damping is light, the body bounces several times higher than the ripples.
 At highway speeds, the ripples come too fast for the body to follow, so the ride is smooth.
-More damping lowers the peak but passes more of the fast ripples to the body, which is the basic trade-off in suspension design.
+With more damping, the peak is lower, but the body moves more over fast ripples; this is the basic trade-off in suspension design.
 
 ### Example: Two Masses and Three Springs {#sec-u8-two-dof}
 
@@ -1825,7 +1830,7 @@ Find the two natural frequencies of the carts, and the mode shape that goes with
 **Step 1.** Write the equations of motion of the two carts.
 
 ::: {.hint}
-The middle spring stretches by $x_1 - x_2$, and it pushes the two carts in opposite directions.
+The middle spring is compressed by $x_1 - x_2$, so it pushes the two carts in opposite directions.
 :::
 
 ::: {.answer}
@@ -1883,7 +1888,7 @@ Substitute each $\omega^2$ back into the first row of the matrix equation.
 :::
 
 ::: {.answer}
-Substituting each frequency back into the first equation gives the ratio $B/A$, which is the [mode shape]{.def}.
+Substituting each frequency back into the first equation gives the ratio $A/B$, which is the [mode shape]{.def}.
 At $\omega_1$, we get $kA - kB = 0$, so $A/B = 1$.
 The carts move together, with the middle spring never stretched.
 At $\omega_2$, we get $-kA - kB = 0$, so $A/B = -1$.
@@ -2082,6 +2087,6 @@ Key Ideas:
 
 Other results:
 
-- Many signals are sums of sinusoids, and a linear system treats each sinusoid separately, so the frequency response describes the response to any input.
+- Many signals are sums of sinusoids, and a linear system treats each sinusoid separately, so the frequency response of a stable system describes its response to any input, starting from rest.
 - We sketch a Bode plot from the straight-line asymptotes of its basic factors.
   An integrator falls at −20 dB/decade, each real pole adds −20 dB/decade after its corner, each real zero adds +20 dB/decade, and a pole pair adds −40 dB/decade after its natural frequency.
