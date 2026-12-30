@@ -36,7 +36,7 @@ function setInput(input, value) {
 
 So far, we have described every system by one differential equation for one output, or by its transfer function.
 That works well for a single input and a single output, but many systems have several of each.
-A drone has three inputs and six positions and velocities, and a line of cars on a highway has a pair of them for every car.
+For example, a drone can be modeled with three inputs and six states, while a line of cars on a highway has a position and a velocity for every car.
 A [state-space model]{.def} describes all of these with a single first-order matrix differential equation, which a computer can simulate and analyze in the same way whatever the system's size.
 
 In @sec-ss-intro, we compare state-space models with transfer functions and define the *state*.
@@ -92,8 +92,8 @@ Each arrow, on the keyboard or on the pad under the scene, tilts the drone or ch
 When you let go, the drone keeps its speed.
 Its state is $z = (x, y, v_x, v_y)$, its position and velocity, and its input $u = (u_x, u_y)$ is the acceleration that the arrows command.
 Below the scene, the state equation $\dot{z} = Az + Bu$ updates as you fly.
-The first two rows of $A$ make the position change at the rate of the velocity.
-The matrix $B$ has zeros in its position rows, so the arrows change only the velocity.
+The first two rows of $\dot{z} = Az + Bu$ state that the position's derivative is the velocity.
+Since $B$ has zeros in these rows, the arrows change only the velocity.
 
 ::: {.demo}
 [Demo 5.1: fly through the hoops]{.demo-title}
@@ -258,6 +258,7 @@ With $b = 0$, the trajectories are closed ellipses, so the cart oscillates forev
 ::: {#key-u5-state .callout-important title="Key idea"}
 A system's state is the information needed to predict its future, given its input.
 A second-order mechanical system needs a position and a velocity for each independent mass, because its equation of motion gives the acceleration but not the velocity or the position.
+A damper connected to a massless point can add one more state, as in @sec-massless.
 :::
 
 ## State-Space Representation {#sec-ss-rep}
@@ -273,15 +274,13 @@ $$ {#eq-ss}
 
 where $x \in \mathbb{R}^n$ is the [state vector]{.def}, $u \in \mathbb{R}^m$ is the [input vector]{.def}, and $y \in \mathbb{R}^p$ is the [output vector]{.def}.
 The first equation is the [state equation]{.def}, and the second is the [output equation]{.def}.
-The constant matrices have names.
-$A$ ($n \times n$) is the [state matrix]{.def}, $B$ ($n \times m$) is the [input matrix]{.def}, $C$ ($p \times n$) is the [output matrix]{.def}, and $D$ ($p \times m$) is the [direct transmission matrix]{.def}.
+The matrices are constant, where $A$ ($n \times n$) is the [state matrix]{.def}, $B$ ($n \times m$) is the [input matrix]{.def}, $C$ ($p \times n$) is the [output matrix]{.def}, and $D$ ($p \times m$) is the [direct transmission matrix]{.def}.
 
 The state equation is a first-order differential equation, even when the system is described by higher-order equations.
-The vector form handles higher derivatives by giving each of them its own state, as the examples below show.
+To do this, we define a state for the variable and for each derivative below the highest, as the examples below show.
 
 The output equation describes what we measure, which is often less than the whole state.
-For example, a phone cannot measure its velocity directly, but it measures its position with GPS and its acceleration with an accelerometer.
-It estimates its velocity from those two measurements.
+For example, an encoder on a motor measures the shaft's angle but not its angular velocity, so we estimate the angular velocity from the angle.
 The matrix $C$ picks out, or combines, the states that a sensor measures.
 The matrix $D$ is nonzero only if the input reaches the sensor directly.
 
@@ -461,8 +460,6 @@ $$
 $$
 :::
 
-On its own, the state vector is just a list of numbers.
-The matrices $A$, $B$, $C$, and $D$ give each entry its physical meaning.
 The demo below builds $A$ from the sliders and simulates a step force $F_0$ on cart 1.
 
 ::: {.demo}
@@ -680,7 +677,7 @@ $$
 \ddot{x}_1 = \frac{k_2}{m_1}\left(x_3 - x_2\right) ,
 $$
 
-so the force on $m_1$ equals the force in the spring $k_2$, as it must, since the massless point passes that force straight through.
+so the force on $m_1$ equals the force in the spring $k_2$, as expected, since the net force on the massless point is zero.
 The state-space model is
 
 $$
@@ -721,7 +718,7 @@ where $L$ is the length of a car.
 Each car has a position and a velocity, so the model has six states.
 The lead car's acceleration is the input.
 In the demo below, the lead car brakes from 20 m/s to 8 m/s and later speeds back up.
-The two gains decide whether the followers keep a safe gap.
+Whether or not the followers keep a safe gap depends on the two gains.
 
 ::: {.demo}
 [Demo 5.4: a line of cars with adaptive cruise control]{.demo-title}
@@ -864,8 +861,10 @@ plt.show()
 
 With the default gains, every gap stays positive.
 If you lower the speed gain $k_d$ to about 0.4, car 3 crashes even though car 2 does not.
-Each follower overshoots the motion of the car ahead, so the disturbance grows as it moves down the line, which is called [string instability]{.def}.
-Choosing gains that prevent string instability is a control design problem.
+Each follower's speed changes by more than that of the car ahead, so the disturbance grows as it moves down the line, which is called [string instability]{.def}.
+A larger $k_d$ reduces this growth, but no choice of $k_p$ and $k_d$ removes it completely if the cars keep a fixed gap.
+Thus, adaptive cruise control usually uses a gap that increases with speed.
+Choosing the gap and the gains is a control design problem.
 Engineers usually set it up with a state-space model like this one, as in the pole placement (@sec-u12-pole-placement) and LQR (@sec-u12-lqr) methods of @sec-control.
 
 ### The Homogeneous Solution {#sec-ss-homog}
@@ -890,7 +889,7 @@ $$
 x(t) = \left(1 + at + \frac{1}{2!}a^2t^2 + \cdots + \frac{1}{k!}a^k t^k + \cdots\right)x(0) = e^{at}x(0) .
 $$
 
-The Laplace transform gives the same answer more quickly.
+We can get the same answer more quickly using the Laplace transform.
 Transforming $\dot{x} = ax$ gives $sX(s) - x(0) = aX(s)$, so $X(s) = x(0)/(s - a)$ and $x(t) = e^{at}x(0)$.
 The solution decays to zero if and only if the pole $a$ is negative, which matches the stability test of @sec-tf-stability.
 
@@ -912,7 +911,7 @@ $$
 e^{At} = I + At + \frac{1}{2!}A^2t^2 + \cdots + \frac{1}{k!}A^k t^k + \cdots = \sum_{k=0}^{\infty}\frac{1}{k!}A^k t^k ,
 $$ {#eq-expm-series}
 
-which is an $n \times n$ matrix called the [state transition matrix]{.def}, since it carries the state from time 0 to time $t$.
+which is an $n \times n$ matrix called the [state transition matrix]{.def}, since multiplying the state at time 0 by $e^{At}$ gives the state at time $t$.
 Differentiating the series term by term shows that it solves the state equation:
 
 $$
@@ -1071,8 +1070,8 @@ The matrix exponential shares some properties with the scalar exponential, but n
 :::
 
 The matrix exponential is *not* the matrix of the exponentials of the entries of $A$.
-For the puck, the entry $e^{0\cdot t} = 1$ in the top right of the entrywise exponential would be wrong, since the correct entry is $\tfrac{1}{2}(1 - e^{-2t})$.
-The entries of $e^{At}$ are exponentials of the eigenvalues of $A$, which are 0 and $-2$ here, not of its entries.
+For the puck, the top right entry of the entrywise exponential is $e^{t}$, whereas the correct entry is $\tfrac{1}{2}(1 - e^{-2t})$.
+For the puck, the entries of $e^{At}$ are combinations of $e^{0t} = 1$ and $e^{-2t}$, where 0 and $-2$ are the eigenvalues of $A$.
 
 ### The Nonhomogeneous Solution {#sec-ss-forced}
 
@@ -1132,7 +1131,7 @@ The state $x_1$ is its position in meters, and $x_2$ is its velocity in m/s.
 Find the state $x(t)$ with the Laplace transform, first from rest and then from $x(0) = (1, 0)$.
 :::
 
-**Step 1.** Compute the resolvent $(sI - A)^{-1}$ and the state transition matrix $e^{At}$.
+**Step 1.** Compute the [resolvent]{.def} $(sI - A)^{-1}$ and the state transition matrix $e^{At}$.
 
 ::: {.hint}
 Factor the determinant of $sI - A$.
@@ -1329,7 +1328,7 @@ $$
 G(s) = \frac{Y(s)}{U(s)} = C(sI - A)^{-1}B + D .
 $$ {#eq-ss-to-tf}
 
-The matrix $(sI - A)^{-1}$, called the [resolvent]{.def}, is the Laplace transform of the state transition matrix $e^{At}$.
+The resolvent, $(sI - A)^{-1}$, is the Laplace transform of the state transition matrix $e^{At}$.
 Its entries share the denominator $\det(sI - A)$, so the poles of $G(s)$ are eigenvalues of $A$.
 For the spring-mass-damper of @eq-ss-smd, @eq-ss-to-tf gives $G(s) = 1/(ms^2 + bs + k)$, as in @sec-bd-ode.
 
@@ -1391,8 +1390,7 @@ $$
 
 **Step 3.** Find $G(s)$ with $m_1 = 1$ kg, $m_2 = 10$ kg, $k = 1$ N/m, and $b = 5$ N·s/m.
 Before you look, predict the static gain $G(0)$.
-Under a constant force, the damper eventually stops moving and carries no force.
-The series spring-damper then drops out.
+Under a constant force, the damper eventually stops moving, so the series spring and damper carry no force.
 What steady $x_2$ does a 1 N force then produce?
 
 ::: {.hint}
@@ -1411,7 +1409,7 @@ At $s = 0$ the transfer function gives $G(0) = 1/2$ m/N.
 In steady state the 1 N force passes through the springs $2k$ between the carts to the springs $2k$ that hold $m_2$ to the wall, which stretch by $1/(2k) = 0.5$ m, as predicted.
 :::
 
-Inverting a $5 \times 5$ matrix by hand is tedious, which is what software is for.
+Since inverting a $5 \times 5$ matrix by hand is tedious, we use software.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -1447,7 +1445,7 @@ print("eigenvalues of A:", [complex(sp.N(r)) for r in sp.Poly(den, s).nroots()])
 
 ### From a Transfer Function to State Space {#sec-tf-to-ss}
 
-Going the other way, every strictly proper transfer function
+On the other hand, every strictly proper transfer function
 
 $$
 G(s) = \frac{Y(s)}{U(s)} = \frac{b_{n-1}s^{n-1} + \cdots + b_1 s + b_0}{s^n + a_{n-1}s^{n-1} + \cdots + a_1 s + a_0} = \frac{N(s)}{D(s)}
@@ -1495,11 +1493,11 @@ $$
 \hat{C}\left(sI - \hat{A}\right)^{-1}\hat{B} + D = CP\left(P^{-1}(sI - A)P\right)^{-1}P^{-1}B + D = C(sI - A)^{-1}B + D .
 $$
 
-Changes of coordinates are familiar from mechanics.
-Rotating the axes of a car's position by a rotation matrix $R$ gives the transform $\hat{x} = Rx$, so $P = R^{-1} = R^\top$.
+We often change coordinates in mechanics.
+For example, rotating the axes of a car's position by a rotation matrix $R$ gives the transform $\hat{x} = Rx$, so $P = R^{-1} = R^\top$.
 For a block on a ramp inclined at the angle $\phi$, the horizontal position $x$ and the distance $\hat{x}$ along the ramp satisfy $x = (\cos\phi)\hat{x}$, so $P = \cos\phi$.
 
-The most useful transform makes $\hat{A}$ diagonal.
+We often choose $P$ so that $\hat{A}$ is diagonal, because we can then solve for each state separately instead of solving $n$ coupled equations.
 If $A$ has $n$ linearly independent eigenvectors $v_1, \ldots, v_n$, with eigenvalues $\lambda_1, \ldots, \lambda_n$, then the matrix $P = \begin{bmatrix} v_1 & \cdots & v_n \end{bmatrix}$ gives
 
 $$
@@ -1535,16 +1533,18 @@ Eigenvectors with other scale factors give a different $P$, but the same $G(s)$.
 
 ### Stability {#sec-ss-stability}
 
+We call a state-space model *stable* if, with no input, its state decays to zero from every initial state.
 With no input, each mode evolves as $\hat{x}_i(t) = e^{\lambda_i t}\hat{x}_i(0)$, and the state is $x = P\hat{x}$.
 Every mode decays, for every initial state, exactly when every eigenvalue has a negative real part.
 This holds for every matrix $A$, even one that cannot be diagonalized.
 
 ::: {#key-u5-stability .callout-important title="Key idea"}
 The state-space model $\dot{x} = Ax + Bu$ is stable if and only if every eigenvalue of $A$ has a negative real part.
-The eigenvalues of $A$ are the poles of the transfer function, so this is the same test as in @sec-tf-stability.
+Thus, we can check stability without solving the state equation.
+Every pole of the transfer function is an eigenvalue of $A$, and the two sets are the same unless a pole cancels with a zero, in which case the test in @sec-tf-stability can miss an eigenvalue.
 :::
 
-The puck is not asymptotically stable, since its eigenvalue at 0 means that it stops wherever its momentum carries it, instead of returning to $p = 0$.
+The puck is not stable, since its eigenvalue at 0 means that it stops wherever its momentum carries it, instead of returning to $p = 0$.
 
 ### Example: Free Vibration in Modal Coordinates {#sec-ss-modal}
 
@@ -1767,11 +1767,12 @@ plt.show()
 Key Ideas:
 
 - [A system's state is the information needed to predict its future](#key-u5-state), given its input.
-  A mechanical system needs a position and a velocity for each independent mass.
+  A mechanical system needs a position and a velocity for each independent mass, and a damper connected to a massless point can add one more state.
 - [A state-space model collects first-order linear equations into one matrix equation](#key-u5-ss-model), $\dot{x} = Ax + Bu$ with output $y = Cx + Du$.
 - [The solution of a state equation](#key-u5-solution) is $x(t) = e^{At}x(0) + \int_0^t e^{A(t-\tau)}Bu(\tau)\,d\tau$, which we compute as $X(s) = (sI - A)^{-1}\big(x(0) + BU(s)\big)$.
 - [A state-space model is stable if and only if every eigenvalue of $A$ has a negative real part](#key-u5-stability).
-  The eigenvalues of $A$ are the poles of the transfer function.
+  Thus, we can check stability without solving the state equation.
+  The eigenvalues of $A$ are also the poles of the transfer function, unless a pole cancels with a zero.
 
 Other results:
 
