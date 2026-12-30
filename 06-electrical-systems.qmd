@@ -27,8 +27,8 @@ import { figGallery, figElements, figSources, figNotation, figSeriesParallel, fi
 
 Almost every machine that we control has electrical parts.
 Sensors turn motion into voltages, circuits filter and amplify those voltages, and motors turn voltages back into motion.
-This chapter models circuits made of resistors, capacitors, and inductors with the same tools that we used for mechanical systems in @sec-elements and for transfer functions in @sec-tf.
-The main trick is [impedance]{.def}, which turns every circuit element into something that behaves like a resistor in the Laplace domain.
+In this chapter, we model circuits made of resistors, capacitors, and inductors with the same tools that we used for mechanical systems in @sec-elements and for transfer functions in @sec-tf.
+Our main tool is [impedance]{.def}, which we use to treat every circuit element like a resistor in the Laplace domain.
 We can then analyze any circuit of resistors, capacitors, and inductors with the same algebra that we use for circuits made only of resistors, instead of solving differential equations.
 
 In @sec-u6-intro, we look at systems that mix electrical and mechanical parts, and at a filter that cleans a noisy sensor signal.
@@ -57,7 +57,7 @@ The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `
 
 ## Introduction {#sec-u6-intro}
 
-Phones, cars, wind turbines, and robots are all electrical control systems.
+Phones, cars, wind turbines, and robots all contain electrical control systems.
 @fig-u6-gallery shows three systems in which a circuit and a mechanism act on each other.
 In a wind turbine, the wind turns a rotor, and the rotor turns a generator that pushes current into the grid.
 In a solenoid valve, a current in a coil creates a magnetic field that pulls a plunger and opens the valve.
@@ -99,7 +99,7 @@ A sensor's voltage usually carries fast, random noise on top of the slow signal 
 The simplest fix is a resistor and a capacitor, which together form a [low-pass filter]{.def}.
 The capacitor's voltage cannot jump, so it follows slow changes in the input and averages out fast ones.
 The demo below filters a noisy sensor signal.
-The filter's *time constant* $\tau = RC$ sets how fast its output can change.
+How fast the filter's output can change depends on its *time constant* $\tau = RC$.
 We derive it in @sec-u6-rc.
 
 ::: {.demo}
@@ -151,9 +151,9 @@ timePlot({
 ```
 
 Try making $\tau$ very small, and then very large.
-A small time constant lets the noise through.
-A large one removes the noise, but it also flattens and delays the true signal.
-Choosing $\tau$ is a trade-off between the two, which we will study with frequency response in a later chapter.
+With a small time constant, the noise passes through the filter.
+On the other hand, a large time constant removes the noise, but also flattens and delays the true signal.
+Choosing $\tau$ is a trade-off between the two, which we study using frequency response in @sec-freq.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -262,7 +262,7 @@ He published the result in 1827 in *Die galvanische Kette, mathematisch bearbeit
 His school did not value the work.
 He resigned his post and in 1833 moved to the Polytechnic School of Nuremberg.
 Recognition came later, when the Royal Society awarded him its Copley Medal in 1841 [@mactutor-ohm].
-In 1861, British engineers proposed naming a unit of resistance after him.
+In 1861, two British engineers proposed naming electrical units after famous scientists, including Ohm.
 The International Electrical Congress adopted the ohm as an international unit in 1881.
 :::
 
@@ -398,7 +398,7 @@ The first way is passive.
 We connect a large voltage $V$ in series with a large resistance $R_\text{s}$, and attach the pair to a circuit whose resistance $R$ is much smaller than $R_\text{s}$.
 The current is then $i = V/(R_\text{s} + R) \approx V/R_\text{s}$, which hardly depends on the rest of the circuit.
 For example, $V = 1000$ V in series with $R_\text{s} = 100$ kΩ pushes 10 mA through any circuit of up to 1 kΩ, to within 1%.
-The cost is that $R_\text{s}$ turns most of the power into heat.
+However, $R_\text{s}$ converts most of the power into heat.
 
 The second way is active.
 A sensor measures the current, and a controller adjusts the voltage of a voltage source until the measured current equals the desired current.
@@ -471,7 +471,7 @@ $$
 $$ {#eq-u6-divider}
 In the same way, two impedances in parallel form a [current divider]{.def}.
 The current through $Z_1$ is $I_1 = Z_2I/(Z_1 + Z_2)$.
-Notice that each branch's share of the current is set by the *other* branch's impedance.
+Notice, each branch's share of the current is proportional to the *other* branch's impedance.
 
 ::: {#key-u6-impedance .callout-important title="Key idea"}
 Impedance lets us analyze every circuit element as if it were a resistor.
@@ -789,11 +789,10 @@ $$
 \frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{C_1C_2LRs^3 + (C_1 + C_2)Ls^2 + C_2Rs + 1}.
 $$ {#eq-u6-twoloop}
 
-The three checks catch most algebra mistakes.
+We can now apply the three checks.
 First, the transfer function is third order, which matches the three energy-storing elements.
 Second, at $s = 0$ no current flows, so $V_\text{out} = V_\text{in}$, which matches $G(0) = 1$.
-Third, no coefficient of the denominator is negative.
-A negative coefficient would signal an algebra mistake.
+Third, no coefficient of the denominator is negative, whereas a negative coefficient would mean that we made an algebra mistake.
 All coefficients must be positive for a system to be stable, but for third- and higher-order systems that test alone does not guarantee stability.
 :::
 
@@ -845,7 +844,7 @@ plt.show()
 
 ### Loading and Isolating Amplifiers {#sec-u6-loading}
 
-It is tempting to build a sharper filter by connecting two RC filters in a row and multiplying their transfer functions.
+Suppose we want to build a sharper filter by connecting two RC filters in a row and multiplying their transfer functions.
 @fig-u6-cascade shows two ways to make the connection.
 
 ```{ojs}
@@ -877,7 +876,7 @@ I_2 = \frac{\frac{1}{C_2s} + R_2}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1,
 I_3 = \frac{\frac{1}{C_1s}}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1.
 $$
 The loop law around the left loop gives $V_\text{in} = R_1I_1 + \frac{1}{C_1s}I_2$, and the output is $V_\text{out} = \frac{1}{C_2s}I_3$.
-Both are multiples of $I_1$, which we introduced ourselves, so it must cancel from their ratio,
+Since both are multiples of $I_1$, it cancels from their ratio,
 $$
 \frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
 $$ {#eq-u6-loaded}
@@ -893,10 +892,9 @@ $$
 which misses the term $R_1C_2s$.
 :::
 
-That term is the loading.
-It makes the directly connected filter slower.
+This extra term is due to loading, and it means that the directly connected filter responds more slowly.
 
-An [isolating amplifier]{.def} removes the loading.
+We can remove the loading using an [isolating amplifier]{.def}.
 Its input draws no current, and its output holds the voltage $V_2 = KV_1$ whatever current the next stage draws.
 With the amplifier between the stages, we can analyze each side on its own, so the transfer function is the product,
 $$
@@ -958,8 +956,7 @@ html`<div class="me-readout">R₁C₁ = ${fmt(loading.a)} s, &nbsp; R₂C₂ = $
 ```
 
 Make $R_2$ large and $C_2$ small while keeping $R_2C_2$ fixed.
-The second stage then draws little current, so the loading term shrinks.
-The two responses merge.
+The second stage then draws little current, so the loading term shrinks and the two responses become nearly identical.
 This is why a measuring instrument should have a high input impedance.
 
 ::: {.panel-tabset group="language"}
@@ -1008,7 +1005,7 @@ An isolating amplifier, or any stage with a high input impedance, makes this tru
 
 ### More Examples {#sec-u6-more}
 
-@fig-u6-more shows three more circuits that impedance makes quick to analyze.
+@fig-u6-more shows three more circuits that we can analyze quickly using impedance.
 
 ```{ojs}
 //| echo: false
@@ -1249,7 +1246,7 @@ The function that it calls:
 [Edith Clarke](https://en.wikipedia.org/wiki/Edith_Clarke) (1883–1959) was the first woman employed professionally as an electrical engineer in the United States, hired by General Electric in 1922.
 Long power lines are hard to analyze by hand, because their resistance, inductance, and capacitance are spread along their whole length.
 Clarke invented a graphical calculator, patented in 1925, that solved the equations of a power line much faster than hand calculation [@clarke1925calculator].
-The circuit builder in @sec-u6-builder does the same job for the circuits in this chapter, by writing and solving the circuit equations for you.
+Similarly, the circuit builder in @sec-u6-builder writes and solves the equations of the circuits in this chapter for you.
 In 1947 the University of Texas at Austin made her a professor of electrical engineering, the first woman in the United States to hold that position [@brittain1985clarke].
 :::
 
@@ -1258,7 +1255,7 @@ In 1947 the University of Texas at Austin made her a professor of electrical eng
 Sometimes we want to study a system before we build it, but a mechanical prototype can be expensive or slow to change.
 If a circuit obeys the same differential equation, we can build the circuit instead and measure its voltages.
 Before digital computers, engineers solved differential equations this way with [analog computers]{.def term="analog computer"}, which were circuits built to match an equation.
-Today, the analogy is still useful in reverse, because it lets us read a circuit with our intuition about masses and springs.
+Today, the analogy is still useful in reverse, because we can use our intuition about masses and springs to understand a circuit.
 
 ### Force-Voltage Analogy {#sec-u6-fv}
 
@@ -1531,7 +1528,7 @@ The builder's "Two-mass analog circuit" example is this circuit, with $L = 1$ H 
 Lumped circuit models also describe the flow of blood.
 Blood pressure plays the role of voltage and blood flow the role of current.
 The walls of narrow vessels resist the flow like resistors, elastic vessels stretch and store blood like capacitors, and the blood's inertia acts like an inductor.
-Circuits of this kind simulate large parts of the cardiovascular system in surprising detail.
+We can use circuits of this kind to simulate large parts of the cardiovascular system.
 :::
 
 ## Electromechanical Systems {#sec-u6-em}
@@ -1615,10 +1612,11 @@ $$ {#eq-u6-motor}
 
 The motor has three poles.
 One is at $s = 0$, since the angle is the integral of the angular velocity.
-The other two come from two time constants, an electrical one, $L_\text{a}/R_\text{a}$, with which the current responds, and a mechanical one, with which the rotor spins up.
+The other two depend on both the circuit and the rotor.
+If the armature inductance is small, one pole is close to $-R_\text{a}/L_\text{a}$, and describes how fast the current responds, while the other describes how fast the rotor spins up.
 
 **A simpler model.**
-In most motors, the electrical time constant is much shorter than the mechanical one.
+In most motors, the electrical time constant $L_\text{a}/R_\text{a}$ is much shorter than the mechanical time constant, with which the rotor spins up.
 Then the current settles almost at once, so we can set $L_\text{a} = 0$, which gives
 $$
 \frac{\Theta(s)}{V_\text{a}(s)} \approx \frac{K}{s\big(R_\text{a}Js + R_\text{a}b + KK_\text{b}\big)} = \frac{K_\text{m}}{s(T_\text{m}s + 1)},
@@ -1630,6 +1628,7 @@ K_\text{m} = \frac{K}{R_\text{a}b + KK_\text{b}},
 T_\text{m} = \frac{R_\text{a}J}{R_\text{a}b + KK_\text{b}}.
 $$
 The simplification is accurate when $L_\text{a}/R_\text{a} \ll T_\text{m}$.
+Notice, we can read the motor's final speed per volt, $K_\text{m}$, and its time constant, $T_\text{m}$, from the transfer function, without solving the ODE.
 
 We can check the model with intuition, since a constant voltage should spin the motor at a constant speed.
 
@@ -1802,7 +1801,7 @@ plt.show()
 
 ::: {#key-u6-motor .callout-important title="Key idea"}
 A DC motor couples a circuit and a rotor through two linear laws, torque proportional to current and back EMF proportional to speed.
-Writing the loop law for the circuit and Newton's law for the rotor, and eliminating the current, gives its transfer function.
+To find its transfer function, we write the loop law for the circuit and Newton's law for the rotor, and then eliminate the current.
 :::
 
 ## Summary {#sec-u6-summary}
@@ -1814,7 +1813,7 @@ Key Ideas:
 - [Impedance lets us analyze every circuit element as if it were a resistor](#key-u6-impedance).
   The impedances $R$, $1/(Cs)$, and $Ls$ combine by the series, parallel, and divider rules for resistors.
 - [Kirchhoff's node and loop laws give linear equations](#key-u6-kirchhoff) in the Laplace-domain currents and voltages, and solving them for the output gives a transfer function.
-- [Two circuits in a row multiply their transfer functions only if the second draws no current from the first](#key-u6-loading), which an isolating amplifier ensures.
+- [The transfer function of two circuits in a row is the product of their transfer functions only if the second draws no current from the first](#key-u6-loading), which an isolating amplifier ensures.
 - [A DC motor couples a circuit and a rotor](#key-u6-motor) through a torque proportional to current and a back EMF proportional to speed.
 
 Other results:
