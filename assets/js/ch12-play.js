@@ -28,6 +28,9 @@ export function simAutopilot(kp, kd, dt = 0.01) {
   return s;
 }
 
+/** A touchdown speed as text. Just above the soft limit, round up to two decimals so it never reads as the limit itself. */
+export const speedText = (v) => (v > LANDER.soft && Number(v.toFixed(1)) <= LANDER.soft ? (Math.ceil(v * 100) / 100).toFixed(2) : v.toFixed(1));
+
 export function landerDemo({ width = 640, height = 330 } = {}) {
   const root = document.createElement("div");
   root.className = "me-play";
@@ -155,7 +158,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
     pts.push([s.t, s.v]);
     lastRun = pts.slice();
     if (v <= soft) { status.textContent = `Soft landing at ${v.toFixed(1)} m/s, with ${s.fuel.toFixed(1)} s of fuel left!`; status.setAttribute("fill", C.correct); }
-    else if (v <= hard) { status.textContent = `Hard landing at ${v.toFixed(1)} m/s: the legs bent.`; status.setAttribute("fill", C.gold_dark); }
+    else if (v <= hard) { status.textContent = `Hard landing at ${speedText(v)} m/s: the legs bent.`; status.setAttribute("fill", C.gold_dark); }
     else { status.textContent = `Crash at ${v.toFixed(1)} m/s.`; status.setAttribute("fill", C.orange); }
   }
 
