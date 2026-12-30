@@ -844,7 +844,8 @@ plt.show()
 
 ### Loading and Isolating Amplifiers {#sec-u6-loading}
 
-Suppose we want to build a sharper filter by connecting two RC filters in a row and multiplying their transfer functions.
+Suppose we want to build a sharper filter by connecting two RC filters in a row.
+We might expect its transfer function to be the product of the two filters' transfer functions, but this is not always true.
 @fig-u6-cascade shows two ways to make the connection.
 
 ```{ojs}
