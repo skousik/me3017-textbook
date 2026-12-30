@@ -26,21 +26,23 @@ import { figElements, figOrifice, tankScene, figPneumatic, figHouseCircuit, simT
 Many machines move water, oil, air, or heat from one place to another.
 For example, water flows from a tower to the faucets of a town, oil drives the arm of an excavator, compressed air works the brakes of a truck, and a furnace keeps a house warm through the winter.
 Each of these systems stores something, such as a volume of water, a mass of air, or heat.
-Each one also pushes what it stores through parts that resist the flow, such as valves, pipes, and walls.
-This chapter models such systems with the ideas of @sec-elec.
-A tank stores water as a capacitor stores charge, and a valve resists the flow of water as a resistor resists current.
+In each system, the stored quantity also flows through parts that resist the flow, such as valves, pipes, and walls.
+In this chapter, we model such systems using the ideas of @sec-elec.
+A tank stores water just like a capacitor stores charge.
+Similarly, a valve resists the flow of water just like a resistor resists current.
 The water in a long pipe also resists changes in its flow, as an inductor resists changes in current.
 So the models in this chapter are the first-order and second-order equations of @sec-u7-first and @sec-u7-second, with new names for the variables.
 
 ::: {#key-u11-same-math .callout-important title="Key idea"}
 The tools that we built for linear first-order and second-order ODEs in the previous chapters also apply to thermal and fluid systems, as long as we check that a lumped, linear model fits the system.
-This idea is the main lesson of the course: once we can model a system with first-order or second-order linear ODEs, we can solve and analyze it with the same tools, whether the system is mechanical, electrical, thermal, or fluid.
+This idea is the main lesson of the course.
+Once we can model a system with first-order or second-order linear ODEs, we can solve and analyze it with the same tools, whether the system is mechanical, electrical, thermal, or fluid.
 :::
 
 In @sec-u11-intro, we keep a house warm through a cold night and explain when one temperature or one pressure can describe a whole region.
-@sec-u11-analogs defines resistance, capacitance, and inertance in every domain at once.
-@sec-u11-liquid models tanks, valves, and pipes of water, and @sec-u11-pneumatic models vessels of air.
-@sec-u11-thermal models the flow of heat in a thermometer and in a house.
+In @sec-u11-analogs, we define resistance, capacitance, and inertance in every domain at once.
+In @sec-u11-liquid, we model tanks, valves, and pipes of water, and in @sec-u11-pneumatic, we model vessels of air.
+In @sec-u11-thermal, we model the flow of heat in a thermometer and in a house.
 
 By the end of this chapter, you should be able to:
 
@@ -49,7 +51,7 @@ By the end of this chapter, you should be able to:
 3. linearize a nonlinear resistance, such as an orifice, about an operating point;
 4. write the differential equations of tanks, pipes, gas vessels, and thermal masses from conservation of volume, mass, or energy;
 5. find the transfer function and the time constant of a first-order fluid or thermal system;
-6. explain why the inertance of a fluid can make a response overshoot, while a passive thermal system cannot; and
+6. explain why the inertance of a fluid can make a step response overshoot, while the step response of a passive thermal system from equilibrium cannot; and
 7. draw the circuit that is analogous to a fluid or thermal system.
 
 ::: {.callout-tip}
@@ -68,13 +70,15 @@ The MATLAB code in this chapter uses `ode45` and, for the long pipe, the Control
 Fluid and thermal systems are everywhere in mechanical engineering.
 A water tower holds water high above a town, so that the height of its surface sets the pressure at every faucet below it.
 The tower also stores water, so the pumps that fill it can run steadily while the demand rises and falls through the day.
-A hydraulic excavator moves its arm with oil pumped into cylinders through long hoses, and the oil in a hose resists sudden changes in its flow.
-The air brakes of a truck work by filling a chamber with compressed air from a reservoir, and the time that the chamber takes to fill is part of the truck's stopping distance.
+A hydraulic excavator moves its arm with oil pumped into cylinders through long hoses.
+The oil in a hose resists sudden changes in its flow.
+The air brakes of a truck work by filling a chamber with compressed air from a reservoir.
+The time that the chamber takes to fill increases the truck's stopping distance.
 Soft robots move by inflating chambers in a flexible body in the same way.
 Heat flows through every machine as well.
 A building's heating system must replace the heat that leaks through its walls, and the battery of an electric car and the processor of a laptop must shed the heat they make before they overheat.
 
-The demo below puts you in charge of the furnace of a house on a cold night.
+In the demo below, you control the furnace of a house on a cold night.
 The house loses heat to the outdoors through its walls and through leaks around its windows and doors.
 The air inside warms and cools within minutes, while the heavy walls take hours.
 The simulation runs at 480 times real time, so the 12-hour night from 6 pm to 6 am lasts 90 seconds.
@@ -114,7 +118,7 @@ The air in a room is stirred by drafts and fans, so one temperature describes it
 A thick concrete wall is not uniform, but we can still split it into a few layers and give each layer its own temperature.
 
 ::: {#key-u11-lumped .callout-important title="Key idea"}
-A lumped-parameter model gives each region of a system one temperature, pressure, or level, which turns partial differential equations into ordinary ones.
+A lumped-parameter model gives each region of a system one temperature, pressure, or level, so we can model the system with ordinary differential equations instead of partial ones.
 It is accurate when the variable is nearly uniform within each region.
 When it is not, we split the region into smaller ones.
 :::
@@ -177,7 +181,7 @@ We derive each entry in the sections that follow.
 ::: {#key-u11-analogy .callout-important title="Key idea"}
 Liquid, pneumatic, and thermal systems each have an effort and a flow, like voltage and current.
 Their resistances, capacitances, and inertances relate the effort and the flow in the same way as resistors, capacitors, and inductors.
-So their models are the same linear differential equations as circuits, and the same tools solve them.
+So, we can model them with the same linear differential equations as circuits, and solve these equations with the same tools.
 :::
 
 The thermal column of @tbl-u11-analogs has no inertance.
@@ -214,8 +218,8 @@ For a tube of length $L$ and diameter $D$, carrying a liquid of viscosity $\mu$,
 $$
 R = \frac{128\,\mu L}{\pi \rho g D^4}.
 $$
-The fourth power of the diameter matters a great deal.
-Halving the diameter of a tube multiplies its resistance by 16.
+Notice, the resistance depends strongly on the diameter.
+For example, if we halve the diameter of a tube, its resistance is 16 times larger.
 
 When the liquid moves fast, or leaves a tank through a sharp-edged hole called an orifice, the flow becomes [turbulent]{.def term="turbulent flow"}.
 Then the flow grows only with the square root of the head,
@@ -302,6 +306,7 @@ $$
 \frac{Q_\text{o}(s)}{Q_\text{i}(s)} = \frac{1}{RAs + 1}.
 $$
 This is a first-order system with the time constant $\tau = RA$, like the RC filter of @sec-u6-rc.
+(We wrote the time constant as $T$ in @sec-u7-first, but in this chapter $T$ is the temperature of a gas.)
 A larger tank or a more restrictive valve makes the level respond more slowly.
 For a step in the inflow, the level settles at $R$ times the step, and the outflow settles at the new inflow.
 :::
@@ -319,7 +324,7 @@ The operating level is $\bar{h} = (\bar{q}/k)^2 = (0.002/0.002)^2 = 1$ m.
 The linearized resistance is $R = 2\bar{h}/\bar{q} = 2/0.002 = 1000$ s/m², so the time constant is $\tau = RA = 1000$ s, or about 17 minutes.
 The linear model predicts that the level rises by $R\,\delta q = 1000 \times 0.001 = 1$ m, to 2 m.
 The nonlinear model settles where $k\sqrt{h} = 0.003$ m³/s, which is $h = 2.25$ m.
-The linear model underestimates the rise, because the orifice resists less at higher flows than its tangent line predicts.
+The linear model underestimates the rise, because the orifice's resistance increases with the flow, whereas the linear model uses a constant resistance.
 :::
 
 The demo below compares the nonlinear tank with its linearization.
@@ -458,7 +463,7 @@ $$
 \qquad\text{so}\qquad
 \Delta p = \frac{\rho L}{A_\text{p}}\,\frac{dq}{dt}.
 $$
-Dividing by $\rho g$ turns the pressure into a head, $\Delta h = I\,dq/dt$, with the [inertance]{.def}
+We divide by $\rho g$ to write the pressure as a head, $\Delta h = I\,dq/dt$, with the [inertance]{.def}
 $$
 I = \frac{L}{gA_\text{p}},
 $$ {#eq-u11-inertance}
@@ -502,7 +507,7 @@ Substituting into the tank equation gives
 $$
 IC\,\ddot{q}_\text{o} + RC\,\dot{q}_\text{o} + q_\text{o} = q_\text{i}.
 $$ {#eq-u11-tank-pipe}
-This has the form of the spring-mass-damper of @sec-smd and of the series RLC circuit of @sec-u6-fv, with the inertance playing the part of the mass or the inductance.
+This has the form of the spring-mass-damper of @sec-smd and of the series RLC circuit of @sec-u6-fv, where the inertance is analogous to the mass or the inductance.
 :::
 
 **Step 3.** Find the natural frequency and the damping ratio, and the condition for the outflow to overshoot.
@@ -521,6 +526,7 @@ After a step in the inflow, the water in the pipe speeds up, overshoots the new 
 
 For example, a tank with $C = 0.5$ m² that drains through 50 m of pipe with a diameter of 5 cm has $A_\text{p} = 1.96 \times 10^{-3}$ m² and $I = 50/(9.81 \times 1.96 \times 10^{-3}) \approx 2600$ s²/m².
 With a valve of $R = 40$ s/m², the damping ratio is $\zeta = 20\sqrt{0.5/2600} \approx 0.28$, so the outflow overshoots the inflow by about 40%.
+Notice, we found when the outflow overshoots without solving the ODE.
 
 ::: {.demo}
 [Demo 11.3: a tank that drains through a long pipe]{.demo-title}
@@ -661,7 +667,8 @@ A tank that drains through a long pipe is underdamped when $R < 2\sqrt{I/C}$.
 
 ::: {.callout-note collapse="true"}
 ## More info: water hammer
-Closing a valve quickly stops the water in the pipe behind it, and the inertance turns that sudden change in flow into a large pressure.
+Closing a valve quickly stops the water in the pipe behind it.
+Since the pipe has inertance, this sudden change in flow causes a large pressure.
 In the lumped model, the rise in head is $\Delta h = I\,dq/dt$.
 Stopping 10 L/s in half a second in the 50 m pipe above, with $I \approx 2600$ s²/m², raises the head by about $2600 \times 0.01/0.5 = 52$ m, which is about 5 bar.
 This surge is called *water hammer*, and it is the bang that you sometimes hear when a faucet or a washing machine shuts off.
@@ -780,9 +787,10 @@ timePlot({ series: [{ t: vessel11.t, y: vessel11.qG, name: "q", color: C.orange 
 html`<div class="me-readout">C = V/(nR<sub>g</sub>T) = ${fmt(vessel11.C)} kg/Pa &nbsp;·&nbsp; τ = RC = ${fmt(vessel11.tau)} s &nbsp;·&nbsp; initial mass flow Δp/R = ${fmt(dp11 * 1e5 / (Rv11 * 1e6) * 1000)} g/s</div>`
 ```
 
-A larger vessel or a tighter valve fills more slowly, exactly as a larger capacitor or a larger resistor slows an RC circuit.
+A larger vessel, or a valve with more resistance, makes the pressure rise more slowly, just like a larger capacitor or a larger resistor slows an RC circuit.
 The pressure rise does not change the time constant, only the size of the response, because the model is linear.
-Fast filling heats the air, which pushes back on the incoming flow, so the same vessel acts as a smaller capacitance.
+Fast filling heats the air, so the pressure rises more for the same added mass.
+Thus, the same vessel has a smaller capacitance.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -835,7 +843,7 @@ Filling it through a valve is a first-order system with the time constant $RC$, 
 ## Thermal Systems {#sec-u11-thermal}
 
 Heat flows from hot regions to cold ones, through solids by conduction and from surfaces into moving air or water by convection.
-In this section, the effort is a temperature, which we write as $\theta$ since $T$ already stands for a time constant.
+In this section, the effort is a temperature, which we write as $\theta$.
 The flow is the [heat flow rate]{.def}, which we also write as $q$, measured in watts.
 
 ### Thermal Resistance and Capacitance {#sec-u11-thermal-rc}
@@ -859,7 +867,7 @@ $$
 where the [convection coefficient]{.def aka="heat transfer coefficient"} $h_\text{c}$, in W/(m²·K), grows with the speed of the fluid.
 Resistances in series add, and resistances in parallel combine like parallel resistors, just as in @sec-u6-impedance.
 For example, 100 m² of wall with 10 cm of insulation, $k = 0.04$ W/(m·K), has a conduction resistance of $0.1/(0.04 \times 100) = 0.025$ K/W.
-The air films on its two faces, with $h_\text{c} \approx 8$ W/(m²·K) inside and 25 W/(m²·K) outside, add only $0.00125 + 0.0004$ K/W, so the insulation sets nearly all of the wall's resistance.
+The air films on its two faces, with $h_\text{c} \approx 8$ W/(m²·K) inside and 25 W/(m²·K) outside, add only $0.00125 + 0.0004$ K/W, so nearly all of the wall's resistance is due to the insulation.
 Heat also leaves hot surfaces by radiation, which grows with the fourth power of the absolute temperature.
 For small temperature changes, we linearize it into one more resistance.
 
@@ -877,13 +885,16 @@ $$ {#eq-u11-thermal-balance}
 Thermal systems have no inertance, since heat has no mass to accelerate.
 A thermal network built from resistances and capacitances therefore stores energy in only one form.
 The state matrix of such a network is similar to a symmetric matrix, so its poles are real, and they are negative when the network loses heat to its surroundings.
-So a passive thermal system never oscillates or overshoots on its own, which is why the air in Demo 11.1 started to cool the moment the furnace switched off.
-Thermal systems can still oscillate under feedback, such as the thermostat of Demo 11.1, whose switching makes the temperature rise and fall in a regular cycle.
+So, a passive thermal system never oscillates on its own.
+If it starts at equilibrium, its response to a step in heat flow or outdoor temperature also never overshoots.
+Similarly, the air in Demo 11.1 started to cool the moment the furnace switched off, because there is no inertance to keep the heat flowing.
+On the other hand, thermal systems can still oscillate under feedback, such as the thermostat of Demo 11.1, whose switching makes the temperature rise and fall in a regular cycle.
 
 ::: {#key-u11-thermal .callout-important title="Key idea"}
 A thermal system has resistance, $R = L/(kA)$ for conduction or $1/(h_\text{c}A)$ for convection, and capacitance, $C = mc$, but no inertance.
 Each body at a uniform temperature adds one first-order equation, $C\dot{\theta} = q_\text{in} - q_\text{out}$.
-The poles of a passive thermal network are real and negative, so its response never overshoots.
+The poles of a passive thermal network are real and negative, so its response never oscillates.
+If the network starts at equilibrium, its step response also never overshoots.
 :::
 
 ### Example: A Thermometer in a Bath {#sec-u11-thermometer}
@@ -1017,9 +1028,11 @@ html`<div class="me-readout">final temperature θ<sub>a</sub> + Rq<sub>h</sub> =
 
 The house starts at the outdoor temperature, and the heater turns on at $t = 0$.
 In the one-node model, the temperature rises along a single exponential.
-With two nodes, the air jumps up within the first hour, as the heater warms it faster than the walls can absorb the heat, and then follows the walls slowly toward the same final temperature.
-Notice that better insulation, a smaller $1/R$, raises the final temperature and also slows the response, since it raises $RC$.
-In either model, the temperature never overshoots its final value, because both poles are real.
+With two nodes, the air warms quickly within the first hour, as the heater warms it faster than the walls can absorb the heat.
+Then, the air and the walls warm slowly together, and the air approaches the same final temperature as in the one-node model.
+Notice that better insulation (i.e., a larger $R$) raises the final temperature.
+It also slows the response, since the time constant is $RC$.
+In either model, the temperature never overshoots its final value, because the house starts at equilibrium and has no inertance.
 
 ::: {.panel-tabset group="language"}
 ## Python
@@ -1092,14 +1105,15 @@ Key Ideas:
 
 - [The tools that we built for linear first-order and second-order ODEs in the previous chapters also apply to thermal and fluid systems](#key-u11-same-math), as long as a lumped, linear model fits.
   If we can model a system with these ODEs, we can solve and analyze it with the same tools.
-- A [lumped-parameter model](#key-u11-lumped) gives each region one temperature, pressure, or level, which turns partial differential equations into ordinary ones.
+- A [lumped-parameter model](#key-u11-lumped) gives each region one temperature, pressure, or level, so we can model the system with ordinary differential equations instead of partial ones.
   It is accurate when the variable is nearly uniform within each region.
 - Liquid, pneumatic, and thermal systems each have [an effort and a flow](#key-u11-analogy), and their resistances, capacitances, and inertances obey the same laws as resistors, capacitors, and inductors.
 - A [tank that drains through a resistance](#key-u11-tank) is first order with the time constant $RC$, where $C$ is the tank's area.
   An orifice is nonlinear, and its linearized resistance is $R = 2\bar{h}/\bar{q}$.
 - A [long pipe adds inertance](#key-u11-inertance), so a tank that drains through it is second order and underdamped when $R < 2\sqrt{I/C}$.
 - A [rigid vessel of gas](#key-u11-pneumatic) is a capacitance $V/(nR_\text{g}T)$, so it fills through a valve like a capacitor through a resistor.
-- A [thermal system has no inertance](#key-u11-thermal), so a passive thermal network has real poles and never overshoots.
+- A [thermal system has no inertance](#key-u11-thermal), so a passive thermal network has real poles and never oscillates.
+  Its step response from equilibrium also never overshoots.
 
 Other results:
 
