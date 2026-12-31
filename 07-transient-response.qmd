@@ -14,7 +14,7 @@ import { clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, polyMul, stepResponse, polyText } from "./assets/js/tf.js"
 import { rotorSchematic } from "./assets/js/ch04.js"
 import { jumpDemo } from "./assets/js/ch07-play.js"
-import { sampleFn, firstOrderStep, firstOrderRamp, secondOrderStep, secondOrderFree, specFormulas, measureSpecs, specPlot, specAnnotations, sPlaneDesign, poleGeometryFigure, transientGallery, simulatePothole, quarterCarScene, trackingScene } from "./assets/js/ch07.js"
+import { sampleFn, firstOrderStep, firstOrderRamp, secondOrderStep, secondOrderFree, specFormulas, measureSpecs, specPlot, specAnnotations, sPlaneDesign, poleGeometryFigure, transientGallery, trackingScene } from "./assets/js/ch07.js"
 ```
 
 ```{ojs}
@@ -36,7 +36,8 @@ function setInput(input, value) {
 :::
 
 When an input changes suddenly, a system does not jump to its new steady state.
-A car that drops into a pothole bounces before it settles, and a motor takes time to spin up after we switch it on.
+A car that drops into a pothole bounces before it settles.
+Similarly, a motor takes time to spin up after we switch it on.
 The [transient response]{.def} is the part of the response before the system settles.
 As engineers, we often care most about this part.
 In @sec-tf, we used the final value theorem to find where a stable system ends up.
@@ -45,8 +46,10 @@ As with the final value theorem, we find these answers without solving the syste
 
 In @sec-u7-intro, we define the transient response and the numbers we use to describe it.
 In @sec-u7-first, we study first-order systems, whose responses depend on a single time constant.
-In @sec-u7-second, we study second-order systems, which can overshoot and oscillate, and connect the shape of their responses to the locations of their poles.
-In @sec-u7-design, we use response specifications to find a region of the $s$-plane, and in @sec-u7-dominant, we see when a higher-order system behaves like a second-order one.
+In @sec-u7-second, we study second-order systems, which can overshoot and oscillate.
+We also connect the shape of their responses to the locations of their poles.
+In @sec-u7-design, we use response specifications to find a region of the $s$-plane.
+In @sec-u7-dominant, we see when a higher-order system behaves like a second-order one.
 
 By the end of this chapter, you should be able to:
 
@@ -74,7 +77,8 @@ We start with a few systems whose transient response matters, and then define th
 ### Motivation {#sec-u7-motivation}
 
 @fig-u7-gallery shows three questions about transient responses.
-When a car's wheel drops into a pothole, its suspension should absorb the bump without hitting its stops, and the car should stop bouncing quickly.
+When a car's wheel drops into a pothole, its suspension should absorb the bump without hitting its stops.
+The car should also stop bouncing quickly.
 When a pilot pushes the throttle forward, the engine's thrust lags behind the throttle, so the pilot has to anticipate it.
 When a bungee jumper leaps from a bridge, the cord's stiffness and damping determine how far they fall before they bounce back.
 In each case, the final steady state is easy to find, but the safety or comfort of the system depends on what happens before it settles.
@@ -90,20 +94,20 @@ Similarly, consider a rally car landing a jump.
 In the air, the suspension extends and carries no load.
 At touchdown, the car's weight suddenly lands on the springs, which is a step input.
 The car also hits the ground at the speed that it fell.
-The springs and dampers then determine how far the suspension compresses, how hard the landing feels to the driver, and how long the car bounces before the next corner.
+The springs and dampers then determine how far the suspension compresses and how long the car bounces before the next corner.
 The demo below describes the suspension by its natural frequency $\omega_n$ and damping ratio $\zeta$, which @sec-u7-second defines.
-A larger $\omega_n$ means stiffer springs, and a larger $\zeta$ means stronger dampers.
+A larger $\omega_n$ means stiffer springs, whereas a larger $\zeta$ means stronger dampers.
 
 ::: {.demo}
 [Demo 7.1: land the jump]{.demo-title}
 
-The car lands every time you move a slider.
-Find a suspension that lands the default jump without hitting the bump stop, keeps the driver under 5 g, and settles in under a second, then try a bigger jump.
+Consider a car going over a jump.
+Use the sliders to find suspension characteristics that land the jump without bottoming out and settle in under a second.
+Then try a bigger jump.
 The chart marks the final value, the peak, and the band within 2% of the final value.
 The dashed line is your previous landing.
-If the springs are too soft, the suspension hits the bump stop.
-If the springs are too stiff or the dampers too strong, the driver feels more than 5 g at landing.
-Look for settings between these extremes.
+If the springs are too soft, the suspension bottoms out against its bump stop.
+If the dampers are too weak, the car keeps bouncing.
 
 ```{ojs}
 //| echo: false
@@ -111,162 +115,20 @@ jumpDemo()
 ```
 :::
 
-The demo below drives a *quarter-car model* over a pothole.
-The model keeps one wheel and the quarter of the car's body that rests on it, joined by the suspension's spring and damper.
-We assume the wheel follows the road exactly, so the road moves the bottom of the suspension.
-The body moves in response through the spring and damper.
-The body's natural frequency is $\omega_n = 8$ rad/s, which is typical of a passenger car.
-The suspension can compress at most 9 cm before it hits its bump stop.
-Try a deep pothole at low speed, and then change the damping ratio $\zeta$ to keep the suspension off its stop.
-
-::: {.demo}
-[Demo 7.2: a quarter car over a pothole]{.demo-title}
-
-:::: {layout-ncol=2}
-::::: {}
-```{ojs}
-//| echo: false
-viewof depth7 = Inputs.range([2, 12], { value: 8, step: 0.5, label: "pothole depth (cm)" })
-```
-```{ojs}
-//| echo: false
-viewof speed7 = Inputs.range([2, 15], { value: 4, step: 0.5, label: "car speed (m/s)" })
-```
-:::::
-::::: {}
-```{ojs}
-//| echo: false
-viewof zeta7p = Inputs.range([0.05, 1], { value: 0.2, step: 0.01, label: "damping ratio ζ" })
-```
-:::::
-::::
-
-```{ojs}
-//| echo: false
-//| output: false
-pot7 = {
-  const v = speed7, tEnd = (3 + 1.2) / v + 2.5;
-  const s = simulatePothole({ depth: depth7 / 100, zeta: zeta7p, wn: 8, v, tEnd, dt: 0.001 });
-  let iMax = 0;
-  for (let i = 1; i < s.comp.length; i++) if (s.comp[i] > s.comp[iMax]) iMax = i;
-  const cm = Float64Array.from(s.comp, (c) => 100 * c);
-  return { t: s.t, y: s.y, z: s.z, comp: s.comp, cm, v, tEnd, cMax: s.comp[iMax], tMax: s.t[iMax] };
-}
-```
-
-```{ojs}
-//| echo: false
-potScene7 = quarterCarScene({ depth: depth7 / 100 })
-```
-
-```{ojs}
-//| echo: false
-potPlot7 = specPlot({
-  series: [{ t: pot7.t, y: pot7.cm, name: "compression (cm)", color: C.blue }],
-  annotations: [
-    { type: "hline", y: 9, color: C.orange, label: "bump stop", dash: "" },
-    { type: "point", x: pot7.tMax, y: 100 * pot7.cMax, color: pot7.cMax > 0.09 ? C.orange : C.blue, label: `max ${fmt(100 * pot7.cMax)} cm` },
-  ],
-  ylabel: "suspension compression (cm)", height: 240,
-})
-```
-
-```{ojs}
-//| echo: false
-html`<div class="me-readout">largest compression ${fmt(100 * pot7.cMax)} cm at t = ${fmt(pot7.tMax)} s ·
-${pot7.cMax > 0.09 ? html`<span class="regime">the suspension hits its bump stop</span>` : html`<span class="regime">the suspension stays within its travel</span>`}</div>`
-```
-
-```{ojs}
-//| echo: false
-viewof replay7p = Inputs.button("Replay animation")
-```
-
-```{ojs}
-//| echo: false
-//| output: false
-tnow7p = (replay7p, pot7, potScene7, clock(pot7.tEnd, 0.5))
-```
-
-```{ojs}
-//| echo: false
-//| output: false
-{
-  const c = at(pot7.t, pot7.comp, tnow7p);
-  potScene7.update({ carX: pot7.v * tnow7p, y: at(pot7.t, pot7.y, tnow7p), z: at(pot7.t, pot7.z, tnow7p), hit: c > 0.09 });
-  potPlot7.setCursor(tnow7p);
-}
-```
-
-::: {.panel-tabset group="language"}
-## Python
-
-```{pyodide}
-#| input:
-#|   - depth7
-#|   - speed7
-#|   - zeta7p
-import numpy as np
-from scipy.integrate import solve_ivp
-import matplotlib.pyplot as plt
-import me3017style as me
-me.use("data")
-
-# depth7 (cm), speed7 (m/s), and zeta7p come from the sliders above.
-wn = 8.0                          # natural frequency of the body (rad/s)
-x0, L, edge = 3.0, 1.2, 0.15      # pothole start, length, and edge width (m)
-d = depth7 / 100
-
-def road(x):
-    return np.interp(x, [x0, x0 + edge, x0 + L - edge, x0 + L], [0, -d, -d, 0], left=0, right=0)
-
-def f(t, s):
-    z, vz = s
-    y = road(speed7 * t)
-    vy = speed7 * (road(speed7 * t + 1e-4) - road(speed7 * t - 1e-4)) / 2e-4
-    return [vz, -wn**2 * (z - y) - 2 * zeta7p * wn * (vz - vy)]
-
-t_end = (x0 + L) / speed7 + 2.5
-sol = solve_ivp(f, [0, t_end], [0, 0], max_step=1e-3)
-comp = road(speed7 * sol.t) - sol.y[0]          # suspension compression (m)
-
-fig, ax = plt.subplots()
-ax.plot(sol.t, 100 * comp, label="compression")
-ax.axhline(9, color=me.ORANGE, lw=1.5, label="bump stop")
-ax.set_xlabel("time $t$ (s)")
-ax.set_ylabel("suspension compression (cm)")
-ax.legend()
-plt.show()
-print(f"largest compression: {100 * comp.max():.2f} cm")
-```
-
-## MATLAB
-
-```matlab
-{{< include matlab/ch07/pothole.m >}}
-```
-
-[Open in MATLAB Online]({{< var matlab-online >}}matlab/ch07/pothole.m){.matlab-online target="_blank"}
-:::
-:::
-
-At low speed, the wheel drops to the bottom of the pothole and the body follows it down.
-When the wheel hits the far edge, the suspension compresses sharply.
-If the damping is light, it compresses too far.
-At high speed, the wheel crosses the pothole before the body has time to move, so the body barely moves.
-Finding the largest compression, and how long the bouncing lasts, are transient-response questions.
+The largest compression, and how long the bouncing lasts, are both features of the suspension's transient response.
 
 ### What Is the Transient Response? {#sec-u7-def}
 
 The response of a stable system to an input has two parts.
-The [steady-state response]{.def} is what remains as $t \to \infty$, and the *transient response* is the part that dies out.
+The [steady-state response]{.def} is what remains as $t \to \infty$.
+The *transient response* is the part that dies out.
 For example, the motor of @eq-motor-step has the response
 
 $$
 \omega(t) = \underbrace{\frac{a}{b}}_{\text{steady state}} \; \underbrace{- \frac{a}{b}e^{-bt/J}}_{\text{transient}} .
 $$
 
-The transient part comes from the poles of the transfer function, and the steady-state part comes from the poles of the input.
+The transient part comes from the poles of the transfer function, whereas the steady-state part comes from the poles of the input.
 That is why we can learn so much about a system's transient response from its poles.
 
 We describe a transient response by a few numbers, which we can measure on a plot or compute from a model.
@@ -298,7 +160,8 @@ A fast response, with a short peak time, tends to overshoot more, whereas a resp
 A designer writes specifications such as "overshoot less than 10% and settling time less than 1 s," and then chooses the system's parameters, or a controller, to meet them.
 
 ::: {#key-u7-transient .callout-important title="Key idea"}
-The transient response is the part of a system's response that dies out, and it comes from the system's poles.
+The transient response is the part of a system's response that dies out.
+It comes from the system's poles.
 We can extract information about a system modeled by an ODE without having to solve the ODE.
 In this chapter, we predict the peak time, overshoot, and settling time directly from the transfer function's poles.
 :::
@@ -368,7 +231,8 @@ x(t) = a\left(1 - e^{-t/T}\right) .
 $$ {#eq-u7-first-step}
 
 @tbl-u7-first lists how far the response has risen after a few time constants.
-After one time constant, it has risen 63.2% of the way to its final value, and after four, it is within 2% of it.
+After one time constant, it has risen 63.2% of the way to its final value.
+After four, it is within 2% of its final value.
 So the 2% settling time of a first-order system is $t_s = 4T$.
 The slope of the response at $t = 0$ is $a/T$, so if the response kept its initial slope, it would reach its final value at $t = T$.
 
@@ -379,10 +243,10 @@ The slope of the response at $t = 0$ is $a/T$, so if the response kept its initi
 : The step response of a first-order system after a few time constants. {#tbl-u7-first}
 
 The demo below spins up the motor with a step of torque $a$.
-Change $J$ and $b$, and notice how fast the motor spins up depends on the time constant $T = J/b$, whereas the step size $a$ only scales the response.
+Change $J$ and $b$, and notice that how fast the motor spins up depends on the time constant $T = J/b$, whereas the step size $a$ only scales the response.
 
 ::: {.demo}
-[Demo 7.3: a motor's step response and its time constant]{.demo-title}
+[Demo 7.2: a motor's step response and its time constant]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -523,7 +387,8 @@ For example, a radar dish turns to point at an airplane that crosses the sky at 
 Suppose the dish's angle $\theta$ follows the commanded angle $u$ through the first-order transfer function $\Theta(s)/U(s) = 1/(Ts + 1)$.
 
 ::: {.goal}
-Find the dish's angle $\theta(t)$ when the command is the ramp $u(t) = rt$, and find how far the dish trails the airplane once the transient has died out.
+Find the dish's angle $\theta(t)$ when the command is the ramp $u(t) = rt$.
+Then find how far the dish trails the airplane once the transient has died out.
 :::
 
 **Step 1.** Find $\theta(t)$.
@@ -559,11 +424,12 @@ $$
 
 which grows from zero and settles at the [steady-state error]{.def} $e_{ss} = rT$.
 After the transient, the output is a copy of the input delayed by $T$ seconds, so the dish trails the airplane by a constant angle.
-A faster system, with a smaller $T$, follows more closely, and a faster target, with a larger $r$, is harder to follow.
+A faster system, with a smaller $T$, follows more closely.
+A faster target, with a larger $r$, is harder to follow.
 :::
 
 ::: {.demo}
-[Demo 7.4: a radar dish tracking an airplane]{.demo-title}
+[Demo 7.3: a radar dish tracking an airplane]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -687,7 +553,8 @@ Many systems instead overshoot and oscillate before they settle, which a single 
 
 Think again about the car in a pothole, the bungee jumper, or a person landing from a jump, whose knees bend and spring back.
 Each of these systems has a mass, something that stores energy like a spring, and something that dissipates energy like a damper.
-The mass carries momentum past the equilibrium, and the spring pulls it back, so the response can overshoot and oscillate.
+The mass carries momentum past the equilibrium.
+The spring then pulls it back, so the response can overshoot and oscillate.
 If we remove the spring from a spring-mass-damper, the equation $m\ddot{x} + b\dot{x} = u$ is first order in the velocity $\dot{x}$.
 Thus, the velocity approaches its final value without overshooting, like the motor's.
 To oscillate, a system like this needs two ways to store energy, here as kinetic energy in the mass and potential energy in the spring.
@@ -752,10 +619,11 @@ x(t) = e^{-\omega_n t}\big(x_0 + (\dot{x}_0 + \omega_n x_0)\,t\big) .
 $$ {#eq-u7-critical}
 
 The factor $t$ comes from the repeated pole.
-The response still decays, because $t e^{-\omega_n t} \to 0$ as $t \to \infty$, and it does not oscillate, because the poles are real and the solution has no sine or cosine terms.
+The response still decays, because $t e^{-\omega_n t} \to 0$ as $t \to \infty$.
+It does not oscillate, because the poles are real and the solution has no sine or cosine terms.
 
 **Overdamped**, $\zeta > 1$.
-The poles are distinct and real, $p_\pm = -\omega_n\big(\zeta \mp \sqrt{\zeta^2 - 1}\big)$, and
+The poles are distinct and real, $p_\pm = -\omega_n\big(\zeta \mp \sqrt{\zeta^2 - 1}\big)$, so the response is a sum of two exponentials,
 
 $$
 \begin{aligned}
@@ -768,11 +636,11 @@ The pole $p_+$ is closer to the origin, so its term decays more slowly and domin
 As $\zeta$ grows, $p_+$ moves toward the origin, approaching $-\omega_n/(2\zeta)$, so a heavily overdamped system returns to rest very slowly.
 
 The demo below shows the free response from $x_0 = 1$ and $\dot{x}_0 = 0$.
-The thin curves show three fixed damping ratios for reference, and the thick curve shows the damping ratio you choose.
+The thin curves show three fixed damping ratios for reference, whereas the thick curve shows the damping ratio you choose.
 Watch the poles in the $s$-plane as you change $\zeta$, and notice where the response settles fastest.
 
 ::: {.demo}
-[Demo 7.5: free vibration and the damping ratio]{.demo-title}
+[Demo 7.4: free vibration and the damping ratio]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -872,7 +740,7 @@ plt.show()
 :::
 
 As $\zeta$ grows from 0 to 1, the envelope $e^{-\zeta\omega_n t}$ shrinks faster, so the oscillation dies out sooner.
-The poles move along a circle of radius $\omega_n$ toward the real axis, and they meet at $-\omega_n$ when $\zeta = 1$.
+The poles move along a circle of radius $\omega_n$ toward the real axis and meet at $-\omega_n$ when $\zeta = 1$.
 As $\zeta$ grows past 1, the poles split along the real axis.
 The pole $p_+$ moves toward the origin, so the response gets slower again.
 
@@ -952,7 +820,7 @@ We derive each one below.
 
 **Peak time.**
 The response peaks where its slope is zero.
-Differentiating @eq-u7-step-ud, the cosine terms cancel, and
+Differentiating @eq-u7-step-ud, the cosine terms cancel, which leaves
 
 $$
 \dot{x}(t) = \frac{a\,\omega_n}{\sqrt{1 - \zeta^2}}\,e^{-\zeta\omega_n t}\sin(\omega_d t) .
@@ -1028,7 +896,7 @@ The demo below plots the step response with its specifications marked, and compa
 The starting values, $\zeta = 0.32$ and $\omega_n = 3.16$ rad/s, match a spring-mass-damper with $m = 1$ kg, $b = 2$ N·s/m, and $k = 10$ N/m.
 
 ::: {.demo}
-[Demo 7.6: the specifications of a second-order step response]{.demo-title}
+[Demo 7.5: the specifications of a second-order step response]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1177,7 +1045,7 @@ The gray curve is the response before your last move.
 Try moving the poles along each dashed line, and check which specification stays the same.
 
 ::: {.demo}
-[Demo 7.7: moving the poles]{.demo-title}
+[Demo 7.6: moving the poles]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1316,7 +1184,7 @@ For example, suppose we want a car body's response to a sudden load (i.e., a ste
 
 ::: {.goal}
 Turn these two specifications into bounds on $\zeta$ and $\zeta\omega_n$.
-Then check whether a quarter-car body of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets them, and find the spring and damper it needs.
+Then check whether a quarter-car body (one wheel's share of the car's body) of mass $m = 250$ kg with $\omega_n = 8$ rad/s and $\zeta = 0.6$ meets them, and find the spring and damper it needs.
 :::
 
 **Step 1.** Find $\zeta_{\min}$ and the smallest allowed $\zeta\omega_n$.
@@ -1345,7 +1213,7 @@ In the demo below, set the three specifications and watch the allowed region, sh
 Then click in the $s$-plane to test a pole location.
 
 ::: {.demo}
-[Demo 7.8: the design region]{.demo-title}
+[Demo 7.7: the design region]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1492,7 +1360,8 @@ Together they define a region of the $s$-plane where the poles must lie.
 
 Real systems often have more than two poles.
 The formulas of @sec-u7-specs still apply approximately when a pair of complex poles is much closer to the imaginary axis than all the other poles.
-Each pole contributes a term like $e^{pt}$ to the response, and the terms from poles far to the left die out quickly.
+Each pole contributes a term like $e^{pt}$ to the response.
+The terms from poles far to the left die out quickly.
 After a short time, only the terms from the slowest poles remain, so the shape of the response depends mostly on these poles, as we first saw in @sec-poles.
 We call them the [dominant poles]{.def term="dominant pole"}.
 
@@ -1508,7 +1377,7 @@ A common rule of thumb is that the approximation is good when the other poles ar
 If $p$ is small, the real pole is the slowest, so the response looks like that of a slow first-order system.
 
 ::: {.demo}
-[Demo 7.9: dominant poles]{.demo-title}
+[Demo 7.8: dominant poles]{.demo-title}
 
 :::: {layout-ncol=2}
 ::::: {}
@@ -1633,7 +1502,8 @@ When the other poles are at least about five times farther to the left, a higher
 
 Key Ideas:
 
-- [The transient response is the part of a system's response that dies out](#key-u7-transient), and its shape and speed depend on the system's poles.
+- [The transient response is the part of a system's response that dies out](#key-u7-transient).
+  Its shape and speed depend on the system's poles.
   We can therefore predict how a system modeled by an ODE responds without having to solve the ODE.
 - [A first-order system's step response rises without overshoot](#key-u7-first-step).
   It reaches 63.2% of its final value at $t = T$ and settles at $t_s = 4T$.
@@ -1642,7 +1512,7 @@ Key Ideas:
   More damping than that makes the response slower.
 - [The specifications of an underdamped second-order system](#key-u7-specs) are $t_p = \pi/\omega_d$, $M_p = e^{-\zeta\pi/\sqrt{1 - \zeta^2}}$, and $t_s \approx 4/(\zeta\omega_n)$.
 - [Moving a pair of poles changes the response in predictable ways](#key-u7-pole-moves).
-  Moving them left shortens the settling time, and rotating them toward the imaginary axis raises the overshoot.
+  Moving them left shortens the settling time, whereas rotating them toward the imaginary axis raises the overshoot.
 - [Each time-domain specification limits one feature of the poles](#key-u7-region), so a set of specifications defines a region of the $s$-plane where the poles must lie.
 - [The poles closest to the imaginary axis dominate the response](#key-u7-dominant).
   When the other poles are at least about five times farther left, a higher-order system behaves like its dominant pair.

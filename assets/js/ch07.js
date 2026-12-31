@@ -477,19 +477,21 @@ export function transientGallery({ width = 660, height = 330 } = {}) {
   el("path", { d: `M10,${roadY} H70 L78,${roadY + 22} H142 L150,${roadY} H210 V${roadY + 40} H10 Z`, fill: C.gray_light, stroke: "none", "fill-opacity": 0.6 }, a);
   const wx = 104, wr = 20, wy = roadY + 22 - wr;
   el("circle", { cx: wx, cy: wy, r: wr, fill: C.gray, stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("circle", { cx: wx, cy: wy, r: 7, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, a);
-  const bodyTop = 52, bodyBot = 86;
+  el("circle", { cx: wx, cy: wy, r: 11, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, a);
+  const bodyTop = 36, bodyBot = 70, barY = wy - wr - 7; // the bar sits above the wheel
   el("rect", { x: wx - 56, y: bodyTop, width: 112, height: bodyBot - bodyTop, rx: 4, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, a);
   mathText(a, wx, (bodyTop + bodyBot) / 2, "m", { size: 18 });
-  el("path", { d: springPath(wx - 22, wy - 7, wx - 22, bodyBot, { coils: 4, amp: 8, lead: 8 }), fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("line", { x1: wx - 22, x2: wx + 22, y1: wy - 7, y2: wy - 7, stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("line", { x1: wx + 22, x2: wx + 22, y1: wy - 7, y2: wy - 24, stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("path", { d: `M${wx + 14},${wy - 44} V${wy - 22} H${wx + 30} V${wy - 44}`, fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("line", { x1: wx + 22, x2: wx + 22, y1: wy - 34, y2: bodyBot, stroke: C.black, "stroke-width": LINE.schematic }, a);
-  el("line", { x1: wx + 16, x2: wx + 28, y1: wy - 34, y2: wy - 34, stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("path", { d: springPath(wx - 22, barY, wx - 22, bodyBot, { coils: 4, amp: 8, lead: 8 }), fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("line", { x1: wx - 22, x2: wx + 22, y1: barY, y2: barY, stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("line", { x1: wx, x2: wx, y1: barY, y2: wy, stroke: C.black, "stroke-width": LINE.schematic }, a); // down to the hub's center
+  el("circle", { cx: wx, cy: wy, r: 2.5, fill: C.black }, a);
+  el("line", { x1: wx + 22, x2: wx + 22, y1: barY, y2: barY - 10, stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("path", { d: `M${wx + 14},${barY - 32} V${barY - 10} H${wx + 30} V${barY - 32}`, fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("line", { x1: wx + 22, x2: wx + 22, y1: barY - 21, y2: bodyBot, stroke: C.black, "stroke-width": LINE.schematic }, a);
+  el("line", { x1: wx + 16, x2: wx + 28, y1: barY - 21, y2: barY - 21, stroke: C.black, "stroke-width": LINE.schematic }, a);
   el("line", { x1: 184, x2: 184, y1: 60, y2: 100, stroke: C.orange, "stroke-width": 2, "marker-end": headO, "marker-start": headO }, a);
   sansText(a, 178, 116, "body", { size: 11, color: C.gray, anchor: "middle" });
-  sansText(a, 178, 128, "motion", { size: 11, color: C.gray, anchor: "middle" });
+  sansText(a, 178, 131, "motion", { size: 11, color: C.gray, anchor: "middle" });
   const fA = (t) => (t < 1 ? 0 : -0.9 * Math.exp(-0.45 * (t - 1)) * Math.sin(2.2 * (t - 1)));
   const gA = el("g", {}, a);
   miniPlot(gA, 30, 216, 160, 48, (t) => 0.7 + fA(t) * 0.55, { tEnd: 10, yMax: 1.4, head });
@@ -519,8 +521,8 @@ export function transientGallery({ width = 660, height = 330 } = {}) {
   const c = panel(2);
   el("rect", { x: 40, y: 22, width: 140, height: 14, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, c);
   for (const x of [56, 164]) el("line", { x1: x, x2: x, y1: 36, y2: 70, stroke: C.black, "stroke-width": LINE.schematic }, c);
-  const anchorX = 110, cordEnd = 108;
-  el("path", { d: springPath(anchorX, 36, anchorX, cordEnd, { coils: 7, amp: 6, lead: 6 }), fill: "none", stroke: C.purple, "stroke-width": 2 }, c);
+  const anchorX = 110, cordEnd = 86;
+  el("path", { d: springPath(anchorX, 36, anchorX, cordEnd, { coils: 5, amp: 6, lead: 6 }), fill: "none", stroke: C.purple, "stroke-width": 2 }, c);
   // Jumper upside down: feet at the cord, head at the bottom.
   const fy = cordEnd;
   el("line", { x1: anchorX - 5, x2: anchorX + 5, y1: fy, y2: fy, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, c);
@@ -538,119 +540,6 @@ export function transientGallery({ width = 660, height = 330 } = {}) {
   miniPlot(gC, 30, 216, 160, 48, (t) => 0.65 - 0.6 * Math.exp(-0.3 * t) * Math.cos(1.7 * t), { tEnd: 10, yMax: 1.4, head });
   sansText(c, 110, 292, "How far will", { anchor: "middle", size: 12 });
   sansText(c, 110, 308, "the jumper fall?", { anchor: "middle", size: 12 });
-  return svg;
-}
-
-/**
- * Road profile of a pothole: depth d (m, positive down) starting at x0 with
- * length len and sloped edges of width edge. Returns { r(x), dr(x) }.
- */
-export function potholeProfile({ depth, x0 = 3, len = 1.2, edge = 0.15 }) {
-  const r = (x) => {
-    if (x <= x0 || x >= x0 + len) return 0;
-    if (x < x0 + edge) return (-depth * (x - x0)) / edge;
-    if (x > x0 + len - edge) return (-depth * (x0 + len - x)) / edge;
-    return -depth;
-  };
-  const dr = (x) => {
-    if (x <= x0 || x >= x0 + len) return 0;
-    if (x < x0 + edge) return -depth / edge;
-    if (x > x0 + len - edge) return depth / edge;
-    return 0;
-  };
-  return { r, dr };
-}
-
-/**
- * Quarter-car body over a pothole: m z'' = -k (z - y) - b (z' - y'), with the
- * wheel following the road, y(t) = r(v t). Returns { t, y, z, comp } in meters,
- * where comp = y - z is the suspension compression (negative is extension).
- */
-export function simulatePothole({ depth = 0.08, zeta = 0.3, wn = 8, v = 8, x0 = 3, len = 1.2, tEnd = 3, dt = 0.001 } = {}) {
-  const { r, dr } = potholeProfile({ depth, x0, len });
-  const n = Math.round(tEnd / dt) + 1;
-  const t = new Float64Array(n), y = new Float64Array(n), z = new Float64Array(n), comp = new Float64Array(n);
-  let zz = 0, vz = 0;
-  const acc = (tt, zq, vq) => {
-    const yq = r(v * tt), vy = v * dr(v * tt);
-    return -wn * wn * (zq - yq) - 2 * zeta * wn * (vq - vy);
-  };
-  for (let i = 0; i < n; i++) {
-    const ti = i * dt;
-    t[i] = ti; y[i] = r(v * ti); z[i] = zz; comp[i] = y[i] - zz;
-    // Semi-implicit RK4 on (z, vz); the input has corners, so use a small step.
-    const k1v = acc(ti, zz, vz), k1z = vz;
-    const k2v = acc(ti + dt / 2, zz + (dt / 2) * k1z, vz + (dt / 2) * k1v), k2z = vz + (dt / 2) * k1v;
-    const k3v = acc(ti + dt / 2, zz + (dt / 2) * k2z, vz + (dt / 2) * k2v), k3z = vz + (dt / 2) * k2v;
-    const k4v = acc(ti + dt, zz + dt * k3z, vz + dt * k3v), k4z = vz + dt * k3v;
-    zz += (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
-    vz += (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
-  }
-  return { t, y, z, comp, v, x0, len, depth };
-}
-
-/**
- * Animated quarter car driving over a pothole. The road scrolls under a fixed
- * wheel. Returns an <svg> with .update({ carX, y, z, hit }), lengths in meters.
- */
-export function quarterCarScene({ width = 640, height = 230, depth = 0.08, x0 = 3, len = 1.2, pxPerM = 70, vScale = 320, travel = 0.06 } = {}) {
-  const svg = svgBox(width, height, "A quarter-car model: a body mass on a spring and damper above a wheel that rolls along a road with a pothole");
-  svg.classList.add("me-panel");
-  const cx = width / 2, roadY0 = 182, wr = 24, axleRest = roadY0 - wr;
-  const roadFill = el("path", { fill: C.gray_light, "fill-opacity": 0.6, stroke: "none" }, svg);
-  const road = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, svg);
-  const { r } = potholeProfile({ depth, x0, len });
-  const g = el("g", {}, svg);
-  const wheel = el("circle", { cx, r: wr, fill: C.gray, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const hub = el("circle", { cx, r: 8, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, g);
-  const spring = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const axle = el("line", { x1: cx - 34, x2: cx + 34, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const dpRod = el("line", { x1: cx + 34, x2: cx + 34, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const dpCup = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const dpPiston = el("line", { stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const dpTop = el("line", { x1: cx + 34, x2: cx + 34, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const stop = el("rect", { x: cx - 8, width: 16, height: 10, rx: 2, stroke: C.black, "stroke-width": 1.25 }, g);
-  const body = el("rect", { x: cx - 90, width: 180, height: 46, rx: 6, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  const mLabel = mathText(g, cx, 0, "m", { size: 20 });
-  const hitLabel = sansText(svg, cx + 104, 0, "bottomed out!", { size: 13, color: C.orange, weight: 700 });
-  const restLine = el("line", { x1: cx + 96, x2: cx + 150, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
-  sansText(svg, cx + 154, 0, "rest", { size: 11, color: C.gray }).setAttribute("id", nextId("rest7"));
-  const restText = svg.lastChild;
-  const bodyRestBottom = axleRest - 70;
-  restLine.setAttribute("y1", bodyRestBottom - 23); restLine.setAttribute("y2", bodyRestBottom - 23);
-  restText.setAttribute("y", bodyRestBottom - 23);
-
-  svg.update = ({ carX = 0, y = 0, z = 0, hit = false } = {}) => {
-    let d = "";
-    for (let px = 0; px <= width; px += 3) {
-      const X = carX + (px - cx) / pxPerM;
-      d += `${px ? "L" : "M"}${px},${(roadY0 - r(X) * vScale).toFixed(1)}`;
-    }
-    road.setAttribute("d", d);
-    roadFill.setAttribute("d", `${d}L${width},${height}L0,${height}Z`);
-    const ay = axleRest - y * vScale;
-    wheel.setAttribute("cy", ay); hub.setAttribute("cy", ay);
-    const bb = bodyRestBottom - z * vScale;   // body bottom
-    body.setAttribute("y", bb - 46);
-    mLabel.setAttribute("y", bb - 23);
-    const springBase = ay - 16;
-    axle.setAttribute("y1", springBase); axle.setAttribute("y2", springBase);
-    spring.setAttribute("d", springPath(cx - 34, springBase, cx - 34, bb, { coils: 5, amp: 9, lead: 8 }));
-    // Damper: cup on the axle side, rod from the body.
-    const mid = (springBase + bb) / 2;
-    dpRod.setAttribute("y1", springBase); dpRod.setAttribute("y2", mid + 14);
-    dpCup.setAttribute("d", `M${cx + 24},${mid - 10} V${mid + 14} H${cx + 44} V${mid - 10}`);
-    dpPiston.setAttribute("x1", cx + 27); dpPiston.setAttribute("x2", cx + 41);
-    dpPiston.setAttribute("y1", mid); dpPiston.setAttribute("y2", mid);
-    dpTop.setAttribute("y1", mid); dpTop.setAttribute("y2", bb);
-    // Bump stop on the axle: hit when the compression reaches the travel.
-    stop.setAttribute("y", springBase - 10);
-    stop.setAttribute("fill", hit ? C.orange : C.gray);
-    hitLabel.setAttribute("y", bb - 60);
-    hitLabel.setAttribute("visibility", hit ? "visible" : "hidden");
-    void travel;
-  };
-  svg.update({});
   return svg;
 }
 

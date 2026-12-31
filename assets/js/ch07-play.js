@@ -5,20 +5,20 @@ import { C, el, sansText } from "./me3017.js";
 import { svgBox, button, controlRow, note, slider, animator, pathOf } from "./play.js";
 
 /** Suspension travel (m), bump-stop stiffness (as a natural frequency, rad/s), and the goals. */
-export const JUMP = { g: 9.81, travel: 0.3, wStop: 60, vx: 12, gMax: 5, tsMax: 1, tEnd: 2.5 };
+export const JUMP = { g: 9.81, travel: 0.3, wStop: 60, vx: 12, tsMax: 1, tEnd: 2.5 };
 
 /**
  * The landing, as a quarter-car body on a wheel that stays on the ground.
  * x is the suspension's compression (m), zero when the car is in the air, and it obeys
  * x'' = g - 2 zeta wn x' - wn^2 x  (minus the bump stop's force past the travel).
  * The car's weight arrives suddenly at touchdown, which is a step input, and the car also lands at speed sqrt(2 g h).
- * Returns the time history [t, x, felt g] and the peak, the felt acceleration, and the 2% settling time.
+ * Returns the time history [t, x], the peak, and the 2% settling time.
  */
 export function landing(wn, zeta, h, dt = 1e-3) {
   const { g, travel, wStop, tEnd } = JUMP;
   const xs = g / (wn * wn);
-  let x = 0, v = Math.sqrt(2 * g * h), t = 0, peak = 0, tPeak = 0, gFelt = 0, bottomed = false, lastOut = 0;
-  const rows = [[0, 0, 0]];
+  let x = 0, v = Math.sqrt(2 * g * h), t = 0, peak = 0, tPeak = 0, bottomed = false, lastOut = 0;
+  const rows = [[0, 0]];
   while (t < tEnd - 1e-9) {
     for (let k = 0; k < 10; k++) {
       let F = wn * wn * x + 2 * zeta * wn * v;
@@ -27,22 +27,19 @@ export function landing(wn, zeta, h, dt = 1e-3) {
       x += v * dt;
       t += dt;
       if (x > peak) { peak = x; tPeak = t; }
-      gFelt = Math.max(gFelt, F / g);
       if (Math.abs(x - xs) > 0.02 * xs) lastOut = t;
     }
-    rows.push([t, x, F_(x, v)]);
+    rows.push([t, x]);
   }
-  function F_(x, v) { return (wn * wn * x + 2 * zeta * wn * v + (x > travel ? wStop * wStop * (x - travel) : 0)) / g; }
-  return { rows, xs, peak, tPeak, gFelt, bottomed, ts: lastOut, settled: lastOut < tEnd - 0.3 };
+  return { rows, xs, peak, tPeak, bottomed, ts: lastOut, settled: lastOut < tEnd - 0.3 };
 }
 
 /** The verdict on a landing, in order of how bad the problem is. */
 export function verdict(r) {
-  const { gMax, tsMax } = JUMP;
+  const { tsMax } = JUMP;
   if (r.bottomed) return { ok: false, text: "Bottomed out: the suspension hit its bump stop." };
-  if (r.gFelt > gMax) return { ok: false, text: `Too harsh: the driver felt ${r.gFelt.toFixed(1)} g.` };
   if (!r.settled || r.ts > tsMax) return { ok: false, text: r.settled ? `Too bouncy: it took ${r.ts.toFixed(2)} s to settle.` : "Too bouncy: still bouncing." };
-  return { ok: true, text: `Clean landing! Peak ${r.gFelt.toFixed(1)} g, settled in ${r.ts.toFixed(2)} s.` };
+  return { ok: true, text: `Clean landing! Settled in ${r.ts.toFixed(2)} s.` };
 }
 
 export function jumpDemo({ width = 640, height = 250 } = {}) {
@@ -117,7 +114,7 @@ export function jumpDemo({ width = 640, height = 250 } = {}) {
   const hIn = slider(row, "jump height (m)", { min: 0.3, max: 1, step: 0.05, value: 0.75, format: (v) => v.toFixed(2), onInput: () => jump() });
   const row2 = controlRow(root);
   button(row2, "Jump again", () => jump());
-  note(row2, `Goal: stay off the bump stop, keep the driver under ${JUMP.gMax} g, and settle within 2% in under ${JUMP.tsMax} s. Plays at half speed.`);
+  note(row2, `Goal: stay off the bump stop and settle within 2% in under ${JUMP.tsMax} s. Plays at half speed.`);
 
   // A precomputed run: the approach, the ramp, the flight, and the landing.
   let run = null, lastRows = null, clock = 0;
