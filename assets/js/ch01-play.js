@@ -84,6 +84,7 @@ export function droneDemo({ width = 640, height = 360 } = {}) {
   const W = 10, H = 5.4, s = 60, ox = 20, oy = height - 26;
   const X = (x) => ox + s * x, Y = (y) => oy - s * y;
   const svg = svgBox(width, height, "A drone, seen from the side, that flies to the point you click and holds its position there");
+  svg.classList.add("me-panel");
   svg.style.cursor = "crosshair";
   const head = arrowMarker(svg, nextId("drn"), C.navy);
   const windHead = arrowMarker(svg, nextId("wnd"), C.blue);
@@ -318,8 +319,8 @@ export function carShape(g, s, { fill = C.gold_light, stroke = C.black, sw = 1.5
   const L = CAR.len * s, Wd = CAR.wid * s;
   el("rect", { x: -L / 2, y: -Wd / 2, width: L, height: Wd, rx: 0.12 * Wd, fill, stroke, "stroke-width": sw }, g);
   // Windscreens: the front one, and a narrower rear one.
-  el("rect", { x: 0.06 * L, y: -0.4 * Wd, width: 0.13 * L, height: 0.8 * Wd, rx: 0.07 * Wd, fill: C.white, stroke, "stroke-width": 1 }, g);
-  el("rect", { x: -0.4 * L, y: -0.25 * Wd, width: 0.08 * L, height: 0.5 * Wd, rx: 0.06 * Wd, fill: C.white, stroke, "stroke-width": 1 }, g);
+  el("rect", { x: 0.06 * L, y: -0.4 * Wd, width: 0.13 * L, height: 0.8 * Wd, rx: 0.07 * Wd, fill: C.glass, stroke, "stroke-width": 1 }, g);
+  el("rect", { x: -0.4 * L, y: -0.25 * Wd, width: 0.08 * L, height: 0.5 * Wd, rx: 0.06 * Wd, fill: C.glass, stroke, "stroke-width": 1 }, g);
   if (!wheels) return [];
   const tl = WHEEL.len * s, tw = WHEEL.wid * s;
   return [[CAR.a, -1, wheels.delta], [CAR.a, 1, wheels.delta], [-CAR.b, -1, 0], [-CAR.b, 1, 0]].map(([px, side, dw], i) => {
@@ -386,13 +387,14 @@ export function driftDemo({ width = 660, height = 230 } = {}) {
   const x0 = -2.5, x1 = 41, y0 = -6.4, y1 = 3.6;
   const s = width / (x1 - x0), X = (x) => (x - x0) * s, Y = (y) => (y1 - y) * s;
   const svg = svgBox(width, Math.round((y1 - y0) * s) + 4, "A car seen from above drives down a street and drifts into a parking spot between two parked cars");
+  svg.classList.add("me-panel");
   const { xc, yc, gap, curb, lane } = STREET;
 
   // Road, lane markings, curb, and sidewalk.
-  el("rect", { x: X(x0), y: Y(y1), width: (x1 - x0) * s, height: (y1 - curb) * s, fill: C.gray_light }, svg);
+  el("rect", { x: X(x0), y: Y(y1), width: (x1 - x0) * s, height: (y1 - curb) * s, fill: C.road }, svg);
   el("rect", { x: X(x0), y: Y(curb), width: (x1 - x0) * s, height: (curb - y0) * s, fill: C.cream }, svg);
-  el("line", { x1: X(x0), y1: Y(curb), x2: X(x1), y2: Y(curb), stroke: C.black, "stroke-width": 2 }, svg);
-  el("line", { x1: X(x0), y1: Y(lane), x2: X(x1), y2: Y(lane), stroke: C.white, "stroke-width": 2, "stroke-dasharray": "14,10" }, svg);
+  el("line", { x1: X(x0), y1: Y(curb), x2: X(x1), y2: Y(curb), stroke: C.road_edge, "stroke-width": 2 }, svg);
+  el("line", { x1: X(x0), y1: Y(lane), x2: X(x1), y2: Y(lane), stroke: C.road_line, "stroke-width": 2, "stroke-dasharray": "14,10" }, svg);
   el("rect", { x: X(xc - gap / 2), y: Y(lane), width: gap * s, height: (lane - curb) * s, fill: "none", stroke: C.correct, "stroke-width": 2, "stroke-dasharray": "6,4" }, svg);
   sansText(svg, X(xc), Y(curb) + 13, "parking spot", { anchor: "middle", size: 16, color: C.correct, weight: 700 });
   sansText(svg, X(x0) + 6, Y(curb) + 13, "curb", { size: 15, color: C.gray });
@@ -428,10 +430,10 @@ export function driftDemo({ width = 660, height = 230 } = {}) {
     if (i < 0) i = rows.length - 1;
     const r = rows[i], done = i === rows.length - 1;
     const bad = done && (run.result === "car" || run.result === "curb");
-    drawCar(carLayer, r[1], r[2], r[3], { fill: bad ? C.orange : C.gold, stroke: C.black, sw: 2, wheels: { delta: r[8], colors: tireSlips(r).map(slipColor) } });
+    drawCar(carLayer, r[1], r[2], r[3], { fill: bad ? C.orange_fill : C.gold, stroke: C.black, sw: 2, wheels: { delta: r[8], colors: tireSlips(r).map(slipColor) } });
     path.setAttribute("d", rows.slice(0, i + 1).map((q, k) => `${k ? "L" : "M"}${X(q[1]).toFixed(1)},${Y(q[2]).toFixed(1)}`).join(""));
     status.textContent = done ? run.detail : "";
-    status.setAttribute("fill", run.result === "parked" ? C.correct : C.orange);
+    status.setAttribute("fill", run.result === "parked" ? C.correct : C.black);
     return done;
   }
 
@@ -532,7 +534,7 @@ export function armShape(g, base, elbow, wrist, s, half) {
     el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: C.gold_light, "stroke-width": 12, "stroke-linecap": "round" }, g);
   };
   link(base, elbow); link(elbow, wrist);
-  for (const p of [base, elbow]) el("circle", { cx: p[0], cy: p[1], r: 5, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, g);
+  for (const p of [base, elbow]) el("circle", { cx: p[0], cy: p[1], r: 5, fill: C.gold_dark, stroke: C.black, "stroke-width": 1.75 }, g);
   const [gx, gy] = wrist, post = 0.045 * s, fing = 0.055 * s;
   el("circle", { cx: gx, cy: gy, r: 4, fill: C.black }, g);
   el("line", { x1: gx, y1: gy, x2: gx, y2: gy + post, stroke: C.black, "stroke-width": 3 }, g);
@@ -557,6 +559,7 @@ export function armDemo({ width = 640, height = 340 } = {}) {
   const s = 260, ox = width / 2 + 30, oy = height - 22;
   const X = (x) => ox + s * x, Y = (y) => oy - s * y;
   const svg = svgBox(width, height, "A two-link robot arm, seen from the side, with a box on the floor and a basket on a table");
+  svg.classList.add("me-panel");
   svg.style.cursor = "crosshair";
   const { tableX, tableY, basketX, basketIn, basketH, box } = SCENE;
 
@@ -573,7 +576,7 @@ export function armDemo({ width = 640, height = 340 } = {}) {
   pedestalShape(svg, X, Y);
 
   const planPath = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2, "stroke-dasharray": "6,5" }, svg);
-  const boxG = el("rect", { width: box * s, height: box * s, rx: 2, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, svg);
+  const boxG = el("rect", { width: box * s, height: box * s, rx: 2, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.5 }, svg);
   const armG = el("g", {}, svg);
   const status = sansText(svg, 10, 18, "", { size: 17, weight: 700 });
   const readout = sansText(svg, 10, 42, "", { size: 15, color: C.navy });

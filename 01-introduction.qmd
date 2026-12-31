@@ -528,6 +528,7 @@ in which $x$ is the cart's position and every coefficient is constant.
 //| fig-cap: "A spring-mass-damper, as drawn in @sec-smd. The input force $u$ pushes the cart, and $x$ is its position."
 {
   const fig = smdSchematic({ uMax: 1 });
+  fig.classList.add("me-panel");
   fig.update({ x: 0, u: 0.8 });
   return fig;
 }

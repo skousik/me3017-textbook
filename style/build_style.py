@@ -57,6 +57,15 @@ def dark_colors():
     return [(n, dark[n].upper()) for n, _ in colors()]
 
 
+def panel_colors():
+    """Return (name, hex) pairs for a blue panel in dark mode: the light palette with overrides."""
+    over = {n: h.upper() for n, h in PALETTE["panel"].items() if not n.startswith("_")}
+    unknown = set(over) - {n for n, _ in colors()}
+    if unknown:
+        raise SystemExit(f"palette.json: panel section has unknown colors {', '.join(sorted(unknown))}")
+    return [(n, over.get(n, h)) for n, h in colors()]
+
+
 def series_names():
     return ["series_gold" if n == "gold" else n for n in PALETTE["series"]["order"]]
 
@@ -107,6 +116,8 @@ def block_scss(mode="light"):
     lines.append("$me-palette: (" + ", ".join(f'"{css_name(n)}": $me-{css_name(n)}' for n, _ in pairs) + ");")
     # The light palette in both themes, for scenes that keep their light colors (.me-light-scene).
     lines.append("$me-palette-light: (" + ", ".join(f'"{css_name(n)}": {h}' for n, h in colors()) + ");")
+    # The blue panel behind drawings in dark mode (.me-panel).
+    lines.append("$me-palette-panel: (" + ", ".join(f'"{css_name(n)}": {h}' for n, h in panel_colors()) + ");")
     return lines
 
 
@@ -176,7 +187,7 @@ SCAN_GLOBS = ["*.qmd", "assets/js/*.js", "style/*.scss", "*.py", "matlab/**/*.m"
 
 
 def off_palette():
-    allowed = {h for _, h in colors()} | {h for _, h in dark_colors()}
+    allowed = {h for _, h in colors()} | {h for _, h in dark_colors()} | {h for _, h in panel_colors()}
     problems = []
     for glob in SCAN_GLOBS:
         for path in sorted(ROOT.glob(glob)):

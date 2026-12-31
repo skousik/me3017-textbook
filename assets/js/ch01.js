@@ -5,7 +5,7 @@ import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, fmt, plane
 import { droneShape, carShape, armShape, armPoints, pedestalShape } from "./ch01-play.js";
 
 function svgBox(width, height, title) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = title;
@@ -68,7 +68,7 @@ export function systemsGallery({ width = 660, height = 250 } = {}) {
   pedestalShape(r, X, Y);
   const [base, elbow, wrist] = armPoints([(70 * Math.PI) / 180, (-100 * Math.PI) / 180]).map(([x, y]) => [X(x), Y(y)]);
   const box = 0.08 * s;
-  el("rect", { x: wrist[0] - box / 2, y: wrist[1] + 0.1 * s - box / 2, width: box, height: box, rx: 2, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, r);
+  el("rect", { x: wrist[0] - box / 2, y: wrist[1] + 0.1 * s - box / 2, width: box, height: box, rx: 2, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.5 }, r);
   armShape(r, base, elbow, wrist, s, box / 2 + 2);
   arcArrow(r, base[0], base[1], 26, 190, 290, head);
   arcArrow(r, elbow[0], elbow[1], 26, 110, 220, head);
@@ -121,8 +121,8 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     arrow(378, 30, 378, y - 10);
     arrow(387, y, 436, y);
     block(438, y, 110, 46, "plant");
-    arrow(548, y, 600, y);
-    label(606, y, "output", "start");
+    arrow(548, y, 588, y);
+    label(594, y, "output", "start");
   } else if (kind === "closed") {
     const y = 66;
     label(48, y, "reference");
@@ -139,8 +139,8 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     arrow(378, 26, 378, y - 10);
     arrow(387, y, 436, y);
     block(438, y, 110, 46, "plant");
-    arrow(548, y, 600, y);
-    label(606, y, "output", "start");
+    arrow(548, y, 588, y);
+    label(594, y, "output", "start");
     line([[570, y], [570, 136], [141, 136]]);
     arrow(141, 136, 141, y + 10);
     label(356, 156, "measured output, fed back");
@@ -176,7 +176,7 @@ export function crankSchematic({ width = 640, height = 250, rPx = 110 } = {}) {
   el("line", { x1: px - rPx - 50, x2: px + rPx + 60, y1: py, y2: py, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
   const bar = el("g", {}, svg);
   el("rect", { x: px - rPx - 22, y: py - 9, width: 2 * rPx + 44, height: 18, rx: 2, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, bar);
-  el("circle", { cx: px + rPx, cy: py, r: 7, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, bar);
+  el("circle", { cx: px + rPx, cy: py, r: 7, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.5 }, bar);
   el("circle", { cx: px, cy: py, r: 5, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
   const hLine = el("line", { stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
   const hLabel = mathText(svg, 0, 0, "h", { size: 22, anchor: "start" });

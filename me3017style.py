@@ -41,6 +41,11 @@ SERIES_GOLD = "#9E7C00"
 EMPHASIS = "#D9531E"
 CORRECT = "#2E7D32"
 SLIP = "#C62828"
+ORANGE_FILL = "#D9531E"
+GLASS = "#3D78AD"
+ROAD = "#D6DBD4"
+ROAD_LINE = "#FFFFFF"
+ROAD_EDGE = "#000000"
 SERIES = ["#006AC1", "#D9531E", "#7A4FD6", "#9E7C00"]
 # Dark-mode values, swapped in by use() when the page is dark.
 DARK = {
@@ -62,6 +67,11 @@ DARK = {
     "EMPHASIS": "#E3683A",
     "CORRECT": "#5DBB63",
     "SLIP": "#FF6B5E",
+    "ORANGE_FILL": "#E3683A",
+    "GLASS": "#3D78AD",
+    "ROAD": "#66727E",
+    "ROAD_LINE": "#FFFFFF",
+    "ROAD_EDGE": "#FFFFFF",
     "SERIES": ["#3A8EE0", "#E3683A", "#9479E8", "#B08C14"],
 }
 CURVE_WIDTH = 2.5

@@ -4,6 +4,7 @@ This appendix records the visual style of the book, so that new figures, demos, 
 Every color below is defined once, in `style/palette.json`.
 Each swatch lists its light-mode and dark-mode values.
 Dark mode keeps each color's role, not its hex: navy and black stay the ink for text and line art and become light, white stays the page surface and becomes dark, and the gold tints stay fills and panels.
+In dark mode, a drawing with the class `me-panel` sits on a blue panel and keeps its black line art and light-gold bodies, whereas plots stay on the dark page.
 The demos color their drawings with CSS variables such as `var(--me-navy)`, so they follow the reader's light/dark toggle without redrawing.
 Running `python3 style/build_style.py` regenerates the website theme, the demo library's colors, and the Python and MATLAB style files from that one file, and `python3 style/build_style.py --check` fails if any file in the book uses a color that is not in the palette.
 
