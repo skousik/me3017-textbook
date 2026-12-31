@@ -498,6 +498,7 @@ As for one variable, the approximation gets worse the farther we move from the o
 :::
 
 The demo below draws a surface and its tangent plane, which you can rotate.
+Drag the orange dot, or use the sliders, to move the operating point.
 
 ::: {.demo}
 [Demo 9.4: a surface and its tangent plane]{.demo-title}
@@ -533,7 +534,21 @@ viewof elSurf = Inputs.range([5, 85], { value: 30, step: 5, label: "view elevati
 //| echo: false
 //| label: fig-u9-plane
 //| fig-cap: "A surface $z = f(x, y)$ (gold) and its tangent plane (blue) at the operating point (orange dot), drawn over a patch of $\\pm 1.5$ around the operating point."
-surfFig = surfacePlane({ width: 520, height: 420 })
+surfFig = surfacePlane({ width: 520, height: 480 })
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+{
+  // Dragging the dot moves the operating-point sliders, which redraw the figure.
+  const set = (input, value) => {
+    if (input.value === value) return;
+    input.value = value;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  surfFig.onpick = ([x, y]) => { set(viewof x0Surf, x); set(viewof y0Surf, y); };
+}
 ```
 
 ```{ojs}

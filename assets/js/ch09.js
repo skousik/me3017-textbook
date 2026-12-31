@@ -266,14 +266,18 @@ export const bivariateFunctions = {
  * Wireframe view of z = f(x, y) with its tangent plane at (x0, y0), drawn by
  * the painter's algorithm. Returns an <svg> with
  * .update({ F, x0, y0, az, elev, half }) where az and elev are in degrees and
- * half is the half-width of the drawn plane patch.
+ * half is the half-width of the drawn plane patch. Dragging the orange dot
+ * calls svg.onpick([x0, y0]) with the new operating point, in steps of 0.1.
  */
 export function surfacePlane({ width = 460, height = 380 } = {}) {
   const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
+  svg.style.overflow = "visible"; // a steep tangent plane can reach past the surface
   el("title", {}, svg).textContent = "A surface z = f(x, y) and its tangent plane at the operating point";
   const g = el("g", {}, svg);
+  const head = arrowMarker(svg, nextId("ax3"), C.navy);
+  let view = null; // the latest view, for dragging: { F, proj, x0, y0 }
   svg.update = ({ F, x0, y0, az = 35, elev = 28, half = 1.5 }) => {
     g.replaceChildren();
     const [lo, hi] = F.domain, N = 22;
@@ -283,11 +287,23 @@ export function surfacePlane({ width = 460, height = 380 } = {}) {
     const zc = (zmin + zmax) / 2, zh = Math.max(1e-9, (zmax - zmin) / 2);
     const xc = (lo + hi) / 2, xh = (hi - lo) / 2;
     const A = (az * Math.PI) / 180, E = (elev * Math.PI) / 180;
-    const S = Math.min(width, height) * 0.36;
-    const proj = (x, y, z) => {
+    // Project at unit scale, then choose the scale and offset that fit the surface, base, and axes.
+    const flat = (x, y, z) => {
       const X = (x - xc) / xh, Y = (y - xc) / xh, Z = (0.75 * (z - zc)) / zh;
       const xr = X * Math.cos(A) - Y * Math.sin(A), yr = X * Math.sin(A) + Y * Math.cos(A);
-      return { u: width / 2 + S * xr, v: height * 0.55 - S * (Z * Math.cos(E) + yr * Math.sin(E)), d: yr * Math.cos(E) - Z * Math.sin(E) };
+      return { u: xr, v: -(Z * Math.cos(E) + yr * Math.sin(E)), d: yr * Math.cos(E) - Z * Math.sin(E) };
+    };
+    const over = 0.15 * (hi - lo) / 2;
+    const tips = { x: [hi + over, lo, zmin], y: [lo, hi + over, zmin], z: [lo, lo, zmax + 0.25 * zh] };
+    const pts = [[lo, lo, zmin], [hi, lo, zmin], [hi, hi, zmin], [lo, hi, zmin], ...Object.values(tips)].map((p) => flat(...p));
+    for (const x of grid) for (const y of grid) pts.push(flat(x, y, F.f(x, y)));
+    const [u0, u1] = [Math.min(...pts.map((p) => p.u)), Math.max(...pts.map((p) => p.u))];
+    const [v0, v1] = [Math.min(...pts.map((p) => p.v)), Math.max(...pts.map((p) => p.v))];
+    const pad = 30; // room for the axis labels
+    const S = Math.min((width - 2 * pad) / 3.05, (height - 3 * pad) / (v1 - v0));
+    const proj = (x, y, z) => {
+      const p = flat(x, y, z);
+      return { u: width / 2 + S * (p.u - (u0 + u1) / 2), v: height / 2 + S * (p.v - (v0 + v1) / 2), d: p.d };
     };
     const quads = [];
     for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
@@ -306,12 +322,18 @@ export function surfacePlane({ width = 460, height = 380 } = {}) {
     // Base square and axes.
     const base = [[lo, lo], [hi, lo], [hi, hi], [lo, hi]].map(([x, y]) => proj(x, y, zmin));
     el("path", { d: base.map((p, i) => `${i ? "L" : "M"}${p.u.toFixed(1)},${p.v.toFixed(1)}`).join("") + "Z", fill: C.gold_pale, stroke: C.gray_light }, g);
-    const head = arrowMarker(svg, nextId("ax3"), C.navy);
+    // Axes along the edges of the base. Those on the near side are drawn after the surface.
     const o = proj(lo, lo, zmin);
-    for (const [p, lab] of [[proj(hi + 0.6, lo, zmin), "x"], [proj(lo, hi + 0.6, zmin), "y"], [proj(lo, lo, zmax + 0.25 * zh), "z"]]) {
-      el("line", { x1: o.u, y1: o.v, x2: p.u, y2: p.v, stroke: C.navy, "stroke-width": 1.5, "marker-end": head }, g);
-      mathText(g, p.u + (lab === "z" ? 0 : 10), p.v - (lab === "z" ? 10 : 0), lab, { size: 18, color: C.navy });
-    }
+    const nearSide = { x: Math.cos(A) > 0, y: Math.sin(A) > 0, z: Math.cos(A) + Math.sin(A) > 0 };
+    const drawAxes = (near) => {
+      for (const lab of ["x", "y", "z"]) {
+        if (nearSide[lab] !== near) continue;
+        const p = proj(...tips[lab]), len = Math.hypot(p.u - o.u, p.v - o.v) || 1;
+        el("line", { x1: o.u, y1: o.v, x2: p.u, y2: p.v, stroke: C.navy, "stroke-width": 1.5, "marker-end": head }, g);
+        mathText(g, p.u + (15 * (p.u - o.u)) / len, p.v + (15 * (p.v - o.v)) / len, lab, { size: 18, color: C.navy });
+      }
+    };
+    drawAxes(false);
     const dropFoot = proj(x0, y0, zmin), dropTop = proj(x0, y0, f0);
     el("line", { x1: dropFoot.u, y1: dropFoot.v, x2: dropTop.u, y2: dropTop.v, stroke: C.gray, "stroke-width": 1.2, "stroke-dasharray": "3,3" }, g);
     el("circle", { cx: dropFoot.u, cy: dropFoot.v, r: 3.5, fill: C.gray }, g);
@@ -323,8 +345,45 @@ export function surfacePlane({ width = 460, height = 380 } = {}) {
       if (q.kind === "surf") el("path", { d, fill: C.gold_light, "fill-opacity": 0.85, stroke: C.gold_dark, "stroke-width": 0.6 }, g);
       else el("path", { d, fill: C.blue, "fill-opacity": 0.3, stroke: C.blue, "stroke-width": 0.8 }, g);
     }
-    el("circle", { cx: dropTop.u, cy: dropTop.v, r: 6, fill: C.orange, stroke: C.white, "stroke-width": 2 }, g);
+    drawAxes(true);
+    el("circle", { cx: dropTop.u, cy: dropTop.v, r: 7, fill: C.orange, stroke: C.white, "stroke-width": 2 }, g);
+    // A larger, invisible target makes the dot easy to grab.
+    el("circle", { cx: dropTop.u, cy: dropTop.v, r: 20, fill: "transparent", style: "cursor:grab;touch-action:none" }, g);
+    view = { F, proj, x0, y0, dot: dropTop };
   };
+
+  // Drag the dot along the surface.
+  let grab = null; // offset from the pointer to the dot, while dragging
+  const at = (ev) => {
+    const box = svg.getBoundingClientRect(), k = width / box.width;
+    return [(ev.clientX - box.left) * k, (ev.clientY - box.top) * k];
+  };
+  svg.addEventListener("pointerdown", (ev) => {
+    if (!view || !svg.onpick) return;
+    const [u, v] = at(ev);
+    if (Math.hypot(u - view.dot.u, v - view.dot.v) > 20) return;
+    ev.preventDefault();
+    svg.setPointerCapture(ev.pointerId);
+    svg.style.cursor = "grabbing";
+    grab = [view.dot.u - u, view.dot.v - v];
+  });
+  svg.addEventListener("pointermove", (ev) => {
+    if (!grab) return;
+    const [u, v] = at(ev), { F, proj, x0, y0 } = view, [lo, hi] = F.domain;
+    // Find the surface point drawn closest to the pointer. Two points can be drawn at the
+    // same place, so a small penalty on the distance moved keeps the dot from jumping.
+    let best = null, cost = Infinity;
+    const n = Math.round((hi - lo) / 0.1);
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) {
+      const x = lo + i * 0.1, y = lo + j * 0.1, p = proj(x, y, F.f(x, y));
+      const c = (p.u - u - grab[0]) ** 2 + (p.v - v - grab[1]) ** 2 + 20 * ((x - x0) ** 2 + (y - y0) ** 2);
+      if (c < cost) { cost = c; best = [Math.round(x * 10) / 10, Math.round(y * 10) / 10]; }
+    }
+    if (best[0] !== x0 || best[1] !== y0) svg.onpick(best);
+  });
+  const drop = () => { grab = null; svg.style.cursor = ""; };
+  svg.addEventListener("pointerup", drop);
+  svg.addEventListener("pointercancel", drop);
   return svg;
 }
 
