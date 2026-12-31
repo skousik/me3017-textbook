@@ -495,7 +495,7 @@ export function mdpFigure({ width = 600, height = 200 } = {}) {
   svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("mdp"));
   const box = (x, y, t, s) => {
-    el("rect", { x: x - 80, y: y - 28, width: 160, height: 56, rx: 6, fill: C.gold_light, stroke: C.black, "stroke-width": SW }, svg);
+    el("rect", { x: x - 80, y: y - 28, width: 160, height: 56, fill: C.gold_light, stroke: C.black, "stroke-width": SW }, svg);
     sansText(svg, x, y - 7, t, { anchor: "middle", size: 15, weight: 700, color: C.black });
     sansText(svg, x, y + 12, s, { anchor: "middle", size: 12 });
   };

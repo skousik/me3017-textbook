@@ -13,7 +13,7 @@ pyodide:
 import { timePlot, simulateODE, clock, at, fmt, C } from "./assets/js/me3017.js"
 import { tf, lsim, tfText } from "./assets/js/tf.js"
 import { bridgeDemo } from "./assets/js/ch08-play.js"
-import { pendulumLoopFR, nyquistPlot, bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorsFigure, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
+import { pendulumLoopFR, nyquistPlot, bode, gainPhase, logspace, bodePlot, factorBode, factorCurves, factorsTF, factorText, basicFactorPlot, lockIn, liveChart, visibleFlag, rk4Step, vibrationGallery, drivenPendulum, quarterCarScene, threeSpringCarts, signalChain, pluckedNote, filterSignal, audioRate, playSamples } from "./assets/js/ch08.js"
 ```
 
 ```{ojs}
@@ -82,18 +82,18 @@ Then we drive a pendulum with a motor at different frequencies and measure how s
 @fig-u8-gallery shows three questions about systems that shake.
 How bumpy a road can a car drive on before its passengers feel every ripple?
 What rhythm of footsteps makes a footbridge sway?
-Why do loudspeakers come in different sizes, a large woofer for low notes and a small tweeter for high ones?
+Why do loudspeakers have cones of two sizes, a large woofer for low notes and a small tweeter for high ones?
 Each question asks how strongly a system responds to an input that oscillates at a given frequency.
+
+As Prof. Al Ferri puts it, “If you understand a linear system’s frequency response, you know everything about it!”
+By the end of this chapter, you will see why.
 
 ```{ojs}
 //| echo: false
 //| label: fig-u8-gallery
-//| fig-cap: "Three questions about shaking. A car drives over a rippled road (left), walkers make a footbridge sway in its first mode (center), and a large and a small loudspeaker produce long and short sound waves (right). In each case, the size of the response depends on the frequency of the input."
+//| fig-cap: "Three questions about shaking. A car drives over a rippled road (left), walkers make a footbridge sway in its first mode (center), and the small and large cones of a loudspeaker produce short and long sound waves (right). In each case, the size of the response depends on the frequency of the input."
 vibrationGallery()
 ```
-
-As Prof. Al Ferri puts it, “If you understand a linear system’s frequency response, you know everything about it!”
-By the end of this chapter, you will see why.
 
 The Millennium Bridge in London opened in June 2000 and swayed sideways so much under its first crowds that it closed two days later [@strogatz2005crowd].
 When we walk, each foot pushes the ground slightly sideways, alternately left and right, so the sideways push repeats at half our step rate.
@@ -734,16 +734,10 @@ Because the gain is logarithmic, the plots of factors that multiply add together
 
 ### Basic Factors {#sec-u8-basic}
 
-We build Bode plots from five [basic factors]{.def term="basic factor"}, a constant gain and the four in @fig-u8-basic.
+We build Bode plots from five [basic factors]{.def term="basic factor"}, which are a constant gain, an integrator, a differentiator, a first-order system, and a second-order system.
 For each, we find the exact gain and phase, and the straight-line [asymptotes]{.def term="asymptote"} that approximate them.
 Our hand sketches are less accurate near the corners, but they are still useful.
-
-```{ojs}
-//| echo: false
-//| label: fig-u8-basic
-//| fig-cap: "Bode plots of four basic factors. The exact curves are blue, and the straight-line asymptotes used for sketching are orange and dashed. An integrator falls at −20 dB/decade with phase −90°, and a differentiator rises at +20 dB/decade with phase +90°. A first-order system is flat up to its corner frequency 1/T, then falls at −20 dB/decade. A second-order system is flat up to its natural frequency, then falls at −40 dB/decade; with light damping, it has a resonance peak."
-basicFactorsFigure()
-```
+In each plot below, the exact curve is solid blue, and the asymptotes are dashed orange.
 
 **Constant gain.**
 For $G(s) = K$ with $K > 0$, the gain is $20\log_{10} K$ at every frequency and the phase is $0°$.
@@ -759,12 +753,28 @@ $$
 a straight line with slope −20 dB/decade that crosses 0 dB at $\omega = 1$.
 The phase is $\angle(-j/\omega) = -90°$ at every frequency, since $-j/\omega$ points straight down in the complex plane.
 In the time domain, $\int A\sin(\omega t)\,dt = -\frac{A}{\omega}\cos(\omega t) + c = \frac{A}{\omega}\sin\left(\omega t - \frac{\pi}{2}\right) + c$, which shows both the gain $1/\omega$ and the lag of $90°$.
+@fig-u8-integrator shows the Bode plot.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-integrator
+//| fig-cap: "Bode plot of an integrator, $1/s$. The gain falls at −20 dB/decade, and the phase is −90° at every frequency. The asymptotes match the exact curve."
+basicFactorPlot("integrator")
+```
 
 **Differentiator.**
 For $G(s) = s$, we have $G(j\omega) = j\omega$, with gain $20\log_{10}\omega$ and phase $+90°$.
 The gain rises at +20 dB/decade, since the derivative of $\sin(\omega t)$ is $\omega\cos(\omega t)$, which grows with frequency.
 The positive phase means that $\cos(\omega t)$ reaches its peaks a quarter period before $\sin(\omega t)$ does, so the output leads the input.
 A pure differentiator amplifies fast noise without limit, which is one reason a physical system cannot have an improper transfer function (@sec-improper).
+@fig-u8-differentiator shows the Bode plot.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-differentiator
+//| fig-cap: "Bode plot of a differentiator, $s$. The gain rises at +20 dB/decade, and the phase is +90° at every frequency. The asymptotes match the exact curve."
+basicFactorPlot("differentiator")
+```
 
 **First-order system.**
 For $G(s) = 1/(Ts + 1)$, with time constant $T > 0$, the gain and phase are
@@ -779,6 +789,14 @@ When $\omega T \gg 1$, the gain is about $1/(\omega T)$, a line falling at −20
 The two asymptotes meet at the [corner frequency]{.def} $\bar{\omega} = 1/T$, where the exact gain is $1/\sqrt{2}$, or −3 dB.
 The phase goes from $0°$ to $-90°$, passing $-45°$ at the corner.
 To sketch it, draw $0°$ up to one decade below the corner, a line falling at −45°/decade to $-90°$ at one decade above the corner, and $-90°$ after that.
+@fig-u8-first-order compares these asymptotes with the exact curve.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-first-order
+//| fig-cap: "Bode plot of a first-order system with $T = 1$ s. The gain is flat up to the corner frequency $1/T = 1$ rad/s, then falls at −20 dB/decade."
+basicFactorPlot("first")
+```
 
 **Second-order system.**
 For the standard second-order system of @sec-damping, with natural frequency $\omega_\text{n}$ and damping ratio $\zeta$,
@@ -794,7 +812,14 @@ When $\omega \gg \omega_\text{n}$, the gain is about $(\omega/\omega_\text{n})^{
 The corner frequency is the natural frequency.
 The phase goes from $0°$ to $-180°$, passing $-90°$ at $\omega_\text{n}$.
 A rough sketch falls at −90°/decade from $0.1\,\omega_\text{n}$ to $10\,\omega_\text{n}$.
-The exact phase changes faster near $\omega_\text{n}$ when the damping is light.
+The exact phase changes faster near $\omega_\text{n}$ when the damping is light, as in @fig-u8-second-order.
+
+```{ojs}
+//| echo: false
+//| label: fig-u8-second-order
+//| fig-cap: "Bode plot of a second-order system with $\\omega_\\text{n} = 1$ rad/s and $\\zeta = 0.2$. The gain is flat up to the natural frequency, then falls at −40 dB/decade. The light damping causes a resonance peak, which the asymptotes miss."
+basicFactorPlot("second")
+```
 
 ### Resonance {#sec-u8-resonance}
 
@@ -1255,7 +1280,7 @@ A [wah pedal]{.def} is a lightly damped band-pass filter that boosts the harmoni
 ```{ojs}
 //| echo: false
 //| label: fig-u8-chain
-//| fig-cap: "A guitar signal chain. The pickup's signal has many harmonics (blue), and the pedal $G(s)$ filters each of them before the amplifier, which here leaves a smoother waveform (orange)."
+//| fig-cap: "A guitar signal chain. The signal from the guitar's pickup has many harmonics (blue), and the pedal $G(s)$ filters each of them before the amplifier, which here leaves a smoother waveform (orange)."
 signalChain()
 ```
 

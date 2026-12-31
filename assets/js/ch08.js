@@ -401,26 +401,22 @@ export function factorBode(factors, { wDomain = [0.01, 100], n = 400, showFactor
   return bodePlot({ series, wDomain, ...opts });
 }
 
-/** Small multiples of the basic factors, each with its exact curve and asymptotes. */
-export function basicFactorsFigure({ width = 680 } = {}) {
-  const wrap = document.createElement("div");
-  wrap.style.cssText = `display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px 18px;max-width:${width}px`;
-  const items = [
-    ["integrator: 1/s", [{ type: "origin", n: -1 }], [-60, 60], [-135, 45]],
-    ["differentiator: s", [{ type: "origin", n: 1 }], [-60, 60], [-45, 135]],
-    ["first order: 1/(Ts + 1), T = 1 s", [{ type: "pole", wc: 1 }], [-60, 20], [-135, 45]],
-    ["second order: ωₙ = 1 rad/s, ζ = 0.2", [{ type: "pair", wn: 1, zeta: 0.2 }], [-80, 20], [-225, 45]],
-  ];
-  for (const [label, f, mD, pD] of items) {
-    const cell = document.createElement("div");
-    const h = document.createElement("div");
-    h.textContent = label;
-    h.style.cssText = `font:600 13px ${SANS_FONT};color:${C.navy};margin:0 0 2px 62px`;
-    cell.appendChild(h);
-    cell.appendChild(factorBode(f, { wDomain: [0.01, 100], width: 330, height: 300, magDomain: mD, phaseDomain: pD, showFactors: false, legend: false, xlabel: "ω (rad/s)", title: `Bode plot of ${label}` }));
-    wrap.appendChild(cell);
-  }
-  return wrap;
+/** Bode plot of one basic factor, with its exact curve and asymptotes. */
+export function basicFactorPlot(kind, { width = 560, height = 320 } = {}) {
+  const [label, factor, magDomain, phaseDomain] = {
+    integrator: ["an integrator, 1/s", { type: "origin", n: -1 }, [-60, 60], [-135, 45]],
+    differentiator: ["a differentiator, s", { type: "origin", n: 1 }, [-60, 60], [-45, 135]],
+    first: ["a first-order system, 1/(Ts + 1) with T = 1 s", { type: "pole", wc: 1 }, [-60, 20], [-135, 45]],
+    second: ["a second-order system with natural frequency 1 rad/s and damping ratio 0.2", { type: "pair", wn: 1, zeta: 0.2 }, [-80, 20], [-225, 45]],
+  }[kind];
+  const w = logspace(-2, 2, 400);
+  return bodePlot({
+    series: [
+      { ...factorCurves([factor], w, { exact: true }), name: "exact", color: C.blue },
+      { ...factorCurves([factor], w, { exact: false }), name: "asymptotes", color: C.orange, dash: "7,5", width: 2.25 },
+    ],
+    wDomain: [0.01, 100], magDomain, phaseDomain, width, height, title: `Bode plot of ${label}`,
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -527,9 +523,21 @@ export function rk4Step(f, t, x, h) {
 // Drawings
 // ---------------------------------------------------------------------------
 
+/** A person like those on a restroom sign, standing with their feet at (x, y), h pixels tall. */
+function signPerson(parent, x, y, h) {
+  const g = el("g", { transform: `translate(${x},${y}) scale(${h / 40})` }, parent);
+  el("circle", { cx: 0, cy: -35.5, r: 4.5, fill: C.navy }, g);
+  el("rect", { x: -8.6, y: -29.5, width: 17.2, height: 7, rx: 3.4, fill: C.navy }, g); // shoulders
+  el("rect", { x: -4.3, y: -29.5, width: 8.6, height: 16, fill: C.navy }, g);          // torso
+  for (const s of [-1, 1]) {
+    el("line", { x1: 7 * s, x2: 7 * s, y1: -26, y2: -15.5, stroke: C.navy, "stroke-width": 3.2, "stroke-linecap": "round" }, g);
+    el("line", { x1: 2.4 * s, x2: 2.4 * s, y1: -15, y2: -1.9, stroke: C.navy, "stroke-width": 3.8, "stroke-linecap": "round" }, g);
+  }
+}
+
 /** Three everyday questions about frequency response (replaces the deck's animated photos). */
 export function vibrationGallery({ width = 660, height = 250 } = {}) {
-  const svg = svgBox(width, height, "Three questions about shaking: a car on a rippled road, a footbridge swaying under walkers, and a large and a small loudspeaker making long and short sound waves");
+  const svg = svgBox(width, height, "Three questions about shaking: a car on a rippled road, a footbridge swaying under walkers, and a loudspeaker whose woofer and tweeter make long and short sound waves");
   svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("vg"));
   const headB = arrowMarker(svg, nextId("vgB"), C.blue);
@@ -554,7 +562,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   el("line", { x1: 192, y1: 102, x2: 192, y2: 128, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
   el("line", { x1: 30, y1: 60, x2: 80, y2: 60, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, a);
   mathText(a, 88, 60, "v", { size: 17, anchor: "start" });
-  caption(a, "How bumpy a road can a car", "drive on before it shakes too much?");
+  caption(a, "How bumpy a road", "can a car handle?");
 
   // Footbridge swaying in its first mode.
   const b = panel(1);
@@ -567,36 +575,34 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   el("path", { d: deck.join(""), fill: "none", stroke: C.black, "stroke-width": 7, "stroke-linecap": "round" }, b);
   el("path", { d: deck.join(""), fill: "none", stroke: C.gold_light, "stroke-width": 4, "stroke-linecap": "round" }, b);
   for (const x of [30, 190]) el("path", { d: `M${x - 12},170 L${x},124 L${x + 12},170 Z`, ...fill }, b);
-  // Walkers on the deck.
-  for (const [x, s] of [[84, 1], [118, -1], [146, 1]]) {
-    const y = 120 + 16 * Math.sin(((x - 30) / 160) * Math.PI) - 6;
-    el("line", { x1: x, y1: y, x2: x, y2: y - 20, stroke: C.black, "stroke-width": 2 }, b);
-    el("line", { x1: x, y1: y, x2: x + 5 * s, y2: y + 5, stroke: C.black, "stroke-width": 2 }, b);
-    el("circle", { cx: x, cy: y - 25, r: 5, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, b);
+  // Walkers on the deck, drawn like the people on a restroom sign.
+  for (const x of [70, 110, 150]) {
+    const y = 120 + 16 * Math.sin(((x - 30) / 160) * Math.PI) - 4;
+    signPerson(b, x, y, 34);
   }
-  el("line", { x1: 110, y1: 70, x2: 110, y2: 96, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, b);
-  el("line", { x1: 110, y1: 70, x2: 110, y2: 44, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, b);
+  el("line", { x1: 110, y1: 66, x2: 110, y2: 90, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, b);
+  el("line", { x1: 110, y1: 66, x2: 110, y2: 42, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, b);
   caption(b, "What rhythm of footsteps", "makes a bridge sway?");
 
-  // Woofer and tweeter.
+  // Woofer and tweeter in one cabinet.
   const c = panel(2);
   const speaker = (x, y, r) => {
-    el("rect", { x: x - r - 8, y: y - r - 8, width: 2 * r + 16, height: 2 * r + 16, rx: 4, ...fill }, c);
     el("circle", { cx: x, cy: y, r, fill: C.cream, stroke: C.black, "stroke-width": 1.5 }, c);
     el("circle", { cx: x, cy: y, r: r * 0.35, fill: C.gold, stroke: C.black, "stroke-width": 1.25 }, c);
   };
-  speaker(46, 128, 30);
-  speaker(46, 62, 12);
+  el("rect", { x: 8, y: 40, width: 76, height: 130, rx: 4, ...fill }, c);
+  speaker(46, 131, 30);
+  speaker(46, 68, 14);
   const wave = (y, len, amp, color) => {
     const pts = [];
     for (let x = 90; x <= 204; x += 2) pts.push(`${x === 90 ? "M" : "L"}${x},${(y + amp * Math.sin(((x - 90) / len) * 2 * Math.PI)).toFixed(1)}`);
     el("path", { d: pts.join(""), fill: "none", stroke: color, "stroke-width": 2.25 }, c);
   };
-  wave(128, 76, 18, C.blue);
-  wave(62, 14, 7, C.orange);
-  sansText(c, 147, 160, "low notes", { anchor: "middle", size: 11, color: C.gray });
-  sansText(c, 147, 84, "high notes", { anchor: "middle", size: 11, color: C.gray });
-  caption(c, "Why do loudspeakers", "come in different sizes?");
+  wave(131, 76, 18, C.blue);
+  wave(68, 14, 7, C.orange);
+  sansText(c, 147, 164, "low notes", { anchor: "middle", size: 11, color: C.gray });
+  sansText(c, 147, 91, "high notes", { anchor: "middle", size: 11, color: C.gray });
+  caption(c, "Why do loudspeakers", "have two sizes of cone?");
   return svg;
 }
 
@@ -605,7 +611,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
  * Returns an <svg> with .update({ theta, u, uMax }) (theta in radians).
  */
 export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
-  const svg = svgBox(width, height, "Pendulum of length l and mass m hanging from a motor that applies a torque u at the pivot; theta is the angle from vertical");
+  const svg = svgBox(width, height, "Pendulum of mass m hanging from a motor that applies a torque u at the pivot; a dashed line marks the vertical");
   svg.classList.add("me-panel");
   const headB = arrowMarker(svg, nextId("dpB"), C.blue);
   const px = width / 2, py = 44;
@@ -616,13 +622,10 @@ export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
   el("line", { x1: 0, y1: 0, x2: 0, y2: rod, stroke: C.black, "stroke-width": 3 }, arm);
   el("circle", { cx: 0, cy: rod, r: 17, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, arm);
   mathText(arm, 0, rod + 1, "m", { size: 18 });
-  mathText(arm, 10, rod / 2, "ℓ", { size: 18, anchor: "start" });
   el("circle", { cx: px, cy: py, r: 14, fill: C.gold, stroke: C.black, "stroke-width": 1.75 }, svg);
   el("circle", { cx: px, cy: py, r: 3, fill: C.black }, svg);
   const torque = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
   const uLabel = mathText(svg, px - 44, py, "u", { size: 19, color: C.blue });
-  const arc = el("path", { fill: "none", stroke: C.black, "stroke-width": 1.25 }, svg);
-  const thLabel = mathText(svg, px, py + 78, "θ", { size: 18 });
   sansText(svg, width - 20, height - 14, "angle drawn to scale", { anchor: "end", size: 11, color: C.gray });
   svg.update = ({ theta = 0, u = 0, uMax = 1 } = {}) => {
     arm.setAttribute("transform", `translate(${px},${py}) rotate(${(-theta * 180) / Math.PI})`);
@@ -635,10 +638,6 @@ export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
     torque.setAttribute("d", `M${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 0 ${d > 0 ? 1 : 0} ${x1.toFixed(1)},${y1.toFixed(1)}`);
     torque.setAttribute("visibility", frac > 0.04 ? "visible" : "hidden");
     uLabel.setAttribute("visibility", frac > 0.04 ? "visible" : "hidden");
-    const ra = 62, ang = -theta;
-    const ex = px + ra * Math.sin(-ang), ey = py + ra * Math.cos(ang);
-    arc.setAttribute("d", `M${px},${py + ra} A${ra},${ra} 0 0 ${theta > 0 ? 0 : 1} ${ex.toFixed(1)},${ey.toFixed(1)}`);
-    thLabel.setAttribute("x", px + (theta >= 0 ? -1 : 1) * 14);
   };
   svg.update({});
   return svg;
@@ -757,41 +756,65 @@ export function threeSpringCarts({ width = 640, height = 190, pxPerMeter = 60 } 
   return svg;
 }
 
+/** A cartoon electric guitar: body centered at (x, y), neck pointing left and up. */
+function cartoonGuitar(parent, x, y, { scale = 0.9, tilt = 18 } = {}) {
+  const g = el("g", { transform: `translate(${x},${y}) rotate(${tilt}) scale(${scale})` }, parent);
+  const line = { stroke: C.black, "stroke-width": 1.75, "stroke-linejoin": "round" };
+  // Headstock with tuning pegs, then the neck with its frets.
+  for (const px of [-107, -113, -119]) el("line", { x1: px, x2: px, y1: -7, y2: -13, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, g);
+  el("path", { d: "M-100,-4 L-104,-9 L-122,-10 Q-128,-4 -123,3 L-105,6 L-100,4 Z", fill: C.gold_light, ...line }, g);
+  el("rect", { x: -101, y: -4, width: 92, height: 8, fill: C.gold_light, ...line }, g);
+  for (const px of [-92, -82, -73, -65, -57, -50, -43, -37]) el("line", { x1: px, x2: px, y1: -4, y2: 4, stroke: C.black, "stroke-width": 0.9 }, g);
+  // Body with two horns, two pickups, a bridge, and two knobs.
+  el("path", { d: "M-14,-5 C-20,-9 -24,-14 -33,-19 C-36,-29 -17,-28 -6,-21 C0,-17 4,-18 10,-22 C24,-31 42,-24 42,-1 C42,23 25,32 10,23 C4,19 -2,17 -8,21 C-17,28 -31,26 -28,18 C-24,13 -20,9 -14,5 Z", fill: C.gold, ...line }, g);
+  el("rect", { x: -26, y: -4, width: 20, height: 8, fill: C.gold_light, ...line, "stroke-width": 1.25 }, g);
+  for (const px of [-1, 10]) el("rect", { x: px, y: -8, width: 5, height: 16, fill: C.black }, g);
+  el("rect", { x: 23, y: -7, width: 4, height: 14, fill: C.gray_light, stroke: C.black, "stroke-width": 1 }, g);
+  for (const [kx, ky] of [[22, 15], [31, 11]]) el("circle", { cx: kx, cy: ky, r: 2.6, fill: C.cream, stroke: C.black, "stroke-width": 1 }, g);
+  for (const sy of [-2.2, 0, 2.2]) el("line", { x1: -104, x2: 24, y1: sy, y2: sy, stroke: C.gray, "stroke-width": 0.6 }, g);
+}
+
 /**
- * Signal chain for the guitar example: a string's waveform, the pedal G(s),
+ * Signal chain for the guitar example: a guitar, its pickup's waveform, the pedal G(s),
  * and the loudspeaker. Replaces the deck's photos of a guitar and a pedal.
  */
 export function signalChain({ width = 640, height = 150 } = {}) {
-  const svg = svgBox(width, height, "Signal chain: the guitar pickup's waveform enters the pedal G(s), whose output drives the amplifier's loudspeaker");
+  const svg = svgBox(width, height, "Signal chain: an electric guitar's pickup produces a waveform that enters the pedal G(s), whose output drives the amplifier's loudspeaker");
   svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("sc"));
-  const y = 70;
-  // Guitar pickup: a sawtooth-like waveform made of harmonics.
-  const saw = [];
-  for (let x = 0; x <= 150; x += 1.5) {
-    let v = 0;
-    for (let k = 1; k <= 12; k++) v += Math.sin((2 * Math.PI * k * x) / 60) / k;
-    saw.push(`${x ? "L" : "M"}${(30 + x).toFixed(1)},${(y - 14 * v).toFixed(1)}`);
-  }
-  el("path", { d: saw.join(""), fill: "none", stroke: C.blue, "stroke-width": 2 }, svg);
-  sansText(svg, 105, y + 50, "guitar pickup: many harmonics", { anchor: "middle", size: 12, color: C.gray });
-  el("line", { x1: 190, x2: 246, y1: y, y2: y, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, svg);
-  el("rect", { x: 250, y: y - 34, width: 120, height: 68, rx: 8, fill: C.gold_light, stroke: C.black, "stroke-width": 1.75 }, svg);
-  mathText(svg, 310, y - 6, "G(s)", { size: 20 });
-  sansText(svg, 310, y + 18, "pedal", { anchor: "middle", size: 12 });
-  el("line", { x1: 370, x2: 426, y1: y, y2: y, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, svg);
-  const smooth = [];
-  for (let x = 0; x <= 110; x += 1.5) {
-    let v = 0;
-    for (let k = 1; k <= 12; k++) { const g = 1 / Math.sqrt(1 + (k / 2) ** 2); v += (g * Math.sin((2 * Math.PI * k * x) / 60 - Math.atan(k / 2))) / k; }
-    smooth.push(`${x ? "L" : "M"}${(432 + x).toFixed(1)},${(y - 22 * v).toFixed(1)}`);
-  }
-  el("path", { d: smooth.join(""), fill: "none", stroke: C.orange, "stroke-width": 2 }, svg);
-  sansText(svg, 487, y + 50, "to the amplifier", { anchor: "middle", size: 12, color: C.gray });
+  const y = 66, yText = 130;
+  const wave = (x0, amp, color, gain, lag) => {
+    const d = [];
+    for (let x = 0; x <= 84; x += 1) {
+      let v = 0;
+      for (let k = 1; k <= 12; k++) v += (gain(k) * Math.sin((2 * Math.PI * k * x) / 42 - lag(k))) / k;
+      d.push(`${x ? "L" : "M"}${x0 + x},${(y - amp * v).toFixed(1)}`);
+    }
+    el("path", { d: d.join(""), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }, svg);
+  };
+  const arrow = (x1, x2) => el("line", { x1, x2, y1: y, y2: y, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, svg);
+  const label = (x, t) => sansText(svg, x, yText, t, { anchor: "middle", size: 12, color: C.gray });
+
+  // The guitar and the cable from its body.
+  el("path", { d: `M154,86 C172,100 164,${y} 182,${y}`, fill: "none", stroke: C.black, "stroke-width": 1.75 }, svg);
+  cartoonGuitar(svg, 124, 74);
+  label(100, "guitar");
+  // The pickup's signal, a sawtooth-like waveform made of harmonics.
+  wave(182, 14, C.blue, () => 1, () => 0);
+  label(224, "pickup signal");
+  arrow(272, 312);
+  // The pedal, a block like those in the block diagrams.
+  el("rect", { x: 316, y: y - 30, width: 80, height: 60, fill: C.gold_light, stroke: C.black, "stroke-width": 1.75 }, svg);
+  mathText(svg, 356, y - 7, "G(s)", { size: 20 });
+  sansText(svg, 356, y + 16, "pedal", { anchor: "middle", size: 12 });
+  arrow(396, 436);
+  wave(442, 22, C.orange, (k) => 1 / Math.sqrt(1 + (k / 2) ** 2), (k) => Math.atan(k / 2));
+  label(484, "filtered signal");
   // Loudspeaker.
   el("rect", { x: 562, y: y - 14, width: 14, height: 28, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, svg);
   el("path", { d: `M576,${y - 14} L600,${y - 32} L600,${y + 32} L576,${y + 14} Z`, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, svg);
   for (const r of [12, 22]) el("path", { d: `M${606 + r * 0.3},${y - r} A${r},${r} 0 0 1 ${606 + r * 0.3},${y + r}`, fill: "none", stroke: C.gray, "stroke-width": 1.5 }, svg);
+  label(588, "amplifier");
   return svg;
 }
 
