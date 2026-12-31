@@ -761,8 +761,8 @@ function cartoonGuitar(parent, x, y, { scale = 0.9, tilt = 18 } = {}) {
   const g = el("g", { transform: `translate(${x},${y}) rotate(${tilt}) scale(${scale})` }, parent);
   const line = { stroke: C.black, "stroke-width": 1.75, "stroke-linejoin": "round" };
   // Headstock with tuning pegs, then the neck with its frets.
-  for (const px of [-107, -113, -119]) el("line", { x1: px, x2: px, y1: -7, y2: -13, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, g);
-  el("path", { d: "M-100,-4 L-104,-9 L-122,-10 Q-128,-4 -123,3 L-105,6 L-100,4 Z", fill: C.gold_light, ...line }, g);
+  for (const px of [-107, -113.5, -120]) for (const side of [-1, 1]) el("line", { x1: px, x2: px, y1: 6 * side, y2: 13 * side, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, g);
+  el("path", { d: "M-100,-4 L-104,-8.5 L-123,-9.5 Q-129,0 -123,9.5 L-104,8.5 L-100,4 Z", fill: C.gold_light, ...line }, g);
   el("rect", { x: -101, y: -4, width: 92, height: 8, fill: C.gold_light, ...line }, g);
   for (const px of [-92, -82, -73, -65, -57, -50, -43, -37]) el("line", { x1: px, x2: px, y1: -4, y2: 4, stroke: C.black, "stroke-width": 0.9 }, g);
   // Body with two horns, two pickups, a bridge, and two knobs.

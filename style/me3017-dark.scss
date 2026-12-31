@@ -338,6 +338,7 @@ h2 {
 
 .epigraph p {
   margin-bottom: 0.25rem;
+  text-wrap: balance; // break a long quote into lines of about the same length
 }
 
 .epigraph-author {
