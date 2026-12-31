@@ -11,14 +11,14 @@
   <!-- Translating mass -->
   <rect class="body" x="76" y="64" width="76" height="64"/>
   <text class="math" x="114" y="104" font-size="26" text-anchor="middle">m</text>
-  <line class="thick" x1="101" y1="34" x2="101" y2="62" marker-end="url(#ch03inertia-ah)"/>
-  <line class="thick" x1="129" y1="63" x2="129" y2="37" marker-end="url(#ch03inertia-ah)"/>
-  <line class="thick" x1="114" y1="129" x2="114" y2="157" marker-end="url(#ch03inertia-ah)"/>
+  <line class="thick" x1="101" y1="34" x2="101" y2="62" marker-end="url(#ch03inertia-ah)" stroke-dasharray="0 0 22.5 56"/>
+  <line class="thick" x1="129" y1="63" x2="129" y2="37" marker-end="url(#ch03inertia-ah)" stroke-dasharray="0 0 20.5 52"/>
+  <line class="thick" x1="114" y1="129" x2="114" y2="157" marker-end="url(#ch03inertia-ah)" stroke-dasharray="0 0 22.5 56"/>
   <text class="math" x="101" y="24" font-size="24" text-anchor="middle">f<tspan class="up" font-size="16" dy="5">1</tspan></text>
   <text class="math" x="133" y="24" font-size="24" text-anchor="middle">f<tspan class="up" font-size="16" dy="5">2</tspan></text>
   <text class="math" x="104" y="154" font-size="24" text-anchor="end">mg</text>
   <line class="ln" x1="152" y1="94" x2="184" y2="94"/>
-  <line class="ln" x1="166" y1="94" x2="166" y2="124" marker-end="url(#ch03inertia-as)"/>
+  <line class="ln" x1="166" y1="94" x2="166" y2="124" marker-end="url(#ch03inertia-as)" stroke-dasharray="0 0 25.5 60"/>
   <text class="math" x="166" y="144" font-size="24" text-anchor="middle">x</text>
 
   <!-- Rotor -->
@@ -26,8 +26,8 @@
   <ellipse class="body" cx="206" cy="250" rx="4" ry="11"/>
   <path class="body" d="M84,216 H146 A9,34 0 0 1 146,284 H84 Z"/>
   <ellipse class="face" cx="84" cy="250" rx="9" ry="34"/>
-  <path class="thick" d="M36,226 A11,28 0 1 1 29,270" marker-end="url(#ch03inertia-as)" stroke-width="3"/>
-  <path class="thick" d="M59,274 A11,28 0 1 1 66,230" marker-end="url(#ch03inertia-as)" stroke-width="3"/>
+  <path class="thick" d="M36,226 A11,28 0 1 1 29,270" marker-end="url(#ch03inertia-as)" stroke-width="3" stroke-dasharray="0 0 77.2 163.4"/>
+  <path class="thick" d="M59,274 A11,28 0 1 1 66,230" marker-end="url(#ch03inertia-as)" stroke-width="3" stroke-dasharray="0 0 77.2 163.4"/>
   <path class="body" d="M28,240 H84 V260 H28 Z"/>
   <ellipse class="face" cx="84" cy="250" rx="3" ry="10"/>
   <ellipse class="body" cx="28" cy="250" rx="4" ry="10"/>

@@ -100,7 +100,12 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     const t = (math ? mathText : sansText)(svg, x + w / 2, y + (math ? 1 : 0), text, { anchor: "middle", size: math ? 22 : 15 });
     if (text === "∫") { t.setAttribute("font-style", "normal"); t.setAttribute("font-size", 28); }
   };
-  const sum = (x, y) => el("circle", { cx: x, cy: y, r: 9, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+  // A summer, with the sign of each input beside its arrow: signs = { left, top, bottom }.
+  const sum = (x, y, signs) => {
+    el("circle", { cx: x, cy: y, r: 9, fill: C.summer, stroke: C.black, "stroke-width": 1.75 }, svg);
+    const off = { left: [-16, -11], top: [11, -16], bottom: [11, 20] };
+    for (const [side, sign] of Object.entries(signs)) sansText(svg, x + off[side][0], y + off[side][1], sign, { anchor: "middle", size: 15, color: C.black, weight: 700 });
+  };
   const label = (x, y, text, anchor = "middle") => sansText(svg, x, y, text, { anchor, size: 14 });
 
   if (kind === "system") {
@@ -116,7 +121,7 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     arrow(140, y, 196, y);
     block(198, y, 130, 46, "controller");
     arrow(328, y, 369, y);
-    sum(378, y);
+    sum(378, y, { left: "+", top: "+" });
     label(378, 20, "disturbance");
     arrow(378, 30, 378, y - 10);
     arrow(387, y, 436, y);
@@ -127,14 +132,12 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     const y = 66;
     label(48, y, "reference");
     arrow(96, y, 132, y);
-    sum(141, y);
-    sansText(svg, 128, y - 16, "+", { anchor: "middle", size: 14 });
-    sansText(svg, 152, y + 22, "−", { anchor: "middle", size: 16 });
+    sum(141, y, { left: "+", bottom: "−" });
     label(174, y - 16, "error");
     arrow(150, y, 196, y);
     block(198, y, 130, 46, "controller");
     arrow(328, y, 369, y);
-    sum(378, y);
+    sum(378, y, { left: "+", top: "+" });
     label(378, 16, "disturbance");
     arrow(378, 26, 378, y - 10);
     arrow(387, y, 436, y);
@@ -148,7 +151,7 @@ export function blockDiagram(kind = "system", { width = 640 } = {}) {
     const y = 56;
     mathText(svg, 120, y, "u", { size: 22, anchor: "end" });
     arrow(128, y, 200, y);
-    sum(209, y);
+    sum(209, y, { left: "+", bottom: "+" });
     arrow(218, y, 318, y);
     mathText(svg, 268, y - 18, "ẋ", { size: 22 });
     block(320, y, 62, 46, "∫", true);
@@ -187,12 +190,14 @@ export function crankSchematic({ width = 640, height = 250, rPx = 110 } = {}) {
     // theta is counterclockwise on screen, so the dot rises for positive theta.
     bar.setAttribute("transform", `rotate(${(-theta * 180) / Math.PI} ${px} ${py})`);
     const dx = px + rPx * Math.cos(theta), dy = py - rPx * Math.sin(theta);
-    const show = Math.abs(dy - py) > 12;
-    hLine.setAttribute("x1", dx + 26); hLine.setAttribute("x2", dx + 26);
-    hLine.setAttribute("y1", py); hLine.setAttribute("y2", dy + (dy < py ? 2 : -2));
+    const show = Math.abs(dy - py) > 20;
+    // The arrow runs from the pin's level to the edge of the dot, and its label sits on the side away from the pin.
+    const side = dx >= px ? 1 : -1;
+    hLine.setAttribute("x1", dx); hLine.setAttribute("x2", dx);
+    hLine.setAttribute("y1", py); hLine.setAttribute("y2", dy + (dy < py ? 9 : -9));
     hLine.setAttribute("visibility", show ? "visible" : "hidden");
-    hLabel.setAttribute("x", dx + 34); hLabel.setAttribute("y", (py + dy) / 2);
-    hLabel.setAttribute("visibility", show ? "visible" : "hidden");
+    hLabel.setAttribute("x", dx + 16 * side); hLabel.setAttribute("text-anchor", side > 0 ? "start" : "end"); hLabel.setAttribute("y", (py + dy) / 2);
+    hLabel.setAttribute("visibility", Math.abs(dy - py) > 40 ? "visible" : "hidden");
     const r = 44, mag = Math.min(1, Math.abs(u) / 2), span = 40 + 200 * mag;
     const a0 = 150, a1 = u >= 0 ? a0 - span : a0 + span;
     const pt = (a) => [px + r * Math.cos((a * Math.PI) / 180), py + r * Math.sin((a * Math.PI) / 180)];
@@ -228,18 +233,19 @@ export function cliffScene({ width = 640, height = 300, h = 20, xMax = 42 } = {}
   const ghost = el("circle", { r: 9, fill: C.white, stroke: C.orange, "stroke-width": 2, "stroke-dasharray": "3,2" }, svg);
   const ball = el("circle", { r: 9, fill: C.gold_light, stroke: C.blue, "stroke-width": 2.5 }, svg);
   const toD = (p) => Array.from(p.x, (x, i) => `${i ? "L" : "M"}${X(x).toFixed(1)},${Y(p.y[i]).toFixed(1)}`).join("");
-  const landing = (g, x, color, text, dy) => {
+  const landing = (g, x, color, text, beside = false) => {
     g.replaceChildren();
     el("line", { x1: X(x), x2: X(x), y1: Y(0) - 6, y2: Y(0) + 6, stroke: color, "stroke-width": 2 }, g);
-    sansText(g, X(x), Y(0) + dy, text, { anchor: "middle", size: 12, color: C.navy });
+    if (beside) sansText(g, X(x) + 15, Y(0) - 10, text, { anchor: "start", size: 12, color: C.navy });
+    else sansText(g, X(x), Y(0) + 20, text, { anchor: "middle", size: 12, color: C.navy });
   };
   svg.setPaths = (model, actual) => {
     modelPath.setAttribute("d", toD(model));
     actualPath.setAttribute("d", toD(actual));
     const xm = model.x[model.x.length - 1], xa = actual.x[actual.x.length - 1];
     const near = Math.abs(xm - xa) < 4.5;
-    landing(modelMark, xm, C.orange, `model ${fmt(xm)} m`, near ? -26 : 20);
-    landing(actualMark, xa, C.blue, `with drag ${fmt(xa)} m`, 20);
+    landing(modelMark, xm, C.orange, `model ${fmt(xm)} m`, near);
+    landing(actualMark, xa, C.blue, `with drag ${fmt(xa)} m`);
   };
   svg.update = ({ model = [0, h], actual = [0, h] } = {}) => {
     ghost.setAttribute("cx", X(model[0])); ghost.setAttribute("cy", Y(model[1]) - 9);

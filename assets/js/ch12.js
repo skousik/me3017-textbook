@@ -476,7 +476,7 @@ export function neuronFigure({ width = 660, height = 230 } = {}) {
   mathText(svg, 326, 110, "o", { size: 18, anchor: "start" });
   sansText(svg, 180, 214, "o = σ(w₁x₁ + w₂x₂ + w₃x₃ + b)", { anchor: "middle", size: 13 });
 
-  const layers = [3, 5, 5, 2], lx = (i) => 410 + i * 76;
+  const layers = [3, 5, 5, 2], lx = (i) => 402 + i * 74;
   const ly = (n, j) => 110 + (j - (n - 1) / 2) * 38;
   layers.forEach((n, i) => {
     if (i < layers.length - 1) for (let j = 0; j < n; j++) for (let k = 0; k < layers[i + 1]; k++)
@@ -500,7 +500,7 @@ export function mdpFigure({ width = 600, height = 200 } = {}) {
     sansText(svg, x, y + 12, s, { anchor: "middle", size: 12 });
   };
   box(320, 40, "agent", "policy π(a | s)");
-  box(320, 160, "environment", "the system being controlled");
+  box(320, 160, "environment", "the controlled system");
   const wire = (d) => el("path", { d, fill: "none", stroke: C.black, "stroke-width": 1.75, "marker-end": head }, svg);
   wire("M400,40 H500 V160 H404");
   mathText(svg, 508, 100, "action aₜ", { anchor: "start", size: 17 });
@@ -550,7 +550,7 @@ export function twoCartScene({ width = 640, height = 230, pxPerMeter = 170, a = 
     const damper = el("g", {}, svg);
     const cart = el("g", {}, svg);
     el("rect", { x: 0, y: -ch, width: cw, height: ch - 8, fill: col, "fill-opacity": 0.3, stroke: C.black, "stroke-width": SW }, cart);
-    for (const cx of [14, cw - 14]) el("circle", { cx, cy: -4, r: 4, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, cart);
+    for (const cx of [14, cw - 14]) el("circle", { cx, cy: -4, r: 4, fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, cart);
     mathText(cart, cw / 2, -ch / 2 - 4, "m", { size: 17 });
     const dist = el("line", { stroke: C.orange, "stroke-width": 2.5, "marker-end": headO }, svg);
     const distLabel = mathText(svg, 0, 0, "d", { size: 16, color: C.orange });
@@ -725,7 +725,7 @@ export function craneScene({ width = 640, height = 330, pxPerMeter = 105, ropePx
     el("line", { x1: tx, x2: tx, y1: y + 16, y2: y + 140, stroke: C.navy, "stroke-width": 1.5, "stroke-dasharray": "6,5" }, svg);
     const trolley = el("g", {}, svg);
     el("rect", { x: -20, y: -2, width: 40, height: 14, fill: C.gold_light, stroke: C.black, "stroke-width": SW }, trolley);
-    for (const s of [-1, 1]) el("circle", { cx: 12 * s, cy: -2, r: 4, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, trolley);
+    for (const s of [-1, 1]) el("circle", { cx: 12 * s, cy: -2, r: 4, fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, trolley);
     const rope = el("line", { stroke: C.black, "stroke-width": 1.5 }, svg);
     const load = el("rect", { width: 26, height: 20, fill: col, "fill-opacity": 0.4, stroke: C.black, "stroke-width": SW }, svg);
     return { y: y + 12, trolley, rope, load };
@@ -756,7 +756,7 @@ export function cartPendulumScene({ width = 640, height = 230, rodPx = 120, pxPe
   el("line", { x1: xC, x2: xC, y1: yG - 30, y2: yG - 30 - rodPx - 20, stroke: C.gray, "stroke-width": 1.2, "stroke-dasharray": "5,4" }, svg);
   const g = el("g", {}, svg);
   el("rect", { x: -36, y: -30, width: 72, height: 24, fill: C.gold_light, stroke: C.black, "stroke-width": SW }, g);
-  for (const s of [-1, 1]) el("circle", { cx: 22 * s, cy: -6, r: 6, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, g);
+  for (const s of [-1, 1]) el("circle", { cx: 22 * s, cy: -6, r: 6, fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, g);
   const pend = el("g", {}, g);
   el("line", { x1: 0, y1: -30, x2: 0, y2: -30 - rodPx, stroke: C.black, "stroke-width": 4, "stroke-linecap": "round" }, pend);
   el("circle", { cx: 0, cy: -30 - rodPx, r: 11, fill: C.blue, "fill-opacity": 0.5, stroke: C.black, "stroke-width": 1.5 }, pend);

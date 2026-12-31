@@ -491,7 +491,10 @@ export function liveChart({ series, width = 640, height = 180, window: win = 6, 
   yl.setAttribute("transform", `rotate(-90 14 ${m.top + ih / 2})`);
   sansText(svg, m.left + iw / 2, height - 4, "time t (s)", { anchor: "middle", size: 13 });
   const ticks = el("g", {}, svg);
-  const paths = series.map((s) => el("path", { fill: "none", stroke: s.color, "stroke-width": s.width || LINE.curve, "stroke-dasharray": s.dash || null, "stroke-linejoin": "round" }, svg));
+  const clipId = nextId("sclip");
+  el("rect", { x: m.left, y: m.top - 6, width: iw + 8, height: ih + 12 }, el("clipPath", { id: clipId }, el("defs", {}, svg)));
+  const plotG = el("g", { "clip-path": `url(#${clipId})` }, svg);
+  const paths = series.map((s) => el("path", { fill: "none", stroke: s.color, "stroke-width": s.width || LINE.curve, "stroke-dasharray": s.dash || null, "stroke-linejoin": "round" }, plotG));
   let ts = [], ys = [];
   const draw = () => {
     ticks.replaceChildren();
@@ -546,7 +549,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   const car = el("g", { transform: "translate(0,-6)" }, a);
   el("path", { d: "M176,140 L176,118 L146,116 L130,96 L86,96 L68,116 L52,120 L52,140 Z", ...fill }, car);
   el("path", { d: "M124,100 L90,100 L78,114 L136,114 Z", fill: C.glass, stroke: C.black, "stroke-width": 1.25 }, car);
-  for (const x of [76, 152]) el("circle", { cx: x, cy: 150, r: 12, ...fill }, a);
+  for (const x of [76, 152]) el("circle", { cx: x, cy: 150, r: 12, ...fill, fill: C.gold }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 76, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 128, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
   el("line", { x1: 30, y1: 60, x2: 80, y2: 60, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, a);
@@ -655,7 +658,7 @@ export function quarterCarScene({ width = 640, height = 300, lambda = 4, amp = 0
   const road = el("path", { fill: C.gold_pale, stroke: C.black, "stroke-width": 1.75 }, svg);
   el("line", { x1: 20, x2: width - 20, y1: ground, y2: ground, stroke: C.gray, "stroke-width": 1, "stroke-dasharray": "5,4" }, svg);
   const wheel = el("g", {}, svg);
-  el("circle", { cx: 0, cy: 0, r: wheelR, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, wheel);
+  el("circle", { cx: 0, cy: 0, r: wheelR, fill: C.gold, stroke: C.black, "stroke-width": LINE.schematic }, wheel);
   el("circle", { cx: 0, cy: 0, r: 4, fill: C.black }, wheel);
   const spring = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, svg);
   const dCyl = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, svg);
@@ -724,15 +727,15 @@ export function threeSpringCarts({ width = 640, height = 190, pxPerMeter = 60 } 
   const carts = [rest1, rest2].map((x0, i) => {
     const g = el("g", {}, svg);
     el("rect", { x: 0, y: top, width: w, height: h, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, g);
-    for (const cx of [20, w - 20]) el("circle", { cx, cy: ground - 10, r: 10, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, g);
+    for (const cx of [20, w - 20]) el("circle", { cx, cy: ground - 10, r: 10, fill: C.gold, stroke: C.black, "stroke-width": LINE.schematic }, g);
     mathText(g, w / 2, top + h / 2 + 1, i ? "m₂" : "m₁", { size: 21 });
     el("line", { x1: w / 2, y1: top, x2: w / 2, y2: top - 26, stroke: C.black, "stroke-width": 1.5 }, g);
     el("line", { x1: w / 2, y1: top - 20, x2: w / 2 + 32, y2: top - 20, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, g);
     mathText(g, w / 2 + 40, top - 20, i ? "x₂" : "x₁", { size: 18, anchor: "start" });
     return g;
   });
-  const force = el("line", { y1: top + h - 14, y2: top + h - 14, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
-  const fLabel = mathText(svg, 0, top + h - 30, "u", { size: 18, color: C.blue });
+  const force = el("line", { y1: top + 7, y2: top + 7, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
+  const fLabel = mathText(svg, 0, top - 8, "u", { size: 18, color: C.blue });
   svg.update = ({ x1 = 0, x2 = 0, u = 0, uMax = 1 } = {}) => {
     const l1 = rest1 + x1 * pxPerMeter, l2 = rest2 + x2 * pxPerMeter;
     carts[0].setAttribute("transform", `translate(${l1},0)`);
@@ -745,7 +748,7 @@ export function threeSpringCarts({ width = 640, height = 190, pxPerMeter = 60 } 
     const len = uMax > 0 ? Math.min(1, Math.abs(u) / uMax) * 50 : 0;
     const vis = len > 2 ? "visible" : "hidden";
     force.setAttribute("visibility", vis); fLabel.setAttribute("visibility", vis);
-    const x0 = l1 + 18;
+    const x0 = l1 - 2 - len; // the force acts on the left side of cart 1, above the spring
     if (u >= 0) { force.setAttribute("x1", x0); force.setAttribute("x2", x0 + len); }
     else { force.setAttribute("x1", x0 + len); force.setAttribute("x2", x0); }
     fLabel.setAttribute("x", x0 + len / 2);

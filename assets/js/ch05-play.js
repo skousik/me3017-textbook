@@ -10,7 +10,7 @@ import { svgBox, button, holdButton, controlRow, note, animator, keys, pathOf } 
  * State z = (x, y, vx, vy), input u = (ux, uy) in m/s^2 from the arrow keys, and z' = A z + B u.
  */
 export const DRONE = {
-  a: 4, W: 40, H: 18, pad: 37, crash: 2.5, hoopR: 1.3,
+  a: 4, W: 40, H: 18, pad: 37, crash: 2.5, hoopR: 1.3, halfWidth: 1, touch: 0.25,
   hoops: [[9, 6], [17, 13], [24, 4], [31, 12]],
   A: [[0, 0, 1, 0], [0, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0]],
   B: [[0, 0], [0, 0], [1, 0], [0, 1]],
@@ -27,7 +27,7 @@ export function droneStep(z, u, dt) {
 export function hoopDemo({ width = 640, height = 300 } = {}) {
   const root = document.createElement("div");
   root.className = "me-play";
-  const { a, W, H, pad, crash, hoopR, hoops, A, B } = DRONE;
+  const { a, W, H, pad, crash, hoopR, halfWidth, touch, hoops, A, B } = DRONE;
 
   const svg = svgBox(width, height, "A drone flying through a course of hoops, seen from the side");
   svg.classList.add("me-panel");
@@ -62,6 +62,8 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
     ArrowRight: el("path", { d: "M20,0 H38 M32,-5 L38,0 L32,5", stroke: C.orange, "stroke-width": 3, fill: "none" }, drone),
   };
   const status = sansText(svg, width - 14, 20, "", { anchor: "end", size: 16, weight: 700 });
+  const banner = sansText(svg, width / 2, 150, "", { anchor: "middle", size: 28, weight: 700, color: C.correct });
+  for (const [k, v] of [["stroke", C.white], ["stroke-width", 6], ["paint-order", "stroke"], ["stroke-linejoin", "round"]]) banner.setAttribute(k, v);
   const timeText = sansText(svg, 14, 20, "", { size: 15, color: C.black });
 
   // The state equation, live.
@@ -71,7 +73,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
 
   const row = controlRow(root);
   button(row, "Restart", () => restart());
-  note(row, "Hold the arrow buttons, or click the scene and use the arrow keys. Each arrow accelerates the drone, and nothing slows it down except the opposite arrow.");
+  note(row, "Hold the arrow buttons, or click the scene and use the arrow keys. The arrows accelerate the drone up/down and left/right.");
 
   // Arrow keys and the on-screen pad both feed the same input.
   const press = () => { if (!started && !done) started = true; go(); };
@@ -91,6 +93,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
 
   function restart() {
     z = [3, 0, 0, 0]; t = 0; started = false; done = false; next = 0; path = [[3, 0]];
+    banner.textContent = "";
     status.textContent = "Fly through hoop 1."; status.setAttribute("fill", C.black);
     draw(true);
   }
@@ -120,7 +123,10 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
   function finish(text, color, win) {
     done = true;
     status.textContent = text; status.setAttribute("fill", color);
-    if (win && t < bestTime) { bestTime = t; bestPath = path.slice(); }
+    if (win) {
+      banner.textContent = t < bestTime && bestTime < Infinity ? `New best: ${t.toFixed(1)} s!` : "Safe landing!";
+      if (t < bestTime) { bestTime = t; bestPath = path.slice(); }
+    }
     draw(true);
   }
 
@@ -139,13 +145,20 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
           else if (Math.abs(z[1] - hy) < hoopR + 0.4) { finish(`Clipped hoop ${next + 1}!`, C.orange, false); }
         }
       }
+      // The post of any hoop, from the ground to the bottom of its ring.
+      const post = hoops.findIndex(([hx, hy]) => Math.abs(z[0] - hx) < halfWidth && z[1] < hy - hoopR - 0.1);
+      if (post >= 0 && !done) finish(`Hit the pole of hoop ${post + 1}!`, C.orange, false);
+      if (done) break;
       // Walls and ceiling stop the drone; the ground ends the flight.
       if (z[0] < 0.5 || z[0] > W - 0.5) { z = [Math.max(0.5, Math.min(W - 0.5, z[0])), z[1], 0, z[3]]; }
       if (z[1] > H - 0.5) z = [z[0], H - 0.5, z[2], 0];
-      if (z[1] < 0) {
-        const speed = Math.hypot(z[2], z[3]);
+      const speed = Math.hypot(z[2], z[3]), overPad = Math.abs(z[0] - pad) < 1.4 + halfWidth / 2;
+      // Slow flight just above the pad counts as a landing, since there is no gravity to pull the drone down.
+      if (next === hoops.length && overPad && z[1] < touch && z[3] <= 0 && speed <= crash) {
+        z = [z[0], 0, 0, 0];
+        finish(`Landed in ${t.toFixed(1)} s!`, C.correct, true);
+      } else if (z[1] < 0) {
         if (speed > crash) finish(`Crashed at ${speed.toFixed(1)} m/s!`, C.orange, false);
-        else if (next === hoops.length && Math.abs(z[0] - pad) < 1.4) finish(`Landed in ${t.toFixed(1)} s!`, C.correct, true);
         else z = [z[0], 0, 0, 0]; // a gentle touchdown anywhere else just stops the drone
       }
       const last = path[path.length - 1];

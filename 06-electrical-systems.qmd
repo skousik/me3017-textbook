@@ -57,7 +57,7 @@ The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `
 
 ## Introduction {#sec-u6-intro}
 
-Phones, cars, wind turbines, and robots all contain electrical control systems.
+A huge variety of real-world systems contain electrical control systems within them.
 @fig-u6-gallery shows three systems in which a circuit and a mechanism act on each other.
 In a wind turbine, the wind turns a rotor, and the rotor turns a generator that pushes current into the grid.
 In a solenoid valve, a current in a coil creates a magnetic field that pulls a plunger and opens the valve.
@@ -235,9 +235,10 @@ A [capacitor]{.def} stores charge on two plates separated by an insulator.
 The charge is proportional to the voltage, $q = Cv_C$, where the [capacitance]{.def} $C$ is measured in farads (F).
 Differentiating gives the current,
 $$
-i = \frac{dq}{dt} = C\frac{dv_C}{dt},
-\qquad
-v_C(t) = v_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
+\begin{aligned}
+i &= \frac{dq}{dt} = C\frac{dv_C}{dt}, \\
+v_C(t) &= v_C(0) + \frac{1}{C}\int_0^t i(\tau)\,d\tau.
+\end{aligned}
 $$ {#eq-u6-capacitor}
 A capacitor's voltage is the integral of its current, so it cannot jump unless the current is infinite.
 
@@ -602,9 +603,10 @@ Multiply it by the transfer function, and expand the product in partial fraction
 ::: {.answer}
 For a unit step input, $V_\text{i}(s) = 1/s$, and partial fractions (@sec-pfe) give
 $$
-V_\text{o}(s) = \frac{1}{RCs + 1}\cdot\frac{1}{s} = \frac{1}{s} - \frac{1}{s + \frac{1}{RC}}
-\quad\Longrightarrow\quad
-v_\text{o}(t) = 1 - e^{-t/(RC)} \quad (t \ge 0).
+\begin{aligned}
+V_\text{o}(s) &= \frac{1}{RCs + 1}\cdot\frac{1}{s} = \frac{1}{s} - \frac{1}{s + \frac{1}{RC}} \\
+\Longrightarrow\quad v_\text{o}(t) &= 1 - e^{-t/(RC)} \quad (t \ge 0).
+\end{aligned}
 $$ {#eq-u6-rc-step}
 At first the capacitor is empty, so its voltage is zero and the whole input appears across the resistor, which drives the largest current.
 As the capacitor charges, its voltage rises toward the input, so the voltage across the resistor falls and the current dies away.
@@ -759,9 +761,10 @@ Substitute your $I_\text{c}$ from Step 1 into the right loop equation, and solve
 ::: {.answer}
 Substituting $I_\text{c}$ into the right loop equation and solving for $I_\text{b}$ gives
 $$
-\frac{1}{C_1s}I_\text{b} = \left(R + \frac{1}{C_2s}\right)C_2sV_\text{out} = (C_2Rs + 1)V_\text{out}
-\quad\Longrightarrow\quad
-I_\text{b} = C_1s(C_2Rs + 1)V_\text{out}.
+\begin{aligned}
+\frac{1}{C_1s}I_\text{b} &= \left(R + \frac{1}{C_2s}\right)C_2sV_\text{out} = (C_2Rs + 1)V_\text{out} \\
+\Longrightarrow\quad I_\text{b} &= C_1s(C_2Rs + 1)V_\text{out}.
+\end{aligned}
 $$
 :::
 
@@ -789,7 +792,10 @@ V_\text{in} = (C_2Rs + 1)V_\text{out} + \big(C_1s(C_2Rs + 1) + C_2s\big)Ls\,V_\t
 $$
 Expanding and dividing gives the transfer function,
 $$
-\frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{C_1C_2LRs^3 + (C_1 + C_2)Ls^2 + C_2Rs + 1}.
+\begin{aligned}
+&\frac{V_\text{out}(s)}{V_\text{in}(s)} \\
+&\quad = \frac{1}{C_1C_2LRs^3 + (C_1 + C_2)Ls^2 + C_2Rs + 1}.
+\end{aligned}
 $$ {#eq-u6-twoloop}
 
 We can now apply the three checks.
@@ -875,14 +881,18 @@ The second stage is in parallel with $C_1$, so a current divider splits the curr
 To find the transfer function, label the current $I_1$ through $R_1$, the current $I_2$ through $C_1$, and the current $I_3$ through the second stage, so the node law at the top of $C_1$ gives $I_1 = I_2 + I_3$.
 The second stage is in parallel with $C_1$, so the current divider splits $I_1$ in proportion to the *other* branch's impedance,
 $$
-I_2 = \frac{\frac{1}{C_2s} + R_2}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1,
-\qquad
-I_3 = \frac{\frac{1}{C_1s}}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1.
+\begin{aligned}
+I_2 &= \frac{\frac{1}{C_2s} + R_2}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1, \\
+I_3 &= \frac{\frac{1}{C_1s}}{\frac{1}{C_1s} + \frac{1}{C_2s} + R_2}I_1.
+\end{aligned}
 $$
 The loop law around the left loop gives $V_\text{in} = R_1I_1 + \frac{1}{C_1s}I_2$, and the output is $V_\text{out} = \frac{1}{C_2s}I_3$.
 Since both are multiples of $I_1$, it cancels from their ratio,
 $$
-\frac{V_\text{out}(s)}{V_\text{in}(s)} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
+\begin{aligned}
+&\frac{V_\text{out}(s)}{V_\text{in}(s)} \\
+&= \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2 + R_1C_2)s + 1}.
+\end{aligned}
 $$ {#eq-u6-loaded}
 :::
 
@@ -891,7 +901,10 @@ $$ {#eq-u6-loaded}
 ::: {.answer}
 Multiplying the two stages' transfer functions would instead give
 $$
-\frac{1}{R_1C_1s + 1}\cdot\frac{1}{R_2C_2s + 1} = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2)s + 1},
+\begin{aligned}
+&\frac{1}{R_1C_1s + 1}\cdot\frac{1}{R_2C_2s + 1} \\
+&\quad = \frac{1}{R_1R_2C_1C_2s^2 + (R_1C_1 + R_2C_2)s + 1},
+\end{aligned}
 $$
 which misses the term $R_1C_2s$.
 :::
@@ -1052,7 +1065,10 @@ For the limits, recall that a capacitor acts as an open circuit at low frequenci
 ::: {.answer}
 The capacitor and $R_2$ in series form one impedance, $Z(s) = R_2 + \frac{1}{Cs}$, and the voltage divider gives
 $$
-\frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{Z}{R_1 + Z} = \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} = \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
+\begin{aligned}
+\frac{V_\text{o}(s)}{V_\text{i}(s)} = \frac{Z}{R_1 + Z} &= \frac{R_2 + \frac{1}{Cs}}{R_1 + R_2 + \frac{1}{Cs}} \\
+&= \frac{R_2Cs + 1}{(R_1 + R_2)Cs + 1}.
+\end{aligned}
 $$ {#eq-u6-twores}
 This circuit has a zero as well as a pole.
 At low frequencies it passes the input unchanged, and at high frequencies it passes the fraction $R_2/(R_1 + R_2)$.
@@ -1075,9 +1091,10 @@ Divide it by the series impedance $Z(s) = R + Ls$, and invert with partial fract
 When the switch closes at $t = 0$, the battery applies a step of size $V$ to the resistor and inductor in series, whose impedance is $Z(s) = R + Ls$.
 The current is
 $$
-I(s) = \frac{1}{R + Ls}\cdot\frac{V}{s} = \frac{V}{L}\cdot\frac{1}{s\left(s + \frac{R}{L}\right)}
-\quad\Longrightarrow\quad
-i(t) = \frac{V}{R}\left(1 - e^{-(R/L)t}\right).
+\begin{aligned}
+I(s) &= \frac{1}{R + Ls}\cdot\frac{V}{s} = \frac{V}{L}\cdot\frac{1}{s\left(s + \frac{R}{L}\right)} \\
+\Longrightarrow\quad i(t) &= \frac{V}{R}\left(1 - e^{-(R/L)t}\right).
+\end{aligned}
 $$ {#eq-u6-rl}
 Without the inductor, the current would jump to $V/R$ at once.
 The inductor resists the change, so the current rises with the time constant $L/R$.
@@ -1338,20 +1355,15 @@ analog = {
 }
 ```
 
-:::: {layout-ncol=2}
-::::: {}
 ```{ojs}
 //| echo: false
 cartA = smdSchematic({ width: 520, pxPerMeter: 60, uMax: 4 })
 ```
-:::::
-::::: {}
+
 ```{ojs}
 //| echo: false
 loopA = rlcLoopSchematic({ qMax: 1.6, iMax: 1.5 })
 ```
-:::::
-::::
 
 ```{ojs}
 //| echo: false
@@ -1583,7 +1595,10 @@ Write the back EMF in terms of $\Theta$.
 ::: {.answer}
 The loop law around the armature circuit gives
 $$
-V_\text{a} = (L_\text{a}s + R_\text{a})I_\text{a} + V_\text{b} = (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
+\begin{aligned}
+V_\text{a} &= (L_\text{a}s + R_\text{a})I_\text{a} + V_\text{b} \\
+&= (L_\text{a}s + R_\text{a})I_\text{a} + K_\text{b}s\Theta.
+\end{aligned}
 $$ {#eq-u6-armature}
 :::
 
@@ -1652,9 +1667,10 @@ $$
 $$
 For a step input $V_\text{a}(s) = V/s$, partial fractions give
 $$
-\Omega(s) = \frac{K_\text{m}V}{s(T_\text{m}s + 1)}
-\quad\Longrightarrow\quad
-\omega(t) = K_\text{m}V\left(1 - e^{-t/T_\text{m}}\right),
+\begin{aligned}
+\Omega(s) &= \frac{K_\text{m}V}{s(T_\text{m}s + 1)} \\
+\Longrightarrow\quad \omega(t) &= K_\text{m}V\left(1 - e^{-t/T_\text{m}}\right),
+\end{aligned}
 $$ {#eq-u6-motor-step}
 so the speed rises to the constant $K_\text{m}V$ with the time constant $T_\text{m}$, as expected.
 :::

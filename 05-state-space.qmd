@@ -99,8 +99,8 @@ Since $B$ has zeros in these rows, the arrows change only the velocity.
 [Demo 5.1: fly through the hoops]{.demo-title}
 
 Fly through the four hoops in order and land on the pad, as fast as you can without crashing.
-Landing faster than 2.5 m/s is a crash.
-Because the arrows change only the velocity, the drone cannot stop where you want it to, so you have to brake before you arrive.
+Hitting a hoop or its pole is a crash, and so is landing faster than 2.5 m/s.
+The drone keeps moving after you release an arrow, so brake before you arrive.
 Your best run stays on the screen as a dashed line.
 
 ```{ojs}
@@ -330,12 +330,13 @@ $$
 which in matrix form is
 
 $$
+\begin{aligned}
 \begin{bmatrix} \dot{x}_1 \\ \dot{x}_2 \end{bmatrix}
-= \underbrace{\begin{bmatrix} 0 & 1 \\ -k/m & -b/m \end{bmatrix}}_{A}
+&= \underbrace{\begin{bmatrix} 0 & 1 \\ -k/m & -b/m \end{bmatrix}}_{A}
 \begin{bmatrix} x_1 \\ x_2 \end{bmatrix}
-+ \underbrace{\begin{bmatrix} 0 \\ 1/m \end{bmatrix}}_{B} u ,
-\qquad
-y = \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{C} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} + \underbrace{0}_{D}\,u .
++ \underbrace{\begin{bmatrix} 0 \\ 1/m \end{bmatrix}}_{B} u , \\
+y &= \underbrace{\begin{bmatrix} 1 & 0 \end{bmatrix}}_{C} \begin{bmatrix} x_1 \\ x_2 \end{bmatrix} + \underbrace{0}_{D}\,u .
+\end{aligned}
 $$ {#eq-ss-smd}
 :::
 
@@ -435,14 +436,13 @@ We call them $z = (z_1, z_2, z_3, z_4) = (x_1, \dot{x}_1, x_2, \dot{x}_2)$, usin
 The state equation is
 
 $$
-\frac{d}{dt}\begin{bmatrix} z_1 \\ z_2 \\ z_3 \\ z_4 \end{bmatrix}
+\dot{z}
 = \begin{bmatrix}
 0 & 1 & 0 & 0 \\
 -\frac{k_1 + k_2}{m_1} & -\frac{b}{m_1} & \frac{k_2}{m_1} & \frac{b}{m_1} \\
 0 & 0 & 0 & 1 \\
 \frac{k_2}{m_2} & \frac{b}{m_2} & -\frac{k_2}{m_2} & -\frac{b}{m_2}
-\end{bmatrix}
-\begin{bmatrix} z_1 \\ z_2 \\ z_3 \\ z_4 \end{bmatrix}
+\end{bmatrix} z
 + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \end{bmatrix} u .
 $$ {#eq-two-carts}
 
@@ -678,18 +678,17 @@ $$
 $$
 
 so the force on $m_1$ equals the force in the spring $k_2$, as expected, since the net force on the massless point is zero.
-The state-space model is
+With the state $z = (x_1, \dot{x}_1, x_2, x_3, \dot{x}_3)$, the state-space model is
 
 $$
-\frac{d}{dt}\begin{bmatrix} x_1 \\ \dot{x}_1 \\ x_2 \\ x_3 \\ \dot{x}_3 \end{bmatrix}
+\dot{z}
 = \begin{bmatrix}
 0 & 1 & 0 & 0 & 0 \\
 0 & 0 & -\frac{k_2}{m_1} & \frac{k_2}{m_1} & 0 \\
 \frac{k_1}{b} & 1 & -\frac{k_1 + k_2}{b} & \frac{k_2}{b} & 0 \\
 0 & 0 & 0 & 0 & 1 \\
 0 & 0 & \frac{k_2}{m_3} & -\frac{k_2}{m_3} & 0
-\end{bmatrix}
-\begin{bmatrix} x_1 \\ \dot{x}_1 \\ x_2 \\ x_3 \\ \dot{x}_3 \end{bmatrix}
+\end{bmatrix} z
 + \begin{bmatrix} 0 \\ 0 \\ 0 \\ 0 \\ \frac{1}{m_3} \end{bmatrix} u .
 $$ {#eq-massless}
 :::
@@ -908,14 +907,20 @@ The same steps work for the vector equation $\dot{x} = Ax$, with the scalar $a$ 
 The result defines the [matrix exponential]{.def},
 
 $$
-e^{At} = I + At + \frac{1}{2!}A^2t^2 + \cdots + \frac{1}{k!}A^k t^k + \cdots = \sum_{k=0}^{\infty}\frac{1}{k!}A^k t^k ,
+\begin{aligned}
+e^{At} &= I + At + \frac{1}{2!}A^2t^2 + \cdots + \frac{1}{k!}A^k t^k + \cdots \\
+&= \sum_{k=0}^{\infty}\frac{1}{k!}A^k t^k ,
+\end{aligned}
 $$ {#eq-expm-series}
 
 which is an $n \times n$ matrix called the [state transition matrix]{.def}, since multiplying the state at time 0 by $e^{At}$ gives the state at time $t$.
 Differentiating the series term by term shows that it solves the state equation:
 
 $$
-\frac{d}{dt}e^{At} = A + \frac{2}{2!}A^2 t + \cdots + \frac{k}{k!}A^k t^{k-1} + \cdots = A\left(I + At + \cdots + \frac{1}{(k-1)!}A^{k-1}t^{k-1} + \cdots\right) = Ae^{At} .
+\begin{aligned}
+\frac{d}{dt}e^{At} &= A + \frac{2}{2!}A^2 t + \cdots + \frac{k}{k!}A^k t^{k-1} + \cdots \\
+&= A\left(I + At + \cdots + \frac{1}{(k-1)!}A^{k-1}t^{k-1} + \cdots\right) = Ae^{At} .
+\end{aligned}
 $$
 
 The series always converges, but it needs more terms as $t$ grows, so it is rarely a good way to compute $e^{At}$.
@@ -1028,8 +1033,10 @@ For a $2 \times 2$ matrix, swap the diagonal entries, negate the off-diagonal en
 
 ::: {.answer}
 $$
-sI - A = \begin{bmatrix} s & -1 \\ 0 & s + 2 \end{bmatrix}, \qquad
-(sI - A)^{-1} = \frac{1}{s(s + 2)}\begin{bmatrix} s + 2 & 1 \\ 0 & s \end{bmatrix} = \begin{bmatrix} \frac{1}{s} & \frac{1}{s(s + 2)} \\ 0 & \frac{1}{s + 2} \end{bmatrix} .
+\begin{aligned}
+sI - A &= \begin{bmatrix} s & -1 \\ 0 & s + 2 \end{bmatrix}, \\
+(sI - A)^{-1} &= \frac{1}{s(s + 2)}\begin{bmatrix} s + 2 & 1 \\ 0 & s \end{bmatrix} = \begin{bmatrix} \frac{1}{s} & \frac{1}{s(s + 2)} \\ 0 & \frac{1}{s + 2} \end{bmatrix} .
+\end{aligned}
 $$
 :::
 
@@ -1377,14 +1384,16 @@ The point $x_3$ is massless, so it needs only one state.
 The state vector is $q = (x_1, \dot{x}_1, x_2, \dot{x}_2, x_3)$, with
 
 $$
-\dot{q} = \begin{bmatrix}
+\begin{aligned}
+\dot{q} &= \begin{bmatrix}
 0 & 1 & 0 & 0 & 0 \\
 -\frac{3k}{m_1} & 0 & \frac{2k}{m_1} & 0 & \frac{k}{m_1} \\
 0 & 0 & 0 & 1 & 0 \\
 \frac{2k}{m_2} & 0 & -\frac{4k}{m_2} & 0 & 0 \\
 \frac{k}{b} & 0 & 0 & 0 & -\frac{k}{b}
-\end{bmatrix} q + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \\ 0 \end{bmatrix} u, \qquad
-x_2 = \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \end{bmatrix} q .
+\end{bmatrix} q + \begin{bmatrix} 0 \\ \frac{1}{m_1} \\ 0 \\ 0 \\ 0 \end{bmatrix} u, \\
+x_2 &= \begin{bmatrix} 0 & 0 & 1 & 0 & 0 \end{bmatrix} q .
+\end{aligned}
 $$
 :::
 
@@ -1463,13 +1472,15 @@ and the second gives $Y(s) = N(s)V(s)$, or $y = b_{n-1}v^{(n-1)} + \cdots + b_1\
 With the state $z = \left(v, \dot{v}, \ldots, v^{(n-1)}\right)$, these become
 
 $$
-\dot{z} = \begin{bmatrix}
+\begin{aligned}
+\dot{z} &= \begin{bmatrix}
 0 & 1 & 0 & \cdots & 0 \\
 \vdots & & \ddots & & \vdots \\
 0 & 0 & \cdots & 0 & 1 \\
 -a_0 & -a_1 & \cdots & -a_{n-2} & -a_{n-1}
-\end{bmatrix} z + \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix} u, \qquad
-y = \begin{bmatrix} b_0 & b_1 & \cdots & b_{n-1} \end{bmatrix} z .
+\end{bmatrix} z + \begin{bmatrix} 0 \\ \vdots \\ 0 \\ 1 \end{bmatrix} u, \\
+y &= \begin{bmatrix} b_0 & b_1 & \cdots & b_{n-1} \end{bmatrix} z .
+\end{aligned}
 $$ {#eq-companion}
 
 For example, $G(s) = (s + 3)/(s^2 + 3s + 2)$ has the companion form $A = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}$, $B = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$, and $C = \begin{bmatrix} 3 & 1 \end{bmatrix}$.
@@ -1490,7 +1501,10 @@ This change of coordinates is called a [similarity transform]{.def}.
 It changes the state but not the relationship between the input and the output, since
 
 $$
-\hat{C}\left(sI - \hat{A}\right)^{-1}\hat{B} + D = CP\left(P^{-1}(sI - A)P\right)^{-1}P^{-1}B + D = C(sI - A)^{-1}B + D .
+\begin{aligned}
+\hat{C}\left(sI - \hat{A}\right)^{-1}\hat{B} + D &= CP\left(P^{-1}(sI - A)P\right)^{-1}P^{-1}B + D \\
+&= C(sI - A)^{-1}B + D .
+\end{aligned}
 $$
 
 We often change coordinates in mechanics.
@@ -1579,8 +1593,10 @@ Both are negative, so the system is stable.
 For a matrix in companion form, $v = (1, \lambda)$ is an eigenvector for each eigenvalue $\lambda$, so
 
 $$
-P = \begin{bmatrix} 1 & 1 \\ -1 & -2 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 2 & 1 \\ -1 & -1 \end{bmatrix}, \qquad
-\hat{A} = P^{-1}AP = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix} .
+\begin{aligned}
+P &= \begin{bmatrix} 1 & 1 \\ -1 & -2 \end{bmatrix}, \qquad P^{-1} = \begin{bmatrix} 2 & 1 \\ -1 & -1 \end{bmatrix}, \\
+\hat{A} &= P^{-1}AP = \begin{bmatrix} -1 & 0 \\ 0 & -2 \end{bmatrix} .
+\end{aligned}
 $$
 :::
 

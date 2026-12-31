@@ -512,7 +512,7 @@ export function bodePlot({ w, mag, phase, width = 420, height = 380, magDomain =
   svg.style.display = "block";
   wrap.appendChild(svg);
   el("title", {}, svg).textContent = "Bode plot: magnitude in decibels above, phase in degrees below, against frequency on a log scale";
-  const ml = 58, mr = 14, gap = 34, top = 10, bottom = 42;
+  const ml = 76, mr = 24, gap = 34, top = 14, bottom = 50;
   const ih = (height - top - bottom - gap) / 2, iw = width - ml - mr;
   const lw0 = Math.log10(w[0]), lw1 = Math.log10(w[w.length - 1]);
   const sx = (v) => ml + ((Math.log10(v) - lw0) / (lw1 - lw0)) * iw;
@@ -571,7 +571,7 @@ export function bodePlot({ w, mag, phase, width = 420, height = 380, magDomain =
       el("circle", { cx: x, cy: Ph.sy(wrapped ? 180 : -180), r: 4.5, fill: C.purple, stroke: C.white, "stroke-width": 1.5 }, Ph.g);
       const yA = M.sy(0), yB = M.sy(Math.max(M.lo, Math.min(M.hi, magAt)));
       el("line", { x1: x, x2: x, y1: yB, y2: yA, stroke: C.purple, "stroke-width": 3, "marker-end": Math.abs(yB - yA) > 12 ? head : null }, M.g);
-      sansText(svg, x + 6, Math.min(M.y0 + ih - 10, Math.max(M.y0 + 10, (yA + yB) / 2)), `GM = ${fmtm(m.gm)} dB`, { size: 12, color: C.purple, weight: 700 });
+      sansText(svg, x > ml + 0.6 * iw ? x - 8 : x + 6, Math.min(M.y0 + ih - 10, Math.max(M.y0 + 9, Math.abs(yB - yA) > 24 ? (yA + yB) / 2 : Math.min(yA, yB) - 9)), `GM = ${fmtm(m.gm)} dB`, { size: 12, anchor: x > ml + 0.6 * iw ? "end" : "start", color: C.purple, weight: 700 });
     }
   }
   // Hover readout.

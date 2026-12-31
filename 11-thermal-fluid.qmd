@@ -90,7 +90,7 @@ Press *Start the night*, and switch the furnace on and off to keep the indoor ai
 The outdoor temperature falls all night, and a cold front arrives around 1 am.
 Watch the dashed wall temperature as well as the air temperature.
 As the walls cool, the air loses heat to them faster, so the furnace must run longer to hold the same air temperature.
-Notice that when you switch the furnace off, the air starts to cool at once, without coasting past the temperature where you switched it.
+When you switch the furnace off, the air starts to cool immediately, so its temperature does not overshoot.
 Then check the thermostat box, which turns the furnace on below 20 °C and off above 21 °C, and compare its score and its energy with yours.
 @sec-u11-house builds the model behind this demo.
 
@@ -774,7 +774,7 @@ vessel11 = {
 
 ```{ojs}
 //| echo: false
-timePlot({ series: [{ t: vessel11.t, y: vessel11.pBar, name: "p_o", color: C.blue }], ylabel: "rise in vessel pressure (bar)", height: 200, legend: false, directLabels: false, yDomain: [0, 1.05] })
+timePlot({ series: [{ t: vessel11.t, y: vessel11.pBar, name: "p_o", color: C.blue }], ylabel: "pressure rise (bar)", height: 200, legend: false, directLabels: false, yDomain: [0, 1.05] })
 ```
 
 ```{ojs}
@@ -947,9 +947,10 @@ Heat leaves through the walls, roof, windows, and leaks to the outdoor air at $\
 A heater adds the heat flow $q_\text{h}$.
 The energy balance is
 $$
-C\dot{\theta} = q_\text{h} - \frac{\theta - \theta_\text{a}}{R}
-\qquad\Longrightarrow\qquad
-RC\,\dot{\theta} + \theta = Rq_\text{h} + \theta_\text{a}.
+\begin{aligned}
+C\dot{\theta} &= q_\text{h} - \frac{\theta - \theta_\text{a}}{R} \\
+\Longrightarrow\quad RC\,\dot{\theta} + \theta &= Rq_\text{h} + \theta_\text{a}.
+\end{aligned}
 $$ {#eq-u11-house}
 With a constant heater and outdoor temperature, the house settles at $\theta = \theta_\text{a} + Rq_\text{h}$, with the time constant $RC$.
 A house that loses 200 W per degree of difference has $R = 0.005$ K/W, so a 4 kW heater holds it 20 °C above the outdoor air.
@@ -961,9 +962,10 @@ A two-node model gives the air the capacitance $C_\text{a}$ at the temperature $
 Heat flows from the air to the walls through $R_1$, and from the walls to the outdoors through $R_2$, as @fig-u11-house-circuit shows.
 The energy balances of the two nodes are
 $$
-C_\text{a}\dot{\theta} = q_\text{h} - \frac{\theta - \theta_\text{w}}{R_1},
-\qquad
-C_\text{w}\dot{\theta}_\text{w} = \frac{\theta - \theta_\text{w}}{R_1} - \frac{\theta_\text{w} - \theta_\text{a}}{R_2}.
+\begin{aligned}
+C_\text{a}\dot{\theta} &= q_\text{h} - \frac{\theta - \theta_\text{w}}{R_1}, \\
+C_\text{w}\dot{\theta}_\text{w} &= \frac{\theta - \theta_\text{w}}{R_1} - \frac{\theta_\text{w} - \theta_\text{a}}{R_2}.
+\end{aligned}
 $$ {#eq-u11-house-two}
 This is a second-order state-space model, as in @sec-ss, with two real poles.
 One pole is fast and describes how the air warms to match the walls.

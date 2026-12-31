@@ -75,7 +75,7 @@ export function truckDemo({ width = 640, height = 250 } = {}) {
   const ground = el("path", { fill: C.gold_pale, stroke: C.gold_dark, "stroke-width": 2 }, svg);
   const flag = el("g", {}, svg);
   el("line", { x1: 0, y1: 0, x2: 0, y2: -70, stroke: C.black, "stroke-width": 2 }, flag);
-  el("path", { d: "M0,-70 H34 V-50 H0 Z", fill: C.correct }, flag);
+  el("path", { d: "M0,-70 H54 V-50 H0 Z", fill: C.correct }, flag);
   sansText(flag, 4, -60, "finish", { size: 13, color: C.white, weight: 700 });
   const startMark = el("line", { y1: 0, y2: -30, stroke: C.gray, "stroke-width": 2, "stroke-dasharray": "4,3" }, svg);
 
@@ -117,7 +117,7 @@ export function truckDemo({ width = 640, height = 250 } = {}) {
   sansText(plot, px0 + 8, PY(-1) + 12, "below −1 g, the bed drops away and the crate flies", { size: 13, color: C.orange });
   for (let x = 0; x <= L; x += 20) sansText(plot, PX(x), py1 + 14, `${x}`, { anchor: "middle", size: 13, color: C.gray });
   sansText(plot, px1, py1 + 30, "distance (m)", { anchor: "end", size: 13, color: C.gray });
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "bed accel. (g)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "bed accel. (g)";
   const ghost = el("path", { fill: "none", stroke: C.gray, "stroke-width": 1.2, opacity: 0.7 }, plot);
   const trace = el("path", { fill: "none", stroke: C.blue, "stroke-width": 1.8 }, plot);
 

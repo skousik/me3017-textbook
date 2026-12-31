@@ -362,8 +362,10 @@ y(t) = |G(j\omega)|\,A\sin\big(\omega t + \angle G(j\omega)\big).
 $$ {#eq-u8-ss}
 In other words, the gain is the magnitude of $G(j\omega)$, and the phase is its angle,
 $$
-\frac{B}{A} = |G(j\omega)| = \frac{|Y(j\omega)|}{|U(j\omega)|}, \qquad
-\varphi = \angle G(j\omega) = \operatorname{atan2}\big(\operatorname{Im} G(j\omega),\ \operatorname{Re} G(j\omega)\big).
+\begin{aligned}
+\frac{B}{A} &= |G(j\omega)| = \frac{|Y(j\omega)|}{|U(j\omega)|}, \\
+\varphi &= \angle G(j\omega) = \operatorname{atan2}\big(\operatorname{Im} G(j\omega),\ \operatorname{Re} G(j\omega)\big).
+\end{aligned}
 $$ {#eq-u8-gain-phase}
 The four-quadrant arctangent $\operatorname{atan2}$ is the angle of the point $(\operatorname{Re} G, \operatorname{Im} G)$ in the complex plane (@sec-complex).
 The ordinary $\tan^{-1}(\operatorname{Im}/\operatorname{Re})$ gives the same angle only when the real part is positive, so watch the quadrant when $\operatorname{Re} G(j\omega) < 0$.
@@ -402,8 +404,10 @@ The real pole at $-1$ gets a constant numerator, and the imaginary pair $\pm j\o
 ::: {.answer}
 The output's transform, expanded in partial fractions as in @sec-pfe, is
 $$
-Y(s) = \frac{1}{s+1}\cdot\frac{\omega}{s^2 + \omega^2} = \frac{a}{s+1} + \frac{bs + c}{s^2 + \omega^2},
-\qquad a = c = \frac{\omega}{1+\omega^2},\quad b = -\frac{\omega}{1+\omega^2}.
+\begin{aligned}
+Y(s) &= \frac{1}{s+1}\cdot\frac{\omega}{s^2 + \omega^2} = \frac{a}{s+1} + \frac{bs + c}{s^2 + \omega^2}, \\
+a &= c = \frac{\omega}{1+\omega^2}, \qquad b = -\frac{\omega}{1+\omega^2}.
+\end{aligned}
 $$
 :::
 
@@ -428,8 +432,10 @@ Before you look, predict the gain and the phase at very low and very high freque
 ::: {.answer}
 The sinusoidal transfer function gives the same numbers directly, since
 $$
-|G(j\omega)| = \frac{1}{|j\omega + 1|} = \frac{1}{\sqrt{1+\omega^2}}, \qquad
-\angle G(j\omega) = \angle 1 - \angle(1 + j\omega) = -\tan^{-1}\omega.
+\begin{aligned}
+|G(j\omega)| &= \frac{1}{|j\omega + 1|} = \frac{1}{\sqrt{1+\omega^2}}, \\
+\angle G(j\omega) &= \angle 1 - \angle(1 + j\omega) = -\tan^{-1}\omega.
+\end{aligned}
 $$
 At low frequencies, the output follows the input with almost no change.
 At $\omega = 1$ rad/s, the gain is $1/\sqrt{2}$ and the output lags by $45°$, as in @fig-u8-gain-phase.
@@ -600,7 +606,10 @@ Partial fractions show that @eq-u8-ss holds for any stable transfer function, be
 ## More info: why the steady state is a sinusoid
 Write the transfer function in terms of its zeros and poles, and the input's transform, as
 $$
-G(s) = K\frac{(s+z_1)(s+z_2)\cdots(s+z_m)}{(s+p_1)(s+p_2)\cdots(s+p_n)}, \qquad U(s) = \frac{A\omega}{s^2 + \omega^2}.
+\begin{aligned}
+G(s) &= K\frac{(s+z_1)(s+z_2)\cdots(s+z_m)}{(s+p_1)(s+p_2)\cdots(s+p_n)}, \\
+U(s) &= \frac{A\omega}{s^2 + \omega^2}.
+\end{aligned}
 $$
 Assume the poles $-p_1, \ldots, -p_n$ are distinct, and that none of them is $\pm j\omega$.
 Since $s^2 + \omega^2 = (s + j\omega)(s - j\omega)$, the partial fraction expansion of the output is
@@ -760,7 +769,10 @@ A pure differentiator amplifies fast noise without limit, which is one reason a 
 **First-order system.**
 For $G(s) = 1/(Ts + 1)$, with time constant $T > 0$, the gain and phase are
 $$
-20\log_{10}|G(j\omega)| = -20\log_{10}\sqrt{(\omega T)^2 + 1}, \qquad \angle G(j\omega) = -\tan^{-1}(\omega T).
+\begin{aligned}
+20\log_{10}|G(j\omega)| &= -20\log_{10}\sqrt{(\omega T)^2 + 1}, \\
+\angle G(j\omega) &= -\tan^{-1}(\omega T).
+\end{aligned}
 $$
 When $\omega T \ll 1$, the gain is about $1$, or 0 dB.
 When $\omega T \gg 1$, the gain is about $1/(\omega T)$, a line falling at −20 dB/decade.
@@ -771,8 +783,10 @@ To sketch it, draw $0°$ up to one decade below the corner, a line falling at �
 **Second-order system.**
 For the standard second-order system of @sec-damping, with natural frequency $\omega_\text{n}$ and damping ratio $\zeta$,
 $$
-G(s) = \frac{\omega_\text{n}^2}{s^2 + 2\zeta\omega_\text{n}s + \omega_\text{n}^2}, \qquad
-G(j\omega) = \frac{1}{\big(1 - (\omega/\omega_\text{n})^2\big) + j\,2\zeta\omega/\omega_\text{n}}.
+\begin{aligned}
+G(s) &= \frac{\omega_\text{n}^2}{s^2 + 2\zeta\omega_\text{n}s + \omega_\text{n}^2}, \\
+G(j\omega) &= \frac{1}{\big(1 - (\omega/\omega_\text{n})^2\big) + j\,2\zeta\omega/\omega_\text{n}}.
+\end{aligned}
 $$
 The numerator $\omega_\text{n}^2$ makes the gain start at 0 dB.
 When $\omega \ll \omega_\text{n}$, the gain is about 0 dB.
@@ -903,7 +917,10 @@ Its gain peaks at $\omega_\text{r} = \omega_\text{n}\sqrt{1 - 2\zeta^2}$ when $\
 Most transfer functions are products and ratios of the basic factors.
 Since the gains in decibels and the phases of factors add,
 $$
-20\log_{10}|G_1G_2| = 20\log_{10}|G_1| + 20\log_{10}|G_2|, \qquad \angle(G_1G_2) = \angle G_1 + \angle G_2,
+\begin{aligned}
+20\log_{10}|G_1G_2| &= 20\log_{10}|G_1| + 20\log_{10}|G_2|, \\
+\angle(G_1G_2) &= \angle G_1 + \angle G_2,
+\end{aligned}
 $$
 we sketch each factor's asymptotes and add them.
 Division becomes subtraction, so the Bode plot of $1/G$ is the plot of $G$ flipped upside down (i.e., reflected across the horizontal axis), in both gain and phase.
@@ -946,8 +963,11 @@ $$
 The factor $10s$ is a differentiator shifted up by 20 dB.
 Its gain crosses 0 dB where $|10j\bar{\omega}| = 1$, which gives
 $$
-20\log_{10}|10j\bar{\omega}| = 20\log_{10}10 + 20\log_{10}\bar{\omega} = 20 + 20\log_{10}\bar{\omega} = 0
-\quad\Longrightarrow\quad \bar{\omega} = 10^{-1}.
+\begin{aligned}
+20\log_{10}|10j\bar{\omega}| &= 20\log_{10}10 + 20\log_{10}\bar{\omega} \\
+&= 20 + 20\log_{10}\bar{\omega} = 0 \\
+\Longrightarrow\quad \bar{\omega} &= 10^{-1}.
+\end{aligned}
 $$
 So the gain of $10s$ rises at +20 dB/decade through 0 dB at $\omega = 0.1$, with phase $+90°$.
 The factor $1/(10s+1)$ has its corner at $\omega = 0.1$ as well, where it starts to fall at −20 dB/decade.

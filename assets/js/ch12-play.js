@@ -91,7 +91,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
   for (let t = 0; t <= tMax; t += 10) sansText(plot, PX(t), py1 + 14, `${t}`, { anchor: "middle", size: 13, color: C.gray });
   sansText(plot, px1, py1 + 28, "time (s)", { anchor: "end", size: 13, color: C.gray });
   sansText(plot, px0 + 8, PY(-soft) + 11, "safe touchdown speed", { size: 13, color: C.correct });
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "speed (m/s)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "speed (m/s)";
   const trace = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2.5 }, plot);
   const ghost = el("path", { fill: "none", stroke: C.gray, "stroke-width": 1.5, "stroke-dasharray": "5,4" }, plot);
 
@@ -123,7 +123,7 @@ export function landerDemo({ width = 640, height = 330 } = {}) {
     autoBtn.classList.toggle("me-play-on", m === "auto");
     gains.style.display = m === "auto" ? "" : "none";
     fireRow.style.display = m === "manual" ? "" : "none";
-    tip.textContent = m === "manual" ? "Hold Fire engine to fire the engine, or click the scene and hold the space bar or the up arrow." : "Choose the gains; the autopilot flies as soon as you change one.";
+    tip.textContent = m === "manual" ? "Hold Fire engine to fire the engine, or click the scene and hold the space bar or the up arrow." : "Choose the gains. The autopilot starts a new flight whenever you change one.";
     lastRun = null;
     restart();
   }

@@ -2,7 +2,7 @@
 // an exact circuit solver, and the circuit builder.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, springPath, fmt, timePlot, planeAxes } from "./me3017.js";
+import { C, LINE, el, mathText, sansText, arrowMarker, nextId, fitText, hatch, breakEdge, springPath, fmt, timePlot, planeAxes } from "./me3017.js";
 import { tf, roots, polyText, stepResponse } from "./tf.js";
 
 // ===========================================================================
@@ -595,9 +595,9 @@ export function label(parent, x, y, text, { size = 17, anchor = "middle", color 
   let i = 0, shifted = false;
   const span = (s, { italic = false, sub = false } = {}) => {
     const sp = el("tspan", { "font-style": italic ? "italic" : "normal" }, t);
-    if (sub && !shifted) { sp.setAttribute("dy", `${0.3 * size}`); sp.setAttribute("font-size", `${0.72 * size}`); shifted = true; }
-    else if (sub) sp.setAttribute("font-size", `${0.72 * size}`);
-    else if (shifted) { sp.setAttribute("dy", `${-0.3 * size}`); shifted = false; }
+    if (sub && !shifted) { sp.setAttribute("dy", "0.42em"); sp.setAttribute("font-size", "72%"); shifted = true; }
+    else if (sub) sp.setAttribute("font-size", "72%");
+    else if (shifted) { sp.setAttribute("dy", "-0.3em"); shifted = false; }
     sp.textContent = s;
   };
   while (i < text.length) {
@@ -617,6 +617,7 @@ export function label(parent, x, y, text, { size = 17, anchor = "middle", color 
     span(text.slice(i, j), { italic: kind });
     i = j;
   }
+  fitText(t, size, parent);
   return t;
 }
 
@@ -1312,17 +1313,17 @@ export function figSources() {
 
 /** Measurement terminals, branch and loop currents, and ground. */
 export function figNotation() {
-  const svg = svgCanvas(680, 175, "Notation: a voltage measured between two terminals, a branch current and a loop current, and the ground symbol");
+  const svg = svgCanvas(680, 188, "Notation: a voltage measured between two terminals, a branch current and a loop current, and the ground symbol");
   // (a) measured voltage
   let x = 80;
   el("path", { d: `M${x},40H${x + 60}M${x},120H${x + 60}`, stroke: INK, "stroke-width": SW }, svg);
-  el("rect", { x: x - 40, y: 30, width: 40, height: 100, fill: C.gold_pale, stroke: INK, "stroke-width": SW }, svg);
-  sansText(svg, x - 20, 80, "circuit", { anchor: "middle", size: 11 });
+  el("rect", { x: x - 60, y: 30, width: 60, height: 100, fill: C.gold_pale, stroke: INK, "stroke-width": SW }, svg);
+  sansText(svg, x - 30, 80, "circuit", { anchor: "middle", size: 11 });
   terminal(svg, x + 60, 40); terminal(svg, x + 60, 120);
   plusMinus(svg, x + 76, 46, x + 76, 116);
   voltArrow(svg, x + 100, 52, 108, "V_{out}", { side: "right" });
-  sansText(svg, x + 40, 150, "measured voltage", { anchor: "middle", size: 12 });
-  sansText(svg, x + 40, 165, "(no current in the leads)", { anchor: "middle", size: 12 });
+  sansText(svg, x + 30, 153, "measured voltage", { anchor: "middle", size: 12 });
+  sansText(svg, x + 30, 172, "(no current in the leads)", { anchor: "middle", size: 12 });
   // (b) branch and loop current
   x = 360;
   const head = arrowMarker(svg, nextId("nb"));
@@ -1355,7 +1356,10 @@ export function figSeriesParallel() {
 }
 function schematicInto(svg, items) {
   const s = schematic(items, { width: 10, height: 10 });
+  const moved = [...s.childNodes].filter((n) => n.tagName !== "title");
   while (s.childNodes.length) { const n = s.firstChild; if (n.tagName === "title") { s.removeChild(n); continue; } svg.appendChild(n); }
+  // The labels were drawn in a temporary canvas, so register them with this one.
+  for (const t of moved) for (const x of t.tagName === "text" ? [t] : t.querySelectorAll?.("text") || []) fitText(x, parseFloat(x.getAttribute("font-size")), svg);
 }
 
 /** Kirchhoff's laws: currents at a node and voltages around a loop. */
@@ -1481,7 +1485,7 @@ function miniSMD(parent, x0, y0, { labels = ["k", "b", "m", "u", "x"] } = {}) {
   const yd = top + cartH - 12;
   el("path", { d: `M${wall},${yd}H${wall + 36}M${wall + 76},${yd - 9}H${wall + 36}V${yd + 9}H${wall + 76}M${wall + 60},${yd - 6}V${yd + 6}M${wall + 60},${yd}H${cartX}`, fill: "none", stroke: INK, "stroke-width": SW }, parent);
   el("rect", { x: cartX, y: top, width: cartW, height: cartH, fill: C.gold_light, stroke: INK, "stroke-width": SW }, parent);
-  for (const cx of [cartX + 16, cartX + cartW - 16]) el("circle", { cx, cy: ground - wr, r: wr, fill: C.gold_light, stroke: INK, "stroke-width": SW }, parent);
+  for (const cx of [cartX + 16, cartX + cartW - 16]) el("circle", { cx, cy: ground - wr, r: wr, fill: C.gold, stroke: INK, "stroke-width": SW }, parent);
   const head = arrowMarker(parent.ownerSVGElement || parent, nextId("ms"));
   el("line", { x1: cartX + cartW, y1: top + cartH / 2, x2: cartX + cartW + 36, y2: top + cartH / 2, stroke: INK, "stroke-width": 1.8, "marker-end": head }, parent);
   el("path", { d: `M${cartX},${top}v-24M${cartX},${top - 16}h30`, stroke: INK, "stroke-width": 1.5, fill: "none" }, parent);
@@ -1537,7 +1541,7 @@ export function figTwoMass({ part = "both" } = {}) {
   label(svg, 65, top + 2, "k"); label(svg, 202, top + 2, "k");
   for (const [x, m, xl] of carts) {
     el("rect", { x, y: top, width: cw, height: ch, fill: C.gold_light, stroke: INK, "stroke-width": SW }, svg);
-    for (const cx of [x + 14, x + cw - 14]) el("circle", { cx, cy: ground - wr, r: wr, fill: C.gold_light, stroke: INK, "stroke-width": SW }, svg);
+    for (const cx of [x + 14, x + cw - 14]) el("circle", { cx, cy: ground - wr, r: wr, fill: C.gold, stroke: INK, "stroke-width": SW }, svg);
     label(svg, x + cw / 2, top + ch / 2 + 1, m, { size: 19 });
     el("path", { d: `M${x + cw / 2},${top}v-26`, stroke: INK, "stroke-width": 1.5 }, svg);
     el("line", { x1: x + cw / 2, y1: top - 18, x2: x + cw / 2 + 28, y2: top - 18, stroke: INK, "stroke-width": 1.5, "marker-end": head }, svg);
@@ -1566,7 +1570,7 @@ export function figTwoMass({ part = "both" } = {}) {
 
 /** Gallery of electromechanical systems that replaces the photos on the Unit 6 slides. */
 export function figGallery() {
-  const svg = svgCanvas(720, 250, "Three electromechanical systems: a wind turbine whose rotor turns a generator, a solenoid valve whose coil pulls a plunger, and a robot whose DC motor turns a wheel");
+  const svg = svgCanvas(720, 262, "Three electromechanical systems: a wind turbine whose rotor turns a generator, a solenoid valve whose coil pulls a plunger, and a robot whose DC motor turns a wheel");
   const s = { stroke: INK, "stroke-width": SW, "stroke-linejoin": "round" };
   const head = arrowMarker(svg, nextId("gal"), C.blue);
   // Wind turbine.
@@ -1586,7 +1590,8 @@ export function figGallery() {
   el("path", { d: `M24,60A34,34 0 0 1 56,26`, fill: "none", stroke: C.blue, "stroke-width": 1.6, "marker-end": head }, g);
   el("path", { d: "M126,190H170", stroke: C.blue, "stroke-width": 1.6, "marker-end": head }, g);
   sansText(g, 174, 190, "grid", { size: 12, color: C.blue });
-  sansText(g, 115, 236, "wind turbine: the rotor turns a generator", { anchor: "middle", size: 12 });
+  sansText(g, 115, 232, "wind turbine: the rotor", { anchor: "middle", size: 12 });
+  sansText(g, 115, 251, "turns a generator", { anchor: "middle", size: 12 });
   // Solenoid valve.
   g = el("g", {}, svg);
   const x0 = 270;
@@ -1598,7 +1603,10 @@ export function figGallery() {
   // The spring hangs from a fixed support, drawn as ground hatching.
   hatch(g, x0 + 36, 18, x0 + 84, 18, "above");
   // Pipe with a seat under the plunger. The fluid is shaded, and the pipe's outer walls are hatched as fixed.
-  el("path", { d: `M${x0 - 20},140H${x0 + 46}V160H${x0 + 74}V140H${x0 + 140}V190H${x0 - 20}Z`, fill: C.blue, "fill-opacity": 0.18, stroke: "none" }, g);
+  // The zigzag ends show that the pipe continues past the drawing on both sides.
+  const cutL = breakEdge(x0 - 20, 190, 140, { n: 5 }), cutR = breakEdge(x0 + 140, 140, 190, { n: 5 });
+  el("path", { d: `M${cutL} H${x0 + 46}V160H${x0 + 74}V140 L${cutR} Z`, fill: C.blue, "fill-opacity": 0.18, stroke: "none" }, g);
+  el("path", { d: `M${cutL} M${cutR}`, fill: "none", ...s }, g);
   hatch(g, x0 - 20, 140, x0 + 46, 140, "above");
   hatch(g, x0 + 74, 140, x0 + 140, 140, "above");
   hatch(g, x0 - 20, 190, x0 + 140, 190, "below");
@@ -1609,7 +1617,8 @@ export function figGallery() {
   drawSource(g, "battery", x0 + 168, 58, 82);
   el("line", { x1: x0 + 104, y1: 120, x2: x0 + 104, y2: 96, stroke: C.blue, "stroke-width": 1.8, "marker-end": head }, g);
   sansText(g, x0 + 110, 116, "pull", { size: 11.5, color: C.blue });
-  sansText(g, x0 + 60, 236, "solenoid valve: a coil pulls a plunger", { anchor: "middle", size: 12 });
+  sansText(g, x0 + 60, 232, "solenoid valve: a coil", { anchor: "middle", size: 12 });
+  sansText(g, x0 + 60, 251, "pulls a plunger", { anchor: "middle", size: 12 });
   // Robot drive.
   g = el("g", {}, svg);
   const xr = 494, yw = 160;
@@ -1631,7 +1640,8 @@ export function figGallery() {
   for (let k = 0; k < 5; k++) { const a = (k * 2 * Math.PI) / 5; el("line", { x1: wc[0], y1: wc[1], x2: wc[0] + 30 * Math.cos(a), y2: wc[1] + 30 * Math.sin(a), stroke: INK, "stroke-width": 1.6 }, g); }
   el("circle", { cx: wc[0], cy: wc[1], r: 5, fill: C.gold, ...s, "stroke-width": 1.4 }, g);
   el("path", { d: `M${wc[0] - 30},${wc[1] - 58}A60,60 0 0 1 ${wc[0] + 36},${wc[1] - 54}`, fill: "none", stroke: C.blue, "stroke-width": 1.6, "marker-end": head }, g);
-  sansText(g, xr + 110, 236, "robot drive: a DC motor turns a wheel", { anchor: "middle", size: 12 });
+  sansText(g, xr + 110, 232, "robot drive: a DC motor", { anchor: "middle", size: 12 });
+  sansText(g, xr + 110, 251, "turns a wheel", { anchor: "middle", size: 12 });
   return svg;
 }
 

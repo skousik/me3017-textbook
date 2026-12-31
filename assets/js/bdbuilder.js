@@ -584,7 +584,7 @@ export function blockDiagramBuilder({ preset = "Single feedback loop" } = {}) {
         } else mathText(g, e.x, e.y + 1, l.n, { anchor: "middle", size: 19 });
         sansText(g, e.x, e.y - BH / 2 - 6, e.name, { anchor: "middle", size: 13, color: C.gray });
       } else {
-        el("circle", { cx: e.x, cy: e.y, r: SR, fill: C.white, stroke: isSel ? C.blue : C.black, "stroke-width": isSel ? 2.6 : 1.75 }, g);
+        el("circle", { cx: e.x, cy: e.y, r: SR, fill: C.summer, stroke: isSel ? C.blue : C.black, "stroke-width": isSel ? 2.6 : 1.75 }, g);
         el("path", { d: `M${e.x - 10},${e.y - 10}L${e.x + 10},${e.y + 10}M${e.x - 10},${e.y + 10}L${e.x + 10},${e.y - 10}`, stroke: C.black, "stroke-width": 1 }, g);
         const connected = new Set(state.wires.filter((w) => w.to === e.id).map((w) => w.port));
         for (const p of SIGNS.sum) {

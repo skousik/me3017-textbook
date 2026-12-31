@@ -114,7 +114,7 @@ export function houseNightDemo({ width = 640, height = 320 } = {}) {
     sansText(plot, px0 - 6, PY(v), `${v}`, { anchor: "end", size: 12, color: C.gray });
   }
   for (let h = 0; h <= 12; h += 3) sansText(plot, PX(h * 3600), py1 + 14, clockText(h * 3600), { anchor: "middle", size: 12, color: C.gray });
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 12, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "temperature (°C)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "temperature (°C)";
   const outPts = [];
   for (let t = 0; t <= HOUSE.night; t += 600) outPts.push([t, outdoor(t)]);
   el("path", { d: pathOf(outPts, PX, PY), fill: "none", stroke: C.purple, "stroke-width": 2 }, plot);

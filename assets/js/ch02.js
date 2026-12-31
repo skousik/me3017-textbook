@@ -1,7 +1,7 @@
 // Chapter 2 (Solving Linear Differential Equations): drawings and helpers for the demos.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, fmt, planeAxes } from "./me3017.js";
+import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, pipe, fmt, planeAxes } from "./me3017.js";
 
 function svgBox(width, height, title) {
   const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
@@ -23,16 +23,16 @@ export function tankSchematic({ width = 640, height = 270 } = {}) {
   const x0 = 220, x1 = 440, yTop = 70, yBot = 236, fullH = yBot - yTop - 8;
   const water = el("rect", { x: x0, width: x1 - x0, fill: C.blue, "fill-opacity": 0.28 }, svg);
   const surface = el("line", { x1: x0, x2: x1, stroke: C.blue, "stroke-width": 2 }, svg);
-  const inStream = el("rect", { fill: C.blue, "fill-opacity": 0.6 }, svg);
+  const inStream = el("path", { fill: "none", stroke: C.blue, "stroke-opacity": 0.6, "stroke-linecap": "butt" }, svg);
   const outStream = el("path", { fill: "none", stroke: C.blue, "stroke-opacity": 0.6, "stroke-linecap": "butt" }, svg);
   // Tank walls and floor.
   el("path", { d: `M${x0},${yTop - 16} L${x0},${yBot} L${x1},${yBot} L${x1},${yTop - 16}`, fill: "none", stroke: C.black, "stroke-width": LINE.schematic + 0.5 }, svg);
   hatch(svg, x0 - 30, yBot + 12, x1 + 120, yBot + 12, "below");
   for (const x of [x0 + 20, x1 - 20]) el("line", { x1: x, x2: x, y1: yBot, y2: yBot + 12, stroke: C.black, "stroke-width": 3 }, svg);
   // Inflow pipe, entering over the left wall.
-  el("rect", { x: 70, y: 30, width: x0 + 26 - 70, height: 16, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, svg);
+  pipe(svg, 74, x0 + 26, 38, 16, { left: "break", right: "rim" });
   // Outflow pipe, leaving through the right wall near the floor.
-  el("rect", { x: x1, y: yBot - 22, width: 70, height: 14, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, svg);
+  pipe(svg, x1, x1 + 70, yBot - 15, 14, { right: "rim" });
   const head = arrowMarker(svg, nextId("tank"));
   el("line", { x1: 92, x2: 150, y1: 22, y2: 22, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, svg);
   mathText(svg, 82, 22, "r", { size: 20, anchor: "end" });
@@ -46,8 +46,8 @@ export function tankSchematic({ width = 640, height = 270 } = {}) {
     surface.setAttribute("y1", level); surface.setAttribute("y2", level);
     surface.setAttribute("visibility", q > 1e-3 ? "visible" : "hidden");
     const wIn = r > 1e-3 ? 2 + 10 * Math.min(1, r / 10) : 0;
-    inStream.setAttribute("x", x0 + 18 - wIn / 2); inStream.setAttribute("width", wIn);
-    inStream.setAttribute("y", 46); inStream.setAttribute("height", Math.max(0, level - 46));
+    inStream.setAttribute("d", `M${x0 + 26},38 Q${x0 + 44},38 ${x0 + 44},64 V${level}`);
+    inStream.setAttribute("stroke-width", wIn);
     const wOut = out > 1e-3 ? 2 + 10 * Math.min(1, out / 15) : 0;
     const xo = x1 + 70, yo = yBot - 15;
     outStream.setAttribute("d", `M${xo},${yo} Q${xo + 18},${yo} ${xo + 22},${yBot + 10}`);
@@ -55,7 +55,7 @@ export function tankSchematic({ width = 640, height = 270 } = {}) {
     outLabel.setAttribute("visibility", wOut ? "visible" : "hidden");
     qLabel.setAttribute("y", Math.min(yBot - 18, (level + yBot) / 2));
     qLabel.setAttribute("visibility", yBot - level > 30 ? "visible" : "hidden");
-    qValue.setAttribute("y", level);
+    qValue.setAttribute("y", Math.min(level, yBot - 40)); // stays above the outflow pipe
     qValue.textContent = `q = ${fmt(q)} L`;
   };
   svg.update({});

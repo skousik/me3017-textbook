@@ -2,7 +2,9 @@
 // Fold the code in every demo by default.
 // MATLAB listings go inside a <details> element.
 // Python editors (created later by quarto-live) keep their header, with the Run button,
-// and hide their editor body until the reader clicks "Show code".
+// and hide their editor body until the reader clicks "Show code". A folded editor in a demo
+// also hides its plot, which usually repeats the demo's own (style/me3017.scss).
+// Pressing "Run Code" unfolds the editor, so that its plot shows.
 (function () {
   const chevron = '<svg class="me-fold-chevron" width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 2.5 10.5 8 5 13.5 3.9 12.4 8.3 8 3.9 3.6z"/></svg>';
 
@@ -39,11 +41,23 @@
       btn.innerHTML = `${chevron}<span>${folded ? "Show code" : "Hide code"}</span>`;
       btn.setAttribute("aria-expanded", String(!folded));
     };
-    btn.addEventListener("click", () => {
+    const toggle = () => {
       card.classList.toggle("me-folded");
       sync();
       // CodeMirror measures itself on resize; nudge it after unhiding.
       window.dispatchEvent(new Event("resize"));
+    };
+    btn.addEventListener("click", toggle);
+    // quarto-live's "Start Over" button only restores the original code, so name it that.
+    // It is hidden while the code is folded (style/me3017.scss).
+    header.querySelectorAll("button, a").forEach((b) => {
+      if (/Start Over/.test(b.textContent)) {
+        b.classList.add("me-reset-code");
+        b.title = "Undo your edits to the code";
+        const walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace("Start Over", "Reset code");
+      }
+      if (/Run Code/.test(b.textContent)) b.addEventListener("click", () => { if (card.classList.contains("me-folded")) toggle(); });
     });
     sync();
     const left = header.firstElementChild || header;

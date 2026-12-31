@@ -251,7 +251,7 @@ export function statePlane({ width = 400, height = 340, xDomain = [-2.5, 2.5], y
 function cart(g, x, top, w, h, label, ground) {
   const wheelR = 10;
   el("rect", { x, y: top, width: w, height: h, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, g);
-  for (const cx of [x + 22, x + w - 22]) el("circle", { cx, cy: ground - wheelR, r: wheelR, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, g);
+  for (const cx of [x + 22, x + w - 22]) el("circle", { cx, cy: ground - wheelR, r: wheelR, fill: C.gold, stroke: C.black, "stroke-width": LINE.schematic }, g);
   mathText(g, x + w / 2, top + h / 2 + 2, label, { size: 24 });
 }
 
@@ -282,6 +282,7 @@ export function twoCartSchematic({ width = 640, height = 200, pxPerMeter = 80, u
   const headB = arrowMarker(svg, nextId("tcB"), C.blue);
   const ground = height - 26, wallX = 40, w = 96, h = 62, top = ground - 20 - h;
   const rest1 = 200, rest2 = 420, yS = top + 18, yD = top + h - 16;
+  const y1 = top + h / 2, yU = top + 9; // the spring k1 at the middle of cart 1, and the force u above it
   hatch(svg, wallX, top - 24, wallX, ground, "left");
   hatch(svg, wallX - 10, ground, width - 20, ground, "below");
   const s1 = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic }, svg);
@@ -290,16 +291,17 @@ export function twoCartSchematic({ width = 640, height = 200, pxPerMeter = 80, u
   const c1 = el("g", {}, svg), c2 = el("g", {}, svg);
   cart(c1, 0, top, w, h, "m₁", ground); cart(c2, 0, top, w, h, "m₂", ground);
   marker(c1, 0, top, "x₁", head); marker(c2, 0, top, "x₂", head);
-  const force = el("line", { y1: yD, y2: yD, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
-  const fLabel = mathText(svg, 0, yD - 14, "u", { size: 19, color: C.blue });
-  mathText(svg, 120, yS - 22, "k₁", { size: 19 });
+  const force = el("line", { y1: yU, y2: yU, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
+  const fLabel = mathText(svg, 0, yU - 15, "u", { size: 19, color: C.blue });
+  const k1L = mathText(svg, 120, y1 + 27, "k₁", { size: 19 });
   const k2L = mathText(svg, 0, yS - 22, "k₂", { size: 19 });
   const bL = mathText(svg, 0, yD + 26, "b", { size: 19 });
   svg.update = ({ x1 = 0, x2 = 0, u = 0 } = {}) => {
     const l1 = rest1 + x1 * pxPerMeter, l2 = rest2 + x2 * pxPerMeter;
     c1.setAttribute("transform", `translate(${l1},0)`);
     c2.setAttribute("transform", `translate(${l2},0)`);
-    s1.setAttribute("d", springPath(wallX, yS, l1, yS, { coils: 6, amp: 10, lead: 14 }));
+    s1.setAttribute("d", springPath(wallX, y1, l1, y1, { coils: 6, amp: 10, lead: 14 }));
+    k1L.setAttribute("x", (wallX + l1) / 2);
     s2.setAttribute("d", springPath(l1 + w, yS, l2, yS, { coils: 5, amp: 10, lead: 14 }));
     dmp.replaceChildren();
     damper(dmp, l1 + w, l2, yD);
@@ -308,7 +310,7 @@ export function twoCartSchematic({ width = 640, height = 200, pxPerMeter = 80, u
     force.setAttribute("visibility", len > 2 ? "visible" : "hidden");
     fLabel.setAttribute("visibility", len > 2 ? "visible" : "hidden");
     const sgn = u >= 0 ? 1 : -1;
-    force.setAttribute("x1", sgn > 0 ? l1 - 6 - len : l1 - 6); force.setAttribute("x2", sgn > 0 ? l1 - 6 : l1 - 6 - len);
+    force.setAttribute("x1", sgn > 0 ? l1 - 2 - len : l1 - 2); force.setAttribute("x2", sgn > 0 ? l1 - 2 : l1 - 2 - len);
     fLabel.setAttribute("x", l1 - 6 - len / 2);
   };
   svg.update({});
@@ -343,7 +345,7 @@ export function masslessChain({ width = 640, height = 190 } = {}) {
   el("line", { x1: xn, y1: top - 26, x2: xn + 36, y2: top - 26, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, svg);
   mathText(svg, xn + 44, top - 26, "x₂", { size: 19, anchor: "start" });
   marker(svg, xm1, top, "x₁", head);
-  el("line", { x1: xm3 - 62, x2: xm3 - 4, y1: yN, y2: yN, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
+  el("line", { x1: xm3 - 62, x2: xm3 - 2, y1: yN, y2: yN, stroke: C.blue, "stroke-width": 2.5, "marker-end": headB }, svg);
   mathText(svg, xm3 - 36, yN - 16, "u", { size: 19, color: C.blue });
   sansText(svg, xn, yN + 26, "massless", { anchor: "middle", size: 11, color: C.gray });
   sansText(svg, xn, yN + 39, "point", { anchor: "middle", size: 11, color: C.gray });

@@ -16,7 +16,7 @@
   <line class="ln" x1="26" y1="24" x2="26" y2="66"/>
   <path class="ln" d="M26,47 H45 L53,31 L62,58 L72,30 L82,58 L90,45 H106"/>
   <text class="math" x="92" y="28" font-size="24">k</text>
-  <line class="dim" x1="27" y1="76" x2="105" y2="76" marker-start="url(#ch03springs-ad)" marker-end="url(#ch03springs-ad)"/>
+  <line class="dim" x1="27" y1="76" x2="105" y2="76" marker-start="url(#ch03springs-ad)" marker-end="url(#ch03springs-ad)" stroke-dasharray="0 5 68 156"/>
   <text class="math" x="66" y="102" font-size="24" text-anchor="middle">ℓ</text>
   <text class="label" x="31" y="124" font-size="15">neutral length</text>
 
@@ -25,8 +25,8 @@
   <line class="ln" x1="26" y1="160" x2="26" y2="202"/>
   <path class="ln" d="M26,183 H57 L69,166 L86,193 L104,165 L117,193 L128,180 H155"/>
   <line class="ln" x1="155" y1="146" x2="155" y2="196"/>
-  <line class="emph" x1="154" y1="157" x2="108" y2="157" marker-end="url(#ch03springs-ae)"/>
-  <line class="dim" x1="27" y1="212" x2="154" y2="212" marker-start="url(#ch03springs-ad)" marker-end="url(#ch03springs-ad)"/>
+  <line class="emph" x1="154" y1="157" x2="108" y2="157" marker-end="url(#ch03springs-ae)" stroke-dasharray="0 0 40 92"/>
+  <line class="dim" x1="27" y1="212" x2="154" y2="212" marker-start="url(#ch03springs-ad)" marker-end="url(#ch03springs-ad)" stroke-dasharray="0 5 117 254"/>
   <text class="math" x="90" y="238" font-size="24" text-anchor="middle">ℓ <tspan class="up">+</tspan> x</text>
   <text class="label" x="31" y="262" font-size="15">stretched length</text>
 
@@ -45,7 +45,7 @@
   <line class="ln" x1="365" y1="112" x2="497" y2="76.6" stroke-width="1.5"/>
   <path class="ln" d="M483,112 A118,118 0 0 0 479,81.5" stroke-width="1.5"/>
   <text class="math" x="488" y="104" font-size="24">θ</text>
-  <path class="emph" d="M322.7,96.6 A45,45 0 0 1 393.9,77.5" marker-end="url(#ch03springs-ae)"/>
+  <path class="emph" d="M322.7,96.6 A45,45 0 0 1 393.9,77.5" marker-end="url(#ch03springs-ae)" stroke-dasharray="0 0 80.4 172.8"/>
   <text class="math" x="334" y="156" font-size="24">k</text>
   <text class="label" font-size="15">
     <tspan x="306" y="212">we usually let neutral rotation</tspan>

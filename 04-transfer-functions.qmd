@@ -29,6 +29,15 @@ A transfer function describes a system once, independent of any particular input
 From it, we can find the system's response to any input, find the value that the response settles to, and check whether the system is stable.
 We then use block diagrams to connect transfer functions into larger systems, such as a plant with a feedback controller.
 
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `feedback`) and, for the symbolic examples, the Symbolic Math Toolbox.
+:::
+
 Engineers identify transfer functions for real machines.
 @sec-tf-def shows several from published research, including one between atmospheric turbulence and an aircraft's motion [@chen1992identification].
 A simple version of that model explains why a plane is bumpier at high speed.
@@ -74,15 +83,6 @@ By the end of this chapter, you should be able to:
 5. decide whether a system is stable from its poles;
 6. draw a block diagram of an ODE model; and
 7. reduce a block diagram to a single transfer function, with block diagram algebra or with intermediate signals.
-
-::: {.callout-tip}
-## How to use the demos in this chapter
-Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
-You can edit the code and press *Run Code* to try your own ideas.
-The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The MATLAB code in this chapter uses the Control System Toolbox (`tf`, `step`, `feedback`) and, for the symbolic examples, the Symbolic Math Toolbox.
-:::
 
 ## Transfer Functions {#sec-tf-def}
 
@@ -223,7 +223,10 @@ $$
 and replacing each $s^k$ with the $k$-th time derivative gives the ODE
 
 $$
-y^{(n)} + a_{n-1}y^{(n-1)} + \cdots + a_1\dot{y} + a_0 y = b_m u^{(m)} + \cdots + b_1\dot{u} + b_0 u .
+\begin{aligned}
+y^{(n)} + a_{n-1}y^{(n-1)} &+ \cdots + a_1\dot{y} + a_0 y \\
+&= b_m u^{(m)} + \cdots + b_1\dot{u} + b_0 u .
+\end{aligned}
 $$ {#eq-tf-to-ode}
 
 For example, $Y(s) = \dfrac{b_1 s + b_0}{s^2 + a_1 s + a_0}\, U(s)$ corresponds to $\ddot{y} + a_1\dot{y} + a_0 y = b_1\dot{u} + b_0 u$.
@@ -281,7 +284,10 @@ Multiply it by $G(s)$, and expand the product in partial fractions with Case 1 o
 For a step of torque $\tau(t) = a\,\mathbf{1}(t)$, $T(s) = a/s$, and partial fractions give
 
 $$
-\Omega(s) = \frac{1}{Js + b}\cdot\frac{a}{s} = \frac{a}{b}\left(\frac{1}{s} - \frac{1}{s + b/J}\right), \qquad \omega(t) = \frac{a}{b}\left(1 - e^{-bt/J}\right) .
+\begin{aligned}
+\Omega(s) &= \frac{1}{Js + b}\cdot\frac{a}{s} = \frac{a}{b}\left(\frac{1}{s} - \frac{1}{s + b/J}\right), \\
+\omega(t) &= \frac{a}{b}\left(1 - e^{-bt/J}\right) .
+\end{aligned}
 $$ {#eq-motor-step}
 
 With $J = 1$, $b = 2$, and $a = 2$, this is $\omega(t) = 1 - e^{-2t}$.
@@ -1173,7 +1179,10 @@ You should get five equations, one for each of $B$, $C$, $D$, $E$, and $F$.
 One equation per block and summer gives
 
 $$
-C = A - F, \qquad D = G_1 C, \qquad E = D - B, \qquad F = G_2 E, \qquad B = G_3 F .
+\begin{gathered}
+C = A - F, \qquad D = G_1 C, \qquad E = D - B, \\
+F = G_2 E, \qquad B = G_3 F .
+\end{gathered}
 $$
 :::
 
@@ -1190,7 +1199,8 @@ Substituting from the output backward,
 $$
 \begin{aligned}
 B &= G_3 G_2 E = G_3 G_2 (D - B) = G_3 G_2 \big(G_1 C - B\big) \\
-&= G_3 G_2 \big(G_1 (A - F) - B\big) = G_3 G_2 \left(G_1 \left(A - \frac{B}{G_3}\right) - B\right) ,
+&= G_3 G_2 \big(G_1 (A - F) - B\big) \\
+&= G_3 G_2 \left(G_1 \left(A - \frac{B}{G_3}\right) - B\right) ,
 \end{aligned}
 $$
 

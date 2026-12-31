@@ -429,9 +429,9 @@ def ground(t, z, c):
 ground.terminal = True
 
 fig, ax = plt.subplots()
-for drag, name, style in [(0.0, "model, no drag", "--"), (c, "with drag", "-")]:
+for drag, name, style, color in [(0.0, "model, no drag", "--", me.ORANGE), (c, "with drag", "-", me.BLUE)]:
     sol = solve_ivp(f, [0, 10], [0, 0, v0, 0], args=(drag,), events=ground, max_step=0.01)
-    ax.plot(sol.y[0], sol.y[1], style, label=f"{name}: lands at x = {sol.y[0, -1]:.1f} m")
+    ax.plot(sol.y[0], sol.y[1], style, color=color, label=f"{name}: lands at x = {sol.y[0, -1]:.1f} m")
 ax.set_xlabel("$x$ (m)")
 ax.set_ylabel("$y$ (m)")
 ax.set_aspect("equal")
@@ -1039,7 +1039,10 @@ Collect the variables in a vector $x = [x_1, x_2, \ldots, x_n]^\top$ and the coe
 Then the linear combination is the dot product $f(x) = a^\top x = a_1 x_1 + \cdots + a_n x_n$, and
 
 $$
-f(c_1 x + c_2 y) = a^\top (c_1 x + c_2 y) = c_1 a^\top x + c_2 a^\top y = c_1 f(x) + c_2 f(y) .
+\begin{aligned}
+f(c_1 x + c_2 y) &= a^\top (c_1 x + c_2 y) = c_1 a^\top x + c_2 a^\top y \\
+&= c_1 f(x) + c_2 f(y) .
+\end{aligned}
 $$
 :::
 

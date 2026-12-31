@@ -367,7 +367,7 @@ export function sPlaneDesign({ width = 400, height = 360, xDomain = [-6, 1], yDo
       el("line", { x1: sx(re), x2: sx(re), y1: sy(y0), y2: sy(y1), stroke: COL.sigma, "stroke-width": 2, "stroke-dasharray": dash }, over);
       if (im > 1e-9) for (const sgn of [1, -1]) el("line", { x1: sx(x0), x2: sx(x1), y1: sy(sgn * im), y2: sy(sgn * im), stroke: COL.wd, "stroke-width": 2, "stroke-dasharray": dash }, over);
       if (guideLabels) {
-        sansText(labels, sx(re) + 5, sy(y0) - 10, "same envelope", { size: 11, color: COL.sigma, weight: 700 });
+        sansText(labels, sx(re) - 5, sy(y0) - 10, "same envelope", { anchor: "end", size: 11, color: COL.sigma, weight: 700 });
         if (im > 1e-9) sansText(labels, sx(x1) - 6, sy(im) - 8, "same frequency", { size: 11, color: COL.wd, weight: 700, anchor: "end" });
         if (wn > 1e-9) {
           const k = 0.6 * Math.min(Math.abs(x0) / Math.max(Math.abs(re), 1e-9), y1 / Math.max(im, 1e-9));

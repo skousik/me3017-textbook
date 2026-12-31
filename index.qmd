@@ -12,6 +12,7 @@ Every page then shows code in that language.
 
 * **Python** runs in your browser, with nothing to install.
   The code cells are linked to the sliders above them, so moving a slider reruns the code with the new values.
+  Press *Show code* to see a cell's code and plot.
   You can edit the code and press *Run Code* to try your own inputs or plots.
   The first run on each page downloads a Python environment, which takes a few seconds.
 * **MATLAB** cannot run inside a web page, so the MATLAB tab shows the same computation with a copy button and an *Open in MATLAB Online* link.

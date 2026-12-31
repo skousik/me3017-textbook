@@ -1,7 +1,7 @@
 // Chapter 4 (Transfer Functions and Block Diagrams): drawings for the demos.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, fmt } from "./me3017.js";
+import { C, LINE, el, mathText, sansText, arrowMarker, nextId, hatch, cartoonHand, fmt } from "./me3017.js";
 
 function svgBox(width, height, title) {
   const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
@@ -49,7 +49,7 @@ export function drawDiagram({ width = 640, height = 200, title = "Block diagram"
     }
   }
   for (const s of sums) {
-    el("circle", { cx: s.x, cy: s.y, r: 10, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, svg);
+    el("circle", { cx: s.x, cy: s.y, r: 10, fill: C.summer, stroke: C.black, "stroke-width": 1.75 }, svg);
     const off = { left: [-16, -11], top: [11, -16], bottom: [11, 20], right: [16, -11] };
     for (const [side, sign] of Object.entries(s.signs || {})) {
       const [dx, dy] = off[side];
@@ -105,7 +105,7 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
   tfBlock(a, "w", "θ");
   sansText(a, 105, 268, "airplane in a gust", { anchor: "middle", size: 13 });
 
-  // Haptic stylus: a two-link device arm holding a pen that a fingertip grips.
+  // Haptic stylus: a two-link device arm holding a pen that a hand grips.
   const h = panel(1);
   hatch(h, 20, 172, 110, 172, "below");
   el("rect", { x: 36, y: 146, width: 50, height: 26, rx: 3, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, h);
@@ -116,11 +116,13 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
   link(61, 146, 84, 84);
   link(84, 84, 140, 70);
   for (const [x, y] of [[61, 146], [84, 84]]) el("circle", { cx: x, cy: y, r: 5, fill: C.joint, stroke: C.black, "stroke-width": 1.5 }, h);
+  // The hand reaches in from the upper right and grips the stylus between its thumb and fingers.
+  const grip = { transform: "translate(153,107) rotate(-122) scale(0.72)" };
+  const thumb = el("g", grip, h);
   // Stylus.
   el("line", { x1: 140, y1: 70, x2: 176, y2: 128, stroke: C.black, "stroke-width": 7, "stroke-linecap": "round" }, h);
   el("line", { x1: 140, y1: 70, x2: 176, y2: 128, stroke: C.white, "stroke-width": 3.5, "stroke-linecap": "round" }, h);
-  // Fingertip pad.
-  el("ellipse", { cx: 172, cy: 104, rx: 13, ry: 8, transform: "rotate(-30 172 104)", fill: C.gold_pale, stroke: C.black, "stroke-width": 1.5 }, h);
+  cartoonHand(el("g", grip, h), { thumbParent: thumb, outline: 2 });
   el("line", { x1: 120, x2: 150, y1: 40, y2: 54, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, h);
   mathText(h, 112, 36, "f", { size: 18 });
   el("line", { x1: 182, x2: 204, y1: 134, y2: 134, stroke: C.orange, "stroke-width": 2, "marker-end": headO }, h);

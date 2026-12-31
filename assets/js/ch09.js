@@ -35,7 +35,7 @@ export function legendRow(items) {
  * receive [x, y] when the reader clicks inside the axes.
  */
 export function xyAxes({ width = 420, height = 300, xDomain = [0, 1], yDomain = [0, 1], xlabel = "x", ylabel = "y",
-  title = "Plot", legend = null, margin = { top: 12, right: 16, bottom: 44, left: 62 } } = {}) {
+  title = "Plot", legend = null, margin = { top: 12, right: 16, bottom: 44, left: 74 } } = {}) {
   const wrap = document.createElement("div");
   wrap.style.maxWidth = `${width}px`;
   wrap.style.position = "relative";
@@ -61,8 +61,8 @@ export function xyAxes({ width = 420, height = 300, xDomain = [0, 1], yDomain = 
   el("line", { x1: m.left, x2: m.left + iw, y1: m.top + ih, y2: m.top + ih, stroke: C.navy }, svg);
   el("line", { x1: m.left, x2: m.left, y1: m.top, y2: m.top + ih, stroke: C.navy }, svg);
   sansText(svg, m.left + iw / 2, height - 6, xlabel, { anchor: "middle", size: 13 });
-  const yl = sansText(svg, 14, m.top + ih / 2, ylabel, { anchor: "middle", size: 13 });
-  yl.setAttribute("transform", `rotate(-90 14 ${m.top + ih / 2})`);
+  const yl = sansText(svg, 11, m.top + ih / 2, ylabel, { anchor: "middle", size: 13 });
+  yl.setAttribute("transform", `rotate(-90 11 ${m.top + ih / 2})`);
   const clipId = nextId("clip9");
   const defs = svg.querySelector("defs") || el("defs", {}, svg);
   el("rect", { x: m.left, y: m.top, width: iw, height: ih }, el("clipPath", { id: clipId }, defs));

@@ -459,9 +459,10 @@ Its linearization at an operating point $(x_0, y_0)$ is the tangent plane there.
 We find it with the same steps as for one variable, using a partial derivative for each variable:
 
 $$
-f(x, y) \approx f(x_0, y_0)
-+ \frac{\partial f}{\partial x}\bigg|_{(x_0, y_0)} (x - x_0)
-+ \frac{\partial f}{\partial y}\bigg|_{(x_0, y_0)} (y - y_0) .
+\begin{aligned}
+f(x, y) &\approx f(x_0, y_0) \\
+&\qquad + \frac{\partial f}{\partial x}\bigg|_{(x_0, y_0)} (x - x_0) + \frac{\partial f}{\partial y}\bigg|_{(x_0, y_0)} (y - y_0) .
+\end{aligned}
 $$ {#eq-u9-lin2}
 
 Each partial derivative is evaluated at the operating point, with both variables set to their operating values.
@@ -667,7 +668,8 @@ $$ {#eq-u9-jac-lin}
 where the matrices $A$ and $B$ are the [Jacobians]{.def term="Jacobian"} of $f$ with respect to the state and the input,
 
 $$
-A = \frac{\partial f}{\partial x}\bigg|_{(x^*, u^*)} =
+\begin{aligned}
+A &= \frac{\partial f}{\partial x}\bigg|_{(x^*, u^*)} =
 \begin{bmatrix}
 (\nabla_x f_1)^\top \\ (\nabla_x f_2)^\top \\ \vdots \\ (\nabla_x f_n)^\top
 \end{bmatrix}
@@ -677,14 +679,14 @@ A = \frac{\partial f}{\partial x}\bigg|_{(x^*, u^*)} =
 \frac{\partial f_2}{\partial x_1} & \frac{\partial f_2}{\partial x_2} & \cdots & \frac{\partial f_2}{\partial x_n} \\
 \vdots & \vdots & \ddots & \vdots \\
 \frac{\partial f_n}{\partial x_1} & \frac{\partial f_n}{\partial x_2} & \cdots & \frac{\partial f_n}{\partial x_n}
-\end{bmatrix} ,
-\qquad
-B = \frac{\partial f}{\partial u}\bigg|_{(x^*, u^*)} =
+\end{bmatrix} , \\
+B &= \frac{\partial f}{\partial u}\bigg|_{(x^*, u^*)} =
 \begin{bmatrix}
 \frac{\partial f_1}{\partial u_1} & \cdots & \frac{\partial f_1}{\partial u_m} \\
 \vdots & \ddots & \vdots \\
 \frac{\partial f_n}{\partial u_1} & \cdots & \frac{\partial f_n}{\partial u_m}
 \end{bmatrix} ,
+\end{aligned}
 $$
 
 with every entry evaluated at $(x^*, u^*)$.
@@ -1036,11 +1038,12 @@ Over a short time step, a solution of $\dot{x} = f(t, x)$ is close to its tangen
 Starting from the initial condition $x_0 = x(0)$ at $t_0 = 0$, it computes
 
 $$
+\begin{gathered}
 x_{n+1} = x_n + \Delta t\, f(t_n, x_n) ,
 \qquad
-t_{n+1} = t_n + \Delta t ,
-\qquad
+t_{n+1} = t_n + \Delta t , \\
 n = 0, 1, 2, \ldots ,
+\end{gathered}
 $$ {#eq-u9-euler}
 
 where $x_n$ approximates $x(t_n)$.

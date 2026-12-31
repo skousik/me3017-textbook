@@ -63,7 +63,7 @@ export function raceDemo({ width = 640, height = 190 } = {}) {
   }
   for (let t = 0; t <= tTop; t += 5) sansText(plot, TX(t), y1 + 14, `${t}`, { anchor: "middle", size: 13, color: C.gray });
   sansText(plot, ax1, y1 + 30, "time (s)", { anchor: "end", size: 13, color: C.gray });
-  el("text", { x: 14, y: (y0 + y1) / 2, transform: `rotate(-90 14 ${(y0 + y1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "speed (m/s)";
+  el("text", { x: 14, y: (y0 + y1) / 2, transform: `rotate(-90 14 ${(y0 + y1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "speed (m/s)";
   const speedLines = [C.navy, C.orange].map((col) => el("path", { fill: "none", stroke: col, "stroke-width": 2.2 }, plot));
 
   const bx0 = 410, bx1 = width - 14, dTop = 9;
@@ -86,7 +86,7 @@ export function raceDemo({ width = 640, height = 190 } = {}) {
   const vsIn = slider(row, "linearize at v* (m/s)", { min: 1, max: 30, step: 0.5, value: 10, format: (v) => v.toFixed(1), onInput: () => restart() });
   const row2 = controlRow(root);
   button(row2, "Race again", () => restart());
-  note(row2, `The engine pushes just hard enough to cruise at ${vCruise} m/s. The race is ${D} m and plays at twice real speed.`);
+  note(row2, `The engine force is the force needed to cruise at ${vCruise} m/s. The race is ${D} m and plays at twice real speed.`);
 
   let st, done;
   function restart() {

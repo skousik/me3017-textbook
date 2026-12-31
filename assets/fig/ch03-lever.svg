@@ -27,14 +27,14 @@
   <!-- angle -->
   <line class="accent" x1="91" y1="75" x2="232" y2="75"/>
   <line class="accent" x1="91" y1="75" x2="227" y2="108.9"/>
-  <path class="accent" d="M207.4,104 A120,120 0 0 0 211,76.5" marker-end="url(#ch03lever-ahb)"/>
+  <path class="accent" d="M207.4,104 A120,120 0 0 0 211,76.5" marker-end="url(#ch03lever-ahb)" stroke-dasharray="0 0 23.8 55.6"/>
   <text class="math" x="222" y="100" font-size="20">θ</text>
   <circle class="pin" cx="91" cy="75" r="4"/>
   <circle class="pin" cx="185.1" cy="98.5" r="4"/>
   <!-- dimensions a and b -->
   <path class="ln" d="M47.2,52.8 L55.3,19.8 M92.9,67.2 L101.9,31.4 M187,90.7 L196,54.9" stroke-width="1.5"/>
-  <line class="ln" x1="53.6" y1="26.5" x2="100.2" y2="38.1" stroke-width="1.5" marker-start="url(#ch03lever-ah)" marker-end="url(#ch03lever-ah)"/>
-  <line class="ln" x1="100.2" y1="38.1" x2="194.3" y2="61.6" stroke-width="1.5" marker-start="url(#ch03lever-ah)" marker-end="url(#ch03lever-ah)"/>
+  <line class="ln" x1="53.6" y1="26.5" x2="100.2" y2="38.1" stroke-width="1.5" marker-start="url(#ch03lever-ah)" marker-end="url(#ch03lever-ah)" stroke-dasharray="0 4.5 39 96"/>
+  <line class="ln" x1="100.2" y1="38.1" x2="194.3" y2="61.6" stroke-width="1.5" marker-start="url(#ch03lever-ah)" marker-end="url(#ch03lever-ah)" stroke-dasharray="0 4.5 88 194"/>
   <text class="math" x="78" y="22" font-size="20" text-anchor="middle">a</text>
   <text class="math" x="150" y="40" font-size="20" text-anchor="middle">b</text>
 </svg>

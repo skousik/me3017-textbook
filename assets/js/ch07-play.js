@@ -98,7 +98,7 @@ export function jumpDemo({ width = 640, height = 250 } = {}) {
   }
   for (let t = 0; t <= tEnd + 1e-9; t += 0.5) sansText(plot, PX(t), py1 + 14, `${t}`, { anchor: "middle", size: 13, color: C.gray });
   sansText(plot, px1, py1 + 30, "time after touchdown (s)", { anchor: "end", size: 13, color: C.gray });
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "compression (cm)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "compression (cm)";
   el("line", { x1: px0, y1: PY(travel), x2: px1, y2: PY(travel), stroke: C.orange, "stroke-width": 2 }, plot);
   sansText(plot, px1 - 4, PY(travel) - 9, "bump stop", { anchor: "end", size: 13, color: C.orange });
   const finalLine = el("line", { x1: px0, x2: px1, stroke: C.gray, "stroke-width": 1.5, "stroke-dasharray": "6,4" }, plot);

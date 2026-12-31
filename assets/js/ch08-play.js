@@ -75,7 +75,7 @@ export function bridgeDemo({ width = 640, height = 250 } = {}) {
     el("line", { x1: ax0, y1: TY(v / 100), x2: ax1, y2: TY(v / 100), stroke: C.gray_light, "stroke-width": 1 }, plot);
     sansText(plot, ax0 - 6, TY(v / 100), `${v}`, { anchor: "end", size: 13, color: C.gray });
   }
-  el("text", { x: 12, y: (by0 + by1) / 2, transform: `rotate(-90 12 ${(by0 + by1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "sway (cm)";
+  el("text", { x: 15, y: (by0 + by1) / 2, transform: `rotate(-90 15 ${(by0 + by1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "sway (cm)";
   sansText(plot, ax1, by1 + 16, "the last 12 seconds", { anchor: "end", size: 13, color: C.gray });
   const swayLine = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2 }, plot);
 

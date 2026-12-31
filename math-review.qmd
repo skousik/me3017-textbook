@@ -130,9 +130,10 @@ A matrix $M \in \mathbb{R}^{n \times m}$ has $n$ rows and $m$ columns.
 For example, consider
 
 $$
-A = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \in \mathbb{R}^{2 \times 3}
-\quad \text{and} \quad
-B = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \in \mathbb{R}^{2 \times 2} .
+\begin{aligned}
+A &= \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \in \mathbb{R}^{2 \times 3} \quad \text{and} \\
+B &= \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} \in \mathbb{R}^{2 \times 2} .
+\end{aligned}
 $$ {#eq-math-matrices}
 
 #### Transpose
@@ -492,7 +493,10 @@ $$
 By @eq-math-det2,
 
 $$
-\det(\lambda I - A) = \det\begin{bmatrix} \lambda & -1 \\ 6 & \lambda + 5 \end{bmatrix} = \lambda(\lambda + 5) + 6 = \lambda^2 + 5\lambda + 6 = (\lambda + 2)(\lambda + 3) ,
+\begin{aligned}
+\det(\lambda I - A) &= \det\begin{bmatrix} \lambda & -1 \\ 6 & \lambda + 5 \end{bmatrix} = \lambda(\lambda + 5) + 6 \\
+&= \lambda^2 + 5\lambda + 6 = (\lambda + 2)(\lambda + 3) ,
+\end{aligned}
 $$
 
 so the eigenvalues are $\lambda_1 = -2$ and $\lambda_2 = -3$.

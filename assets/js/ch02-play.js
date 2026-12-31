@@ -59,7 +59,7 @@ export function tankDemo({ width = 640 } = {}) {
   }
   for (let t = 0; t <= tEnd; t += 5) sansText(plot, PX(t), py1 + 14, `${t}`, { anchor: "middle", size: 13, color: C.gray });
   sansText(plot, px1, py1 + 30, "time (s)", { anchor: "end", size: 13, color: C.gray });
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "volume (L)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "volume (L)";
   const pieceColors = [C.gray, C.gold_dark, C.purple];
   const pieces = pieceColors.map((col) => el("path", { fill: "none", stroke: col, "stroke-width": 1.8, "stroke-dasharray": "5,4" }, plot));
   const pieceLabels = ["free draining", "first step", "second step"].map((txt, i) => sansText(plot, 0, 0, txt, { size: 13, color: pieceColors[i] }));

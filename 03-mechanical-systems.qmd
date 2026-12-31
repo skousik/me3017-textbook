@@ -21,6 +21,16 @@ Many machines we design move: a car body rides on its suspension, a drive shaft 
 In this chapter, we build differential equations that predict how such mechanical systems move.
 We call each of these a [differential equation of motion]{.def aka="DEOM"} (DEOM), since it relates a system's position, velocity, and acceleration to the forces acting on it.
 
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw the plots instantly.
+Below each panel, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+The first Python run downloads a Python environment, which takes a few seconds.
+The sliders work while it loads.
+:::
+
 A pickup truck driving over rocks contains every element of this chapter.
 Its body is a mass that can move up and down and tip forward and back.
 At each axle, a spring holds the body up and a damper slows its motion.
@@ -37,7 +47,7 @@ The truck starts again whenever you move a slider.
 The chart shows the bed's vertical acceleration under the crate.
 The gray line is your previous run.
 If the springs are too soft, the suspension compresses until it hits its bump stops.
-If they are too stiff, each rock jolts the bed almost as hard as it jolts the wheels.
+If they are too stiff, each rock jolts the bed and the crate bounces off.
 Look for a stiffness between these extremes, while adjusting the damping to settle the bouncing between rocks.
 
 ```{ojs}
@@ -66,16 +76,6 @@ By the end of this chapter, you should be able to:
 3. choose coordinates so that constant forces such as gravity drop out of the DEOM;
 4. tell a linear DEOM from a nonlinear one, and judge when a linear model is accurate; and
 5. predict from $m$, $b$, and $k$ whether a system oscillates, and how fast.
-
-::: {.callout-tip}
-## How to use the demos in this chapter
-Each interactive panel has sliders that redraw the plots instantly.
-Below each panel, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
-You can edit the code and press *Run Code* to try your own ideas.
-The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-The first Python run downloads a Python environment, which takes a few seconds.
-The sliders work while it loads.
-:::
 
 ## Elements of Mechanical Systems {#sec-elements}
 
@@ -678,9 +678,10 @@ Use the differentiation property of @sec-differentiation, $\mathcal{L}[\dot{x}] 
 With no input and the cart released from rest at $x(0) = x_0$, taking the Laplace transform of @eq-smd gives
 
 $$
-m\left(s^2X(s) - s x_0\right) + b\left(sX(s) - x_0\right) + kX(s) = 0
-\quad\Longrightarrow\quad
-X(s) = \frac{(ms + b)\,x_0}{ms^2 + bs + k} .
+\begin{aligned}
+& m\left(s^2X(s) - s x_0\right) + b\left(sX(s) - x_0\right) + kX(s) = 0 \\
+& \qquad\Longrightarrow\quad X(s) = \frac{(ms + b)\,x_0}{ms^2 + bs + k} .
+\end{aligned}
 $$ {#eq-smd-free}
 
 **Forced response.**
@@ -944,7 +945,7 @@ They only shift the point that the system oscillates about.
 [Demo 3.6: the same motion in two coordinates]{.demo-title}
 
 The mass is attached to the unloaded spring and released from rest at $y = 0$.
-A small damper, $b = 0.15$ N·s/m, lets the motion settle.
+The motion settles because of a small damper, $b = 0.15$ N·s/m.
 
 :::: {layout-ncol=2}
 ```{ojs}
@@ -1426,9 +1427,10 @@ For an undamped spring-mass system, the energy $T + V = \tfrac{1}{2}m\dot{x}^2 +
 Differentiating with the chain rule,
 
 $$
-\frac{d}{dt}\left(\tfrac{1}{2}m\dot{x}^2 + \tfrac{1}{2}kx^2\right)
-= m\dot{x}\ddot{x} + kx\dot{x}
-= \dot{x}\left(m\ddot{x} + kx\right) = 0 .
+\begin{aligned}
+\frac{d}{dt}\left(\tfrac{1}{2}m\dot{x}^2 + \tfrac{1}{2}kx^2\right) &= m\dot{x}\ddot{x} + kx\dot{x} \\
+&= \dot{x}\left(m\ddot{x} + kx\right) = 0 .
+\end{aligned}
 $$ {#eq-energy-noinput}
 
 This product is zero at every instant.
@@ -1439,8 +1441,10 @@ For the spring-mass-damper of @sec-smd, the input force $u$ does work $W(t) = \i
 The energy balance at time $t$ is
 
 $$
-\tfrac{1}{2}m\dot{x}(t)^2 + \tfrac{1}{2}kx(t)^2 + \int_0^{t} b\,\dot{x}(s)^2\,ds
-= E_0 + \int_0^{t} u(s)\,\dot{x}(s)\,ds ,
+\begin{aligned}
+\tfrac{1}{2}m\dot{x}(t)^2 + \tfrac{1}{2}kx(t)^2 &+ \int_0^{t} b\,\dot{x}(s)^2\,ds \\
+&= E_0 + \int_0^{t} u(s)\,\dot{x}(s)\,ds ,
+\end{aligned}
 $$ {#eq-energy-balance}
 
 where $E_0$ is the initial stored energy.
@@ -1705,11 +1709,10 @@ We can write the spring-mass-damper DEOM in a standard form with two parameters,
 Dividing @eq-smd by $m$,
 
 $$
-\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x = \frac{u}{m},
-\qquad
-\omega_n = \sqrt{\frac{k}{m}},
-\qquad
-\zeta = \frac{b}{2\sqrt{mk}} .
+\begin{aligned}
+\ddot{x} + 2\zeta\omega_n\dot{x} + \omega_n^2 x &= \frac{u}{m}, \\
+\omega_n = \sqrt{\frac{k}{m}}, \qquad \zeta &= \frac{b}{2\sqrt{mk}} .
+\end{aligned}
 $$ {#eq-standard-form}
 
 A larger natural frequency $\omega_n$ makes the response faster, while the dimensionless [damping ratio]{.def} $\zeta$ determines whether the free response oscillates.
@@ -1722,9 +1725,10 @@ There are three regimes:
 For the underdamped case, the free response with $u = 0$ is
 
 $$
-x(t) = e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin(\omega_d t)\right),
-\qquad
-\omega_d = \omega_n\sqrt{1 - \zeta^2} ,
+\begin{aligned}
+x(t) &= e^{-\zeta\omega_n t}\left(x_0\cos(\omega_d t) + \frac{\dot{x}_0 + \zeta\omega_n x_0}{\omega_d}\sin(\omega_d t)\right), \\
+\omega_d &= \omega_n\sqrt{1 - \zeta^2} ,
+\end{aligned}
 $$ {#eq-underdamped}
 
 where $\omega_d$ is the [damped natural frequency]{.def}.

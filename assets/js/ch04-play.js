@@ -61,7 +61,7 @@ export function turbulenceDemo({ width = 640 } = {}) {
   root.className = "me-play";
 
   // Block diagram with the live transfer function.
-  const bd = svgBox(width, 132, "Block diagram: the gust speed w passes through the aircraft's transfer function to give the passengers' acceleration a, with an optional gust-alleviation path");
+  const bd = svgBox(width, 140, "Block diagram: the gust speed w passes through the aircraft's transfer function to give the passengers' acceleration a, with an optional gust-alleviation path");
   bd.classList.add("me-panel");
   const head = arrowMarker(bd, nextId("tb"));
   const arrow = (x1, y1, x2, y2, g = bd) => el("line", { x1, y1, x2, y2, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, g);
@@ -69,7 +69,8 @@ export function turbulenceDemo({ width = 640 } = {}) {
   mathText(bd, 20, y0, "w", { size: 22 });
   sansText(bd, 20, y0 + 22, "gust", { anchor: "middle", size: 13, color: C.gray });
   arrow(34, y0, xs - 10, y0);
-  el("circle", { cx: xs, cy: y0, r: 9, fill: C.white, stroke: C.black, "stroke-width": 1.75 }, bd);
+  el("circle", { cx: xs, cy: y0, r: 9, fill: C.summer, stroke: C.black, "stroke-width": 1.75 }, bd);
+  sansText(bd, xs - 16, y0 - 11, "+", { anchor: "middle", size: 15, color: C.black, weight: 700 });
   arrow(xs + 9, y0, bx, y0);
   el("rect", { x: bx, y: y0 - 26, width: bw, height: 52, fill: C.gold_light, stroke: C.black, "stroke-width": 1.75 }, bd);
   const tfText = el("text", { x: bx + bw / 2, y: y0 + 1, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 18, "font-family": '"Latin Modern Math", "STIX Two Math", serif', fill: C.black }, bd);
@@ -84,7 +85,7 @@ export function turbulenceDemo({ width = 640 } = {}) {
   const kText = el("text", { x: (ab[0] + ab[1]) / 2, y: ay + 1, "text-anchor": "middle", "dominant-baseline": "middle", "font-size": 16, "font-family": '"Latin Modern Math", "STIX Two Math", serif', fill: C.black }, alleviation);
   el("path", { d: `M${ab[1]},${ay} H${xs} V${y0 + 22}`, fill: "none", stroke: C.black, "stroke-width": 1.75 }, alleviation);
   arrow(xs, y0 + 22, xs, y0 + 10, alleviation);
-  sansText(alleviation, xs + 8, y0 + 22, "−", { size: 16, color: C.black });
+  sansText(alleviation, xs + 11, y0 + 20, "−", { anchor: "middle", size: 15, color: C.black, weight: 700 });
   sansText(alleviation, (ab[0] + ab[1]) / 2, ay + 32, "gust alleviation (flaps)", { anchor: "middle", size: 13, color: C.gray });
 
   // Scene: the plane in the sky, with the cabin's coffee cup.

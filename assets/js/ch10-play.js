@@ -1,7 +1,7 @@
 // Chapter 10 (Stability): balance a stick on your hand with the mouse, with an adjustable reaction delay.
 // Every color comes from palette.js through me3017.js. Do not write hex colors here.
 
-import { C, el, sansText } from "./me3017.js";
+import { C, el, sansText, cartoonHand } from "./me3017.js";
 import { svgBox, button, controlRow, note, slider, animator, svgPoint, pathOf } from "./play.js";
 
 /**
@@ -38,22 +38,9 @@ export function broomDemo({ width = 640, height = 350 } = {}) {
   const bristles = el("path", { fill: C.gold, stroke: C.gold_dark, "stroke-width": 1.5 }, svg);
   const bristleLines = el("path", { fill: "none", stroke: C.gold_dark, "stroke-width": 1, "stroke-linecap": "round" }, svg);
   const binding = el("path", { fill: C.gold_dark, stroke: "none" }, svg);
-  // A cartoon raised hand (like the emoji), with the broom resting on the tip of its middle finger at (0, 0).
-  // Each shape is drawn twice: a thick dark outline underneath, then the fill on top, so the outlines merge.
+  // The broom rests on the tip of the hand's middle finger at (0, 0).
   const hand = el("g", {}, svg);
-  const handShapes = [
-    { tag: "rect", x: -13.5, y: 4, width: 8, height: 26, rx: 4 },   // index finger
-    { tag: "rect", x: -4, y: 0, width: 8, height: 28, rx: 4 },      // middle finger, the pivot
-    { tag: "rect", x: 5.5, y: 3, width: 8, height: 26, rx: 4 },     // ring finger
-    { tag: "rect", x: 15, y: 10, width: 7, height: 20, rx: 3.5 },   // little finger
-    { tag: "rect", x: -24, y: 14, width: 8, height: 24, rx: 4, transform: "rotate(-32 -16 36)" }, // thumb
-    { tag: "rect", x: -15, y: 22, width: 37, height: 26, rx: 10 },  // palm
-  ];
-  for (const [stroke, sw] of [[C.black, 3], ["none", 0]]) {
-    for (const { tag, ...a } of handShapes) el(tag, { ...a, fill: C.buzz_gold, stroke, "stroke-width": sw }, hand);
-  }
-  el("rect", { x: -11, y: 46, width: 29, height: 9, rx: 3, fill: C.cream, stroke: C.black, "stroke-width": 1.5 }, hand); // cuff
-  el("path", { d: "M-9,30 Q-3,34 -4,43", fill: "none", stroke: C.black, "stroke-width": 1, "stroke-linecap": "round", opacity: 0.5 }, hand); // palm crease
+  cartoonHand(hand);
   const status = sansText(svg, 14, 22, "", { size: 16, weight: 700 });
   const timeText = sansText(svg, width - 14, 22, "", { anchor: "end", size: 15, color: C.black });
   const poleText = sansText(svg, width - 14, 44, "", { anchor: "end", size: 15, color: C.gray });

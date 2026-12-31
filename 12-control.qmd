@@ -30,6 +30,15 @@ In this chapter, we instead choose the input so that a system does what we want.
 A rule that computes the input from what we know is called a *controller*.
 Designing controllers is the goal of control engineering.
 
+::: {.callout-tip}
+## How to use the demos in this chapter
+Each interactive panel has sliders that redraw its plots and animations immediately.
+Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
+You can edit the code and press *Run Code* to try your own ideas.
+The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
+Some of the MATLAB code in this chapter uses the Control System Toolbox (`tf`, `pid`, `place`, `lqr`).
+:::
+
 Consider a lander attempting to land on the Moon.
 As it falls towards the surface, its only input is the thrust of its engine to slow itself down; so, it has to balance slowing against using up all its fuel.
 A crash due to high landing speed can occur in multiple ways, either from using too much fuel too early, or not using enough to slow down.
@@ -85,15 +94,6 @@ By the end of this chapter, you should be able to:
 5. place the poles of a state-space model with state feedback;
 6. explain the ideas behind input shaping, feedback linearization, LQR, and model reference adaptive control; and
 7. describe how a neural network is trained, and how a reinforcement-learning problem is set up.
-
-::: {.callout-tip}
-## How to use the demos in this chapter
-Each interactive panel has sliders that redraw its plots and animations immediately.
-Below most panels, the **Python** tab holds code that runs in your browser and reruns whenever you move a slider.
-You can edit the code and press *Run Code* to try your own ideas.
-The **MATLAB** tab holds the same computation for MATLAB, which you can copy or open in MATLAB Online.
-Some of the MATLAB code in this chapter uses the Control System Toolbox (`tf`, `pid`, `place`, `lqr`).
-:::
 
 ## Introduction {#sec-u12-intro}
 
@@ -610,8 +610,10 @@ Multiply the numerator and the denominator by $ms^3$ to clear the fractions.
 ::: {.answer}
 With the PID controller of @eq-u12-pid-tf, @eq-u12-closed-loop gives the closed-loop transfer functions
 $$
-\frac{X(s)}{R(s)} = \frac{k_d s^2 + k_p s + k_i}{ms^3 + k_d s^2 + k_p s + k_i}, \qquad
-\frac{X(s)}{D(s)} = \frac{s}{ms^3 + k_d s^2 + k_p s + k_i} .
+\begin{aligned}
+\frac{X(s)}{R(s)} &= \frac{k_d s^2 + k_p s + k_i}{ms^3 + k_d s^2 + k_p s + k_i}, \\
+\frac{X(s)}{D(s)} &= \frac{s}{ms^3 + k_d s^2 + k_p s + k_i} .
+\end{aligned}
 $$ {#eq-u12-drone-cl}
 :::
 

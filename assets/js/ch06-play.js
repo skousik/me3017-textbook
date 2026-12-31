@@ -186,7 +186,7 @@ export function turbineDemo({ width = 640, height = 300 } = {}) {
     el("line", { x1: px0, y1: PY(v), x2: px1, y2: PY(v), stroke: C.gray_light, "stroke-width": 1 }, plot);
     sansText(plot, px0 - 6, PY(v), `${v}`, { anchor: "end", size: 13, color: C.gray });
   }
-  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 13, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "voltage (V)";
+  el("text", { x: 14, y: (py0 + py1) / 2, transform: `rotate(-90 14 ${(py0 + py1) / 2})`, "text-anchor": "middle", "font-size": 15, fill: C.gray, "font-family": "Roboto, sans-serif" }, plot).textContent = "voltage (V)";
   sansText(plot, px1, py1 + 16, "the last 4 seconds", { anchor: "end", size: 13, color: C.gray });
   const eLine = el("path", { fill: "none", stroke: C.gray, "stroke-width": 1.2 }, plot);
   const vLine = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2.5 }, plot);

@@ -15,8 +15,8 @@ opts = odeset("Events", @(t, z) landed(z, h), "MaxStep", 0.01);   % stop at the 
 figure; hold on; axis equal;
 [~, zm] = ode45(@(t, z) f(t, z, 0), [0 10], [0; 0; v0; 0], opts);
 [~, zd] = ode45(@(t, z) f(t, z, c_drag), [0 10], [0; 0; v0; 0], opts);
-plot(zm(:, 1), zm(:, 2), "--", "DisplayName", sprintf("model, no drag: lands at $x$ = %.1f m", zm(end, 1)));
-plot(zd(:, 1), zd(:, 2), "DisplayName", sprintf("with drag: lands at $x$ = %.1f m", zd(end, 1)));
+plot(zm(:, 1), zm(:, 2), "--", "Color", c.orange, "DisplayName", sprintf("model, no drag: lands at $x$ = %.1f m", zm(end, 1)));
+plot(zd(:, 1), zd(:, 2), "Color", c.blue, "DisplayName", sprintf("with drag: lands at $x$ = %.1f m", zd(end, 1)));
 xlabel("$x$ (m)"); ylabel("$y$ (m)"); legend("Location", "southwest");
 
 function [value, isterminal, direction] = landed(z, h)

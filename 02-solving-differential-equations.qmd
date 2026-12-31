@@ -89,7 +89,7 @@ With the Laplace transform, we can find pieces like these for any input built fr
 [Demo 2.1: fill the tank to the line]{.demo-title}
 
 Fill the tank to the line and keep it within 3 L of the line for 5 s.
-To hold the level at 60 L, the inflow must match the outflow, $cq = 12$ L/s, but at that inflow the tank only creeps up to the line.
+To hold the level at 60 L, the inflow must match the outflow, $cq = 12$ L/s, but at that inflow the level rises slowly.
 Find a plan that reaches the line in under 2 s without overshooting it.
 The tank overflows at 100 L.
 
@@ -425,7 +425,10 @@ Exponentials model anything that decays or grows at a rate proportional to its s
 For $f(t) = e^{-at}$ with a constant $a$,
 
 $$
-\mathcal{L}\left[e^{-at}\right] = \int_{0}^{\infty} e^{-at} e^{-st}\, dt = \int_{0}^{\infty} e^{-(s + a)t}\, dt = \left[\frac{-e^{-(s + a)t}}{s + a}\right]_0^\infty = \frac{1}{s + a} .
+\begin{aligned}
+\mathcal{L}\left[e^{-at}\right] &= \int_{0}^{\infty} e^{-at} e^{-st}\, dt = \int_{0}^{\infty} e^{-(s + a)t}\, dt \\
+&= \left[\frac{-e^{-(s + a)t}}{s + a}\right]_0^\infty = \frac{1}{s + a} .
+\end{aligned}
 $$ {#eq-lt-exp}
 
 The integral converges only when $\operatorname{Re}(s) > -a$, so that $e^{-(s + a)t}$ decays; we assume this holds.
@@ -460,7 +463,10 @@ A [ramp]{.def} $f(t) = t\,\mathbf{1}(t)$ grows at a constant rate, like a gas pe
 Integrating by parts, with $\int u\, dv = uv - \int v\, du$, $u = t$, and $dv = e^{-st}\,dt$,
 
 $$
-\mathcal{L}[t] = \left[\frac{-t e^{-st}}{s}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\, dt = 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2} .
+\begin{aligned}
+\mathcal{L}[t] &= \left[\frac{-t e^{-st}}{s}\right]_0^\infty + \frac{1}{s}\int_0^\infty e^{-st}\, dt \\
+&= 0 + \frac{1}{s}\cdot\frac{1}{s} = \frac{1}{s^2} .
+\end{aligned}
 $$ {#eq-lt-ramp}
 
 ### Sine and Cosine {#sec-sinusoid}
@@ -475,7 +481,10 @@ $$
 Each exponential transforms by @eq-lt-exp, with $a = -j\omega$ and $a = j\omega$, so
 
 $$
-\mathcal{L}[\sin\omega t] = \frac{1}{2j}\left(\frac{1}{s - j\omega} - \frac{1}{s + j\omega}\right) = \frac{1}{2j}\cdot\frac{2j\omega}{s^2 + \omega^2} = \frac{\omega}{s^2 + \omega^2} .
+\begin{aligned}
+\mathcal{L}[\sin\omega t] &= \frac{1}{2j}\left(\frac{1}{s - j\omega} - \frac{1}{s + j\omega}\right) \\
+&= \frac{1}{2j}\cdot\frac{2j\omega}{s^2 + \omega^2} = \frac{\omega}{s^2 + \omega^2} .
+\end{aligned}
 $$ {#eq-lt-sin}
 
 The same steps with $\cos\omega t = \left(e^{j\omega t} + e^{-j\omega t}\right)/2$ give
@@ -838,7 +847,10 @@ In each case, the numerator's degree must be lower than the denominator's; if it
 **Case 1, distinct real poles.** If the poles $-p_1, \ldots, -p_n$ are all different,
 
 $$
-X(s) = \frac{A_1}{s + p_1} + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n}, \qquad A_i = (s + p_i)\,X(s)\Big|_{s = -p_i} .
+\begin{aligned}
+X(s) &= \frac{A_1}{s + p_1} + \frac{A_2}{s + p_2} + \cdots + \frac{A_n}{s + p_n}, \\
+A_i &= (s + p_i)\,X(s)\Big|_{s = -p_i} .
+\end{aligned}
 $$ {#eq-pfe-distinct}
 
 To see why, multiply both sides by $(s + p_i)$.
@@ -867,7 +879,10 @@ Problems worked by hand in this course rarely repeat a pole more than twice.
 For a double pole, $k = 2$, @eq-pfe-repeated gives
 
 $$
-A_{1,2} = (s + p_1)^2 X(s)\Big|_{s = -p_1}, \qquad A_{1,1} = \frac{d}{ds}\Big[(s + p_1)^2 X(s)\Big]_{s = -p_1} .
+\begin{aligned}
+A_{1,2} &= (s + p_1)^2 X(s)\Big|_{s = -p_1}, \\
+A_{1,1} &= \frac{d}{ds}\Big[(s + p_1)^2 X(s)\Big]_{s = -p_1} .
+\end{aligned}
 $$
 
 Keep track of the subscripts, since the coefficient found without differentiating belongs to the highest power.
@@ -891,7 +906,10 @@ We write the characteristic polynomial as $(s + p_1)(s + p_2)$, so the equation 
 By @eq-pfe-distinct, its solution is
 
 $$
-x(t) = A_1 e^{-p_1 t} + A_2 e^{-p_2 t}, \qquad A_1 = \frac{a p_2 + b}{p_2 - p_1}, \quad A_2 = \frac{a p_1 + b}{p_1 - p_2} .
+\begin{aligned}
+x(t) &= A_1 e^{-p_1 t} + A_2 e^{-p_2 t}, \\
+A_1 &= \frac{a p_2 + b}{p_2 - p_1}, \qquad A_2 = \frac{a p_1 + b}{p_1 - p_2} .
+\end{aligned}
 $$ {#eq-two-modes}
 
 Each exponential is called a [mode]{.def uses="no"} of the system.
@@ -1080,7 +1098,10 @@ The real pole follows Case 1, $A_1 = sF(s)\big|_{s = 0} = 15/5 = 3$.
 For the others, multiply both sides by $s(s^2 + 2s + 5)$:
 
 $$
-15 = 3(s^2 + 2s + 5) + s(A_2 s + A_3) = (3 + A_2)s^2 + (6 + A_3)s + 15 .
+\begin{aligned}
+15 &= 3(s^2 + 2s + 5) + s(A_2 s + A_3) \\
+&= (3 + A_2)s^2 + (6 + A_3)s + 15 .
+\end{aligned}
 $$
 
 Matching the coefficients of $s^2$ and $s$ gives $A_2 = -3$ and $A_3 = -6$.
@@ -1098,7 +1119,10 @@ Before you look, use the FVT to predict where $f$ settles.
 To use @eq-lt-damped, complete the square, $s^2 + 2s + 5 = (s + 1)^2 + 2^2$, and split the numerator into a multiple of $(s + 1)$ and a multiple of $\omega = 2$:
 
 $$
-F(s) = \frac{3}{s} + \frac{-3s - 6}{(s + 1)^2 + 2^2} = \frac{3}{s} - 3\,\frac{s + 1}{(s + 1)^2 + 2^2} - \frac{3}{2}\cdot\frac{2}{(s + 1)^2 + 2^2} .
+\begin{aligned}
+F(s) &= \frac{3}{s} + \frac{-3s - 6}{(s + 1)^2 + 2^2} \\
+&= \frac{3}{s} - 3\,\frac{s + 1}{(s + 1)^2 + 2^2} - \frac{3}{2}\cdot\frac{2}{(s + 1)^2 + 2^2} .
+\end{aligned}
 $$
 
 Inverting each term with @tbl-laplace gives
@@ -1251,7 +1275,10 @@ A ramp of the opposite slope that starts at $t = b$ cancels the rise, and a step
 Together,
 
 $$
-f(t) = \frac{c}{b - a}\Big[(t - a)\,\mathbf{1}(t - a) - (t - b)\,\mathbf{1}(t - b)\Big] - c\,\mathbf{1}(t - b) .
+\begin{aligned}
+f(t) &= \frac{c}{b - a}\Big[(t - a)\,\mathbf{1}(t - a) - (t - b)\,\mathbf{1}(t - b)\Big] \\
+&\qquad - c\,\mathbf{1}(t - b) .
+\end{aligned}
 $$ {#eq-cam-sum}
 :::
 
