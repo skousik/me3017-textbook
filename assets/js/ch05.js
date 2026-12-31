@@ -84,6 +84,7 @@ export function matrixHTML(M, { digits = 3 } = {}) {
  */
 export function ssGallery({ width = 660, height = 300 } = {}) {
   const svg = svgBox(width, height, "A quadrotor drone, a car seen from above as a bicycle model, and a person standing up from a chair, each with a state equation block from input u to state z");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("ssg"));
   const headB = arrowMarker(svg, nextId("ssgB"), C.blue);
   const headO = arrowMarker(svg, nextId("ssgO"), C.orange);
@@ -158,7 +159,7 @@ export function ssGallery({ width = 660, height = 300 } = {}) {
   el("circle", { cx: 136, cy: 56, r: 13, fill: C.gold_light, stroke: C.black, "stroke-width": 1.5 }, p);
   const com = [104, 100];
   el("line", { x1: J.ankle[0], y1: J.ankle[1], x2: com[0], y2: com[1], stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "4,3" }, p);
-  el("circle", { cx: com[0], cy: com[1], r: 6, fill: C.orange, stroke: C.black, "stroke-width": 1.25 }, p);
+  el("circle", { cx: com[0], cy: com[1], r: 6, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.25 }, p);
   el("line", { x1: com[0] + 6, y1: com[1], x2: com[0] + 52, y2: com[1], stroke: C.blue, "stroke-width": 2, "marker-end": headB }, p);
   el("line", { x1: com[0], y1: com[1] - 6, x2: com[0], y2: com[1] - 50, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, p);
   mathText(p, com[0] + 58, com[1] + 2, "u", { size: 15, color: C.blue, anchor: "start" });
@@ -276,6 +277,7 @@ function damper(g, xa, xb, y, { half = 11 } = {}) {
  */
 export function twoCartSchematic({ width = 640, height = 200, pxPerMeter = 80, uMax = 1 } = {}) {
   const svg = svgBox(width, height, "Two carts: a spring k1 connects a wall to cart 1, and a spring k2 and a damper b connect cart 1 to cart 2. A force u pushes cart 1.");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("tc"));
   const headB = arrowMarker(svg, nextId("tcB"), C.blue);
   const ground = height - 26, wallX = 40, w = 96, h = 62, top = ground - 20 - h;
@@ -319,6 +321,7 @@ export function twoCartSchematic({ width = 640, height = 200, pxPerMeter = 80, u
  */
 export function masslessChain({ width = 640, height = 190 } = {}) {
   const svg = svgBox(width, height, "Cart m3, pushed by a force u, is connected through a spring k2 to a massless point x2, which connects through a spring k1 and a damper b in parallel to cart m1");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("mc"));
   const headB = arrowMarker(svg, nextId("mcB"), C.blue);
   const ground = height - 22, w = 92, h = 60, top = ground - 20 - h, yS = top + 18, yD = top + h - 16;
@@ -354,6 +357,7 @@ export function masslessChain({ width = 640, height = 190 } = {}) {
  */
 export function fiveStateSchematic({ width = 640, height = 200 } = {}) {
   const svg = svgBox(width, height, "A wall connects through two springs k to cart m2, which connects through two springs k to cart m1. Cart m1, pushed by u, connects through a spring k to a massless point x3, which connects through a damper b to a second wall.");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("fs"));
   const headB = arrowMarker(svg, nextId("fsB"), C.blue);
   const ground = height - 22, w = 84, h = 66, top = ground - 20 - h;
@@ -466,6 +470,7 @@ export function simulatePlatoon({ kp, kd, d = 10, L = 4.5, v0 = 20, tEnd = 25, d
  */
 export function platoonScene({ width = 640, height = 150, pxPerMeter = 7, L = 4.5 } = {}) {
   const svg = svgBox(width, height, "Three cars driving in a line on a road; each follower controls its acceleration to keep a gap to the car ahead");
+  svg.classList.add("me-panel");
   const yRoad = 110, front = width - 70;
   hatch(svg, 10, yRoad, width - 10, yRoad, "below");
   const dashes = el("line", { x1: 0, x2: width, y1: yRoad - 48, y2: yRoad - 48, stroke: C.gray_light, "stroke-width": 3, "stroke-dasharray": "22,18" }, svg);
@@ -476,7 +481,7 @@ export function platoonScene({ width = 640, height = 150, pxPerMeter = 7, L = 4.
     const s = (L * pxPerMeter) / 60;
     const body = el("g", { transform: `scale(${s})` }, g);
     el("path", { d: "M-60,-10 L-60,-28 L-34,-28 L-22,-46 L14,-46 L26,-28 L58,-24 L60,-10 Z", fill: col, "fill-opacity": 0.35, stroke: C.black, "stroke-width": 2 / s, "stroke-linejoin": "round" }, body);
-    el("path", { d: "M-18,-42 L-28,-30 L-4,-30 L-4,-42 Z M2,-42 L2,-30 L20,-30 L12,-42 Z", fill: C.white, stroke: C.black, "stroke-width": 1.2 / s }, body);
+    el("path", { d: "M-18,-42 L-28,-30 L-4,-30 L-4,-42 Z M2,-42 L2,-30 L20,-30 L12,-42 Z", fill: C.glass, stroke: C.black, "stroke-width": 1.2 / s }, body);
     for (const x of [-36, 36]) el("circle", { cx: x, cy: -9, r: 10, fill: C.black }, body);
     el("line", { x1: 0, x2: 0, y1: -46 * s, y2: -46 * s - 16, stroke: C.black, "stroke-width": 1.5 }, g);
     el("line", { x1: 0, x2: 22, y1: -46 * s - 12, y2: -46 * s - 12, stroke: C.black, "stroke-width": 1.5, "marker-end": head }, g);

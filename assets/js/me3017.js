@@ -419,7 +419,7 @@ function springPath(xa, ya, xb, yb, { coils = 6, amp = 11, lead = 14 } = {}) {
  * and u the input force (N). pxPerMeter sets the drawing scale.
  */
 export function smdSchematic({ width = 640, height = 196, pxPerMeter = 60, uMax = 1, showForce = true } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Spring-mass-damper cart: a spring and a damper connect a wall to a cart of mass m on wheels";
@@ -485,7 +485,7 @@ export function smdSchematic({ width = 640, height = 196, pxPerMeter = 60, uMax 
 
 /** Free body diagram of the cart: spring and damper forces left, input right. */
 export function smdFBD({ width = 420, height = 170 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Free body diagram of the cart: spring force kx and damper force b x-dot point left, input u points right";
@@ -512,7 +512,7 @@ export function smdFBD({ width = 420, height = 170 } = {}) {
  * equilibrium). Returns an <svg> with .update({ y }) for animation.
  */
 export function hangingSchematic({ m, k, g = 9.81, pxPerMeter = 400, width = 640, height = 330 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Hanging spring-mass system with the neutral-length line, the static equilibrium line, and coordinates y and x";
@@ -574,7 +574,7 @@ export function hangingSchematic({ m, k, g = 9.81, pxPerMeter = 400, width = 640
  * Returns an <svg> with .update({ theta }).
  */
 export function leverSchematic({ a, b, pxPerMeter = 480, width = 640, height = 310 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Lever on a pin with a spring on the left end and a hanging mass on the right end";
@@ -630,7 +630,7 @@ export function leverSchematic({ a, b, pxPerMeter = 480, width = 640, height = 3
  */
 export function pendulumPair({ width = 640, height = 300, rodPx = 110,
   labels = ["nonlinear model", "linear model"], colors = [C.blue, C.orange] } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Two pendulums released from the same angle, one following the nonlinear model and one the linear model";

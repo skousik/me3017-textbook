@@ -69,6 +69,7 @@ export function truckDemo({ width = 640, height = 250 } = {}) {
   const { xf, xr, xc, L, tGoal, wall, m, g } = TRUCK;
 
   const svg = svgBox(width, height, "A pickup truck with a loose crate on its bed drives over rocks");
+  svg.classList.add("me-panel");
   const S = 62, baseY = height - 40, carX = 300; // pixels per meter, road datum, truck's screen position
   el("rect", { x: 0, y: 0, width, height, fill: C.white }, svg);
   const ground = el("path", { fill: C.gold_pale, stroke: C.gold_dark, "stroke-width": 2 }, svg);
@@ -90,7 +91,7 @@ export function truckDemo({ width = 640, height = 250 } = {}) {
   // Body outline in meters relative to the center of mass (x forward, y up), drawn with y flipped.
   const outline = [[2.5, 0.15], [2.5, 0.75], [1.9, 0.85], [1.3, 1.55], [0.1, 1.55], [-0.1, 0.85], [-2.6, 0.85], [-2.6, 0.15]];
   el("path", { d: "M" + outline.map(([x, y]) => `${(x * S).toFixed(1)},${(-y * S).toFixed(1)}`).join("L") + "Z", fill: C.gold, stroke: C.black, "stroke-width": 1.5 }, body);
-  el("path", { d: `M${1.2 * S},${-1.45 * S} H${0.25 * S} V${-0.95 * S} H${1.7 * S} Z`, fill: C.gray_light, stroke: C.black, "stroke-width": 1 }, body);
+  el("path", { d: `M${1.2 * S},${-1.45 * S} H${0.25 * S} V${-0.95 * S} H${1.7 * S} Z`, fill: C.glass, stroke: C.black, "stroke-width": 1 }, body);
   // Bed walls, as tall as the wall height.
   el("rect", { x: -2.6 * S, y: -(0.85 + wall) * S, width: 0.08 * S, height: wall * S, fill: C.gold_dark }, body);
   el("rect", { x: -0.18 * S, y: -(0.85 + wall) * S, width: 0.08 * S, height: wall * S, fill: C.gold_dark }, body);

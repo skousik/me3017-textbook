@@ -26,6 +26,7 @@ function svgBox(width, height, title) {
  */
 export function drawDiagram({ width = 640, height = 200, title = "Block diagram", blocks = [], sums = [], wires = [], dots = [], labels = [] }) {
   const svg = svgBox(width, height, title);
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("bd"));
   for (const w of wires) {
     el("path", {
@@ -73,6 +74,7 @@ export function drawDiagram({ width = 640, height = 200, title = "Block diagram"
  */
 export function tfGallery({ width = 660, height = 280 } = {}) {
   const svg = svgBox(width, height, "An airplane whose pitch responds to a gust, a haptic stylus whose tip moves when the device pushes on it, and a car whose lateral position responds to steering, each with a block G(s) from input to output");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("tfg"));
   const headB = arrowMarker(svg, nextId("tfgB"), C.blue);
   const headO = arrowMarker(svg, nextId("tfgO"), C.orange);
@@ -93,7 +95,7 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
   el("path", { d: "M-70,0 Q-62,-12 -40,-12 L46,-12 Q70,-10 76,0 Q70,8 46,10 L-40,10 Q-62,10 -70,0 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, plane);
   el("path", { d: "M-56,-10 L-72,-40 L-58,-40 L-38,-11 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, plane);
   el("path", { d: "M-6,2 L-24,30 L-8,30 L14,4 Z", fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, plane);
-  for (const x of [20, 34, 48]) el("circle", { cx: x, cy: -3, r: 3, fill: C.white, stroke: C.black, "stroke-width": 1 }, plane);
+  for (const x of [20, 34, 48]) el("circle", { cx: x, cy: -3, r: 3, fill: C.glass, stroke: C.black, "stroke-width": 1 }, plane);
   el("line", { x1: 10, x2: 200, y1: 112, y2: 112, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, a);
   el("path", { d: "M180,112 A70,70 0 0 0 176,92", fill: "none", stroke: C.black, "stroke-width": 1.5, "marker-end": head }, a);
   mathText(a, 196, 98, "θ", { size: 18 });
@@ -113,7 +115,7 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
   };
   link(61, 146, 84, 84);
   link(84, 84, 140, 70);
-  for (const [x, y] of [[61, 146], [84, 84]]) el("circle", { cx: x, cy: y, r: 5, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, h);
+  for (const [x, y] of [[61, 146], [84, 84]]) el("circle", { cx: x, cy: y, r: 5, fill: C.joint, stroke: C.black, "stroke-width": 1.5 }, h);
   // Stylus.
   el("line", { x1: 140, y1: 70, x2: 176, y2: 128, stroke: C.black, "stroke-width": 7, "stroke-linecap": "round" }, h);
   el("line", { x1: 140, y1: 70, x2: 176, y2: 128, stroke: C.white, "stroke-width": 3.5, "stroke-linecap": "round" }, h);
@@ -134,7 +136,7 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
   const car = el("g", { transform: "translate(78,128) rotate(-14)" }, c);
   for (const [x, y, r] of [[-16, -13, 0], [-16, 13, 0], [16, -13, -18], [16, 13, -18]]) el("rect", { x: x - 6, y: y - 3, width: 12, height: 6, rx: 1.5, fill: C.black, transform: `rotate(${r} ${x} ${y})` }, car);
   el("rect", { x: -28, y: -12, width: 56, height: 24, rx: 8, fill: C.gold_light, stroke: C.black, "stroke-width": LINE.schematic }, car);
-  el("path", { d: "M4,-9 Q12,0 4,9 L-2,8 Q4,0 -2,-8 Z", fill: C.white, stroke: C.black, "stroke-width": 1.25 }, car);
+  el("path", { d: "M4,-9 Q12,0 4,9 L-2,8 Q4,0 -2,-8 Z", fill: C.glass, stroke: C.black, "stroke-width": 1.25 }, car);
   mathText(c, 112, 150, "δ", { size: 18 });
   el("line", { x1: 196, x2: 196, y1: 140, y2: 82, stroke: C.orange, "stroke-width": 2, "marker-end": headO }, c);
   mathText(c, 182, 118, "y", { size: 18 });
@@ -149,6 +151,7 @@ export function tfGallery({ width = 660, height = 280 } = {}) {
  */
 export function rotorSchematic({ width = 640, height = 210, tauMax = 2 } = {}) {
   const svg = svgBox(width, height, "A rotor on a shaft supported by a damped bearing, driven by an input torque");
+  svg.classList.add("me-panel");
   const cx = 330, cy = 105, R = 70;
   const head = arrowMarker(svg, nextId("rot"));
   // Shaft and bearing.
@@ -164,7 +167,7 @@ export function rotorSchematic({ width = 640, height = 210, tauMax = 2 } = {}) {
   el("circle", { cx, cy, r: 9, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, disk);
   const spoke = el("g", {}, disk);
   el("line", { x1: cx, y1: cy, x2: cx + R - 10, y2: cy, stroke: C.black, "stroke-width": 2 }, spoke);
-  el("circle", { cx: cx + R - 16, cy, r: 6, fill: C.orange, stroke: C.black, "stroke-width": 1.25 }, spoke);
+  el("circle", { cx: cx + R - 16, cy, r: 6, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.25 }, spoke);
   mathText(svg, cx, cy + R + 22, "J", { size: 20 });
   // Torque arrow and speed readout.
   const tauArc = el("path", { fill: "none", stroke: C.blue, "stroke-width": 2.5, "marker-end": arrowMarker(svg, nextId("rotT"), C.blue) }, svg);
@@ -194,6 +197,7 @@ export function rotorSchematic({ width = 640, height = 210, tauMax = 2 } = {}) {
  */
 export function dragCarScene({ width = 640, height = 150 } = {}) {
   const svg = svgBox(width, height, "A car driving along a flat road, with its drive acceleration and the opposing drag marked");
+  svg.classList.add("me-panel");
   const x0 = 40, x1 = width - 30, yRoad = 112;
   hatch(svg, 10, yRoad, width - 10, yRoad, "below");
   const ticks = el("g", {}, svg);
@@ -236,6 +240,7 @@ export function dragCarScene({ width = 640, height = 150 } = {}) {
  */
 export function ballSurface({ k = 1, width = 640, height = 230, xMax = 3 } = {}) {
   const svg = svgBox(width, height, k >= 0 ? "A ball resting in a bowl" : "A ball balanced on a hilltop");
+  svg.classList.add("me-panel");
   const cx = width / 2, sxScale = (width / 2 - 40) / xMax;
   const yBase = k >= 0 ? 190 : 120, depth = 70;
   // Depth grows with |k| but stays visible for small curvatures.
@@ -363,12 +368,12 @@ export function rulesFigure() {
       wires: [{ pts: [[22, 30], [103, 30]] }, { pts: [[60, 30], [60, 85], [103, 85]] }, { pts: [[155, 30], [208, 30]] }, { pts: [[155, 85], [220, 85], [220, 42]] }, { pts: [[230, 30], [270, 30]] }], dots: [[60, 30]], labels: io(30) }),
     drawDiagram({ width: W, height: H, title: "G1 plus G2", blocks: [{ x: 145, y: 55, w: 90, html: `${G(1)} + ${G(2)}` }], wires: [{ pts: [[22, 55], [98, 55]] }, { pts: [[190, 55], [270, 55]] }], labels: io(55) }));
   rule("feedback",
-    drawDiagram({ width: W, height: H, title: "Negative feedback loop with G forward and H back", sums: [{ x: 60, y: 35, signs: { left: "+", bottom: "−" } }], blocks: [{ x: 150, y: 35, w: 50, text: "G" }, { x: 150, y: 88, w: 50, text: "H" }],
+    drawDiagram({ width: W, height: H, title: "Negative feedback loop with G forward and H back", sums: [{ x: 60, y: 35, signs: { left: "+", bottom: "−" } }], blocks: [{ x: 150, y: 35, w: 50, text: "G" }, { x: 150, y: 88, w: 50, h: 42, text: "H" }],
       wires: [{ pts: [[22, 35], [48, 35]] }, { pts: [[70, 35], [123, 35]] }, { pts: [[175, 35], [270, 35]] }, { pts: [[235, 35], [235, 88], [177, 88]] }, { pts: [[125, 88], [60, 88], [60, 47]] }], dots: [[235, 35]], labels: io(35) }),
     drawDiagram({ width: W, height: H, title: "G over 1 plus G H", blocks: [{ x: 145, y: 55, w: 96, h: 54, html: frac("<i>G</i>", "1 + <i>GH</i>") }], wires: [{ pts: [[22, 55], [95, 55]] }, { pts: [[193, 55], [270, 55]] }], labels: io(55) }));
   rule("move a branch point past a block",
     drawDiagram({ width: W, height: H, title: "A branch taken before G", blocks: [{ x: 160, y: 35, w: 50, text: "G" }], wires: [{ pts: [[22, 35], [133, 35]] }, { pts: [[185, 35], [270, 35]] }, { pts: [[80, 35], [80, 88], [270, 88]] }], dots: [[80, 35]], labels: [...io(35), { x: 280, y: 88, text: "A", anchor: "start" }] }),
-    drawDiagram({ width: W, height: H, title: "The branch taken after G, through 1 over G", blocks: [{ x: 110, y: 35, w: 50, text: "G" }, { x: 200, y: 88, w: 50, h: 48, html: frac("1", "<i>G</i>") }], wires: [{ pts: [[22, 35], [83, 35]] }, { pts: [[135, 35], [270, 35]] }, { pts: [[160, 35], [160, 88], [173, 88]] }, { pts: [[225, 88], [270, 88]] }], dots: [[160, 35]], labels: [...io(35), { x: 280, y: 88, text: "A", anchor: "start" }] }));
+    drawDiagram({ width: W, height: H, title: "The branch taken after G, through 1 over G", blocks: [{ x: 110, y: 35, w: 50, text: "G" }, { x: 200, y: 88, w: 50, h: 42, html: frac("1", "<i>G</i>") }], wires: [{ pts: [[22, 35], [83, 35]] }, { pts: [[135, 35], [270, 35]] }, { pts: [[160, 35], [160, 88], [173, 88]] }, { pts: [[225, 88], [270, 88]] }], dots: [[160, 35]], labels: [...io(35), { x: 280, y: 88, text: "A", anchor: "start" }] }));
   rule("move a summer before a block",
     drawDiagram({ width: W, height: H, title: "G then a summer that subtracts C", blocks: [{ x: 90, y: 35, w: 50, text: "G" }], sums: [{ x: 190, y: 35, signs: { left: "+", bottom: "−" } }], wires: [{ pts: [[22, 35], [63, 35]] }, { pts: [[115, 35], [178, 35]] }, { pts: [[200, 35], [270, 35]] }, { pts: [[190, 95], [190, 47]] }], labels: [...io(35), { x: 202, y: 98, text: "C", anchor: "start" }] }),
     drawDiagram({ width: W, height: H, title: "A summer that subtracts C over G, then G", blocks: [{ x: 190, y: 35, w: 50, text: "G" }, { x: 80, y: 80, w: 44, h: 42, html: frac("1", "<i>G</i>") }], sums: [{ x: 80, y: 35, signs: { left: "+", bottom: "−" } }], wires: [{ pts: [[22, 35], [68, 35]] }, { pts: [[90, 35], [163, 35]] }, { pts: [[215, 35], [270, 35]] }, { pts: [[130, 98], [102, 98]] }, { pts: [[80, 59], [80, 47]] }], labels: [...io(35), { x: 138, y: 98, text: "C", anchor: "start" }] }));

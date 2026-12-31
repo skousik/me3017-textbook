@@ -32,6 +32,7 @@ export function raceDemo({ width = 640, height = 190 } = {}) {
 
   // Two lanes; the camera follows the leading car.
   const svg = svgBox(width, height, "A car with the true drag and a car with linearized drag racing side by side");
+  svg.classList.add("me-panel");
   const S = 5.5, lanes = [70, 150], carScreen = 420;
   el("rect", { x: 0, y: 0, width, height, fill: C.white }, svg);
   for (const y of lanes) el("rect", { x: 0, y: y - 4, width, height: 26, fill: C.gray_light, opacity: 0.6 }, svg);

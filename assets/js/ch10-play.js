@@ -28,6 +28,7 @@ export function broomDemo({ width = 640, height = 350 } = {}) {
   const { fall, noise } = STICK;
 
   const svg = svgBox(width, height, "A broom balanced upright on the fingertip of a cartoon hand that follows the mouse");
+  svg.classList.add("me-panel");
   const S = 62, floorY = height - 34, handY = floorY - 60, xMid = width / 2, xLim = (width / 2 - 30) / S;
   el("rect", { x: 0, y: 0, width, height, fill: C.white }, svg);
   el("rect", { x: 0, y: floorY, width, height: height - floorY, fill: C.gold_pale }, svg);
@@ -51,7 +52,7 @@ export function broomDemo({ width = 640, height = 350 } = {}) {
   for (const [stroke, sw] of [[C.black, 3], ["none", 0]]) {
     for (const { tag, ...a } of handShapes) el(tag, { ...a, fill: C.buzz_gold, stroke, "stroke-width": sw }, hand);
   }
-  el("rect", { x: -11, y: 46, width: 29, height: 9, rx: 3, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, hand); // cuff
+  el("rect", { x: -11, y: 46, width: 29, height: 9, rx: 3, fill: C.cream, stroke: C.black, "stroke-width": 1.5 }, hand); // cuff
   el("path", { d: "M-9,30 Q-3,34 -4,43", fill: "none", stroke: C.black, "stroke-width": 1, "stroke-linecap": "round", opacity: 0.5 }, hand); // palm crease
   const status = sansText(svg, 14, 22, "", { size: 16, weight: 700 });
   const timeText = sansText(svg, width - 14, 22, "", { anchor: "end", size: 15, color: C.black });

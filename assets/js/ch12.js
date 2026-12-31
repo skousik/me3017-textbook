@@ -369,6 +369,7 @@ const SW = LINE.schematic;
 /** Three systems that need feedback: a landing rocket, a bicycle, and a walking humanoid robot. */
 export function motivationGallery({ width = 660, height = 270 } = {}) {
   const svg = svgBox(width, height, "A rocket booster landing on its engine, a person riding a bicycle, and a humanoid robot walking; each one falls over unless a controller keeps adjusting its input");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("mg"));
   const headO = arrowMarker(svg, nextId("mgO"), C.orange);
   const panel = (i) => el("g", { transform: `translate(${i * 220},0)` }, svg);
@@ -432,6 +433,7 @@ export function motivationGallery({ width = 660, height = 270 } = {}) {
 /** Map of the control methods in this chapter, in three levels of model knowledge and computation. */
 export function controlMap({ width = 660, height = 300 } = {}) {
   const svg = svgBox(width, height, "Control methods sorted into three levels: classical methods that need little model, model-based methods, and adaptive and learning methods");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("cm"));
   const cols = [
     { title: "Level 1", sub: "classical", items: ["on-off (bang-bang)", "PID", "Ziegler–Nichols tuning", "gain scheduling", "pole placement"], fill: C.gold_pale },
@@ -457,6 +459,7 @@ export function controlMap({ width = 660, height = 300 } = {}) {
 /** One artificial neuron next to a small network built from many of them. */
 export function neuronFigure({ width = 660, height = 230 } = {}) {
   const svg = svgBox(width, height, "Left: one neuron multiplies its inputs by weights, adds a bias, and passes the sum through an activation function. Right: a network of neurons in layers");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("nn"));
   const ins = [50, 110, 170];
   ins.forEach((y, i) => {
@@ -489,6 +492,7 @@ export function neuronFigure({ width = 660, height = 230 } = {}) {
 /** The reinforcement-learning loop: an agent acts, and the environment returns a new state and a reward. */
 export function mdpFigure({ width = 600, height = 200 } = {}) {
   const svg = svgBox(width, height, "An agent chooses an action; the environment returns the next state and a reward to the agent");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("mdp"));
   const box = (x, y, t, s) => {
     el("rect", { x: x - 80, y: y - 28, width: 160, height: 56, rx: 6, fill: C.gold_light, stroke: C.black, "stroke-width": SW }, svg);
@@ -532,6 +536,7 @@ export function polePlot({ width = 300, height = 260, xDomain = [-6, 2], yDomain
 /** Two spring-mass-dampers, one under open-loop control and one under feedback, with a target line. */
 export function twoCartScene({ width = 640, height = 230, pxPerMeter = 170, a = 1 } = {}) {
   const svg = svgBox(width, height, "Two carts on springs: the top one is driven by a precomputed force (open loop), the bottom one by feedback from its measured position (closed loop); a dashed line marks the target position");
+  svg.classList.add("me-panel");
   const wallX = 40, rest = 170, cw = 64, ch = 46;
   const headO = arrowMarker(svg, nextId("tcO"), C.orange);
   const xa = rest + a * pxPerMeter;
@@ -576,6 +581,7 @@ export function twoCartScene({ width = 640, height = 230, pxPerMeter = 170, a = 
 /** A spacecraft that turns about one axis with a pair of on-off thrusters. */
 export function spacecraftScene({ width = 640, height = 220 } = {}) {
   const svg = svgBox(width, height, "A spacecraft seen from above, turning to point its antenna at a target direction; thruster plumes show when the on-off thrusters fire");
+  svg.classList.add("me-panel");
   const cx = 250, cy = 112;
   for (let i = 0; i < 40; i++) el("circle", { cx: (i * 151) % width, cy: (i * 67) % height, r: i % 3 ? 1 : 1.6, fill: C.gray_light }, svg);
   el("line", { x1: cx, y1: cy, x2: cx + 220, y2: cy, stroke: C.navy, "stroke-width": 1.5, "stroke-dasharray": "6,5" }, svg);
@@ -618,6 +624,7 @@ export function spacecraftScene({ width = 640, height = 220 } = {}) {
 /** A quadcopter holding altitude under a target line, with its thrust and payload drawn. */
 export function droneScene({ width = 260, height = 300, pxPerMeter = 62, yMax = 4 } = {}) {
   const svg = svgBox(width, height, "A quadcopter carrying a payload climbs toward a target altitude marked by a dashed line; an arrow shows its thrust");
+  svg.classList.add("me-panel");
   const yG = height - 24, xC = 160;
   const py = (x) => yG - x * pxPerMeter;
   hatch(svg, 60, yG, width - 10, yG, "below");
@@ -662,6 +669,7 @@ export function droneScene({ width = 260, height = 300, pxPerMeter = 62, yMax = 
 /** A self-balancing scooter seen from the side. Positive lean is backward (to the left). The view follows the scooter. */
 export function scooterScene({ width = 640, height = 210, pxPerUnit = 70 } = {}) {
   const svg = svgBox(width, height, "A rider on a self-balancing two-wheeled scooter, seen from the side; the controller drives the wheel to keep the rider upright and reach the desired speed");
+  svg.classList.add("me-panel");
   const yG = height - 26, xC = width / 2, R = 22, Lp = 120;
   const ground = el("g", {}, svg);
   hatch(svg, 10, yG, width - 10, yG, "below");
@@ -708,6 +716,7 @@ export function scooterScene({ width = 640, height = 210, pxPerUnit = 70 } = {})
 /** Two overhead cranes moving a hanging load, one with the raw command and one with input shaping. */
 export function craneScene({ width = 640, height = 330, pxPerMeter = 105, ropePx = 20 } = {}) {
   const svg = svgBox(width, height, "Two overhead cranes carry a load on a rope to a target; the top crane uses the operator's command and the bottom crane uses an input-shaped command");
+  svg.classList.add("me-panel");
   const x0 = 90;
   const rows = [{ y: 30, label: "unshaped command", col: C.blue }, { y: 190, label: "shaped command", col: C.orange }].map(({ y, label, col }) => {
     el("line", { x1: 40, x2: width - 40, y1: y + 10, y2: y + 10, stroke: C.black, "stroke-width": 4 }, svg);
@@ -740,6 +749,7 @@ export function craneScene({ width = 640, height = 330, pxPerMeter = 105, ropePx
 /** An inverted pendulum on a cart. The view follows the cart. */
 export function cartPendulumScene({ width = 640, height = 230, rodPx = 120, pxPerMeter = 120 } = {}) {
   const svg = svgBox(width, height, "An inverted pendulum on a cart; the controller moves the cart to keep the pendulum upright");
+  svg.classList.add("me-panel");
   const yG = height - 24, xC = width / 2;
   const track = el("g", {}, svg);
   hatch(svg, 10, yG, width - 10, yG, "below");

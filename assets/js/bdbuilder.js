@@ -434,7 +434,7 @@ export function blockDiagramBuilder({ preset = "Single feedback loop" } = {}) {
   wrap.appendChild(bar);
 
   // Canvas ------------------------------------------------------------------
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", tabindex: 0 });
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", class: "me-panel", tabindex: 0 });
   svg.style.cssText = `display:block;max-width:${W}px;border:1px solid ${C.gray_light};border-radius:6px;background:${C.white};touch-action:none;outline:none;user-select:none`;
   el("title", {}, svg).textContent = "Block diagram builder";
   const head = arrowMarker(svg, nextId("bdb"));
@@ -483,8 +483,11 @@ export function blockDiagramBuilder({ preset = "Single feedback loop" } = {}) {
 
   // Pointer handling ------------------------------------------------------------
   const toSvg = (ev) => {
-    const r = svg.getBoundingClientRect();
-    return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H];
+    // The screen matrix accounts for the padding of the blue panel in dark mode.
+    const p = svg.createSVGPoint();
+    p.x = ev.clientX; p.y = ev.clientY;
+    const q = p.matrixTransform(svg.getScreenCTM().inverse());
+    return [q.x, q.y];
   };
   svg.addEventListener("pointerdown", (ev) => {
     svg.focus({ preventScroll: true });

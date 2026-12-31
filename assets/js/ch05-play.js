@@ -30,6 +30,7 @@ export function hoopDemo({ width = 640, height = 300 } = {}) {
   const { a, W, H, pad, crash, hoopR, hoops, A, B } = DRONE;
 
   const svg = svgBox(width, height, "A drone flying through a course of hoops, seen from the side");
+  svg.classList.add("me-panel");
   const S = 15, ox = 20, oy = height - 20;
   const X = (x) => ox + x * S, Y = (y) => oy - y * S;
   el("rect", { x: 0, y: 0, width, height, fill: C.white }, svg);

@@ -19,6 +19,7 @@ function svgBox(width, height, title) {
  */
 export function tankSchematic({ width = 640, height = 270 } = {}) {
   const svg = svgBox(width, height, "A tank of water filled by an inflow pipe at the top and drained by an outflow pipe at the bottom");
+  svg.classList.add("me-panel");
   const x0 = 220, x1 = 440, yTop = 70, yBot = 236, fullH = yBot - yTop - 8;
   const water = el("rect", { x: x0, width: x1 - x0, fill: C.blue, "fill-opacity": 0.28 }, svg);
   const surface = el("line", { x1: x0, x2: x1, stroke: C.blue, "stroke-width": 2 }, svg);
@@ -119,6 +120,7 @@ export function sPlaneFigure({ poles = [], zeros = [], xDomain = [-5, 2], yDomai
  */
 export function camSchematic({ f, T = 4, cMax = 1, width = 640, height = 320 } = {}) {
   const svg = svgBox(width, height, "A snail-shaped cam turning under a follower rod; the follower's lift traces the signal f(t)");
+  svg.classList.add("me-panel");
   const cx = 250, cy = 205, R0 = 54, scale = 52 / cMax, w = (2 * Math.PI) / T, rr = 9;
   const head = arrowMarker(svg, nextId("cam"));
   // Cam profile in body coordinates. The body point under the follower at time t has angle pi/2 + w t.

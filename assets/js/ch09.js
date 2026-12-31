@@ -127,7 +127,7 @@ function carShape(parent, stripe) {
  * and eL are the positions relative to the target (m).
  */
 export function carLanes({ width = 640, height = 210, eMin = -24, eMax = 6, vRef = 10 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Two cars chasing a target point that moves at 10 m/s. The top car follows the nonlinear drag model and the bottom car the linearized model.";
@@ -166,7 +166,7 @@ export function carLanes({ width = 640, height = 210, eMin = -24, eMax = 6, vRef
       for (let e0 = eMin - spacing; e0 <= eMax + spacing; e0 += spacing) {
         const px = X(e0 - shift);
         if (px < left - 10 || px > right - 16) continue;
-        el("line", { x1: px, x2: px + 16, y1: lanes[i].y + 8, y2: lanes[i].y + 8, stroke: C.white, "stroke-width": 3 }, g);
+        el("line", { x1: px, x2: px + 16, y1: lanes[i].y + 8, y2: lanes[i].y + 8, stroke: C.road_line, "stroke-width": 3 }, g);
       }
     });
   };

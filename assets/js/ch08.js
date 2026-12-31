@@ -527,6 +527,7 @@ export function rk4Step(f, t, x, h) {
 /** Three everyday questions about frequency response (replaces the deck's animated photos). */
 export function vibrationGallery({ width = 660, height = 250 } = {}) {
   const svg = svgBox(width, height, "Three questions about shaking: a car on a rippled road, a footbridge swaying under walkers, and a large and a small loudspeaker making long and short sound waves");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("vg"));
   const headB = arrowMarker(svg, nextId("vgB"), C.blue);
   const panel = (i) => el("g", { transform: `translate(${i * 220},0)` }, svg);
@@ -544,7 +545,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   el("path", { d: road.join(""), fill: "none", stroke: C.black, "stroke-width": 1.75 }, a);
   const car = el("g", { transform: "translate(0,-6)" }, a);
   el("path", { d: "M176,140 L176,118 L146,116 L130,96 L86,96 L68,116 L52,120 L52,140 Z", ...fill }, car);
-  el("path", { d: "M124,100 L90,100 L78,114 L136,114 Z", fill: C.white, stroke: C.black, "stroke-width": 1.25 }, car);
+  el("path", { d: "M124,100 L90,100 L78,114 L136,114 Z", fill: C.glass, stroke: C.black, "stroke-width": 1.25 }, car);
   for (const x of [76, 152]) el("circle", { cx: x, cy: 150, r: 12, ...fill }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 76, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
   el("line", { x1: 192, y1: 102, x2: 192, y2: 128, stroke: C.blue, "stroke-width": 2, "marker-end": headB }, a);
@@ -578,7 +579,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
   const c = panel(2);
   const speaker = (x, y, r) => {
     el("rect", { x: x - r - 8, y: y - r - 8, width: 2 * r + 16, height: 2 * r + 16, rx: 4, ...fill }, c);
-    el("circle", { cx: x, cy: y, r, fill: C.white, stroke: C.black, "stroke-width": 1.5 }, c);
+    el("circle", { cx: x, cy: y, r, fill: C.cream, stroke: C.black, "stroke-width": 1.5 }, c);
     el("circle", { cx: x, cy: y, r: r * 0.35, fill: C.gold, stroke: C.black, "stroke-width": 1.25 }, c);
   };
   speaker(46, 128, 30);
@@ -602,6 +603,7 @@ export function vibrationGallery({ width = 660, height = 250 } = {}) {
  */
 export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
   const svg = svgBox(width, height, "Pendulum of length l and mass m hanging from a motor that applies a torque u at the pivot; theta is the angle from vertical");
+  svg.classList.add("me-panel");
   const headB = arrowMarker(svg, nextId("dpB"), C.blue);
   const px = width / 2, py = 44;
   hatch(svg, px - 70, py - 26, px + 70, py - 26, "above");
@@ -647,6 +649,7 @@ export function drivenPendulum({ width = 640, height = 250, rod = 160 } = {}) {
  */
 export function quarterCarScene({ width = 640, height = 300, lambda = 4, amp = 0.02, hScale = 50, vScale = 600 } = {}) {
   const svg = svgBox(width, height, "Quarter-car model: a body of mass m sits on a spring k and a damper b above a wheel that rides on a rippled road of height p; x is the body height");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("qc"));
   const xc = 250, ground = 244, wheelR = 18, bodyRest = 70, bodyH = 46, bodyW = 150;
   const road = el("path", { fill: C.gold_pale, stroke: C.black, "stroke-width": 1.75 }, svg);
@@ -708,6 +711,7 @@ export function quarterCarScene({ width = 640, height = 300, lambda = 4, amp = 0
  */
 export function threeSpringCarts({ width = 640, height = 190, pxPerMeter = 60 } = {}) {
   const svg = svgBox(width, height, "Two carts of mass m between two walls: spring k from the left wall to cart 1, spring k between the carts, and spring k from cart 2 to the right wall; a force u pushes cart 1");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("ts"));
   const headB = arrowMarker(svg, nextId("tsB"), C.blue);
   const ground = height - 26, wL = 30, wR = width - 30, w = 92, h = 60, top = ground - 20 - h;
@@ -756,6 +760,7 @@ export function threeSpringCarts({ width = 640, height = 190, pxPerMeter = 60 } 
  */
 export function signalChain({ width = 640, height = 150 } = {}) {
   const svg = svgBox(width, height, "Signal chain: the guitar pickup's waveform enters the pedal G(s), whose output drives the amplifier's loudspeaker");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("sc"));
   const y = 70;
   // Guitar pickup: a sawtooth-like waveform made of harmonics.

@@ -30,6 +30,7 @@ const pathD = (pts) => pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p
  */
 export function motivationFigure({ width = 640, height = 250 } = {}) {
   const svg = svgBox(width, height, "Left: a hanging pendulum nudged to the side swings back toward the bottom. Right: an inverted pendulum nudged to the side falls away from the top.");
+  svg.classList.add("me-panel");
   const R = 118, th = 0.32;
   const headB = arrowMarker(svg, nextId("mf"), C.blue);
   const headO = arrowMarker(svg, nextId("mf"), C.emphasis);
@@ -140,6 +141,7 @@ export function rocketDelayMargin({ a = 4, b = 10, kp = 1, kd = 0.3 } = {}) {
  */
 export function rocketScene({ width = 300, height = 360 } = {}) {
   const svg = svgBox(width, height, "A rocket balancing on the thrust of a swiveling engine nozzle, tilted by the angle theta from vertical");
+  svg.classList.add("me-panel");
   const cx = width / 2, cy = 172;
   el("line", { x1: cx, x2: cx, y1: 16, y2: height - 52, stroke: C.gray, "stroke-width": 1.25, "stroke-dasharray": "5,4" }, svg);
   const arc = el("path", { fill: "none", stroke: C.navy, "stroke-width": 1.5 }, svg);
@@ -842,6 +844,7 @@ export function simulatePendulumLoop({ upright = true, tauD = 0.2, tauM = 0.05, 
  */
 export function motorPendulum({ width = 280, height = 300, rod = 105 } = {}) {
   const svg = svgBox(width, height, "A pendulum on the shaft of a motor, which applies a torque u to hold it hanging down or balanced upright");
+  svg.classList.add("me-panel");
   const headB = arrowMarker(svg, nextId("mp"), C.blue);
   const px = width / 2, py = height / 2 + 6;
   // A bracket from a wall on the left holds the motor, so the pendulum can swing all the way around.

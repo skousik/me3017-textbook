@@ -62,6 +62,7 @@ export function turbulenceDemo({ width = 640 } = {}) {
 
   // Block diagram with the live transfer function.
   const bd = svgBox(width, 132, "Block diagram: the gust speed w passes through the aircraft's transfer function to give the passengers' acceleration a, with an optional gust-alleviation path");
+  bd.classList.add("me-panel");
   const head = arrowMarker(bd, nextId("tb"));
   const arrow = (x1, y1, x2, y2, g = bd) => el("line", { x1, y1, x2, y2, stroke: C.black, "stroke-width": 1.75, "marker-end": head }, g);
   const y0 = 36, xs = 330, bx = 382, bw = 150, ab = [140, 300], ay = y0 + 58;
@@ -89,6 +90,7 @@ export function turbulenceDemo({ width = 640 } = {}) {
   // Scene: the plane in the sky, with the cabin's coffee cup.
   const H = 190;
   const scene = svgBox(width, H, "A plane flying through bumpy air, and a cup of coffee in its cabin");
+  scene.classList.add("me-panel");
   el("rect", { x: 0, y: 0, width, height: H, fill: C.white }, scene);
   const clouds = el("g", {}, scene);
   const cloudXs = [40, 200, 330, 470, 600, 760];

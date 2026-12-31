@@ -52,6 +52,7 @@ export function jumpDemo({ width = 640, height = 250 } = {}) {
 
   // Scene: the camera follows the car, so the ramp and the ground markers scroll past.
   const svg = svgBox(width, height, "A rally car drives off a ramp, flies, and lands on its suspension");
+  svg.classList.add("me-panel");
   const S = 46, groundY = height - 46, carX = 250; // pixels per meter, ground line, car's screen position
   el("rect", { x: 0, y: 0, width, height: groundY, fill: C.white }, svg);
   el("rect", { x: 0, y: groundY, width, height: height - groundY, fill: C.gold_pale }, svg);

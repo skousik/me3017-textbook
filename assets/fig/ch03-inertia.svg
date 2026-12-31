@@ -1,4 +1,4 @@
-<svg class="me-fig" viewBox="0 0 260 310" style="width:40%" role="img" aria-label="Top: a mass m with forces f1 pushing down, f2 pulling up, weight mg, and downward position x. Bottom: a rotor of inertia J on a shaft with torques tau1 and tau2 and rotation angle theta">
+<svg class="me-fig me-panel" viewBox="0 0 260 310" style="width:40%" role="img" aria-label="Top: a mass m with forces f1 pushing down, f2 pulling up, weight mg, and downward position x. Bottom: a rotor of inertia J on a shaft with torques tau1 and tau2 and rotation angle theta">
   <defs>
     <marker id="ch03inertia-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
       <path class="head-ln" d="M0,1 L10,5 L0,9 z"/>

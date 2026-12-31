@@ -50,6 +50,7 @@ export function bridgeDemo({ width = 640, height = 250 } = {}) {
 
   // Scene: the bridge seen from above, over a river. The sway is drawn ten times larger than it is.
   const svg = svgBox(width, height, "A footbridge seen from above, swaying sideways as people walk across it");
+  svg.classList.add("me-panel");
   const exag = 40, pxPerM = 11; // the deck is 4 m wide (44 px), and the sway is drawn 40 times larger
   el("rect", { x: 0, y: 0, width, height, fill: C.gold_pale }, svg);
   el("rect", { x: 0, y: 70, width, height: 130, fill: C.blue, opacity: 0.25 }, svg);

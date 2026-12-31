@@ -64,7 +64,7 @@ function arcArrow(parent, cx, cy, R, a0, a1, color, head) {
  * Returns an <svg> with .update({ th1, w1, w2 }), where th1 is the input angle (rad).
  */
 export function gearPair({ n1, n2, width = 640, height = 320, m = 6 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = `A ${n1}-tooth input gear meshing with a ${n2}-tooth output gear that drives a load inertia`;
@@ -127,7 +127,7 @@ function teethLabel(parent, x, y, sym, anchor) {
  * shared speed, and the speed and torque of each gear.
  */
 export function gearDiagram({ n1 = 12, n2 = 24, width = 400, height = 270, m = 6 } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = "Two meshing gears with pitch radii r1 and r2 that touch at one contact point";
@@ -201,7 +201,7 @@ export function hoistResponse({ N, m1, m2 = HOIST.m2, g = HOIST.g, rise = HOIST.
  * Returns an <svg> with .update({ x2 }), where x2 is the load's rise (m).
  */
 export function hoistScene({ N, m1, width = 640, height = 410, figure = false } = {}) {
-  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img" });
+  const svg = el("svg", { width: "100%", viewBox: `0 0 ${width} ${height}`, role: "img", class: "me-panel" });
   svg.style.display = "block";
   svg.style.maxWidth = `${width}px`;
   el("title", {}, svg).textContent = `A block and tackle with ${N} pulleys: a hanging mass lifts a load from a ledge`;

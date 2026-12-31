@@ -463,6 +463,7 @@ function miniPlot(g, x, y, w, h, f, { tEnd = 10, yMax = 1.4, input = null, color
  */
 export function transientGallery({ width = 660, height = 330 } = {}) {
   const svg = svgBox(width, height, "Three transient questions: a car wheel dropping into a pothole with its suspension, a jet engine whose thrust lags a throttle step, and a bungee jumper bouncing below a bridge. Below each drawing is a sketch of the response over time.");
+  svg.classList.add("me-panel");
   const head = arrowMarker(svg, nextId("g7"));
   const headB = arrowMarker(svg, nextId("g7B"), C.blue);
   const headO = arrowMarker(svg, nextId("g7O"), C.orange);
@@ -506,7 +507,7 @@ export function transientGallery({ width = 660, height = 330 } = {}) {
   sansText(b, 88, ey + 66, "thrust", { anchor: "middle", size: 11, color: C.blue });
   // Throttle lever.
   el("line", { x1: 186, x2: 200, y1: ey + 30, y2: ey - 18, stroke: C.black, "stroke-width": 3, "stroke-linecap": "round" }, b);
-  el("circle", { cx: 200, cy: ey - 20, r: 6, fill: C.orange, stroke: C.black, "stroke-width": 1.5 }, b);
+  el("circle", { cx: 200, cy: ey - 20, r: 6, fill: C.orange_fill, stroke: C.black, "stroke-width": 1.5 }, b);
   el("rect", { x: 178, y: ey + 28, width: 24, height: 10, fill: C.gold_pale, stroke: C.black, "stroke-width": 1.5 }, b);
   sansText(b, 192, ey + 52, "throttle", { anchor: "middle", size: 11, color: C.gray });
   const gB = el("g", {}, b);
@@ -594,6 +595,7 @@ export function simulatePothole({ depth = 0.08, zeta = 0.3, wn = 8, v = 8, x0 = 
  */
 export function quarterCarScene({ width = 640, height = 230, depth = 0.08, x0 = 3, len = 1.2, pxPerM = 70, vScale = 320, travel = 0.06 } = {}) {
   const svg = svgBox(width, height, "A quarter-car model: a body mass on a spring and damper above a wheel that rolls along a road with a pothole");
+  svg.classList.add("me-panel");
   const cx = width / 2, roadY0 = 182, wr = 24, axleRest = roadY0 - wr;
   const roadFill = el("path", { fill: C.gray_light, "fill-opacity": 0.6, stroke: "none" }, svg);
   const road = el("path", { fill: "none", stroke: C.black, "stroke-width": LINE.schematic, "stroke-linejoin": "round" }, svg);
@@ -659,6 +661,7 @@ export function quarterCarScene({ width = 640, height = 230, depth = 0.08, x0 = 
  */
 export function trackingScene({ width = 640, height = 250 } = {}) {
   const svg = svgBox(width, height, "A radar dish at the bottom of a half-circle turns to follow an airplane that moves along the half-circle at a constant rate; the dish lags behind the airplane");
+  svg.classList.add("me-panel");
   const cx = width / 2, cy = 224, R = 190;
   hatch(svg, cx - 230, cy + 4, cx + 230, cy + 4, "below");
   el("path", { d: `M${cx + R},${cy} A${R},${R} 0 0 0 ${cx - R},${cy}`, fill: "none", stroke: C.gray_light, "stroke-width": 2, "stroke-dasharray": "6,5" }, svg);

@@ -11,8 +11,8 @@ const INK = C.navy;
 const WATER = C.blue;
 
 function canvas(width, height, title) {
-  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img" });
-  svg.style.cssText = `display:block;max-width:${width}px;margin:0 auto`;
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img", class: "me-panel" });
+  svg.style.cssText = `display:block;max-width:${width}px;margin-left:auto;margin-right:auto`;
   el("title", {}, svg).textContent = title;
   return svg;
 }
@@ -227,6 +227,7 @@ export function figHouseCircuit() {
 export function figOrifice({ k = 0.002, qBar = 0.002 } = {}) {
   const width = 520, height = 300;
   const svg = canvas(width, height, "The curve of level h against outflow q for an orifice, with its tangent line at the operating point and the line from the origin to that point");
+  svg.classList.remove("me-panel");   // a plot, so it stays on the page background
   const x0 = 60, x1 = width - 120, y0 = height - 50, y1 = 24;
   const qMax = 2 * qBar, hMax = (qMax / k) ** 2;
   const X = (q) => x0 + ((x1 - x0) * q) / qMax, Y = (h) => y0 - ((y0 - y1) * h) / hMax;

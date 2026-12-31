@@ -721,8 +721,8 @@ export function loopArrow(parent, cx, cy, text, { r = 13, color = INK } = {}) {
 }
 /** SVG canvas in the book style. */
 export function svgCanvas(width, height, title) {
-  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img" });
-  svg.style.cssText = `display:block;max-width:${width}px;margin:0 auto`;
+  const svg = el("svg", { viewBox: `0 0 ${width} ${height}`, width: "100%", role: "img", class: "me-panel" });
+  svg.style.cssText = `display:block;max-width:${width}px;margin-left:auto;margin-right:auto`;
   el("title", {}, svg).textContent = title;
   return svg;
 }
@@ -899,7 +899,7 @@ export function circuitBuilder({ preset = "RC low-pass filter" } = {}) {
   }
 
   // Canvas --------------------------------------------------------------------
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", tabindex: 0 });
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", class: "me-panel", tabindex: 0 });
   svg.style.cssText = `display:block;max-width:${W}px;border:1px solid ${C.gray_light};border-radius:6px;background:${C.white};outline:none;user-select:none;touch-action:manipulation`;
   el("title", {}, svg).textContent = "Circuit builder";
   const layer = el("g", {}, svg);
@@ -1557,7 +1557,7 @@ export function figTwoMass({ part = "both" } = {}) {
   plusMinus(svg, x0 - 12, y1 + 18, x0 - 12, y2 - 14);
   if (part !== "both") {
     // Crop to one half by changing the view box.
-    const [vx, vw] = part === "carts" ? [0, 360] : [370, 350];
+    const [vx, vw] = part === "carts" ? [0, 360] : [360, 360];
     svg.setAttribute("viewBox", `${vx} 0 ${vw} 230`);
     svg.style.maxWidth = `${vw}px`;
   }
@@ -1580,7 +1580,7 @@ export function figGallery() {
   for (const a of [100, 220, 340]) {
     const r = (a * Math.PI) / 180, ux = Math.cos(r), uy = -Math.sin(r), nx = -uy, ny = ux;
     const tip = [hub[0] + 72 * ux, hub[1] + 72 * uy];
-    el("path", { d: `M${hub[0] + 5 * nx},${hub[1] + 5 * ny}Q${hub[0] + 36 * ux + 9 * nx},${hub[1] + 36 * uy + 9 * ny} ${tip[0]},${tip[1]}L${hub[0] - 3 * nx},${hub[1] - 3 * ny}Z`, fill: C.white, ...s, "stroke-width": 1.6 }, g);
+    el("path", { d: `M${hub[0] + 5 * nx},${hub[1] + 5 * ny}Q${hub[0] + 36 * ux + 9 * nx},${hub[1] + 36 * uy + 9 * ny} ${tip[0]},${tip[1]}L${hub[0] - 3 * nx},${hub[1] - 3 * ny}Z`, fill: C.cream, ...s, "stroke-width": 1.6 }, g);
   }
   el("circle", { cx: hub[0], cy: hub[1], r: 7, fill: C.gold, ...s, "stroke-width": 1.6 }, g);
   el("path", { d: `M24,60A34,34 0 0 1 56,26`, fill: "none", stroke: C.blue, "stroke-width": 1.6, "marker-end": head }, g);
@@ -1619,7 +1619,7 @@ export function figGallery() {
   el("circle", { cx: xr + 30, cy: 194, r: 12, fill: C.gray_light, ...s, "stroke-width": 1.6 }, g);
   el("circle", { cx: xr + 30, cy: 194, r: 3, fill: C.gold, ...s, "stroke-width": 1.2 }, g);
   el("rect", { x: xr, y: 116, width: 150, height: 66, rx: 6, fill: C.gold_pale, ...s }, g);
-  el("rect", { x: xr + 10, y: 126, width: 44, height: 44, rx: 3, fill: C.white, ...s, "stroke-width": 1.6 }, g);
+  el("rect", { x: xr + 10, y: 126, width: 44, height: 44, rx: 3, fill: C.cream, ...s, "stroke-width": 1.6 }, g);
   drawSource(g, "battery", xr + 32, 132, 164);
   el("rect", { x: xr + 66, y: yw - 13, width: 48, height: 26, rx: 3, fill: C.gold_light, ...s, "stroke-width": 1.6 }, g);
   sansText(g, xr + 90, yw, "motor", { anchor: "middle", size: 11 });
@@ -1627,7 +1627,7 @@ export function figGallery() {
   el("path", { d: `M${xr + 114},${yw}H${xr + 172}`, stroke: INK, "stroke-width": 3 }, g);
   const wc = [xr + 172, yw];
   el("circle", { cx: wc[0], cy: wc[1], r: 44, fill: C.gray_light, ...s }, g);
-  el("circle", { cx: wc[0], cy: wc[1], r: 30, fill: C.white, ...s, "stroke-width": 1.6 }, g);
+  el("circle", { cx: wc[0], cy: wc[1], r: 30, fill: C.cream, ...s, "stroke-width": 1.6 }, g);
   for (let k = 0; k < 5; k++) { const a = (k * 2 * Math.PI) / 5; el("line", { x1: wc[0], y1: wc[1], x2: wc[0] + 30 * Math.cos(a), y2: wc[1] + 30 * Math.sin(a), stroke: INK, "stroke-width": 1.6 }, g); }
   el("circle", { cx: wc[0], cy: wc[1], r: 5, fill: C.gold, ...s, "stroke-width": 1.4 }, g);
   el("path", { d: `M${wc[0] - 30},${wc[1] - 58}A60,60 0 0 1 ${wc[0] + 36},${wc[1] - 54}`, fill: "none", stroke: C.blue, "stroke-width": 1.6, "marker-end": head }, g);

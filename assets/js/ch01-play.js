@@ -534,7 +534,7 @@ export function armShape(g, base, elbow, wrist, s, half) {
     el("line", { x1: p0[0], y1: p0[1], x2: p1[0], y2: p1[1], stroke: C.gold_light, "stroke-width": 12, "stroke-linecap": "round" }, g);
   };
   link(base, elbow); link(elbow, wrist);
-  for (const p of [base, elbow]) el("circle", { cx: p[0], cy: p[1], r: 5, fill: C.gold_dark, stroke: C.black, "stroke-width": 1.75 }, g);
+  for (const p of [base, elbow]) el("circle", { cx: p[0], cy: p[1], r: 5, fill: C.joint, stroke: C.black, "stroke-width": 1.75 }, g);
   const [gx, gy] = wrist, post = 0.045 * s, fing = 0.055 * s;
   el("circle", { cx: gx, cy: gy, r: 4, fill: C.black }, g);
   el("line", { x1: gx, y1: gy, x2: gx, y2: gy + post, stroke: C.black, "stroke-width": 3 }, g);
